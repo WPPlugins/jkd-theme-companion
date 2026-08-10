@@ -1,0 +1,143 @@
+<?php
+/**
+ * module-preferences bootstrap.
+ *
+ * Binds {@see \JkdToolkit\Modules\Settings\SettingsModule} - a schema-driven
+ * preferences host. Other modules add their own settings via the
+ * `jkd-toolkit/preferences/register` filter.
+ */
+
+declare(strict_types=1);
+
+if (!defined('ABSPATH')) {
+    return;
+}
+if (!\JkdToolkit\Bootstrap::beginModule('preferences')) {
+    return;
+}
+
+add_action(
+    'jkd-toolkit/register_modules',
+    /**
+     * @param \JkdToolkit\Core\ModuleManager $manager
+     * @param \JkdToolkit\Core\Container     $container
+     */
+    static function ($manager, $container): void {
+        $container->singleton(
+            \JkdToolkit\Modules\Settings\SettingsModule::class,
+            static fn() => new \JkdToolkit\Modules\Settings\SettingsModule(
+                $container->make(\JkdToolkit\Config\ConfigManager::class),
+            )
+        );
+
+        $container->singleton(
+            \JkdToolkit\Modules\Settings\Rest\PreferencesRestController::class,
+            static fn() => new \JkdToolkit\Modules\Settings\Rest\PreferencesRestController(
+                $container->make(\JkdToolkit\Modules\Settings\SettingsModule::class),
+                $container->make(\JkdToolkit\Config\ConfigManager::class),
+            )
+        );
+
+        // Cache invalidation controller - capability-gated, not license-gated.
+        // It fires the `jkd-toolkit/caches/invalidate` action; each cache owner
+        // clears its own store off that hook.
+        $container->singleton(
+            \JkdToolkit\Api\Rest\CachesRestController::class,
+            static fn() => new \JkdToolkit\Api\Rest\CachesRestController(),
+        );
+
+        // Ability: the same cache-refresh pass the Preferences page runs, sharing
+        // its lock and throttle so the two cannot overlap.
+        $container->singleton(
+            \JkdToolkit\Abilities\CachesAbilities::class,
+            static fn() => new \JkdToolkit\Abilities\CachesAbilities(),
+        );
+        $container->make(\JkdToolkit\Api\AbilityRegistry::class)->add(
+            static function () use ($container): void {
+                $container->make(\JkdToolkit\Abilities\CachesAbilities::class)->register();
+            }
+        );
+
+        $container->make(\JkdToolkit\Api\RestRouteRegistry::class)->add(
+            static function (string $ns) use ($container): void {
+                $controller = $container->make(
+                    \JkdToolkit\Modules\Settings\Rest\PreferencesRestController::class
+                );
+
+                register_rest_route($ns, '/settings', [
+                    'methods'             => 'GET',
+                    'callback'            => [$controller, 'get'],
+                    'permission_callback' => [$controller, 'checkNonce'],
+                ]);
+
+                register_rest_route($ns, '/settings', [
+                    'methods'             => 'POST',
+                    'callback'            => [$controller, 'update'],
+                    'permission_callback' => [$controller, 'checkNonce'],
+                ]);
+
+                // Danger Zone - purge all toolkit data (manage_options gated).
+                register_rest_route($ns, '/reset-framework', [
+                    'methods'             => 'POST',
+                    'callback'            => [$controller, 'resetFramework'],
+                    'permission_callback' => [$controller, 'checkNonce'],
+                ]);
+
+                // Cache invalidation (manage_options gated, no license check).
+                $caches = $container->make(\JkdToolkit\Api\Rest\CachesRestController::class);
+                register_rest_route($ns, '/caches/invalidate', [
+                    'methods'             => 'POST',
+                    'callback'            => [$caches, 'invalidate'],
+                    'permission_callback' => [$caches, 'checkNonce'],
+                ]);
+            }
+        );
+
+        // Advanced preferences. Registered unconditionally (no license gate):
+        //   - cache_ttl: how long cached responses live (hours). Read by the
+        //     caching layer when present; harmless when absent.
+        //   - cleanup_on_uninstall: whether removing the theme / companion also
+        //     purges every option, transient and cron event. Read at uninstall
+        //     time by Bootstrap::uninstall(). Default OFF (preserve) so a
+        //     reinstall keeps the user's setup; the Danger Zone reset always
+        //     purges regardless of this flag.
+        add_filter('jkd-toolkit/preferences/register', static function (array $schema): array {
+            $schema[] = [
+                'id'          => 'cache_ttl',
+                'type'        => 'integer',
+                'group'       => 'Advanced',
+                'label'       => __('Cache duration', 'jkd-toolkit'),
+                'description' => __('How long to keep downloaded data (like demos and news) before checking for newer versions. A lower number means fresher data with a bit more loading.', 'jkd-toolkit'),
+                'default'     => 12,   // hours
+                'min'         => 6,
+                'max'         => 24,
+                'step'        => 1,
+                'unit'        => __('hours', 'jkd-toolkit'),
+                'help'        => __('12 hours by default. You can set anywhere from 6 to 24.', 'jkd-toolkit'),
+            ];
+            $schema[] = [
+                'id'          => 'cleanup_on_uninstall',
+                'type'        => 'bool',
+                'group'       => 'Advanced',
+                'label'       => __('Remove everything when uninstalling', 'jkd-toolkit'),
+                'description' => __('When you delete the theme or plugin, also remove your saved settings. Leave this off if you might reinstall later and want to keep them.', 'jkd-toolkit'),
+                'default'     => false,
+            ];
+            // Demo-only, reflected-input switch. When ON (frontend only), the theme
+            // read facades let a URL param override their value, e.g.
+            // ?jkd_demo[to][main-copyright]=Hello - handy for showcasing different
+            // customization on a demo site. Never enable on a production content site.
+            $schema[] = [
+                'id'          => 'demo_query_overrides',
+                'type'        => 'bool',
+                'group'       => 'Advanced',
+                'label'       => __('Demo preview links', 'jkd-toolkit'),
+                'description' => __('Show different theme settings straight from a link, without changing what is saved. Handy for demo sites. Keep it off on a live site.', 'jkd-toolkit'),
+                'default'     => false,
+            ];
+            return $schema;
+        });
+    },
+    10,
+    2,
+);

@@ -1,0 +1,189 @@
+import { useMemo, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { RefreshCw } from 'lucide-react';
+import { __ } from '@wordpress/i18n';
+import { PageHeader } from '@/components/ui/page-header';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ErrorState } from '@/components/ui/error-state';
+import { EmptyState } from '@/components/ui/empty-state';
+import { apiFetch } from '@/api/client';
+import type { ApiResponse } from '@/types/api';
+import { cn } from '@/lib/utils';
+import { jkdToast } from '@/lib/toast';
+import { useAppStore } from '@/store/appStore';
+import { useDemoCatalog } from '../useDemoCatalog';
+import type { CatalogType, CatalogEntry } from '../useDemoCatalog';
+import { DemoCard } from '../DemoCard';
+import { DemoImportModal } from '../DemoImportModal';
+
+interface CatalogGalleryProps {
+  type: CatalogType;
+  title: string;
+  subtitle: string;
+  emptyMessage: string;
+}
+
+const ALL = '__all__';
+
+/** Per-type Install button label and whether the Install modal offers a group picker. */
+function typeConfig(type: CatalogType): { installLabel: string; selectable: boolean } {
+  switch (type) {
+    case 'pages':
+      return { installLabel: __('Install', 'jkd-toolkit'), selectable: true };
+    case 'demos':
+    default:
+      return { installLabel: __('Install', 'jkd-toolkit'), selectable: true };
+  }
+}
+
+/** The category filter bar - a muted panel of chip buttons. */
+function FilterBar({
+  categories,
+  active,
+  onSelect,
+}: {
+  categories: Array<{ id: string; label: string; count: number }>;
+  active: string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-gray-50 p-1">
+      {categories.map((cat) => (
+        <Button
+          key={cat.id}
+          variant={active === cat.id ? 'primary' : 'ghost'}
+          size="xs"
+          className="text-sm"
+          onClick={() => onSelect(cat.id)}
+        >
+          {cat.label}
+          <span className="opacity-60">({cat.count})</span>
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Generic gallery for one catalogue type (demos / pages). A muted filter bar
+ * sits above a borderless preview grid; Install opens the typed-pack import
+ * modal. Renders an empty state when no packs ship for the type yet.
+ */
+export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogGalleryProps) {
+  const { data, isLoading, isError, error } = useDemoCatalog();
+  const entries = useMemo(() => data?.[type] ?? [], [data, type]);
+  // One shared Demo Import KB link, shown on every gallery (Demos/Pages/...).
+  const kbUrl = useAppStore((s) => s.knowledgeBase).demo_import;
+
+  // Refresh syncs the Hub demo catalogue. Gated on the Pro Hub layer being
+  // present - NOT on demos already showing - so the customer can always pull
+  // updates, newly published demos, or any Hub-side change, and can trigger the
+  // very first sync when the catalogue is still empty.
+  const queryClient = useQueryClient();
+  const hasHubLayer = useAppStore((s) => s.availableModules.demo_import_hub === true);
+  const refresh = useMutation({
+    mutationFn: () => apiFetch<ApiResponse<{ refreshed: boolean }>>('demo/refresh', { method: 'POST' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['demo-catalog'] });
+      jkdToast({ type: 'success', message: __('Demo catalogue refreshed.', 'jkd-toolkit') });
+    },
+    onError: () =>
+      jkdToast({ type: 'error', message: __('Could not refresh the demo catalogue. Please try again.', 'jkd-toolkit') }),
+  });
+
+  const [activeCategory, setActiveCategory] = useState<string>(ALL);
+  const [modalEntry, setModalEntry] = useState<CatalogEntry | null>(null);
+
+  const { installLabel, selectable } = typeConfig(type);
+
+  // Category chips: All + each distinct category, with counts.
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const e of entries) {
+      const c = e.category?.trim();
+      if (c) counts.set(c, (counts.get(c) ?? 0) + 1);
+    }
+    const list = [...counts.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([label, count]) => ({ id: label, label, count }));
+    return [{ id: ALL, label: __('All', 'jkd-toolkit'), count: entries.length }, ...list];
+  }, [entries]);
+
+  const visible = useMemo(() => {
+    const filtered =
+      activeCategory === ALL ? entries : entries.filter((e) => e.category?.trim() === activeCategory);
+    return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+  }, [entries, activeCategory]);
+
+  return (
+    <div className="@container/page space-y-6">
+      <PageHeader
+        title={title}
+        description={subtitle}
+        hint={kbUrl ? { url: kbUrl } : undefined}
+        actions={
+          hasHubLayer ? (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => refresh.mutate()}
+              disabled={refresh.isPending}
+            >
+              <RefreshCw size={15} aria-hidden className={cn(refresh.isPending && 'animate-spin')} />
+              {__('Refresh', 'jkd-toolkit')}
+            </Button>
+          ) : undefined
+        }
+      />
+
+      {isLoading && (
+        <div className="grid grid-cols-1 gap-x-5 gap-y-7 @md/page:grid-cols-2 @2xl/page:grid-cols-3 @4xl/page:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="aspect-[16/10] rounded-lg" />
+          ))}
+        </div>
+      )}
+
+      {isError && (
+        <ErrorState
+          message={error instanceof Error ? error.message : __('Failed to load the catalogue.', 'jkd-toolkit')}
+        />
+      )}
+
+      {!isLoading && !isError && entries.length === 0 && (
+        <EmptyState description={emptyMessage} />
+      )}
+
+      {!isLoading && !isError && entries.length > 0 && (
+        <>
+          {categories.length > 1 && (
+            <FilterBar
+              categories={categories}
+              active={activeCategory}
+              onSelect={setActiveCategory}
+            />
+          )}
+
+          <div className="grid grid-cols-1 gap-x-5 gap-y-7 @md/page:grid-cols-2 @2xl/page:grid-cols-3 @4xl/page:grid-cols-4">
+            {visible.map((entry) => (
+              <DemoCard
+                key={entry.slug}
+                entry={entry}
+                installLabel={installLabel}
+                onInstall={setModalEntry}
+              />
+            ))}
+          </div>
+        </>
+      )}
+
+      <DemoImportModal
+        entry={modalEntry}
+        type={type}
+        selectable={selectable}
+        onClose={() => setModalEntry(null)}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,9 @@
+{
+    "name": "jkdevstudio/jkd-theme-companion",
+    "description": "Free companion plugin for WordPress themes by jkdevstudio.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.1"
+    }
+}

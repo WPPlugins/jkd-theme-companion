@@ -1,0 +1,918 @@
+{
+    "packages": [
+        {
+            "name": "jkdevstudio/jkd-toolkit-core",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/core",
+                "reference": "e97c1a387f2f7c300e66b79b058f9b199d5ccfcb"
+            },
+            "require": {
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": null,
+                    "bundles": [
+                        "base",
+                        "bundled",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] JkdToolkit toolkit core - container, module manager, hook manager, config, storage primitives.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-core"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-admin-shell",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-admin-shell",
+                "reference": "30d7403eac58c1d091edcc8000624195436b2535"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "admin-shell",
+                    "bundles": [
+                        "base",
+                        "bundled",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Top-level admin menu, React SPA mount, sidebar, asset enqueue, /ping /nonce /bootstrap REST routes.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-admin-shell"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-ai",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/pro/module-ai",
+                "reference": "6fb44408d32adc06017a44bb238a79a403c9bb58"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-module-info": "@dev",
+                "php": "^8.1",
+                "wordpress/mcp-adapter": "^0.5"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "pro",
+                    "module_id": "ai",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[PRO] AI + MCP: registers JkdToolkit abilities (core Abilities API), an MCP server (wordpress/mcp-adapter), and AI-assisted actions via the WordPress AI Client. Feature-detected (WP 7.0+).",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-ai"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-announcements",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-announcements",
+                "reference": "ce2610d17d9f3c242cc52868410a2b6e5a6b2940"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "announcements",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] What's New / Announcements - reads the public Hub news feed (no license, Hub optional).",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-announcements"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-changelog",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-changelog",
+                "reference": "09f2df33b3ab6d2305407d183980cde8ece43c43"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "changelog",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Changelog viewer over the public Hub release feed.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-changelog"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-demo-import",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-demo-import",
+                "reference": "76cb52a53ef26672274b45eedefbd5eed75430a3"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "demo-import",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Demo content import (demos / pages / patterns / style kits) with preflight checks and rollback; free demos declared via JkdToolkit Config.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-demo-import"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-demo-import-pages",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/pro/module-demo-import-pages",
+                "reference": "62ca1abdfc50a7713d8c2e6311609297434b31e9"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-module-demo-import": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "pro",
+                    "module_id": "demo-import-pages",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[PRO] Pages demo-import add-on - enables the `pages` content type on top of the base demo-import engine.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-demo-import-pages"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-fonts-library",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-fonts-library",
+                "reference": "9a0867355ffd0e6c74f3637f00e9dedd0d3c3de8"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-module-admin-shell": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "fonts-library",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Fonts library with Google Fonts, custom upload, system, and WordPress providers. Typekit ships as a separate Pro package.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-fonts-library"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-i18n",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-i18n",
+                "reference": "e9379c95f2ac06f268b741a00c50b89675cbe2a2"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "i18n",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Translation bridge: emits WPML/Polylang config (custom-fields, custom-term-fields, admin-texts) from registered Custom Fields + Theme Options.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-i18n"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-i18n-polylang",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-i18n-polylang",
+                "reference": "43332e6f0b5045462aa04fb397fd4c47cfd11f01"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-module-i18n": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "i18n-polylang",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Polylang bridge: generates a Polylang language-configuration file from registered Theme Options + Custom Fields (built-in integration).",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-i18n-polylang"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-i18n-wpml",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-i18n-wpml",
+                "reference": "0b74fc4bd0bd9a79cca77cc5900c5d91acc8a4ba"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-module-i18n": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "i18n-wpml",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] WPML bridge: feeds registered Theme Options + Custom Fields into WPML for translation (built-in integration).",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-i18n-wpml"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-info",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-info",
+                "reference": "f1b7c011dff5b5c9049995113be188e2e4f0defe"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "info",
+                    "bundles": [
+                        "base",
+                        "bundled",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Info / Status: environment + capability overview, extensible via the jkd-toolkit/info/blocks filter.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-info"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-integrations",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-integrations",
+                "reference": "e7571734ea922d06afe8196d829e555828b5a02e"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "integrations",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Integrations registry + page: built-in (native) integrations and the toggle surface. External Hub-served integrations are layered on by the Pro module-integrations-hub package.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-integrations"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-lite-bridge",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-lite-bridge",
+                "reference": "57b421eaccc2c6d8ccc87aaafce5d2d6d927e13c"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "lite-bridge",
+                    "bundles": [
+                        "lite"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] JKD Theme Companion extension host - backend-only marker + place for Lite-specific cross-cutting logic. Analog of module-pro-bridge for the freemium JKD Theme Companion companion.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-lite-bridge"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-notifications",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-notifications",
+                "reference": "e564d4c4286be9a025bf40d5a85c08c3799f276d"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "notifications",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Notifications: local cross-module admin message manager (jkd_toolkit_notify) - inbox history + read/unread, surfaced in the top banner. No Hub dependency. Ships in JKD Theme Companion + Pro; base-tier notifications always arrive, Pro-module notifications only when those modules are active.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-notifications"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-preferences",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-preferences",
+                "reference": "3fadf7659b9dd80963d5d1ea3546d9a27b4fb1e5"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "preferences",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Plugin preferences host module (Advanced settings, cache duration + invalidation, Reset Data). Ships in JKD Theme Companion + the Pro Companion - the free base theme shows a locked mirror. Pro modules register extra settings via the `jkd-toolkit/preferences/register` filter.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-preferences"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-tools",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-tools",
+                "reference": "a82e231d73e9baf704276ad391ce2b998d9740db"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "tools",
+                    "bundles": [
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Tools container: extensible Backup (import/export). Diagnostics + White-Label ship as Pro modules.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-tools"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-upgrade",
+            "version": "v1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-upgrade",
+                "reference": "ad3ffbe7f81fb28d3f710009a01705bf448d9f57"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-module-admin-shell": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "upgrade",
+                    "bundles": [
+                        "base",
+                        "lite"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Upgrade + Free vs Pro marketing surfaces - config-driven 3-tier comparison and upgrade page; the single optional marketing package.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-upgrade"
+        },
+        {
+            "name": "wordpress/mcp-adapter",
+            "version": "v0.5.0",
+            "version_normalized": "0.5.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/WordPress/mcp-adapter.git",
+                "reference": "7bfc49f46b3ea7544dded49d5a606089f825a80b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/WordPress/mcp-adapter/zipball/7bfc49f46b3ea7544dded49d5a606089f825a80b",
+                "reference": "7bfc49f46b3ea7544dded49d5a606089f825a80b",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "php": "^7.4 || ^8.0",
+                "wordpress/php-mcp-schema": "^0.1.0"
+            },
+            "require-dev": {
+                "automattic/vipwpcs": "^3.0",
+                "php-stubs/wordpress-stubs": "^6.9",
+                "php-stubs/wp-cli-stubs": "^2.12",
+                "phpcompatibility/php-compatibility": "10.x-dev as 9.99.99",
+                "phpcompatibility/phpcompatibility-wp": "^2.1",
+                "phpstan/extension-installer": "^1.3",
+                "phpstan/php-8-stubs": "^0.4.24",
+                "phpstan/phpstan": "^2.1.22",
+                "phpstan/phpstan-deprecation-rules": "^2.0.3",
+                "phpunit/phpunit": "^9.6",
+                "slevomat/coding-standard": "^8.0",
+                "szepeviktor/phpstan-wordpress": "^2.0",
+                "wp-phpunit/wp-phpunit": "^6.5",
+                "wpackagist-plugin/plugin-check": "^1.6",
+                "yoast/phpunit-polyfills": "^4.0"
+            },
+            "time": "2026-04-14T12:12:58+00:00",
+            "type": "wordpress-plugin",
+            "extra": {
+                "installer-paths": {
+                    "vendor/{$vendor}/{$name}/": [
+                        "wpackagist-plugin/plugin-check"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "WP\\MCP\\": "includes/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "WordPress AI Team",
+                    "homepage": "https://make.wordpress.org/ai/"
+                }
+            ],
+            "description": "Adapter for Abilities API, letting WordPress abilities to be used as MCP tools, resources or prompts",
+            "homepage": "https://github.com/wordpress/mcp-adapter",
+            "keywords": [
+                "abilities-api",
+                "adapter",
+                "ai",
+                "api",
+                "integration",
+                "mcp",
+                "model-context-protocol",
+                "wordpress"
+            ],
+            "support": {
+                "issues": "https://github.com/wordpress/mcp-adapter/issues",
+                "source": "https://github.com/wordpress/mcp-adapter"
+            },
+            "install-path": "../wordpress/mcp-adapter"
+        },
+        {
+            "name": "wordpress/php-mcp-schema",
+            "version": "v0.1.3",
+            "version_normalized": "0.1.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/WordPress/php-mcp-schema",
+                "reference": "b2fcf97aa023ce46e9f03493c194a72d5a46bea2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/WordPress/php-mcp-schema/zipball/b2fcf97aa023ce46e9f03493c194a72d5a46bea2",
+                "reference": "b2fcf97aa023ce46e9f03493c194a72d5a46bea2",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^1.10"
+            },
+            "time": "2026-08-10T09:12:14+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "WP\\McpSchema\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "WordPress",
+                    "homepage": "https://wordpress.org"
+                }
+            ],
+            "description": "PHP DTOs for the Model Context Protocol (MCP) specification",
+            "homepage": "https://github.com/WordPress/php-mcp-schema",
+            "keywords": [
+                "dto",
+                "mcp",
+                "model-context-protocol",
+                "php",
+                "schema"
+            ],
+            "install-path": "../wordpress/php-mcp-schema"
+        }
+    ],
+    "dev": false,
+    "dev-package-names": []
+}

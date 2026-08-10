@@ -1,0 +1,353 @@
+<?php
+
+declare(strict_types=1);
+
+namespace JkdToolkit\Modules\ThemeOptions;
+
+use JkdToolkit\Modules\ThemeOptions\CssEmitters\EmitterRegistry;
+
+/**
+ * Generates a CSS string for all registered control definitions.
+ *
+ * Core (base-tier) infra: shared by Theme Options (Pro) and the Customizer proxy
+ * (base) so both emit `--jkd-*` tokens / output bindings through the SAME engine.
+ *
+ * Routes each control through its registered EmitterInterface (default: ScalarEmitter)
+ * and merges the emissions into a `[ media => [ selector => [ property => value ] ] ]`
+ * map, then formats it as CSS with media-query wrapping.
+ *
+ * Backward-compatible with the original v2.0 output:
+ *   - Controls without selector/output go to `:root` as `--jkd-{id}` (underscores > dashes).
+ *   - Controls with output[] bindings emit additional declarations alongside the auto-var.
+ *   - Boolean controls emit `1` / `0`.
+ *   - Numeric controls emit integer strings (or float strings when step is decimal - v2.1+).
+ */
+class CssOutputGenerator
+{
+    /**
+     * Bucket key for controls that have no css_token. The bucket goes out as
+     * inline CSS on its own src-less handle (see
+     * `ThemeOptionsModule::enqueueHeadCss()`), never as a hand-printed tag.
+     */
+    public const HEAD_HANDLE = '';
+
+    /**
+     * Stylesheet handle css_token controls fall back to when they declare no
+     * css_file_slug. Registered as a virtual (src-less) style so its inline
+     * CSS prints in the document head with correct cascade order.
+     */
+    public const DEFAULT_TOKEN_HANDLE = 'jkd-toolkit-theme-options';
+
+    private EmitterRegistry $registry;
+
+    private ConditionEvaluator $conditions;
+
+    public function __construct(?EmitterRegistry $registry = null, ?ConditionEvaluator $conditions = null)
+    {
+        $this->registry   = $registry ?? new EmitterRegistry();
+        $this->conditions = $conditions ?? new ConditionEvaluator();
+    }
+
+    /**
+     * Whether a control's CSS should be emitted at all.
+     *
+     * A control hidden by its own condition has no business writing CSS: the user
+     * cannot see or change it, but its stale stored value still lands in the token
+     * set and poisons the cascade for everyone downstream. (A "hover colour" control
+     * behind a "hover effects: off" toggle would keep emitting `--jkd-hover-color`.)
+     *
+     * @param array<string,mixed> $values
+     */
+    private function isActive(ControlDefinition $def, array $values): bool
+    {
+        return $def->condition === null
+            || $this->conditions->evaluate($def->condition, $values);
+    }
+
+    /**
+     * @param  array<string, ControlDefinition> $definitions Keyed by control ID.
+     * @param  array<string, mixed>             $values      Stored control values keyed by ID.
+     */
+    public function generate(array $definitions, array $values): string
+    {
+        if ($definitions === []) {
+            return '';
+        }
+
+        /** @var array<string, array<string, array<string, string>>> $blocks */
+        $blocks = [];
+
+        foreach ($definitions as $id => $def) {
+            if (!$this->isActive($def, $values)) {
+                continue;
+            }
+
+            // Same gate the theme-side reader applies: a stored choice key the theme
+            // has since disabled must not emit a token for an option that no longer
+            // resolves.
+            $value     = ChoiceGate::gateRead($values[$id] ?? $def->default, $def);
+            $emitter   = $this->registry->get($def->type);
+            $emissions = $emitter->emit($def, $value);
+
+            foreach ($emissions as $media => $selectors) {
+                foreach ($selectors as $selector => $properties) {
+                    foreach ($properties as $property => $cssValue) {
+                        $blocks[$media][$selector][$property] = $cssValue;
+                    }
+                }
+            }
+        }
+
+        return $this->formatBlocks($blocks);
+    }
+
+    /**
+     * Same as generate(), but partitions the output by target stylesheet handle
+     * so each bucket can be routed independently:
+     *
+     *   - self::HEAD_HANDLE ('')  -> controls without css_token; printed inline on wp_head.
+     *   - '<theme-handle>'        -> controls whose css_file_slug names a registered style.
+     *   - self::DEFAULT_TOKEN_HANDLE -> css_token controls that declared no css_file_slug.
+     *
+     * @param  array<string, ControlDefinition> $definitions Keyed by control ID.
+     * @param  array<string, mixed>             $values      Stored control values keyed by ID.
+     * @return array<string, string>            handle => CSS (empty buckets omitted)
+     */
+    public function generateByHandle(array $definitions, array $values): array
+    {
+        /** @var array<string, array<string, array<string, array<string, string>>>> $byHandle */
+        $byHandle = [];
+
+        foreach ($definitions as $id => $def) {
+            if (!$this->isActive($def, $values)) {
+                continue;
+            }
+
+            // Same gate the theme-side reader applies: a stored choice key the theme
+            // has since disabled must not emit a token for an option that no longer
+            // resolves.
+            $value     = ChoiceGate::gateRead($values[$id] ?? $def->default, $def);
+            $emitter   = $this->registry->get($def->type);
+            $emissions = $emitter->emit($def, $value);
+            $handles   = $this->handlesFor($def);
+
+            foreach ($emissions as $media => $selectors) {
+                foreach ($selectors as $selector => $properties) {
+                    foreach ($properties as $property => $cssValue) {
+                        // A control may target MULTIPLE stylesheets (comma-separated
+                        // css_file_slug) - the same declaration attaches to each.
+                        foreach ($handles as $handle) {
+                            $byHandle[$handle][$media][$selector][$property] = $cssValue;
+                        }
+                    }
+                }
+            }
+        }
+
+        $out = [];
+        foreach ($byHandle as $handle => $blocks) {
+            $css = $this->formatBlocks($blocks);
+            if ($css !== '') {
+                $out[$handle] = $css;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Resolve the target stylesheet handle(s) a control's token CSS attaches to.
+     *
+     * `css_file_slug` may name a SINGLE handle ('jkd-main') or MULTIPLE handles
+     * comma-separated ('jkd-main, jkd-editor') - the same token CSS is then
+     * attached to each, so a token can be mirrored into e.g. the front-end sheet
+     * AND a block-editor sheet. Always returns at least one handle.
+     *
+     * @return list<string>
+     */
+    private function handlesFor(ControlDefinition $def): array
+    {
+        // A control "uses tokens" when it declares a scalar `css_token` OR a
+        // composite per-subfield `extra.css_tokens` map (typography). Either way
+        // its declarations route to css_file_slug / the virtual token sheet, just
+        // like a scalar css_token control - so css_file_slug works uniformly.
+        $hasCssTokens = is_array($def->extra['css_tokens'] ?? null) && $def->extra['css_tokens'] !== [];
+        $usesTokens   = ($def->cssToken !== null && $def->cssToken !== '') || $hasCssTokens;
+
+        if (!$usesTokens) {
+            return [self::HEAD_HANDLE];
+        }
+
+        if ($def->cssFileSlug !== null && $def->cssFileSlug !== '') {
+            $handles = array_values(array_filter(
+                array_map('trim', explode(',', $def->cssFileSlug)),
+                static fn(string $h): bool => $h !== '',
+            ));
+
+            if ($handles !== []) {
+                return $handles;
+            }
+        }
+
+        return [self::DEFAULT_TOKEN_HANDLE];
+    }
+
+    /**
+     * @param  array<string, array<string, array<string, string>>> $blocks
+     */
+    private function formatBlocks(array $blocks): string
+    {
+        $base = $blocks[''] ?? [];
+        unset($blocks['']);
+
+        $blocks  = $this->orderBreakpointBlocks($blocks);
+        $segments = [];
+
+        if ($base !== []) {
+            $segments[] = $this->formatSelectors($base);
+        }
+
+        foreach ($blocks as $media => $selectors) {
+            if ($selectors === []) {
+                continue;
+            }
+
+            $inner = $this->formatSelectors($selectors);
+            $indented = '  ' . str_replace("\n", "\n  ", $inner);
+
+            $segments[] = '@media ' . $media . ' {' . "\n" . $indented . "\n" . '}';
+        }
+
+        return implode("\n", $segments);
+    }
+
+    /**
+     * Put the breakpoint media blocks back into cascade order (widest first).
+     *
+     * Blocks are merged in the order controls emit them, so a control that opts
+     * into `laptop` can insert `(max-width: 1440px)` after another control has
+     * already inserted `(max-width: 640px)`. Every breakpoint query is a
+     * `max-width`, so the later block wins wherever they overlap - the wide one
+     * would then override the mobile value ON MOBILE. Sorting them fixes that.
+     *
+     * Only breakpoint queries move, and only into slots breakpoint queries
+     * already occupy: a binding that pinned its OWN `media` keeps its exact
+     * position, because that query is the author's and its order is theirs too.
+     *
+     * @param  array<string, array<string, array<string, string>>> $blocks
+     * @return array<string, array<string, array<string, string>>>
+     */
+    private function orderBreakpointBlocks(array $blocks): array
+    {
+        $cascade = Breakpoints::mediaQueries();
+
+        $keys  = array_keys($blocks);
+        $slots = [];
+
+        foreach ($keys as $index => $media) {
+            if (in_array($media, $cascade, true)) {
+                $slots[$index] = $media;
+            }
+        }
+
+        if (count($slots) < 2) {
+            return $blocks;
+        }
+
+        $sorted = array_values($slots);
+        usort(
+            $sorted,
+            static fn(string $a, string $b): int
+                => array_search($a, $cascade, true) <=> array_search($b, $cascade, true),
+        );
+
+        foreach (array_keys($slots) as $position => $index) {
+            $keys[$index] = $sorted[$position];
+        }
+
+        $ordered = [];
+        foreach ($keys as $media) {
+            $ordered[$media] = $blocks[$media];
+        }
+
+        return $ordered;
+    }
+
+    /**
+     * @param  array<string, array<string, string>> $selectors
+     */
+    private function formatSelectors(array $selectors): string
+    {
+        $segments = [];
+
+        foreach ($selectors as $selector => $properties) {
+            if ($properties === []) {
+                continue;
+            }
+
+            $lines = [];
+            foreach ($properties as $property => $value) {
+                $cssValue = $this->sanitizeCssValue((string) $value);
+
+                // Skip declarations with an empty value: `--token: ;` is not a
+                // no-op - it sets the custom property to the empty (guaranteed-invalid)
+                // value, so every `var(--token)` consumer falls back to its initial,
+                // poisoning the token. An unset/empty control must emit NOTHING and
+                // let the theme's own value stand.
+                if ($cssValue === '') {
+                    continue;
+                }
+
+                $lines[] = '  ' . $this->sanitizeCssProperty((string) $property)
+                    . ': ' . $cssValue . ';';
+            }
+
+            if ($lines === []) {
+                continue;
+            }
+
+            $segments[] = $selector . ' {' . "\n" . implode("\n", $lines) . "\n" . '}';
+        }
+
+        return implode("\n", $segments);
+    }
+
+    /**
+     * Neutralize CSS-context breakout in a stored control value before it is
+     * placed into a `property: value;` declaration.
+     *
+     * This is the single chokepoint every emitter (Scalar, Typography,
+     * FontPicker, Dimensions) and both output paths (inline <style> on wp_head
+     * and wp_add_inline_style) funnel through, so it closes the injection gap
+     * for ALL control types - including the free-text ones (`text`, `textarea`,
+     * `code`, typography/font family) whose save-time sanitizers legitimately
+     * preserve characters like `{ } ; : ( )`.
+     *
+     * We strip ONLY the characters that let a single value escape its
+     * declaration / rule / <style> element: `; { } < >`. A legitimate CSS
+     * *value* never contains any of them, so hex colours, numbers+units,
+     * rgba()/calc()/var(), url(...) image refs and quoted font stacks all pass
+     * through intact - no data corruption (unlike esc_html, which would mangle
+     * quotes/ampersands since CSS never decodes HTML entities). `@import` /
+     * `expression()` / `javascript:` are additionally neutralized as defence in
+     * depth against legacy execution vectors that don't rely on those chars.
+     */
+    private function sanitizeCssValue(string $value): string
+    {
+        $value = str_replace([';', '{', '}', '<', '>'], '', $value);
+        $value = (string) preg_replace('/(?:expression|javascript|@import|@charset)\s*[:(]?/i', '', $value);
+
+        return trim($value);
+    }
+
+    /**
+     * Constrain a CSS property name to the only characters a real property
+     * (custom property included, e.g. `--jkd-foo`) can contain. Property names
+     * are emitter-generated from registrar-defined control ids, so this is
+     * defence in depth rather than the primary control.
+     */
+    private function sanitizeCssProperty(string $property): string
+    {
+        return (string) preg_replace('/[^A-Za-z0-9\-_]/', '', $property);
+    }
+}

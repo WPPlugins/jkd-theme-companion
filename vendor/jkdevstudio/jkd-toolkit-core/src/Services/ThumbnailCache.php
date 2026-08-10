@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace JkdToolkit\Services;
+
+/**
+ * Freshness-aware local cache for signed Hub thumbnail URLs.
+ *
+ * Signed Hub `image` URLs rotate on every catalogue sync, so a naive cache
+ * would re-download identical bytes each time. This cache keeps the local file
+ * stable and only rewrites it when the remote content actually changed:
+ *
+ *   - sends `If-None-Match` with the stored ETag - a 304 skips the body
+ *     transfer entirely and reuses the local file;
+ *   - falls back to a sha256 of the downloaded body - identical bytes skip the
+ *     disk write (the public URL never churns).
+ *
+ * Best-effort: returns null on any failure (or in a non-WP context) so callers
+ * fall back to the short-lived remote URL. Validators live in one wp_option
+ * keyed by slug.
+ */
+final class ThumbnailCache
+{
+    /**
+     * @param string $subdir    uploads sub-directory (e.g. '<theme-slug>/integrations')
+     * @param string $optionKey wp_option holding the per-slug ETag/hash/ext map
+     * @param string $defaultExt extension when none can be derived ('png'|'jpg')
+     */
+    public function __construct(
+        private readonly string $subdir,
+        private readonly string $optionKey,
+        private readonly string $defaultExt = 'png',
+    ) {}
+
+    /**
+     * Cache the signed image for $slug, reusing the local copy when unchanged.
+     * Returns the local public URL, or null on failure / non-WP context.
+     */
+    public function fetch(string $slug, string $url): ?string
+    {
+        foreach (['wp_upload_dir', 'trailingslashit', 'wp_mkdir_p', 'is_wp_error', 'wp_remote_get'] as $fn) {
+            if (!function_exists($fn)) {
+                return null;
+            }
+        }
+
+        $uploads = wp_upload_dir();
+        if (!empty($uploads['error'])) {
+            return null;
+        }
+
+        $validators = $this->validators();
+        $current    = is_array($validators[$slug] ?? null) ? $validators[$slug] : [];
+        $ext        = $this->ext($current, $url);
+
+        $dir      = trailingslashit($uploads['basedir']) . $this->subdir;
+        $filename = $slug . '.' . $ext;
+        $dest     = trailingslashit($dir) . $filename;
+        $publicUrl = trailingslashit($uploads['baseurl']) . $this->subdir . '/' . $filename;
+
+        $headers = [];
+        if (!empty($current['etag']) && is_file($dest)) {
+            $headers['If-None-Match'] = (string) $current['etag'];
+        }
+
+        $response = wp_remote_get($url, ['timeout' => 30, 'headers' => $headers]);
+        if (is_wp_error($response)) {
+            return is_file($dest) ? $publicUrl : null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        if ($code === 304 && is_file($dest)) {
+            return $publicUrl;
+        }
+        if ($code !== 200) {
+            return is_file($dest) ? $publicUrl : null;
+        }
+
+        $body = wp_remote_retrieve_body($response);
+        if ($body === '') {
+            return is_file($dest) ? $publicUrl : null;
+        }
+
+        $hash = hash('sha256', $body);
+        $etag = trim((string) wp_remote_retrieve_header($response, 'etag'));
+
+        // Identical bytes - refresh the validators but skip the disk write.
+        if (is_file($dest) && ($current['hash'] ?? '') === $hash) {
+            $this->store($slug, $etag, $hash, $ext);
+            return $publicUrl;
+        }
+
+        if (!wp_mkdir_p($dir)) {
+            return null;
+        }
+        if (file_put_contents($dest, $body) === false) {
+            return null;
+        }
+
+        $this->store($slug, $etag, $hash, $ext);
+        return $publicUrl;
+    }
+
+    /**
+     * Delete every cached file this store knows about + the validator option.
+     */
+    public function forgetAll(): void
+    {
+        if (!function_exists('wp_upload_dir') || !function_exists('trailingslashit')) {
+            delete_option($this->optionKey);
+            return;
+        }
+
+        $uploads = wp_upload_dir();
+        if (empty($uploads['error'])) {
+            $dir = trailingslashit($uploads['basedir']) . $this->subdir . '/';
+            foreach ($this->validators() as $slug => $meta) {
+                $ext  = is_array($meta) && !empty($meta['ext']) ? (string) $meta['ext'] : $this->defaultExt;
+                $file = $dir . $slug . '.' . $ext;
+                if (is_file($file) && function_exists('wp_delete_file')) {
+                    wp_delete_file($file);
+                }
+            }
+        }
+
+        delete_option($this->optionKey);
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function validators(): array
+    {
+        $stored = get_option($this->optionKey, []);
+        return is_array($stored) ? $stored : [];
+    }
+
+    private function store(string $slug, string $etag, string $hash, string $ext): void
+    {
+        $validators        = $this->validators();
+        $validators[$slug] = ['etag' => $etag, 'hash' => $hash, 'ext' => $ext];
+        update_option($this->optionKey, $validators, false);
+    }
+
+    /**
+     * Stable extension for a slug: the stored one wins (so the filename never
+     * churns), then the URL path, then the default.
+     *
+     * @param array<string, mixed> $current
+     */
+    private function ext(array $current, string $url): string
+    {
+        if (!empty($current['ext']) && is_string($current['ext'])) {
+            return $current['ext'];
+        }
+        $ext = pathinfo((string) (wp_parse_url($url, PHP_URL_PATH) ?: ''), PATHINFO_EXTENSION);
+        return preg_match('/^[a-z0-9]{2,5}$/i', (string) $ext) ? strtolower((string) $ext) : $this->defaultExt;
+    }
+}

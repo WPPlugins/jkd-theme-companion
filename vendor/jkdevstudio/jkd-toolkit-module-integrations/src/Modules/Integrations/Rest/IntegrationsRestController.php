@@ -1,0 +1,172 @@
+<?php
+
+declare(strict_types=1);
+
+namespace JkdToolkit\Modules\Integrations\Rest;
+
+use JkdToolkit\Api\AbstractRestController;
+use JkdToolkit\Support\ErrorResult;
+use JkdToolkit\Modules\Integrations\IntegrationsModule;
+use JkdToolkit\Modules\Integrations\IntegrationsRegistrar;
+use JkdToolkit\Modules\PluginInstaller\PluginInstaller;
+use JkdToolkit\Services\PublicCatalogClient;
+use JkdToolkit\Support\Contracts\LicenseGateInterface;
+use WP_REST_Request;
+use WP_REST_Response;
+
+/**
+ * Base REST endpoints owned by the Integrations module.
+ *
+ *  GET  /integrations                          - status list with state
+ *  POST /integrations/{slug}/toggle            - enable/disable (or activate/
+ *                                                deactivate a public-catalog plugin)
+ *  POST /integrations/{slug}/install           - install + activate a consumer
+ *                                                wp.org-plugin integration (wp_org)
+ *  GET  /integrations/{slug}/install/progress  - poll install progress
+ *  POST /integrations/{slug}/remove            - deactivate + delete the plugin
+ *  POST /integrations/refresh                  - re-sync the public catalogue
+ *
+ * Install in base/Lite is limited to consumer-declared wp.org-plugin integrations
+ * (`install.source = wp_org`, registered via Integrations::registerWpPlugin) - a
+ * wp.org plugin must not install external code. Hub catalogue integrations are
+ * GATED here and install only through the Pro authorized layer (license).
+ */
+class IntegrationsRestController extends AbstractRestController
+{
+    private const REFRESH_THROTTLE = 'jkd_toolkit_integrations_refresh_throttle';
+    private const THROTTLE_WINDOW  = 120;
+
+    public function __construct(
+        private readonly IntegrationsModule $integrations,
+        private readonly IntegrationsRegistrar $registrar,
+        private readonly ?PluginInstaller $installer = null,
+        private readonly ?PublicCatalogClient $catalog = null,
+        ?LicenseGateInterface $licenseGate = null,
+    ) {
+        parent::__construct($licenseGate);
+    }
+
+    public function list(WP_REST_Request $request): WP_REST_Response
+    {
+        return $this->successResponse([
+            'integrations' => $this->integrations->getStatus(),
+        ]);
+    }
+
+    public function toggle(WP_REST_Request $request): WP_REST_Response
+    {
+        $slug    = sanitize_key((string) $request->get_param('slug'));
+        $enabled = (bool) $request->get_param('enabled');
+
+        $result = $this->integrations->toggle($slug, $enabled);
+        if ($result === null) {
+            return $this->notFound($slug);
+        }
+        return $this->successResponse(['integrations' => $result]);
+    }
+
+    public function install(WP_REST_Request $request): WP_REST_Response
+    {
+        if (!current_user_can('install_plugins')) {
+            return $this->errorResponse(new ErrorResult(
+                code: 'cannot_install',
+                message: 'You are not allowed to install plugins on this site.',
+                httpStatus: 403,
+            ));
+        }
+        $slug       = sanitize_key((string) $request->get_param('slug'));
+        $descriptor = $this->registrar->get($slug);
+        if ($descriptor === null) {
+            return $this->notFound($slug);
+        }
+
+        // Base/Lite installs ONLY consumer-declared wp.org-plugin integrations.
+        // Hub catalogue integrations are gated here - they install solely through
+        // the Pro authorized layer (a wp.org plugin must not install external code).
+        if ($descriptor->install === null
+            || ($descriptor->install['source'] ?? null) !== \JkdToolkit\Modules\Integrations\IntegrationDescriptor::INSTALL_SOURCE_WP_ORG) {
+            return $this->errorResponse(new ErrorResult(
+                code: 'not_installable',
+                message: 'This integration cannot be installed here - it requires the Pro plugin and a license.',
+                httpStatus: 403,
+            ));
+        }
+
+        $result = $this->integrations->installWpOrg($slug);
+        if (!$result['success']) {
+            return $this->errorResponse(new ErrorResult(
+                code: 'install_failed',
+                message: $result['error'] ?? 'Install failed.',
+                httpStatus: 500,
+            ));
+        }
+
+        return $this->successResponse([
+            'plugin_file'  => $result['plugin_file'],
+            'integrations' => $this->integrations->getStatus(),
+        ]);
+    }
+
+    public function installProgress(WP_REST_Request $request): WP_REST_Response
+    {
+        $slug     = sanitize_key((string) $request->get_param('slug'));
+        $progress = $this->installer?->getProgress('integration_' . $slug);
+        return $this->successResponse([
+            'progress' => $progress ?? ['phase' => PluginInstaller::PHASE_PENDING],
+        ]);
+    }
+
+    public function remove(WP_REST_Request $request): WP_REST_Response
+    {
+        if (!current_user_can('delete_plugins')) {
+            return $this->errorResponse(new ErrorResult(
+                code: 'cannot_delete',
+                message: 'You are not allowed to delete plugins on this site.',
+                httpStatus: 403,
+            ));
+        }
+        $slug = sanitize_key((string) $request->get_param('slug'));
+        if ($this->registrar->get($slug) === null) {
+            return $this->notFound($slug);
+        }
+
+        $error = $this->integrations->remove($slug);
+        if ($error !== null) {
+            return $this->errorResponse(new ErrorResult(
+                code: 'remove_failed',
+                message: $error,
+                httpStatus: 500,
+            ));
+        }
+
+        return $this->successResponse(['integrations' => $this->integrations->getStatus()]);
+    }
+
+    public function refresh(WP_REST_Request $request): WP_REST_Response
+    {
+        if (get_transient(self::REFRESH_THROTTLE) !== false) {
+            return $this->errorResponse(new ErrorResult(
+                code: 'throttled',
+                message: 'You just refreshed - please wait a moment before trying again.',
+                httpStatus: 429,
+            ));
+        }
+        set_transient(self::REFRESH_THROTTLE, 1, self::THROTTLE_WINDOW);
+
+        $this->catalog?->flush();
+        // Rebuild so the just-flushed public catalogue is re-fetched and the new
+        // descriptors land in THIS response, not only on the next page load.
+        $this->integrations->rebuildRegistry();
+
+        return $this->successResponse(['integrations' => $this->integrations->getStatus()]);
+    }
+
+    private function notFound(string $slug): WP_REST_Response
+    {
+        return $this->errorResponse(new ErrorResult(
+            code: 'integration_not_found',
+            message: "Integration '{$slug}' not found.",
+            httpStatus: 404,
+        ));
+    }
+}

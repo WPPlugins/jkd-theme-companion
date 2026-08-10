@@ -1,0 +1,11 @@
+<svg width="600" height="600" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#jkd-theme-companion-mark)">
+<path d="M540 0H60C26.8629 0 0 26.8629 0 60V540C0 573.137 26.8629 600 60 600H540C573.137 600 600 573.137 600 540V60C600 26.8629 573.137 0 540 0Z" fill="#4F46E5"/>
+<path d="M450 377.534C450 422.527 413.501 459 368.478 459H150V144H450V377.534ZM218.478 266.741H313.043V335.173H218.478V390.569H337.055C361.613 390.569 381.522 370.63 381.522 346.034V212.431H218.478V266.741Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="jkd-theme-companion-mark">
+<rect width="600" height="600" fill="white"/>
+</clipPath>
+</defs>
+</svg>

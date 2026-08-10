@@ -1,0 +1,320 @@
+import { r as reactExports, a as reactDomExports, j as jsxRuntimeExports } from "./vendor-react-9iCZ7wKF.js";
+import { d as cn, _ as __, E as EmptyState, B as Button, b as apiFetchData, u as useAppStore } from "./module-upgrade-BIXxizCU.js";
+import { B as Badge } from "./module-dashboard-BPKEOdIL.js";
+import { a8 as Megaphone, V as RefreshCw, X, aS as CalendarDays, ax as ExternalLink } from "./vendor-icons-Ces8Taxh.js";
+import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
+const ADMIN_BAR_OFFSET = "var(--wp-admin--admin-bar--height, 32px)";
+function portalTarget() {
+  return document.getElementById("jkd-toolkit-app") ?? document.body;
+}
+function OverlayModal({
+  open,
+  onOpenChange,
+  ariaLabel,
+  align = "center",
+  panelClassName,
+  children
+}) {
+  const panelRef = reactExports.useRef(null);
+  reactExports.useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") onOpenChange(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onOpenChange]);
+  reactExports.useEffect(() => {
+    if (!open) return;
+    const prevFocus = document.activeElement;
+    const id = requestAnimationFrame(() => {
+      var _a;
+      const panel = panelRef.current;
+      if (panel && !panel.contains(document.activeElement)) {
+        (_a = panel.querySelector(
+          'a[href],button:not([disabled]),input,[tabindex]:not([tabindex="-1"])'
+        )) == null ? void 0 : _a.focus();
+      }
+    });
+    return () => {
+      cancelAnimationFrame(id);
+      prevFocus == null ? void 0 : prevFocus.focus();
+    };
+  }, [open]);
+  const handlePanelKeyDown = (e) => {
+    if (e.key !== "Tab") return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const focusable = Array.from(
+      panel.querySelectorAll(
+        'a[href],button:not([disabled]),input,[tabindex]:not([tabindex="-1"])'
+      )
+    );
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+  if (!open) return null;
+  return reactDomExports.createPortal(
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "div",
+      {
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": ariaLabel,
+        style: { top: ADMIN_BAR_OFFSET },
+        className: cn(
+          "fixed inset-x-0 bottom-0 z-[99990] flex justify-center bg-black/40 px-4 backdrop-blur-sm animate-in fade-in-0 duration-200",
+          align === "top" ? "items-start pt-[10vh]" : "items-center"
+        ),
+        onClick: () => onOpenChange(false),
+        children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "div",
+          {
+            ref: panelRef,
+            className: cn(
+              "relative z-[99991] w-full overflow-hidden rounded-lg bg-white shadow-2xl animate-in fade-in-0 zoom-in-95 duration-200",
+              panelClassName
+            ),
+            onClick: (e) => e.stopPropagation(),
+            onKeyDown: handlePanelKeyDown,
+            children
+          }
+        )
+      }
+    ),
+    portalTarget()
+  );
+}
+const WINDOW_MS = 6e4;
+const MAX_HITS = 3;
+const hits = /* @__PURE__ */ new Map();
+function useHubRateLimit() {
+  return reactExports.useCallback((key) => {
+    const now = Date.now();
+    const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
+    if (recent.length >= MAX_HITS) {
+      hits.set(key, recent);
+      window.alert(
+        __(
+          "Please wait a moment before trying again. Syncing this often will not make it any faster.",
+          "jkd-toolkit"
+        )
+      );
+      return false;
+    }
+    recent.push(now);
+    hits.set(key, recent);
+    return true;
+  }, []);
+}
+function tagLabel(tag) {
+  switch (tag) {
+    case "release":
+      return __("Release", "jkd-toolkit");
+    case "announcement":
+      return __("Announcement", "jkd-toolkit");
+    case "news":
+      return __("News", "jkd-toolkit");
+    case "tip":
+      return __("Tip", "jkd-toolkit");
+    case "breaking_news":
+      return __("Breaking", "jkd-toolkit");
+  }
+}
+const TAG_VARIANT = {
+  release: "brand",
+  announcement: "info",
+  news: "secondary",
+  tip: "success",
+  breaking_news: "breaking"
+};
+function formatDate(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString(void 0, { year: "numeric", month: "short", day: "numeric" });
+}
+function WhatsNewPanel({
+  open,
+  onOpenChange,
+  items = [],
+  onRefresh,
+  refreshing = false
+}) {
+  const rateLimit = useHubRateLimit();
+  const guardedRefresh = () => {
+    if (onRefresh && rateLimit("announcements-refresh")) onRefresh();
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    OverlayModal,
+    {
+      open,
+      onOpenChange,
+      ariaLabel: __("What's New", "jkd-toolkit"),
+      align: "center",
+      panelClassName: "flex max-h-[80vh] max-w-lg flex-col",
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-shrink-0 items-center gap-2.5 border-b border-border px-5 py-3", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Megaphone, { size: 18, "aria-hidden": true }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-base font-medium leading-none text-foreground", children: __("What's New", "jkd-toolkit") }),
+          onRefresh && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              "aria-label": __("Refresh", "jkd-toolkit"),
+              title: __("Check for updates", "jkd-toolkit"),
+              onClick: guardedRefresh,
+              disabled: refreshing,
+              className: "ml-auto flex size-7 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 text-muted-foreground shadow-none outline-none transition-colors hover:text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, { size: 15, className: refreshing ? "animate-spin" : "", "aria-hidden": true })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              "aria-label": __("Close", "jkd-toolkit"),
+              onClick: () => onOpenChange(false),
+              className: `${onRefresh ? "" : "ml-auto"} -mr-1.5 flex size-7 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 text-muted-foreground shadow-none outline-none transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40`,
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18, "aria-hidden": true })
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "min-h-0 flex-1 overflow-y-auto", children: items.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center gap-4 p-5", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            EmptyState,
+            {
+              description: __("No announcements yet. Release notes will show up here.", "jkd-toolkit")
+            }
+          ),
+          onRefresh && /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { variant: "secondary", size: "sm", onClick: guardedRefresh, loading: refreshing, loadingText: __("Checking", "jkd-toolkit"), children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, { size: 14, "aria-hidden": true }),
+            __("Check for updates", "jkd-toolkit")
+          ] })
+        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "m-0 list-none divide-y divide-border p-0", children: items.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "px-5 py-4", children: [
+          item.tag && /* @__PURE__ */ jsxRuntimeExports.jsx(Badge, { variant: TAG_VARIANT[item.tag], size: "sm", className: "mb-2", children: tagLabel(item.tag) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-lg font-semibold leading-snug text-foreground", children: item.title }),
+          item.body && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "div",
+            {
+              className: "mt-3 text-sm leading-relaxed text-muted-foreground [&_a]:text-primary [&_a]:underline [&_p]:m-0 [&_p+p]:mt-[5px]",
+              dangerouslySetInnerHTML: { __html: item.body }
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-3 flex items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "inline-flex items-center gap-1 text-xs text-foreground", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(CalendarDays, { size: 12, "aria-hidden": true }),
+              formatDate(item.date)
+            ] }),
+            item.url && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "a",
+              {
+                href: item.url,
+                target: "_blank",
+                rel: "noopener noreferrer",
+                className: "inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline",
+                children: [
+                  __("Read more", "jkd-toolkit"),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { size: 12, "aria-hidden": true })
+                ]
+              }
+            )
+          ] })
+        ] }, item.id)) }) })
+      ]
+    }
+  );
+}
+function useAnnouncements(enabled = true) {
+  var _a;
+  const qc = useQueryClient();
+  const query = useQuery({
+    queryKey: ["announcements"],
+    enabled,
+    staleTime: 5 * 60 * 1e3,
+    queryFn: () => apiFetchData("announcements", void 0, "Failed to load announcements.").then(
+      (r) => r.items ?? []
+    )
+  });
+  const refresh = useMutation({
+    mutationFn: () => apiFetchData(
+      "announcements/refresh",
+      { method: "POST" },
+      "Failed to refresh announcements."
+    ).then((r) => r.items ?? []),
+    onSuccess: (items2) => qc.setQueryData(["announcements"], items2)
+  });
+  const items = query.data ?? [];
+  return {
+    items,
+    loading: enabled && query.isPending,
+    error: query.error ? String(query.error) : null,
+    newestDate: ((_a = items[0]) == null ? void 0 : _a.date) ?? null,
+    refresh: () => refresh.mutate(),
+    refreshing: refresh.isPending
+  };
+}
+const LAST_SEEN_KEY = "jkd_toolkit_news_lastseen";
+function WhatsNewLauncher() {
+  const available = useAppStore((s) => s.availableModules.announcements === true);
+  const [open, setOpen] = reactExports.useState(false);
+  const { items, newestDate, refresh, refreshing } = useAnnouncements(available);
+  const [lastSeen, setLastSeen] = reactExports.useState(() => {
+    try {
+      return localStorage.getItem(LAST_SEEN_KEY) ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const hasUnread = items.length > 0 && !!newestDate && newestDate > lastSeen;
+  reactExports.useEffect(() => {
+    if (open && newestDate) {
+      try {
+        localStorage.setItem(LAST_SEEN_KEY, newestDate);
+      } catch {
+      }
+      setLastSeen(newestDate);
+    }
+  }, [open, newestDate]);
+  if (!available) return null;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "button",
+      {
+        type: "button",
+        onClick: () => setOpen(true),
+        className: "relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+        "aria-label": hasUnread ? __("What's new (unread updates)", "jkd-toolkit") : __("What's new", "jkd-toolkit"),
+        title: __("What's New", "jkd-toolkit"),
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Megaphone, { size: 16, "aria-hidden": true }),
+          hasUnread && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "span",
+            {
+              "aria-hidden": true,
+              className: "absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background"
+            }
+          )
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(WhatsNewPanel, { open, onOpenChange: setOpen, items, onRefresh: refresh, refreshing })
+  ] });
+}
+const WhatsNewLauncher$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  __proto__: null,
+  default: WhatsNewLauncher
+}, Symbol.toStringTag, { value: "Module" }));
+export {
+  OverlayModal as O,
+  WhatsNewLauncher$1 as W
+};

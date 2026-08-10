@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" fill="none">
+  <rect width="1200" height="750" fill="#F1F2F4"/>
+  <g transform="translate(403 342)" fill="#C7CACE">
+    <path transform="scale(1.24)" d="M50 39.2931C50 46.8632 43.9169 53 36.413 53H0V0H50V39.2931ZM11.413 20.6517H27.1739V32.1655H11.413V41.4862H31.1759C35.2689 41.4862 38.587 38.1314 38.587 33.9931V11.5138H11.413V20.6517Z"/>
+  </g>
+  <text x="489" y="375" dominant-baseline="central" font-family="Geist, system-ui, -apple-system, sans-serif" font-size="56" font-weight="500" letter-spacing="1" fill="#C7CACE">jkdevstudio</text>
+</svg>

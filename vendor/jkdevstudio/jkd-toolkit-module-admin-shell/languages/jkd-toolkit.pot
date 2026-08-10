@@ -1,0 +1,3988 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=utf-8\n"
+"Project-Id-Version: JkdToolkit\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-08-10T12:32:30+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: jkd-toolkit\n"
+"x-domain: jkd-toolkit\n"
+
+#: packages/base/core/src/Api/AbilityRegistry.php:57
+msgid "Toolkit"
+msgstr ""
+
+#: packages/base/core/src/Api/AbilityRegistry.php:58
+#: packages/pro/module-ai/src/Modules/AI/JkdToolkitMcpServer.php:420
+msgid "Theme operations."
+msgstr ""
+
+#: packages/base/module-admin-shell/src/Admin/AdminPage.php:191
+msgid "The dashboard could not load."
+msgstr ""
+
+#: packages/base/module-admin-shell/src/Admin/InstallPromptNotice.php:61
+#: resources/js/components/ui/alert.tsx:72
+msgid "Dismiss"
+msgstr ""
+
+#: packages/base/module-admin-shell/src/Admin/InstallPromptNotice.php:100
+msgid ""
+"Install the free JKD Theme Companion plugin to unlock demo import, "
+"integrations, fonts and more."
+msgstr ""
+
+#: packages/base/module-admin-shell/src/Admin/InstallPromptNotice.php:101
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:152
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:416
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:73
+#: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:61
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:52
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:197
+#: resources/js/components/access/InstallLiteScreen.tsx:26
+#: resources/js/components/access/InstallLiteScreen.tsx:36
+msgid "Install JKD Theme Companion"
+msgstr ""
+
+#: packages/base/module-admin-shell/src/Admin/SubPageRegistry.php:225
+#: resources/js/components/RouteErrorBoundary.tsx:73
+msgid "Dashboard"
+msgstr ""
+
+#: packages/base/module-admin-shell/src/Admin/SubPageRegistry.php:235
+#: packages/base/module-tools/bootstrap.php:39
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:76
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:549
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:30
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:20
+#: resources/js/components/access/ProFeatureScreen.tsx:68
+#: resources/js/components/layout/SearchOverlay.tsx:56
+msgid "Theme Options"
+msgstr ""
+
+#: packages/base/module-admin-shell/src/Admin/SubPageRegistry.php:245
+#: packages/base/module-fonts-library/bootstrap.php:209
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:77
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:35
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:24
+#: resources/js/components/access/ProFeatureScreen.tsx:75
+msgid "Fonts Library"
+msgstr ""
+
+#: packages/base/module-admin-shell/src/Admin/SubPageRegistry.php:255
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:75
+#: resources/js/components/access/ProFeatureScreen.tsx:40
+msgid "Demo Import"
+msgstr ""
+
+#: packages/base/module-announcements/src/Abilities/AnnouncementsAbilities.php:21
+msgid "Get announcements"
+msgstr ""
+
+#: packages/base/module-announcements/src/Abilities/AnnouncementsAbilities.php:22
+msgid "Returns the What's New announcements feed."
+msgstr ""
+
+#: packages/base/module-changelog/src/Abilities/ChangelogAbilities.php:21
+msgid "Get changelog"
+msgstr ""
+
+#: packages/base/module-changelog/src/Abilities/ChangelogAbilities.php:22
+msgid "Returns the product release feed (changelog entries)."
+msgstr ""
+
+#: packages/base/module-changelog/src/Modules/Changelog/NativeUpdatesService.php:100
+msgid "Theme updated."
+msgstr ""
+
+#: packages/base/module-changelog/src/Modules/Changelog/NativeUpdatesService.php:108
+msgid "JKD Theme Companion updated."
+msgstr ""
+
+#: packages/base/module-changelog/src/Modules/Changelog/NativeUpdatesService.php:112
+msgid "Unknown update target."
+msgstr ""
+
+#: packages/base/module-changelog/src/Modules/Changelog/NativeUpdatesService.php:127
+msgid "There was no update to install, or it could not run."
+msgstr ""
+
+#: packages/base/module-changelog/src/Modules/Changelog/Rest/NativeUpdatesRestController.php:43
+msgid "You are not allowed to run updates."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:87
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:32
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:21
+#: resources/js/components/layout/Sidebar.tsx:224
+msgid "Customizer"
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:349
+#: resources/js/components/controls/ControlRenderer.tsx:260
+msgid "Reset to default"
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:372
+msgid "Translatable"
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:373
+#: resources/js/components/controls/ControlRenderer.tsx:245
+msgid "This value can be translated per language."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:411
+msgid "Search icons..."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:412
+#: packages/pro/module-ai/resources/js/McpCard.tsx:424
+#: resources/js/components/controls/Select2Control.tsx:284
+msgid "Clear"
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:413
+msgid "Select an icon"
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:414
+msgid "No icons match your search."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:415
+msgid "No icon packs are available."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:431
+msgid "Remove item"
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:432
+msgid "Select image"
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:433
+#: packages/base/module-customizer/src/Controls/FileControl.php:53
+#: packages/base/module-customizer/src/Controls/FileControl.php:79
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:390
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:395
+#: resources/js/components/controls/Select2Control.tsx:254
+#: resources/js/components/integrations/IntegrationCard.tsx:320
+msgid "Remove"
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:561
+#: packages/base/module-customizer/bootstrap.php:585
+#: packages/base/module-customizer/src/Controls/ResetControl.php:35
+msgid "Reset to defaults"
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:562
+msgid ""
+"Reset all Customizer settings to their default values? This cannot be "
+"undone."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:563
+#: packages/base/module-preferences/resources/js/DangerZone.tsx:41
+msgid "Reset failed. Please try again."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:584
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:80
+#: packages/base/module-info/resources/js/InfoPage.tsx:49
+msgid "Active"
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:586
+msgid "Installing fonts..."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:587
+msgid "Some fonts could not be installed - they fall back to a system font."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:635
+#: resources/js/components/ui/hint-link.tsx:33
+msgid "Knowledge Base"
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:671
+#: packages/base/module-customizer/bootstrap.php:690
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:677
+msgid "Customizer is unavailable."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:706
+msgid "Missing font family."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:721
+msgid "The font is not available in the Fonts Library."
+msgstr ""
+
+#: packages/base/module-customizer/bootstrap.php:733
+msgid "The font could not be installed."
+msgstr ""
+
+#: packages/base/module-customizer/src/Abilities/CustomizerAbilities.php:23
+msgid "Get customizer settings"
+msgstr ""
+
+#: packages/base/module-customizer/src/Abilities/CustomizerAbilities.php:24
+msgid "Get the Customizer styling controls and their current values."
+msgstr ""
+
+#: packages/base/module-customizer/src/Abilities/CustomizerAbilities.php:40
+msgid "Save customizer settings"
+msgstr ""
+
+#: packages/base/module-customizer/src/Abilities/CustomizerAbilities.php:41
+msgid "Save styling changes, like colors and fonts, to the Customizer."
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/FileControl.php:52
+#: packages/base/module-customizer/src/Controls/FileControl.php:78
+msgid "Select file"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/FileControl.php:71
+msgid "Allowed:"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/FontControl.php:50
+msgid "No fonts in the library yet. Add fonts in Fonts Library."
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/FontControl.php:102
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:84
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:173
+msgid "Google Fonts"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/FontControl.php:103
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:85
+msgid "Adobe Fonts"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/FontControl.php:104
+msgid "Custom"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/FontControl.php:105
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:87
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:169
+msgid "System"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/FontControl.php:106
+msgid "WordPress"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/GalleryControl.php:58
+msgid "Remove image"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/GalleryControl.php:65
+msgid "Add images"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/GalleryControl.php:70
+msgid "Clear all"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/RepeaterControl.php:44
+#: packages/base/module-customizer/src/Controls/RepeaterControl.php:115
+msgid "Add item"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:67
+msgid "Font Family"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:68
+msgid "Size"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:69
+msgid "Weight"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:70
+msgid "Line Height"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:71
+msgid "Letter Spacing"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:72
+msgid "Text Transform"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:73
+msgid "Style"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:74
+msgid "Desktop"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:75
+msgid "Laptop"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:76
+msgid "Tablet"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:77
+msgid "Tablet portrait"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:78
+msgid "Mobile"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:79
+msgid "Inherit"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:80
+msgid "-"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:81
+msgid "Keyword"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:86
+msgid "Custom Fonts"
+msgstr ""
+
+#: packages/base/module-customizer/src/Controls/TypographyControl.php:88
+msgid "WordPress Fonts"
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:610
+#: packages/base/module-customizer/src/Services/CustomizerService.php:1572
+msgid "Current"
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:1739
+#: packages/base/module-info/resources/js/InfoPage.tsx:140
+#. translators: %s: theme name.
+#, php-format
+msgid "%s Theme"
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:1740
+#: packages/base/module-info/src/Services/InfoService.php:44
+#: packages/base/module-info/resources/js/InfoPage.tsx:141
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:68
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:84
+msgid "Theme"
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2013
+msgid "Unlock the full theme"
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2014
+msgid "Extended customization is available in the Pro version."
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2015
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:438
+#: packages/base/module-upgrade/resources/js/DashboardPromoCard.tsx:23
+#: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:48
+#: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:60
+#: packages/base/module-upgrade/resources/js/LockedFeatureCta.tsx:29
+#: packages/base/module-upgrade/resources/js/LockedFeatureCta.tsx:36
+#: packages/base/module-upgrade/resources/js/PromoBar.tsx:36
+#: packages/base/module-upgrade/resources/js/register.tsx:41
+#: packages/base/module-upgrade/resources/js/SidebarCta.tsx:27
+#: packages/base/module-upgrade/resources/js/SidebarPromoBanner.tsx:31
+#: packages/base/module-upgrade/resources/js/SidebarPromoBanner.tsx:62
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:139
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:142
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:115
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:177
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:184
+#: resources/js/components/integrations/IntegrationCard.tsx:216
+#: resources/js/components/layout/Sidebar.tsx:199
+msgid "Upgrade to Pro"
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2031
+#: resources/js/components/layout/Sidebar.tsx:196
+msgid "Activate your license"
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2032
+msgid "Activate your license to unlock extended customization."
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2033
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:93
+#: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:58
+#: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:81
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:250
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:376
+#: resources/js/components/access/LicenseLockedScreen.tsx:46
+#: resources/js/components/access/ProGate.tsx:85
+msgid "Activate license"
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2043
+msgid "One more step"
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2044
+msgid "Install and activate the Pro plugin to unlock extended customization."
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2045
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:202
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:422
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:434
+msgid "Open Dashboard"
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2091
+#: packages/base/module-preferences/resources/js/PreferencesPage.tsx:108
+#: resources/js/components/layout/SearchOverlay.tsx:182
+msgid "Advanced"
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2119
+msgid "Reset"
+msgstr ""
+
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2120
+msgid "Restore all Customizer settings to their default values."
+msgstr ""
+
+#: packages/base/module-demo-import/src/Demo/Pack/PackImportService.php:1598
+#. translators: %d: number of items that failed to import.
+#, php-format
+msgid "%d item failed"
+msgid_plural "%d items failed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-demo-import/src/Demo/Pack/PackImportService.php:1602
+#. translators: %d: number of references (images, links) that could not be resolved.
+#, php-format
+msgid "%d link or image could not be added"
+msgid_plural "%d links or images could not be added"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-demo-import/src/Demo/Pack/PackImportService.php:1613
+#. translators: %s: a list like "3 items failed, 12 references could not be resolved".
+#, php-format
+msgid "Import finished with issues: %s."
+msgstr ""
+
+#: packages/base/module-demo-import/src/Demo/PreflightService.php:202
+#. translators: 1: space the demo needs, 2: space available.
+#, php-format
+msgid ""
+"This demo needs %1$s of media, but only %2$s of upload space is left on "
+"this site. Ask a network administrator to raise the quota."
+msgstr ""
+
+#: packages/base/module-demo-import/src/Demo/PreflightService.php:246
+#. translators: 1: count of files, 2: comma-separated mime types.
+#, php-format
+msgid "%1$d media file(s) will be skipped: this site does not allow %2$s."
+msgstr ""
+
+#: packages/base/module-demo-import/src/Demo/PreflightService.php:291
+#. translators: 1: count of files, 2: largest file size, 3: the site's upload limit.
+#, php-format
+msgid ""
+"%1$d media file(s) exceed this site's upload limit and will be skipped "
+"(largest is %2$s, limit is %3$s)."
+msgstr ""
+
+#: packages/base/module-fonts-library/src/Abilities/FontsAbilities.php:22
+msgid "List fonts"
+msgstr ""
+
+#: packages/base/module-fonts-library/src/Abilities/FontsAbilities.php:23
+msgid "Returns the font families registered in the library."
+msgstr ""
+
+#: packages/base/module-fonts-library/src/Abilities/FontsAbilities.php:33
+msgid "Add a font"
+msgstr ""
+
+#: packages/base/module-fonts-library/src/Abilities/FontsAbilities.php:34
+msgid ""
+"Installs a font family into the library by slug, with optional variants and "
+"subsets."
+msgstr ""
+
+#: packages/base/module-fonts-library/src/Abilities/FontsAbilities.php:53
+msgid "Remove a font"
+msgstr ""
+
+#: packages/base/module-fonts-library/src/Abilities/FontsAbilities.php:54
+msgid "Deletes a font family from the library by slug. Destructive."
+msgstr ""
+
+#: packages/base/module-i18n-polylang/bootstrap.php:59
+msgid "Connect your theme's translatable content to Polylang."
+msgstr ""
+
+#: packages/base/module-i18n-wpml/bootstrap.php:58
+msgid "Connect your theme's translatable content to WPML."
+msgstr ""
+
+#: packages/base/module-i18n/src/Abilities/I18nAbilities.php:24
+msgid "Get translation status"
+msgstr ""
+
+#: packages/base/module-i18n/src/Abilities/I18nAbilities.php:25
+msgid "Reports whether a translation plugin is running on this site."
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:42
+msgid "Theme & WordPress"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:45
+msgid "Theme version"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:47
+msgid "Toolkit version"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:49
+msgid ""
+"Runs this theme's extra features like theme options, demo import, and "
+"integrations. It updates on its own, separately from the theme."
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:51
+msgid "WordPress version"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:52
+msgid "Multisite"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:52
+#: packages/base/module-info/src/Services/InfoService.php:228
+msgid "Yes"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:52
+#: packages/base/module-info/src/Services/InfoService.php:228
+msgid "No"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:57
+msgid "Server"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:61
+msgid "Database"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:62
+msgid "Web server"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:66
+msgid "Debug mode"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:68
+msgid "Whether WordPress's WP_DEBUG developer logging is turned on."
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:74
+msgid "PHP limits"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:76
+msgid "PHP memory limit"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:76
+msgid ""
+"Maximum RAM a single PHP request may use. A low value can stall imports or "
+"media processing."
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:78
+msgid "WP memory limit"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:80
+msgid ""
+"WordPress's own memory ceiling for admin requests, applied on top of the "
+"PHP limit."
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:82
+msgid "Max execution time (s)"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:82
+msgid "How long a single PHP request may run before the server aborts it."
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:83
+msgid "Max input vars"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:83
+msgid ""
+"How many fields one request may submit - large option pages can exceed a "
+"low limit."
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:84
+msgid "POST max size"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:84
+msgid ""
+"Largest amount of data, including uploads, one request may send to the "
+"server."
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:85
+msgid "Upload max filesize"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:85
+msgid "Largest single file you can upload to the Media Library."
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:137
+#: packages/base/module-info/src/Services/InfoService.php:140
+#: packages/base/module-info/src/Services/InfoService.php:156
+#: packages/base/module-info/src/Services/InfoService.php:252
+msgid "Unknown"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:166
+msgid "PHP version"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:185
+msgid "PHP extensions"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:187
+msgid "All present"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:189
+#. translators: %s: comma-separated list of missing PHP extensions
+#, php-format
+msgid "Missing: %s"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:191
+msgid "PHP modules the toolkit needs for demo import and media handling."
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:202
+msgid "HTTPS"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:203
+#: packages/base/module-info/src/Services/InfoService.php:237
+msgid "Enabled"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:203
+#: packages/base/module-info/src/Services/InfoService.php:238
+msgid "Disabled"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:207
+msgid "Whether the site is served over a secure (SSL) connection."
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:227
+msgid "Uploads writable"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:230
+msgid ""
+"Whether the WordPress uploads directory is writable - self-hosted fonts, "
+"custom font uploads and demo media are stored there."
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:258
+msgid "Unlimited"
+msgstr ""
+
+#: packages/base/module-info/src/Services/InfoService.php:271
+#: packages/base/module-info/src/Services/InfoService.php:274
+msgid "Not set"
+msgstr ""
+
+#: packages/base/module-integrations/bootstrap.php:190
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:94
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:219
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:52
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:66
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:77
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:34
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:23
+#: resources/js/components/access/ProFeatureScreen.tsx:47
+msgid "Integrations"
+msgstr ""
+
+#: packages/base/module-integrations/src/Modules/Integrations/Abilities/IntegrationsAbilities.php:23
+msgid "List integrations"
+msgstr ""
+
+#: packages/base/module-integrations/src/Modules/Integrations/Abilities/IntegrationsAbilities.php:24
+msgid "Returns all registered integrations and their toggle state."
+msgstr ""
+
+#: packages/base/module-integrations/src/Modules/Integrations/Abilities/IntegrationsAbilities.php:34
+msgid "Toggle an integration"
+msgstr ""
+
+#: packages/base/module-integrations/src/Modules/Integrations/Abilities/IntegrationsAbilities.php:35
+msgid "Enables or disables a built-in integration by slug."
+msgstr ""
+
+#: packages/base/module-integrations/src/Modules/Integrations/Abilities/IntegrationsAbilities.php:55
+msgid "Install an integration"
+msgstr ""
+
+#: packages/base/module-integrations/src/Modules/Integrations/Abilities/IntegrationsAbilities.php:56
+msgid "Installs and activates a wp.org-hosted integration plugin by slug."
+msgstr ""
+
+#: packages/base/module-integrations/src/Modules/Integrations/Abilities/IntegrationsAbilities.php:80
+msgid "Remove an integration"
+msgstr ""
+
+#: packages/base/module-integrations/src/Modules/Integrations/Abilities/IntegrationsAbilities.php:81
+msgid "Deactivates and deletes an integration plugin by slug. Destructive."
+msgstr ""
+
+#: packages/base/module-integrations/src/Modules/Integrations/IntegrationsModule.php:225
+msgid "Get this plugin from its developer. It is not on WordPress.org."
+msgstr ""
+
+#: packages/base/module-notifications/src/Abilities/NotificationsAbilities.php:24
+msgid "Get notifications"
+msgstr ""
+
+#: packages/base/module-notifications/src/Abilities/NotificationsAbilities.php:25
+msgid "Returns the current user's notification inbox and unread count."
+msgstr ""
+
+#: packages/base/module-notifications/src/Abilities/NotificationsAbilities.php:41
+msgid "Mark notifications as read"
+msgstr ""
+
+#: packages/base/module-notifications/src/Abilities/NotificationsAbilities.php:42
+msgid "Marks the given notifications as read, or all of them when no ids are given."
+msgstr ""
+
+#: packages/base/module-notifications/src/Abilities/NotificationsAbilities.php:63
+msgid "Dismiss a notification"
+msgstr ""
+
+#: packages/base/module-notifications/src/Abilities/NotificationsAbilities.php:64
+msgid "Hides one notification banner for the current user."
+msgstr ""
+
+#: packages/base/module-notifications/src/Services/NotificationsService.php:241
+#: resources/js/components/layout/NoticeBar.tsx:43
+msgid "View"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/LiteInstaller.php:33
+msgid "You are not allowed to install plugins."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:117
+msgid "Activate theme license"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:118
+msgid "Get automatic updates, priority support, and every premium feature."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:138
+#: resources/js/lib/useCompanionInstall.ts:41
+#. translators: %s: Pro plugin name
+#, php-format
+msgid "Install %s"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:139
+#. translators: %s: Pro plugin name
+msgid "Add premium demos, theme options, and updates."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:153
+msgid "Get fonts, demo import, integrations and more - free."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:169
+msgid "Import Starter Templates"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:170
+msgid "Import the free starter content that comes with your theme."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:183
+msgid "Import premium demos"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:184
+msgid "Import a complete, ready-made demo site in one click."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:197
+msgid "Customize theme options"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:198
+msgid "Adjust your theme's design with site-wide options."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:211
+msgid "Set up fonts"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:212
+msgid "Build your font library and set fonts across your site."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:222
+msgid "Configure integrations"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:223
+msgid "Connect your favorite plugins, tools, and services."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:236
+msgid "Explore AI features"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/OnboardingService.php:237
+msgid "Let AI help you set up and manage your site faster."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:165
+#. translators: %s: theme name
+#, php-format
+msgid "Welcome to %s"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:166
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:423
+#. translators: %s: theme name
+msgid "Now you can start building your website. Open the dashboard to begin."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:225
+msgid "Dismiss this notice"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:355
+msgid "your theme"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:411
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:49
+#: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:52
+#: resources/js/lib/useCompanionInstall.ts:42
+#. translators: %s: Pro plugin name
+#, php-format
+msgid "Activate %s"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:413
+#. translators: %s: Pro plugin name
+#, php-format
+msgid ""
+"JKD Theme Companion is active, and %s is installed. Activate it to use the "
+"Pro features."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:414
+#. translators: %s: Pro plugin name
+#, php-format
+msgid "%s is installed. Activate it to use the Pro features."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:417
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:70
+msgid ""
+"Install the free JKD Theme Companion to add demo import, integrations, "
+"fonts and more."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:419
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:73
+#: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:64
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:52
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:196
+msgid "Activate JKD Theme Companion"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:420
+msgid ""
+"JKD Theme Companion is installed. Activate it to continue setting up your "
+"site."
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:482
+#: packages/base/module-dashboard/resources/js/ResourcesList.tsx:41
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:328
+msgid "Documentation"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:483
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:86
+#: packages/base/module-dashboard/resources/js/ResourcesList.tsx:45
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:341
+msgid "Changelog"
+msgstr ""
+
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:484
+#: packages/base/module-dashboard/resources/js/ResourcesList.tsx:44
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:339
+msgid "Support"
+msgstr ""
+
+#: packages/base/module-preferences/bootstrap.php:109
+msgid "Cache duration"
+msgstr ""
+
+#: packages/base/module-preferences/bootstrap.php:110
+msgid ""
+"How long to keep downloaded data (like demos and news) before checking for "
+"newer versions. A lower number means fresher data with a bit more loading."
+msgstr ""
+
+#: packages/base/module-preferences/bootstrap.php:115
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:175
+msgid "hours"
+msgstr ""
+
+#: packages/base/module-preferences/bootstrap.php:116
+msgid "12 hours by default. You can set anywhere from 6 to 24."
+msgstr ""
+
+#: packages/base/module-preferences/bootstrap.php:122
+msgid "Remove everything when uninstalling"
+msgstr ""
+
+#: packages/base/module-preferences/bootstrap.php:123
+msgid ""
+"When you delete the theme or plugin, also remove your saved settings. Leave "
+"this off if you might reinstall later and want to keep them."
+msgstr ""
+
+#: packages/base/module-preferences/bootstrap.php:134
+msgid "Demo preview links"
+msgstr ""
+
+#: packages/base/module-preferences/bootstrap.php:135
+msgid ""
+"Show different theme settings straight from a link, without changing what "
+"is saved. Handy for demo sites. Keep it off on a live site."
+msgstr ""
+
+#: packages/base/module-preferences/src/Abilities/CachesAbilities.php:29
+msgid "Refresh cached data"
+msgstr ""
+
+#: packages/base/module-preferences/src/Abilities/CachesAbilities.php:30
+msgid "Clears the toolkit's cached data so the next page load fetches it fresh."
+msgstr ""
+
+#: packages/base/module-preferences/src/Abilities/CachesAbilities.php:54
+msgid "The caches were refreshed a moment ago. Try again shortly."
+msgstr ""
+
+#: packages/base/module-preferences/src/Abilities/CachesAbilities.php:60
+msgid "A cache refresh is already running."
+msgstr ""
+
+#: packages/base/module-tools/src/Abilities/BackupAbilities.php:28
+msgid "Export backup data"
+msgstr ""
+
+#: packages/base/module-tools/src/Abilities/BackupAbilities.php:29
+msgid "Exports the requested backup sections (all by default)."
+msgstr ""
+
+#: packages/base/module-tools/src/Abilities/BackupAbilities.php:43
+msgid "Restore backup data"
+msgstr ""
+
+#: packages/base/module-tools/src/Abilities/BackupAbilities.php:44
+msgid ""
+"Restores settings from a backup made for this theme. Replaces what is "
+"stored now."
+msgstr ""
+
+#: packages/base/module-upgrade/bootstrap.php:44
+#: packages/base/module-upgrade/bootstrap.php:45
+#: packages/base/module-upgrade/resources/js/lib/tiles.ts:27
+#: packages/base/module-upgrade/resources/js/register.tsx:40
+msgid "Upgrade"
+msgstr ""
+
+#: packages/pro/module-ai/src/Modules/AI/Prompts/ExplainUpdatePrompt.php:21
+msgid "Explain the latest update"
+msgstr ""
+
+#: packages/pro/module-ai/src/Modules/AI/Prompts/ExplainUpdatePrompt.php:22
+msgid "Turn the changelog into plain language and say what it means for this site."
+msgstr ""
+
+#: packages/pro/module-ai/src/Modules/AI/Prompts/ReviewThemeSettingsPrompt.php:21
+msgid "Review my settings"
+msgstr ""
+
+#: packages/pro/module-ai/src/Modules/AI/Prompts/ReviewThemeSettingsPrompt.php:22
+msgid "Read the current settings and point out problems, without changing anything."
+msgstr ""
+
+#: packages/pro/module-ai/src/Modules/AI/Prompts/ReviewThemeSettingsPrompt.php:23
+msgid "What to look at: accessibility, performance, or leave empty for everything"
+msgstr ""
+
+#: packages/pro/module-ai/src/Modules/AI/Prompts/SetUpThemePrompt.php:22
+msgid "Set up this theme"
+msgstr ""
+
+#: packages/pro/module-ai/src/Modules/AI/Prompts/SetUpThemePrompt.php:23
+msgid "Walk through the theme settings for a new site and suggest what to change."
+msgstr ""
+
+#: packages/pro/module-ai/src/Modules/AI/Prompts/SetUpThemePrompt.php:24
+msgid "What the site is for"
+msgstr ""
+
+#: packages/pro/module-ai/src/Modules/AI/StatusAbility.php:27
+msgid "Get site status"
+msgstr ""
+
+#: packages/pro/module-ai/src/Modules/AI/StatusAbility.php:28
+msgid "Reports this site's setup and which features are available."
+msgstr ""
+
+#: packages/pro/module-ai/src/Services/AI/AbilitiesRestGate.php:56
+msgid "AI access to this site is turned off."
+msgstr ""
+
+#: packages/pro/module-ai/src/Services/AI/AbilitiesRestGate.php:64
+msgid "This action is turned off for AI assistants."
+msgstr ""
+
+#: packages/pro/module-ai/src/Services/AI/AbilitiesRestGate.php:77
+msgid "This address is not on the allowed list."
+msgstr ""
+
+#: packages/pro/module-ai/src/Services/Rest/McpRestController.php:93
+msgid "The MCP adapter is not installed on this site."
+msgstr ""
+
+#: packages/pro/module-ai/src/Services/Rest/McpRestController.php:100
+msgid "The MCP server is turned off."
+msgstr ""
+
+#: packages/pro/module-ai/src/Services/Rest/McpRestController.php:114
+msgid "MCP server is active and exposing tools."
+msgstr ""
+
+#: packages/pro/module-ai/src/Services/Rest/McpRestController.php:115
+msgid "MCP is on but no tools are turned on."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:471
+msgid "(unnamed)"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:103
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:187
+msgid "%1$d / %2$d"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/SetupHealth.tsx:239
+msgid "%1$d of %2$d recommended steps complete"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:88
+msgid "%1$d unrecognized key was found and will be skipped: %2$s."
+msgid_plural "%1$d unrecognized keys were found and will be skipped: %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:232
+msgid "%1$d variants uploaded, %2$d failed. Review the queue."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:288
+msgid "%1$s - up to %2$d files - max %3$s each"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:122
+msgid "%1$s (%2$d %3$s)"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:163
+msgid ""
+"%1$s is part of %2$s. Upgrade to unlock it along with the entire Pro "
+"toolkit."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportCard.tsx:89
+msgid "%1$s was restored successfully."
+msgid_plural "%1$s were restored successfully."
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:188
+msgid "%d available"
+msgid_plural "%d available"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:533
+msgid "%d block-widget area and its widgets."
+msgid_plural "%d block-widget areas and their widgets."
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-dashboard/resources/js/LicenseGraceCard.tsx:54
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:120
+msgid "%d day left"
+msgid_plural "%d days left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:44
+msgid "%d day of premium support left"
+msgid_plural "%d days of premium support left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:303
+msgid "%d failed"
+msgid_plural "%d failed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:123
+msgid "%d font found"
+msgid_plural "%d fonts found"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:108
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:523
+msgid "%d item already exists"
+msgid_plural "%d items already exist"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:591
+msgid "%d menu and every item in it. Links to imported pages follow them."
+msgid_plural "%d menus and every item in them. Links to imported pages follow them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:345
+msgid "%d subset"
+msgid_plural "%d subsets"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:617
+msgid "%d template, template part, synced pattern or Styles record."
+msgid_plural "%d templates, template parts, synced patterns and Styles records."
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:345
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:337
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:222
+msgid "%d variant"
+msgid_plural "%d variants"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/components/layout/sidebarPrimitives.tsx:78
+msgid "%s - locked"
+msgstr ""
+
+#: resources/js/components/layout/sidebarPrimitives.tsx:77
+msgid "%s (locked)"
+msgstr ""
+
+#: resources/js/lib/useCompanionInstall.ts:59
+msgid "%s activated."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:202
+msgid "%s added to your library."
+msgstr ""
+
+#: packages/base/module-info/resources/js/LogsCard.tsx:143
+msgid "%s errors"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:153
+msgid "%s Free"
+msgstr ""
+
+#: resources/js/lib/useCompanionInstall.ts:58
+msgid "%s installed and activated."
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:185
+msgid "%s is a Pro feature"
+msgstr ""
+
+#: resources/js/components/access/CompanionLockedScreen.tsx:28
+msgid "%s is installed but not active. Activate it now to unlock this Pro feature."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/CompanionAlert.tsx:40
+msgid "%s is installed but not active. Activate it to use all Pro features."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:45
+msgid "%s is installed but not active. Activate it to use the Pro features."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:94
+msgid "%s preview"
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:143
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:68
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:165
+#: resources/js/lib/proName.ts:15
+msgid "%s Pro"
+msgstr ""
+
+#: packages/base/module-info/resources/js/LogsCard.tsx:137
+msgid "%s records"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:270
+msgid "%s removed."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:101
+#: resources/js/components/access/CompanionLockedScreen.tsx:24
+#: resources/js/components/access/ProGate.tsx:68
+msgid "%s required"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:221
+msgid "%s uploaded to \"%s\"."
+msgstr ""
+
+#: packages/base/module-info/resources/js/LogsCard.tsx:150
+msgid "%s warnings"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:273
+msgid "•••••••• (saved)"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/SetupHealth.tsx:271
+msgid "+%d more with Pro"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:104
+msgid ""
+"A single inbox for everything the toolkit and your theme need to tell you - "
+"health alerts, import results and license notices."
+msgstr ""
+
+#: resources/js/components/access/ProGate.tsx:77
+#: resources/js/components/integrations/IntegrationCard.tsx:270
+msgid "Activate"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/DashboardPromoCard.tsx:33
+msgid ""
+"Activate a license to get automatic updates, premium support and every Pro "
+"feature."
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:194
+msgid "Activate License"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:243
+#: resources/js/components/access/ProGate.tsx:84
+msgid "Activate plugin"
+msgstr ""
+
+#: resources/js/components/access/ProGate.tsx:74
+msgid "Activate the plugin to unlock these settings"
+msgstr ""
+
+#: resources/js/components/layout/Sidebar.tsx:188
+msgid "Activate the Pro plugin"
+msgstr ""
+
+#: resources/js/components/integrations/IntegrationCard.tsx:109
+msgid ""
+"Activate the required theme and install the required plugins to enable this "
+"integration."
+msgstr ""
+
+#: resources/js/components/access/ProGate.tsx:75
+msgid "Activate your license to unlock these settings"
+msgstr ""
+
+#: resources/js/components/access/LicenseLockedScreen.tsx:12
+#: resources/js/components/access/LicenseLockedScreen.tsx:16
+msgid "Activate your license to unlock this feature."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:92
+msgid "Activate your license to use every premium feature."
+msgstr ""
+
+#: resources/js/components/integrations/IntegrationCard.tsx:267
+msgid "Activating..."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:178
+msgid "Add at least one valid font file."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:492
+msgid "Add this to your AI assistant config file:"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:370
+msgid "Add to library"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:367
+msgid "Adding"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:146
+msgid "Adjust these only if an import struggles to finish on your host."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:89
+#: resources/js/components/access/ProFeatureScreen.tsx:96
+msgid "AI Assistant"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/AIPage.tsx:57
+#: resources/js/components/access/ProFeatureScreen.tsx:89
+msgid "AI Features"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:110
+msgid "All"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:238
+msgid "All %d variant failed to upload."
+msgid_plural "All %d variants failed to upload."
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:468
+msgid "All media"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:68
+msgid "All premium features are on."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:168
+msgid "All sources"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:48
+msgid "An assistant can delete things with this. Off until you turn it on."
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:27
+msgid "Announcement"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:31
+msgid "API key"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:141
+msgid "Apply Data"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:133
+msgid "Applying data, please wait"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:138
+msgid "Applying..."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/AIPage.tsx:67
+msgid "Assistant"
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:166
+msgid "Automatic checks"
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:156
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:231
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:370
+msgid "Available in the Pro version."
+msgstr ""
+
+#: resources/js/components/ui/back-button.tsx:31
+msgid "Back"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:602
+msgid "Back to admin"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/ToolsPage.tsx:55
+msgid "Back up your settings, run health checks, or rebrand the theme as your own."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:92
+msgid "Back up your settings."
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:55
+msgid ""
+"Backup and restore your settings, run a full system health scan, and "
+"generate a white-label child theme - all in one place."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:171
+msgid "Batch size"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:83
+msgid "Blocked"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:93
+msgid "Brand the dashboard."
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:30
+msgid "Breaking"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:90
+msgid ""
+"Bring AI into your dashboard and let AI agents connect to it, using your "
+"own provider."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsPage.tsx:27
+msgid "Browse fonts and add them to your library."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:329
+msgid "Browse help articles."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:659
+msgid "Build & download"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:76
+msgid ""
+"Build a font library, pair typefaces site-wide, and self-host them for "
+"speed and privacy - Google, Adobe Fonts and custom uploads."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:542
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:172
+msgid "Cancel"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsPage.tsx:26
+msgid "Catalog"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:213
+msgid "Catalog refreshed."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:293
+msgid "Changes saved for %s."
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:125
+msgid ""
+"Check for and install theme + companion updates in one place, with an "
+"auto-check interval - powered by Hub."
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:105
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:78
+msgid "Check for updates"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:90
+msgid "Check for updates."
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:174
+msgid "Check interval in hours"
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:103
+msgid "Checking"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:227
+msgid "Checking for existing content..."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:307
+msgid "Choose what to import, then start."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:122
+msgid "Choose which variants and subsets load on your site for this family."
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:170
+msgid ""
+"Choosing how often to check is a Pro feature. For now, WordPress checks on "
+"its own schedule."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:221
+msgid "Claude Code"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:222
+msgid "Claude Desktop"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:145
+msgid "Clear local fonts cache"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:427
+msgid "Clear queue"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:119
+msgid ""
+"Clear the stored fonts? The next page load will download them again from "
+"the provider."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:81
+#: packages/base/module-tools/resources/js/backup/ImportCard.tsx:144
+msgid "click to browse"
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:88
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:111
+#: resources/js/components/layout/AppLayout.tsx:279
+msgid "Close"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:569
+msgid ""
+"Colors, typography and other Customizer styles, plus the logo and menu "
+"locations."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/LockedFeatureCta.tsx:44
+msgid "Compare Free vs Pro"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/lib/tiles.ts:19
+msgid "Compare plans."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:216
+msgid "Config copied."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:89
+msgid "Configure the AI service."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:586
+msgid "Congratulations! Demo installed"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:87
+msgid "Connect AI agents."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsPage.tsx:37
+msgid "Connect font providers and choose how fonts load."
+msgstr ""
+
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:52
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:66
+msgid "Connect other plugins to your theme."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:456
+msgid "Connect your AI assistant"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:94
+msgid "Connect your plugins."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:89
+msgid "Connected"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:186
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:191
+msgid "Connection failed. Check the credentials and try again."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:183
+msgid "Connection verified."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:434
+msgid "Content"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:62
+msgid ""
+"Control how the toolkit works - how long data is cached, clearing that "
+"cache, cleanup when you uninstall, and a full data reset."
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:227
+msgid "Copied"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:275
+#: packages/pro/module-ai/resources/js/McpCard.tsx:517
+msgid "Copy"
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:227
+msgid "Copy system info"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:205
+msgid "Could not add font to library."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:124
+msgid "Could not clear the cache."
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:153
+msgid "Could not copy to clipboard."
+msgstr ""
+
+#: resources/js/hooks/useNotices.ts:59
+msgid "Could not dismiss - please try again."
+msgstr ""
+
+#: packages/base/module-info/resources/js/LogsCard.tsx:82
+msgid "Could not download the log."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:374
+#: packages/base/module-demo-import/resources/js/useDemoExport.ts:96
+msgid "Could not load exportable content."
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/useChangelog.ts:116
+msgid "Could not load the JKD Theme Companion release notes."
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/useChangelog.ts:71
+msgid "Could not load the release notes."
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:98
+msgid "Could not load update status."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:37
+msgid "Could not read the file."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:269
+msgid "Could not read the pack."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:76
+msgid "Could not refresh demos."
+msgstr ""
+
+#: packages/base/module-integrations/resources/js/useIntegrations.ts:199
+msgid "Could not refresh integrations."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:214
+msgid "Could not refresh the catalog."
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/CacheTools.tsx:25
+msgid "Could not refresh the data."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:92
+msgid "Could not refresh the demo catalogue. Please try again."
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/useChangelog.ts:83
+msgid "Could not refresh. Try again."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:281
+msgid "Could not remove %s."
+msgstr ""
+
+#: packages/base/module-integrations/resources/js/useIntegrations.ts:183
+msgid "Could not remove the integration."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:297
+msgid "Could not save changes."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:171
+msgid "Could not save credentials. Check the value and try again."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:97
+msgid "Could not save settings."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:81
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:98
+msgid "Could not update fonts settings."
+msgstr ""
+
+#: packages/base/module-integrations/resources/js/useIntegrations.ts:123
+#: packages/base/module-integrations/resources/js/useIntegrations.ts:168
+msgid "Could not update the integration."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:464
+msgid "Create an Application Password for your account."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:164
+msgid "Credentials saved."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:111
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:95
+msgid "Current plan"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:223
+msgid "Cursor"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:110
+msgid "Custom Font Uploads"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:446
+msgid "Custom uploads"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/ResourcesList.tsx:47
+msgid "Customers Hub"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:79
+msgid "Customize"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:76
+msgid "Customize your theme."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:566
+msgid "Customizer Settings"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportCard.tsx:86
+msgid "Data applied"
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/CacheTools.tsx:21
+msgid "Data refreshed."
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/DangerZone.tsx:36
+msgid "Data reset. Reloading..."
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/CacheTools.tsx:34
+msgid ""
+"Delete the demos, news, and product info stored on your site and download "
+"fresh copies now. Safe to do anytime."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:135
+msgid "Delete the stored font files. Handy after the provider updates a font."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:41
+msgid "Demo (full site)"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:89
+msgid "Demo catalogue refreshed."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:585
+msgid "Demo installed, with some gaps"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:71
+msgid "Demo stock refreshed."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportPage.tsx:53
+msgid "Demos"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:41
+msgid "Design and content"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/ToolsPage.tsx:64
+#: resources/js/components/access/ProFeatureScreen.tsx:82
+msgid "Diagnostics"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:150
+msgid "Discard Import"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/PromoBar.tsx:56
+msgid "Dismiss for 48 hours"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:82
+msgid "Done"
+msgstr ""
+
+#: packages/base/module-info/resources/js/LogsCard.tsx:189
+msgid "Download"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:147
+msgid "Download Data"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:73
+msgid "Download started"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:87
+msgid "Download your theme settings as a file you can import later."
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/DangerZone.tsx:14
+msgid "Downloaded data and background tasks"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:137
+msgid "Downloading data, please wait"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:190
+msgid "Downloading demo..."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:142
+msgid "Downloading..."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportCard.tsx:140
+msgid "Drop a .json data file here,"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:78
+msgid "Drop a .json import file here,"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:285
+msgid "Drop font files here, or click to browse"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:282
+msgid "Drop font files here, or press Enter to browse"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:37
+msgid "e.g. abc1xyz"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:267
+msgid "e.g. My Brand Font"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:106
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:375
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:380
+msgid "Edit"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:99
+msgid "Edit %s"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:83
+msgid "Empty file"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:250
+msgid "Enable MCP server"
+msgstr ""
+
+#: resources/js/components/controls/SecretControl.tsx:89
+msgid "Enter secret value..."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:273
+msgid "Enter value..."
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:206
+msgid "Environment"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:82
+msgid "Environment details."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:305
+msgid ""
+"Everything an AI assistant can do here. Switch off whatever you want left "
+"alone; the ones marked in red are already off."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:166
+msgid "Everything included"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:81
+msgid "Exceeds %s"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:121
+msgid "Export"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:395
+msgid "Export builder"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:85
+msgid "Export Data"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:352
+#: packages/base/module-demo-import/resources/js/useDemoExport.ts:105
+#: packages/base/module-tools/resources/js/useBackup.ts:86
+msgid "Export failed."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:75
+msgid "Export failed. Please try again."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:84
+msgid "Failed"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/useMcp.ts:103
+msgid "Failed to clear the activity log."
+msgstr ""
+
+#: packages/base/module-info/resources/js/useLogs.ts:56
+msgid "Failed to download the log."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:291
+msgid "Failed to load catalog."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:230
+msgid "Failed to load font library."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:63
+msgid "Failed to load font settings."
+msgstr ""
+
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:67
+#: packages/base/module-integrations/resources/js/useIntegrations.ts:96
+msgid "Failed to load integrations."
+msgstr ""
+
+#: packages/base/module-info/resources/js/useLogs.ts:36
+msgid "Failed to load logs."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/useMcp.ts:76
+msgid "Failed to load MCP status."
+msgstr ""
+
+#: packages/base/module-notifications/resources/js/useNotifications.ts:48
+msgid "Failed to load notifications."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:422
+msgid "Failed to load providers."
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/useSettings.ts:59
+msgid "Failed to load settings."
+msgstr ""
+
+#: packages/base/module-info/resources/js/useInfo.ts:40
+msgid "Failed to load system info."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:150
+msgid "Failed to load the catalogue."
+msgstr ""
+
+#: resources/js/components/layout/SearchOverlay.tsx:144
+msgid "Failed to load theme options."
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/useNativeUpdates.ts:23
+msgid "Failed to load updates."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportCard.tsx:43
+msgid "Failed to read file."
+msgstr ""
+
+#: packages/base/module-integrations/resources/js/useIntegrations.ts:239
+msgid "Failed to read install progress."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/useMcp.ts:89
+msgid "Failed to save MCP settings."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:258
+msgid "Family name"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:172
+msgid "Family name is required."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:193
+msgid "Fetching the demo package - this only takes a moment."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:247
+msgid "Filter by source"
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/PreferencesPage.tsx:61
+msgid "Fine-tune how the toolkit behaves across your site."
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/PreferencesPage.tsx:111
+msgid "Fine-tune how your site stores data and cleans up after itself."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:277
+msgid "Font files"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:97
+msgid "Font preload disabled."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:97
+msgid "Font preload enabled."
+msgstr ""
+
+#: resources/js/components/controls/FontPickerControl.tsx:171
+msgid "Font Preview:"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:24
+msgid "fonts"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:56
+msgid "Fonts added through the WordPress Font Library. Available across your site."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:52
+msgid ""
+"Fonts already installed on your visitors' devices. Nothing to download, no "
+"speed cost."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:38
+msgid "Found in your Adobe Fonts (Typekit) project dashboard."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:90
+msgid "Free"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:107
+msgid "Free companion"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:160
+msgid "Free companion with more features"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:91
+msgid "Free theme"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:32
+#: packages/base/module-upgrade/resources/js/lib/tiles.ts:18
+msgid "Free vs Pro"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:212
+msgid "Frequently asked questions"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:227
+msgid "Full live library"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:78
+msgid "Get everything this theme has to offer."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:27
+msgid "Get everything with Pro."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/lib/tiles.ts:28
+msgid "Get everything."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:339
+msgid "Get help from our team."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:157
+msgid "Give each import step more time to run. 0 keeps your server default."
+msgstr ""
+
+#: resources/js/components/RouteErrorBoundary.tsx:70
+msgid "Go back"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:175
+msgid "Google Fonts (full library)"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:173
+msgid "Google Fonts (stored on your site)"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseGraceCard.tsx:51
+msgid "Grace period"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseGraceCard.tsx:58
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:124
+msgid "Grace period remaining"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:328
+msgid "Guides and setup help."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:285
+#: resources/js/components/controls/SecretControl.tsx:107
+msgid "Hide value"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:172
+msgid ""
+"How many items to import at once. Lower this if your host runs low on "
+"memory."
+msgstr ""
+
+#: resources/js/components/layout/HubOfflineBanner.tsx:18
+msgid "Hub is currently unreachable. Showing cached data."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:120
+msgid "Import"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:92
+#: packages/base/module-tools/resources/js/ToolsPage.tsx:61
+msgid "Import / Export"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:65
+msgid "Import a file"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:115
+msgid "Import a file directly, or build an export pack from this site."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportPage.tsx:54
+msgid "Import a full demo site - pages, content, media, and settings in one place."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:75
+msgid "Import a starter site."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:144
+msgid "Import behavior"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:576
+msgid "Import complete"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportCard.tsx:128
+msgid "Import Data"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:332
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:363
+#: packages/base/module-tools/resources/js/backup/ImportCard.tsx:63
+#: packages/base/module-tools/resources/js/useBackup.ts:111
+msgid "Import failed."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportPage.tsx:37
+msgid "Import individual pre-built pages into your site."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:67
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:96
+msgid "Imported"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:463
+msgid "Importing..."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:359
+msgid "In library"
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:51
+msgid "Inactive"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:502
+msgid "Include content site settings"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:485
+msgid "Includes all %d media file in your library."
+msgid_plural "Includes all %d media files in your library."
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/components/controls/FontPickerControl.tsx:148
+msgid "Inherit (global)"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:33
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:36
+#: resources/js/components/integrations/IntegrationCard.tsx:245
+msgid "Install"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/CompanionAlert.tsx:39
+msgid "Install %s to add premium demos, theme options, and updates."
+msgstr ""
+
+#: resources/js/components/access/CompanionLockedScreen.tsx:27
+msgid "Install %s to unlock this feature and the rest of the Pro toolkit."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:242
+#: resources/js/components/access/ProGate.tsx:83
+msgid "Install plugin"
+msgstr ""
+
+#: resources/js/components/layout/Sidebar.tsx:192
+msgid "Install the Pro plugin"
+msgstr ""
+
+#: resources/js/components/integrations/IntegrationCard.tsx:112
+#: resources/js/components/integrations/IntegrationCard.tsx:196
+msgid "Install the required plugins to enable this integration."
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:184
+msgid "Installation"
+msgstr ""
+
+#: resources/js/lib/useCompanionInstall.ts:66
+msgid "Installation failed. Please contact support."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:43
+msgid "Installed"
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:31
+msgid "Installed:"
+msgstr ""
+
+#: packages/base/module-integrations/resources/js/useIntegrations.ts:178
+msgid "Integration removed."
+msgstr ""
+
+#: packages/base/module-integrations/resources/js/useIntegrations.ts:163
+msgid "Integration updated."
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/DangerZone.tsx:13
+msgid "Integrations and font settings"
+msgstr ""
+
+#: packages/base/module-integrations/resources/js/useIntegrations.ts:194
+msgid "Integrations refreshed."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/useBackup.ts:66
+#: packages/base/module-tools/resources/js/useBackup.ts:71
+msgid "Invalid file. Please select a valid .json backup file."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:434
+msgid "IP allowlist"
+msgstr ""
+
+#: resources/js/components/layout/Sidebar.tsx:211
+msgid ""
+"It's a Pro feature. Meanwhile, you can tweak the essentials in the "
+"Customizer below."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:386
+msgid "Italic"
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:136
+#: packages/base/module-info/resources/js/InfoPage.tsx:191
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:106
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:159
+msgid "JKD Theme Companion"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:190
+msgid "JKD Theme Companion is active"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:71
+msgid ""
+"JKD Theme Companion is installed but not active. Activate it to add demo "
+"import, integrations, fonts and more."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:546
+msgid "Keep both"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:36
+msgid "Kit ID"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/ResourcesList.tsx:42
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:329
+msgid "Knowledge base"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:343
+msgid "Latest product news."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:345
+msgid "Leave a review."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:232
+msgid ""
+"Let AI assistants like Claude or ChatGPT work with your site. Works on its "
+"own, no AI provider needed."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsPage.tsx:21
+msgid "Library"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/DashboardPage.tsx:36
+#: packages/base/module-dashboard/resources/js/DashboardPage.tsx:38
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:149
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:74
+msgid "License"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:67
+msgid "License active"
+msgstr ""
+
+#: resources/js/components/access/LicenseLockedScreen.tsx:23
+msgid "License blocked"
+msgstr ""
+
+#: resources/js/components/access/LicenseLockedScreen.tsx:27
+msgid "License check failed"
+msgstr ""
+
+#: resources/js/components/access/LicenseLockedScreen.tsx:19
+msgid "License expired"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:83
+#: packages/base/module-upgrade/resources/js/DashboardPromoCard.tsx:31
+msgid "License inactive"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:103
+#: resources/js/components/access/LicenseLockedScreen.tsx:11
+#: resources/js/components/access/LicenseLockedScreen.tsx:15
+#: resources/js/components/access/ProGate.tsx:69
+msgid "License required"
+msgstr ""
+
+#: resources/js/components/layout/sidebarPrimitives.tsx:136
+msgid "License required to use this feature"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseGraceCard.tsx:40
+msgid "License verification failing"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseGraceCard.tsx:55
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:121
+msgid "limited time"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:447
+msgid ""
+"Limiting access to specific IP addresses is a Pro feature. Upgrade to Pro "
+"to turn it on."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:215
+msgid "Lite"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:122
+msgid "Live demo"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:72
+msgid "Load fonts locally"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:90
+msgid ""
+"Load stored fonts early so text does not flash a fallback on first load. "
+"Applies to stored provider fonts, not uploads. Needs Load fonts locally "
+"turned on."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/SetupHealth.tsx:236
+msgid "Loading..."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:80
+msgid "Local font cache disabled."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:80
+msgid "Local font cache enabled."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:132
+msgid "Local fonts cache"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:123
+msgid "Local fonts cache cleared."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:81
+msgid "Local version"
+msgstr ""
+
+#: packages/base/module-info/resources/js/LogsCard.tsx:93
+msgid "Logs"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:230
+msgid "Looking for posts and pages that already exist on your site."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:43
+msgid "Maintenance"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:69
+msgid "Manage license"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsPage.tsx:22
+msgid "Manage the fonts on your site."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:77
+msgid "Manage your fonts."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:150
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:74
+msgid "Manage your license."
+msgstr ""
+
+#: resources/js/components/integrations/IntegrationCard.tsx:129
+msgid "Managed locally - not part of the Hub catalog."
+msgstr ""
+
+#: packages/base/module-notifications/resources/js/NotificationsPage.tsx:108
+msgid "Mark all read"
+msgstr ""
+
+#: packages/base/module-notifications/resources/js/NotificationsPage.tsx:85
+#: packages/base/module-notifications/resources/js/NotificationsPage.tsx:86
+msgid "Mark as read"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:136
+msgid "Maximum %d files per upload."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:87
+#: packages/pro/module-ai/resources/js/AIPage.tsx:64
+#: packages/pro/module-ai/resources/js/McpCard.tsx:230
+msgid "MCP"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:177
+msgid "MCP server is active."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:269
+msgid "MCP server URL"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:167
+msgid "MCP settings saved."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/useMcp.ts:116
+msgid "MCP test failed."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:459
+msgid "Media"
+msgstr ""
+
+#: packages/base/module-notifications/resources/js/NotificationsPage.tsx:103
+msgid "Messages from the toolkit and your theme."
+msgstr ""
+
+#: resources/js/components/layout/AppLayout.tsx:275
+#: resources/js/components/layout/RailToggle.tsx:29
+msgid "More"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:586
+msgid "Navigation Menus"
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:28
+msgid "News"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:95
+msgid "Next"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/OnboardingProgressBadge.tsx:27
+msgid "Nice work. Your site is fully set up."
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:100
+msgid "No announcements yet. Release notes will show up here."
+msgstr ""
+
+#: resources/js/components/controls/Select2Control.tsx:214
+msgid "No choices configured."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportPage.tsx:55
+msgid "No demos are available for this theme yet."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:301
+msgid "No fonts found for \"%s\". Try a different search or refresh the catalog."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:302
+msgid "No fonts match your filters - try a different filter or refresh the catalog."
+msgstr ""
+
+#: packages/base/module-info/resources/js/LogsCard.tsx:126
+msgid "No log entries yet."
+msgstr ""
+
+#: resources/js/components/layout/SearchOverlay.tsx:329
+msgid "No matches for \"%s\""
+msgstr ""
+
+#: resources/js/components/controls/Select2Control.tsx:212
+#: resources/js/components/controls/Select2Control.tsx:215
+msgid "No matches."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:488
+msgid "No media is included in the pack."
+msgstr ""
+
+#: packages/base/module-notifications/resources/js/NotificationsPage.tsx:128
+msgid ""
+"No notifications yet. Messages from the toolkit and your theme will appear "
+"here."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportPage.tsx:38
+msgid "No pages are available for this theme yet."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:106
+msgid "No preview image"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:177
+msgid "No tools are turned on."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:476
+msgid "None"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:385
+msgid "Normal"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:45
+msgid "Not a valid JSON file."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:91
+msgid "Not activated"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:343
+msgid "Not available"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:359
+msgid "Not available in the current catalog."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:90
+msgid "Not connected"
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:52
+msgid "Not installed"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:389
+msgid "Nothing so far. Anything an assistant does will show up here."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:85
+#: packages/base/module-notifications/resources/js/NotificationsPage.tsx:102
+#: resources/js/components/access/ProFeatureScreen.tsx:103
+msgid "Notifications"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:272
+msgid ""
+"One family name applies to every file you upload below. Each file gets its "
+"own weight and style."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:441
+msgid "One IP address or range per line. Leave empty to allow any address."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:239
+msgid ""
+"Only plugins from WordPress.org can be required. Custom plugins are not "
+"listed. Integrations are the ones set up for your theme."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:481
+msgid "Only the media used by the content you picked."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:472
+msgid "Only used"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:480
+msgid "Open Application Passwords"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:116
+msgid "Open in the Customizer."
+msgstr ""
+
+#: resources/js/components/layout/AppLayout.tsx:153
+msgid "Open navigation"
+msgstr ""
+
+#: resources/js/components/layout/RailToggle.tsx:22
+msgid "Open panel"
+msgstr ""
+
+#: resources/js/components/layout/ActionButtonsBlock.tsx:58
+msgid "Open search"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:79
+msgid "Open the Customizer."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:328
+msgid "Open WordPress Font Library"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:85
+msgid "Open your inbox."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/SetupHealth.tsx:151
+msgid "Optional"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:80
+#: packages/base/module-tools/resources/js/backup/ImportCard.tsx:143
+msgid "or"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/ResourcesList.tsx:46
+msgid "Our website"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:549
+msgid "Overwrite"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:344
+msgid "Pack built: %1$d items, %2$d media files."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:417
+msgid "Pack type"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:42
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:434
+msgid "Page"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:86
+msgid "Page %1$d / %2$d"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportPage.tsx:36
+msgid "Pages"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:32
+msgid "Paste API key..."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:156
+msgid "PHP time limit (seconds)"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:97
+msgid ""
+"Pick the AI provider and model your site uses, with privacy filters and "
+"usage limits built in."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:398
+msgid ""
+"Pick what to include, then build a portable pack. Your content is copied "
+"exactly as it is."
+msgstr ""
+
+#: resources/js/hooks/useHubRateLimit.ts:36
+msgid ""
+"Please wait a moment before trying again. Syncing this often will not make "
+"it any faster."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:197
+msgid "Plugins"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:42
+msgid "Plugins and setup"
+msgstr ""
+
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:78
+msgid "Plugins your theme works with. Turn on the ones you want."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:89
+msgid "Pre-load local fonts"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:83
+#: packages/base/module-preferences/resources/js/PreferencesPage.tsx:60
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:33
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:22
+#: resources/js/components/access/ProFeatureScreen.tsx:61
+msgid "Preferences"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:127
+msgid "Premium Extension"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:285
+msgid "Preparing import..."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:83
+msgid "Previous"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:334
+msgid "Priority help from our team."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:353
+msgid "Privacy Policy"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:115
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:224
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:359
+#: resources/js/lib/proName.ts:16
+msgid "Pro"
+msgstr ""
+
+#: resources/js/components/access/ProGate.tsx:63
+#: resources/js/components/access/ProGate.tsx:64
+#: resources/js/components/access/ProGate.tsx:65
+msgid "Pro feature"
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:144
+msgid "Pro Plugin"
+msgstr ""
+
+#: resources/js/components/integrations/IntegrationCard.tsx:223
+msgid "Pro plugin required"
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:151
+msgid "Pro updates come through the companion plugin."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsPage.tsx:36
+msgid "Providers"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:300
+msgid "Queue"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:241
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:243
+msgid "Quick actions"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/ResourcesList.tsx:48
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:345
+msgid "Rate us"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:85
+msgid "Re-activate"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseGraceCard.tsx:46
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:77
+msgid "Re-verify"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseGraceCard.tsx:42
+msgid ""
+"Re-verify before the grace period ends to avoid losing access to premium "
+"features."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:76
+msgid "Re-verify before the grace period ends to keep access."
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:140
+msgid "Read more"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:505
+msgid ""
+"Reading / front-page settings only. Site identity, URLs, and permalinks are "
+"never exported."
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:118
+msgid ""
+"Rebrand the theme as your own - generate a ready-to-edit child theme so "
+"client sites ship under your name, not ours."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:376
+msgid "Recent activity"
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:77
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:134
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:84
+msgid "Refresh"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:277
+msgid "Refresh catalog"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:117
+msgid "Refresh demos"
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/CacheTools.tsx:32
+msgid "Refresh downloaded data"
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/CacheTools.tsx:49
+msgid "Refresh now"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:275
+msgid "Refreshing"
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/CacheTools.tsx:49
+msgid "Refreshing..."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:355
+msgid "Refund Policy"
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:26
+msgid "Release"
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/useChangelog.ts:80
+msgid "Release notes updated."
+msgstr ""
+
+#: resources/js/components/RouteErrorBoundary.tsx:66
+msgid "Reload"
+msgstr ""
+
+#: resources/js/components/ErrorBoundary.tsx:52
+msgid "Reload page"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:249
+msgid ""
+"Remove \"%s\" from your library? Anywhere it is used will switch back to "
+"the default font."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:394
+msgid "Remove %s from queue"
+msgstr ""
+
+#: resources/js/components/integrations/IntegrationCard.tsx:320
+msgid "Removing..."
+msgstr ""
+
+#: resources/js/components/controls/SecretControl.tsx:75
+msgid "Replace"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:530
+msgid "Replace \"your-application-password\" with the password from step 1."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/ResourcesList.tsx:49
+msgid "Report a bug"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:441
+msgid "Required Integrations"
+msgstr ""
+
+#: resources/js/components/integrations/IntegrationCard.tsx:224
+msgid "Required license"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:183
+msgid "Required plugins"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:427
+msgid "Required Plugins"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:636
+msgid "Requirements"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:358
+msgid "Requires an active Typekit kit on this site."
+msgstr ""
+
+#: resources/js/components/integrations/IntegrationCard.tsx:168
+msgid "Requires:"
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/DangerZone.tsx:73
+#: packages/base/module-preferences/resources/js/PreferencesPage.tsx:142
+msgid "Reset Data"
+msgstr ""
+
+#: resources/js/components/controls/ControlRenderer.tsx:263
+msgid "Reset this field to its default value"
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/DangerZone.tsx:73
+msgid "Resetting..."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/ResourcesList.tsx:54
+#: packages/base/module-dashboard/resources/js/ResourcesList.tsx:59
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:228
+msgid "Resources"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:91
+msgid "Restore a version."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportCard.tsx:130
+msgid "Restore settings from a file you exported earlier."
+msgstr ""
+
+#: resources/js/components/layout/HubOfflineBanner.tsx:26
+msgid "Retry connection"
+msgstr ""
+
+#: resources/js/components/layout/HubOfflineBanner.tsx:26
+msgid "Retrying..."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:308
+msgid "Review and import."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:67
+msgid "Review Import"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:342
+msgid "Roadmap"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:132
+msgid ""
+"Roll the theme or companion plugin back to a previous version when an "
+"update needs undoing."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:91
+#: resources/js/components/access/ProFeatureScreen.tsx:131
+msgid "Rollback"
+msgstr ""
+
+#: resources/js/components/controls/ButtonControl.tsx:73
+msgid "Run"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:83
+msgid ""
+"Run a full system health scan across server, WordPress, theme and Hub - and "
+"watch the trend over time."
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:233
+msgid "Run diagnostics"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:305
+#: packages/pro/module-ai/resources/js/McpCard.tsx:547
+msgid "Save"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:182
+msgid "Save changes"
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/PreferencesPage.tsx:79
+msgid "Save Preferences"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:135
+msgid "Save settings"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:132
+#: packages/base/module-preferences/resources/js/PreferencesPage.tsx:76
+msgid "Saved"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:33
+msgid "Saved securely on your site. It is never shown again after you save it."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:179
+msgid "Saving"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:128
+#: packages/base/module-preferences/resources/js/PreferencesPage.tsx:72
+#: packages/pro/module-ai/resources/js/McpCard.tsx:544
+msgid "Saving..."
+msgstr ""
+
+#: resources/js/components/layout/SearchOverlay.tsx:291
+msgid "Search"
+msgstr ""
+
+#: resources/js/components/controls/Select2Control.tsx:298
+msgid "Search and select an option from the list."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:240
+msgid "Search fonts"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:236
+msgid "Search fonts..."
+msgstr ""
+
+#: resources/js/components/layout/SearchOverlay.tsx:316
+msgid "Search pages, settings, actions..."
+msgstr ""
+
+#: resources/js/components/controls/Select2Control.tsx:320
+#: resources/js/components/layout/ActionButtonsBlock.tsx:61
+msgid "Search..."
+msgstr ""
+
+#: resources/js/components/controls/Select2Control.tsx:209
+msgid "Searching..."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/SidebarPromoBanner.tsx:71
+msgid "See everything in Pro"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:33
+msgid ""
+"See what comes with the free theme and what you get when you activate a Pro "
+"license."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:203
+msgid "Select a plan to continue"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:79
+msgid "Select all %s"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:145
+msgid "Select at least one variant."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:111
+msgid "Select which sections to apply:"
+msgstr ""
+
+#: resources/js/components/controls/Select2Control.tsx:52
+msgid "Select..."
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:111
+msgid ""
+"Self-host your own typefaces - upload woff2/woff/ttf/otf files and serve "
+"them directly from your site."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:282
+msgid "Served by the active WP MCP Adapter plugin."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:184
+msgid "Server URL copied."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/AIPage.tsx:58
+msgid ""
+"Set up the AI provider your site features use, and let AI assistants "
+"connect to your site."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:33
+msgid "Set up, customize, and manage your theme from one place."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:104
+msgid "Settings"
+msgstr ""
+
+#: resources/js/components/layout/AppLayout.tsx:211
+#: resources/js/components/layout/AppLayout.tsx:267
+msgid "Setup and resources"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/SetupHealth.tsx:226
+#: packages/base/module-dashboard/resources/js/SetupHealth.tsx:228
+msgid "Setup checklist"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/SetupHealth.tsx:268
+msgid "Show less"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:285
+#: resources/js/components/controls/SecretControl.tsx:107
+msgid "Show value"
+msgstr ""
+
+#: packages/base/module-info/resources/js/LogsCard.tsx:176
+msgid "Showing the most recent %1$s of %2$s records (%3$s)."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:519
+msgid "Site data"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:44
+msgid "Site info"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:612
+msgid "Site Templates & Styles"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:528
+msgid ""
+"Some content in this demo matches content already on your site. Choose how "
+"to handle it before importing."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:322
+msgid "Some files will be skipped"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:210
+#: resources/js/components/ErrorBoundary.tsx:41
+#: resources/js/components/ui/error-state.tsx:19
+msgid "Something went wrong"
+msgstr ""
+
+#: resources/js/components/RouteErrorBoundary.tsx:42
+msgid "Something went wrong on this page"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:41
+msgid ""
+"Spin up a polished, ready-to-edit site in minutes - import a full starter "
+"design with content, media and settings in one click."
+msgstr ""
+
+#: resources/js/components/RouteErrorBoundary.tsx:55
+msgid "Stack trace"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:71
+msgid "Start Customizing"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:364
+msgid "Start Import"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:23
+msgid "states"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsPage.tsx:42
+msgid "Store fonts on your site and clear the cache."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:73
+msgid ""
+"Store the font files on your site and serve them from your own domain "
+"instead of the provider."
+msgstr ""
+
+#: resources/js/components/controls/SecretControl.tsx:66
+msgid "Stored secret (hidden)"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:380
+msgid "Style for %s"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:153
+msgid "Subsets (%1$d/%2$d)"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:82
+#: packages/base/module-info/resources/js/InfoPage.tsx:161
+msgid "System Info"
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:150
+msgid "System info copied to clipboard."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:354
+msgid "Terms of Use"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:560
+msgid "Test MCP"
+msgstr ""
+
+#: resources/js/components/controls/ButtonControl.tsx:99
+msgid "The action could not be completed."
+msgstr ""
+
+#: resources/js/components/controls/ButtonControl.tsx:117
+msgid "The action did not finish in time."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/useBackup.ts:53
+msgid ""
+"The backup file is not in a recognized format. Export a new backup and try "
+"again."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:589
+msgid "The content has been imported into your site."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:67
+msgid "The feature comparison isn't ready yet. Check back soon."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:69
+msgid "The following sections will replace your current settings."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:53
+msgid ""
+"The largest free font library. The built-in set works right away; the full "
+"live library needs an API key."
+msgstr ""
+
+#: packages/base/module-info/resources/js/LogsCard.tsx:42
+msgid "The log is empty."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:336
+msgid "The quick brown fox jumps over the lazy dog"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:552
+msgid "The theme's functional options (separate from the Customizer)."
+msgstr ""
+
+#: resources/js/components/layout/AppLayout.tsx:239
+#: resources/js/components/layout/Sidebar.tsx:96
+msgid "Theme navigation"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:69
+msgid ""
+"Theme Options is where you configure how your theme behaves - layouts, "
+"component options, navigation and other functional settings. It's a "
+"separate system from the Customizer, which handles visual styling (colors, "
+"typography, design tokens)."
+msgstr ""
+
+#: resources/js/components/layout/Sidebar.tsx:114
+msgid "Theme pages"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:103
+msgid ""
+"These integrations are in the data file but their plugins are not "
+"installed: %s. Toggle states will be imported as-is."
+msgstr ""
+
+#: packages/base/module-tools/resources/js/useBackup.ts:60
+msgid "This backup was created for a different theme and cannot be imported."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:408
+msgid ""
+"This builder makes new demo packs. To move your settings between sites, use "
+"the"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:76
+msgid ""
+"This data file was created with a different version. Some values may not "
+"apply."
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/DangerZone.tsx:55
+msgid ""
+"This erases everything the toolkit has saved and reloads the page. You "
+"cannot undo it, so only use it right before you remove the theme or its "
+"companion plugin."
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/DangerZone.tsx:47
+msgid ""
+"This erases everything the toolkit has saved, then reloads the page. You "
+"cannot undo it. Continue?"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:157
+msgid "This feature"
+msgstr ""
+
+#: resources/js/components/access/InstallLiteScreen.tsx:27
+msgid ""
+"This feature ships in JKD Theme Companion - the free companion plugin. "
+"Install it to unlock the base toolkit, or upgrade to Pro for everything."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:55
+msgid "This file isn't a demo or page export."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:49
+msgid "This installs plugin code from outside your site. Off until you turn it on."
+msgstr ""
+
+#: resources/js/components/integrations/IntegrationCard.tsx:206
+msgid ""
+"This integration is registered locally and not available on the Hub. "
+"Install and activate its plugin to enable it."
+msgstr ""
+
+#: resources/js/components/integrations/IntegrationCard.tsx:111
+msgid "This integration requires a different active theme."
+msgstr ""
+
+#: resources/js/components/access/LicenseLockedScreen.tsx:24
+msgid "This license has been blocked. Contact support for details."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:242
+msgid ""
+"This needs WordPress 6.9 or newer. Update WordPress and these settings will "
+"start working."
+msgstr ""
+
+#: resources/js/components/controls/shared/DisabledChoiceNotice.tsx:65
+msgid ""
+"This option isn't available right now, so your site uses the default "
+"instead. Your saved choice comes back when the option does."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:338
+msgid "This pack has no importable content."
+msgstr ""
+
+#: resources/js/components/RouteErrorBoundary.tsx:45
+msgid "This page ran into an error. Try reloading, or go back."
+msgstr ""
+
+#: resources/js/components/integrations/IntegrationCard.tsx:180
+msgid "This plugin is not a verified integration."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:112
+msgid "This premium demo needs the Pro plugin and an active license to install."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:50
+msgid ""
+"This replaces your current settings with whatever it is given. Off until "
+"you turn it on."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:314
+msgid "This site cannot fit the demo"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:385
+msgid "This site has no content to export yet."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:438
+msgid "This site has no pages to export yet."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:506
+msgid ""
+"This works with assistants that run on your own computer. Ones that live in "
+"a browser and only ask for a link cannot reach your site."
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:29
+msgid "Tip"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:48
+msgid ""
+"Toggle, install, and update the plugins your theme supports - right from "
+"the dashboard."
+msgstr ""
+
+#: packages/base/module-info/resources/js/LogsCard.tsx:172
+msgid "Toolkit log"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:83
+msgid "Toolkit settings."
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:99
+msgid "Toolkit System Info"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:114
+#: packages/base/module-tools/resources/js/ToolsPage.tsx:54
+#: resources/js/components/access/ProFeatureScreen.tsx:54
+msgid "Tools"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:301
+msgid "Tools AI can use"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:410
+msgid "Tools tab on the dashboard."
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:34
+msgid ""
+"Track every release of your theme and roll back to any earlier version in "
+"one click, straight from your dashboard."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:218
+#: resources/js/components/ui/error-state.tsx:34
+msgid "Try again"
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:99
+msgid "Try again in a moment."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:63
+msgid "Try reloading the page."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:105
+msgid "Tune how demo content is imported on your server."
+msgstr ""
+
+#: resources/js/components/controls/Select2Control.tsx:211
+msgid "Type to search..."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:177
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:439
+msgid "Typekit"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:354
+msgid "Unavailable"
+msgstr ""
+
+#: resources/js/components/RouteErrorBoundary.tsx:16
+msgid "Unknown error"
+msgstr ""
+
+#: resources/js/components/access/ProGate.tsx:72
+#: resources/js/components/access/ProGate.tsx:77
+#: resources/js/components/access/ProGate.tsx:80
+msgid "Unlock"
+msgstr ""
+
+#: resources/js/components/layout/Sidebar.tsx:209
+msgid "Unlock the full editor"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:78
+msgid "Unsupported file type .%s"
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:60
+msgid "Up to date"
+msgstr ""
+
+#: resources/js/components/integrations/IntegrationCard.tsx:305
+msgid "Update"
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/useNativeUpdates.ts:36
+msgid "Update failed."
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:53
+#: resources/js/components/integrations/IntegrationCard.tsx:304
+msgid "Update to %s"
+msgstr ""
+
+#: packages/base/module-info/resources/js/LogsCard.tsx:159
+msgid "updated %s"
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:123
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:90
+#: resources/js/components/access/ProFeatureScreen.tsx:124
+msgid "Updates"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:124
+msgid "updating..."
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:48
+#: resources/js/components/integrations/IntegrationCard.tsx:298
+msgid "Updating..."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/register.tsx:39
+msgid "Upgrade to unlock"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:415
+msgid "Upload %d files"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportCard.tsx:136
+msgid ""
+"Upload a configuration file - drop a JSON file here or press Enter to "
+"browse."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:75
+msgid ""
+"Upload a toolkit import file - drop a JSON file here or press Enter to "
+"browse."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:68
+msgid ""
+"Upload an import file you exported from another site. We check it and skip "
+"anything we can't read."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsPage.tsx:32
+msgid "Upload and manage custom font files."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:207
+msgid "Upload failed"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/useFonts.ts:176
+msgid "Upload failed (HTTP %d)."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:416
+msgid "Upload font"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:447
+msgid ""
+"Upload your own font files (woff2, woff, ttf, otf) and store them on your "
+"site."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:55
+msgid "Upload your own font files (woff2, woff, ttf) and store them on your site."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:346
+msgid "uploaded"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:343
+msgid "uploading..."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsPage.tsx:31
+msgid "Uploads"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:440
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:54
+msgid "Use premium fonts from your Adobe Fonts (Typekit) kits."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:87
+msgid "Valid file. Detected type:"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:20
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:21
+#: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:22
+msgid "values"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:127
+msgid "Variants (%1$d/%2$d)"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:75
+msgid "Verification failing"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:117
+msgid "Verification grace period"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:84
+msgid "Verification lapsed. Re-activate to restore premium features."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:316
+msgid "Verify"
+msgstr ""
+
+#: resources/js/components/layout/BrandHeader.tsx:53
+msgid "version %s"
+msgstr ""
+
+#: resources/js/components/access/ProFeatureScreen.tsx:33
+msgid "Version Control"
+msgstr ""
+
+#: packages/base/module-info/resources/js/LogsCard.tsx:167
+msgid "View details"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:597
+msgid "View website"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/ResourcesList.tsx:43
+msgid "VIP Priority Support"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:333
+msgid "VIP Support"
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:344
+msgid "Visit our main site."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:224
+msgid "VS Code"
+msgstr ""
+
+#: resources/js/components/access/LicenseLockedScreen.tsx:28
+msgid "We could not verify your license. Re-activate or try again later."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:344
+msgid "Website"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:358
+msgid "Weight for %s"
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:382
+msgid "What assistants have done here, newest first."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:342
+msgid "What we're building next."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:341
+msgid "What's changed in each release."
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:52
+msgid "What's new"
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:53
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:67
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:73
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:343
+msgid "What's New"
+msgstr ""
+
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:52
+msgid "What's new (unread updates)"
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:86
+msgid "What's new."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:252
+msgid "When off, no AI assistant can reach your site."
+msgstr ""
+
+#: packages/pro/module-ai/resources/js/McpCard.tsx:448
+msgid ""
+"When set, only these addresses can connect, on top of the admin login "
+"requirement."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:93
+msgid "White Label"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/ToolsPage.tsx:68
+#: resources/js/components/access/ProFeatureScreen.tsx:117
+msgid "White-Label"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:529
+msgid "Widget Areas"
+msgstr ""
+
+#: resources/js/components/controls/ButtonControl.tsx:78
+msgid "Working..."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/OnboardingProgressBadge.tsx:30
+msgid "You've set up %d%% of your site."
+msgstr ""
+
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:154
+msgid "Your current plan"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:241
+msgid "Your library is empty - add fonts from the Catalog or upload custom files."
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/DangerZone.tsx:15
+msgid "Your license activation"
+msgstr ""
+
+#: resources/js/components/access/LicenseLockedScreen.tsx:20
+msgid "Your license is no longer valid. Renew it to restore access."
+msgstr ""
+
+#: packages/base/module-info/resources/js/InfoPage.tsx:162
+msgid ""
+"Your server details and limits. Copy them into a support message when you "
+"need help."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:31
+msgid "Your Theme"
+msgstr ""
+
+#: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:125
+msgid ""
+"Your theme and JKD Theme Companion update through WordPress.org. Install "
+"the latest here, or from the Themes and Plugins pages."
+msgstr ""
+
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:95
+msgid "Your theme has not added any integrations yet."
+msgstr ""
+
+#: packages/base/module-preferences/resources/js/DangerZone.tsx:12
+msgid "Your theme options and preferences"
+msgstr ""
+
+#: packages/base/module-tools/resources/js/backup/ExportCard.tsx:104
+msgctxt "edition badge"
+msgid "Pro"
+msgstr ""
+
+#: resources/js/components/access/ProChip.tsx:28
+msgctxt "edition badge"
+msgid "PRO"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsPage.tsx:41
+msgctxt "fonts tab label"
+msgid "Settings"
+msgstr ""

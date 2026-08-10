@@ -1,0 +1,193 @@
+/* JKD Theme Companion standalone fallback page (shown when no JkdToolkit theme is active). */
+
+/* 600px puts the paragraph around 60 characters per line at 15px, mid-range for a
+   comfortable measure, and leaves each preview ~258px in the two-column grid. */
+.jkd-theme-companion-standalone {
+	max-width: 600px;
+	margin: 10px 0;
+	background: #fff;
+	border: 1px solid #e2e4e7;
+	border-radius: 12px;
+	padding: 32px;
+}
+
+.jkd-theme-companion-standalone__mark {
+	display: block;
+	width: 48px;
+	height: 48px;
+	border-radius: 10px;
+	overflow: hidden;
+	margin-bottom: 20px;
+}
+
+.jkd-theme-companion-standalone__mark svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.jkd-theme-companion-standalone__title {
+	margin: 0 0 8px;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.25;
+	letter-spacing: -0.01em;
+	color: #1d2327;
+}
+
+/* No max-width: the card is the measure. A second cap on top of it wrapped the
+   paragraph at roughly half the available width. */
+.jkd-theme-companion-standalone__text {
+	margin: 0 0 22px;
+	color: #50575e;
+	font-size: 15px;
+	line-height: 1.65;
+}
+
+/* The two destinations do different jobs, so they must not look alike. The primary
+   is a real WP button, which also picks up the admin colour scheme for free; the
+   secondary stays a quiet text link for the few people who already bought. */
+.jkd-theme-companion-standalone__actions {
+	margin: 0 0 14px;
+}
+
+/* Secondary link (existing customers) - quiet, sits under the button. */
+.jkd-theme-companion-standalone__secondary {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.jkd-theme-companion-standalone__secondary a {
+	color: #787c82;
+	text-decoration: none;
+}
+
+.jkd-theme-companion-standalone__secondary a:hover,
+.jkd-theme-companion-standalone__secondary a:focus {
+	color: #50575e;
+	text-decoration: underline;
+}
+
+/* Theme picks. Separated by a rule rather than a heavier heading: this is an
+   offer, not the point of the page, so it must read as a footnote to the copy
+   above and never compete with the primary button. */
+.jkd-theme-companion-standalone__picks {
+	margin-top: 30px;
+	padding-top: 24px;
+	border-top: 1px solid #f0f0f1;
+}
+
+.jkd-theme-companion-standalone__picks-title {
+	margin: 0 0 16px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: #8c8f94;
+}
+
+.jkd-theme-companion-standalone__grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 24px 20px;
+	margin: 0;
+	list-style: none;
+	align-items: start;
+}
+
+/* min-width: 0 - a grid item defaults to min-width:auto, so one long unbroken
+   theme name would stretch its column and knock the pair out of alignment. */
+.jkd-theme-companion-standalone__grid > li {
+	min-width: 0;
+}
+
+.jkd-theme-companion-standalone__grid a {
+	display: block;
+	text-decoration: none;
+	color: inherit;
+}
+
+/* Native aspect ratio: height follows the file, so nothing is cropped and a theme
+   whose shot is not the usual 590x300 still shows what it actually looks like.
+   No frame either - a border around a screenshot reads as chrome and competes
+   with the design being shown.
+
+   `aspect-ratio: auto 590 / 300` is what keeps that honest without the layout
+   lurching: the `auto` keyword means the file's own ratio wins the moment it
+   decodes, and the 590x300 fallback only shapes the box BEFORE that. Without it
+   the slot is 0px tall until the image arrives, so the titles paint at the top
+   of the row and jump down one by one as the previews land. */
+.jkd-theme-companion-standalone__grid img,
+.jkd-theme-companion-standalone__pick-media {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: auto 590 / 300;
+	background: #f0f0f1;
+	border-radius: 8px;
+	margin-bottom: 10px;
+	transition: opacity 0.15s ease;
+}
+
+.jkd-theme-companion-standalone__grid a:hover img,
+.jkd-theme-companion-standalone__grid a:focus img {
+	opacity: 0.86;
+}
+
+.jkd-theme-companion-standalone__pick-title {
+	display: block;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: #1d2327;
+	overflow-wrap: break-word;
+}
+
+/* The admin colour scheme's own accent, so the hover matches the primary button
+   whatever scheme the user picked. The fallback is WP's default blue, for the
+   handful of setups where the scheme stylesheet does not define the variable. */
+.jkd-theme-companion-standalone__grid a:hover .jkd-theme-companion-standalone__pick-title,
+.jkd-theme-companion-standalone__grid a:focus .jkd-theme-companion-standalone__pick-title {
+	color: var(--wp-admin-theme-color, #2271b1);
+}
+
+/* Category badges. Tinted from the admin colour scheme's own accent rather than a
+   flat grey, so they read as a deliberate label instead of leftover chrome and
+   sit in the same colour family as the primary button. The two-declaration
+   pattern is the fallback: a browser without color-mix keeps the first value. */
+.jkd-theme-companion-standalone__pick-cats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	margin-top: 8px;
+}
+
+.jkd-theme-companion-standalone__pick-cats span {
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.55;
+	letter-spacing: 0.01em;
+	background: #f0f6fc;
+	background: color-mix(in srgb, var(--wp-admin-theme-color, #2271b1) 10%, transparent);
+	color: #2271b1;
+	color: var(--wp-admin-theme-color-darker-20, var(--wp-admin-theme-color, #2271b1));
+	transition: background-color 0.15s ease;
+}
+
+.jkd-theme-companion-standalone__grid a:hover .jkd-theme-companion-standalone__pick-cats span,
+.jkd-theme-companion-standalone__grid a:focus .jkd-theme-companion-standalone__pick-cats span {
+	background: color-mix(in srgb, var(--wp-admin-theme-color, #2271b1) 18%, transparent);
+}
+
+@media (max-width: 600px) {
+	.jkd-theme-companion-standalone {
+		padding: 24px;
+	}
+
+	.jkd-theme-companion-standalone__grid {
+		grid-template-columns: 1fr;
+	}
+}

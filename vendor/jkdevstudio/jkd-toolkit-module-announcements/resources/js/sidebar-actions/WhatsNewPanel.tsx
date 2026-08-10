@@ -1,0 +1,152 @@
+import { Megaphone, X, ExternalLink, RefreshCw, CalendarDays } from 'lucide-react';
+import { __ } from '@wordpress/i18n';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { OverlayModal } from '@/components/ui/overlay-modal';
+import { useHubRateLimit } from '@/hooks/useHubRateLimit';
+import type { Announcement, AnnouncementTag } from '../useAnnouncements';
+
+/**
+ * "What's New" popup.
+ *
+ * A centered modal showing the global Hub news feed (release notes,
+ * announcements, tips) read through the public `/api/v1/news` endpoint. Items
+ * arrive already shaped by `useAnnouncements`; an empty feed renders an empty
+ * state, not an error. The list scrolls inside a content-fitted box capped at
+ * 80% of the viewport height.
+ */
+
+// Resolve tag labels LAZILY (at render), never at module scope. A module-level
+// `__()` call runs during chunk init, where the bundled i18n binding may not be
+// initialized yet - that crashes the whole SPA with "Cannot access 'a' before
+// initialization" (a TDZ error on the minified `__` import).
+function tagLabel(tag: AnnouncementTag): string {
+  switch (tag) {
+    case 'release': return __('Release', 'jkd-toolkit');
+    case 'announcement': return __('Announcement', 'jkd-toolkit');
+    case 'news': return __('News', 'jkd-toolkit');
+    case 'tip': return __('Tip', 'jkd-toolkit');
+    case 'breaking_news': return __('Breaking', 'jkd-toolkit');
+  }
+}
+
+const TAG_VARIANT: Record<AnnouncementTag, 'brand' | 'info' | 'secondary' | 'success' | 'breaking'> = {
+  release: 'brand',
+  announcement: 'info',
+  news: 'secondary',
+  tip: 'success',
+  breaking_news: 'breaking',
+};
+
+function formatDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+export function WhatsNewPanel({
+  open,
+  onOpenChange,
+  items = [],
+  onRefresh,
+  refreshing = false,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  items?: Announcement[];
+  onRefresh?: () => void;
+  refreshing?: boolean;
+}) {
+  const rateLimit = useHubRateLimit();
+  const guardedRefresh = () => { if (onRefresh && rateLimit('announcements-refresh')) onRefresh(); };
+  return (
+    <OverlayModal
+      open={open}
+      onOpenChange={onOpenChange}
+      ariaLabel={__("What's New", 'jkd-toolkit')}
+      align="center"
+      panelClassName="flex max-h-[80vh] max-w-lg flex-col"
+    >
+      <div className="flex flex-shrink-0 items-center gap-2.5 border-b border-border px-5 py-3">
+        <Megaphone size={18} aria-hidden />
+        <h2 className="text-base font-medium leading-none text-foreground">{__("What's New", 'jkd-toolkit')}</h2>
+        {onRefresh && (
+          <button
+            type="button"
+            aria-label={__('Refresh', 'jkd-toolkit')}
+            title={__('Check for updates', 'jkd-toolkit')}
+            onClick={guardedRefresh}
+            disabled={refreshing}
+            className="ml-auto flex size-7 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 text-muted-foreground shadow-none outline-none transition-colors hover:text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} aria-hidden />
+          </button>
+        )}
+        <button
+          type="button"
+          aria-label={__('Close', 'jkd-toolkit')}
+          onClick={() => onOpenChange(false)}
+          className={`${onRefresh ? '' : 'ml-auto'} -mr-1.5 flex size-7 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 text-muted-foreground shadow-none outline-none transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40`}
+        >
+          <X size={18} aria-hidden />
+        </button>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {items.length === 0 ? (
+          <div className="flex flex-col items-center gap-4 p-5">
+            <EmptyState
+              description={__('No announcements yet. Release notes will show up here.', 'jkd-toolkit')}
+            />
+            {onRefresh && (
+              <Button variant="secondary" size="sm" onClick={guardedRefresh} loading={refreshing} loadingText={__('Checking', 'jkd-toolkit')}>
+                <RefreshCw size={14} aria-hidden />
+                {__('Check for updates', 'jkd-toolkit')}
+              </Button>
+            )}
+          </div>
+        ) : (
+          <ul className="m-0 list-none divide-y divide-border p-0">
+            {items.map((item) => (
+              <li key={item.id} className="px-5 py-4">
+                {item.tag && (
+                  <Badge variant={TAG_VARIANT[item.tag]} size="sm" className="mb-2">
+                    {tagLabel(item.tag)}
+                  </Badge>
+                )}
+                <h3 className="text-lg font-semibold leading-snug text-foreground">
+                  {item.title}
+                </h3>
+                {item.body && (
+                  <div
+                    className="mt-3 text-sm leading-relaxed text-muted-foreground [&_a]:text-primary [&_a]:underline [&_p]:m-0 [&_p+p]:mt-[5px]"
+                    // Body is sanitized server-side by Hub before storage.
+                    dangerouslySetInnerHTML={{ __html: item.body }}
+                  />
+                )}
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 text-xs text-foreground">
+                    <CalendarDays size={12} aria-hidden />
+                    {formatDate(item.date)}
+                  </span>
+                  {item.url && (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    >
+                      {__('Read more', 'jkd-toolkit')}
+                      <ExternalLink size={12} aria-hidden />
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </OverlayModal>
+  );
+}
