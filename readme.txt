@@ -4,7 +4,7 @@ Tags: demo import, starter content, fonts, google fonts, theme setup
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,34 +53,61 @@ No. One switch downloads the font files to your own server, and your visitors ar
 
 == External Services ==
 
-This plugin connects to the following external services. Each request is made only in the situations described, and no request sends personal data about your visitors from the server.
+The plugin talks to the services below. Each one is listed with what it does, when it is contacted, and what leaves your site. Nothing about your visitors is sent from your server.
 
-1. jkdevstudio Hub - https://hub.jkdevstudio.com
-What it is and what it is used for: the service operated by the plugin author. It provides the "What's New" feed, the theme changelog, and the demo and plugin-integration catalogs (including preview thumbnails) shown in the dashboard, and it serves the demo content downloaded during a demo import. It also provides the list of the author's themes, with their preview images, shown on the plugin's own page when no compatible theme is active.
-When requests are sent: when you open the relevant dashboard pages (What's New, Changelog, Demos, Integrations), when you open the plugin's page with no compatible theme active, or when you start a demo import. The theme list is cached for 12 hours, so it is fetched at most twice a day.
-Data sent: the changelog and catalog requests include your active theme's product identifier (source_id); the "What's New" feed and the theme list send no site-specific data. No personal user data is sent. The theme preview images are loaded from this service into your admin screen.
+= jkdevstudio Hub =
+
+https://hub.jkdevstudio.com
+
+Our own service. It serves the demo files, the demo and integration catalogues with their preview images, the theme changelog, the What's New feed, and the list of our themes shown on the plugin's page when no jkdevstudio theme is active.
+
+* Contacted when you open one of those pages, or when you start a demo import. The theme list is cached for 12 hours.
+* Catalogue and changelog requests carry your active theme's product id (source_id). The What's New feed and the theme list send nothing about your site.
+* Preview images load from this service into your admin screen.
+
 Terms of use: https://jkdevstudio.com/terms-of-use
 Privacy policy: https://jkdevstudio.com/privacy-policy
 
-2. Google Fonts - https://fonts.googleapis.com and https://fonts.gstatic.com
-What it is and what it is used for: Google's web font service. When you choose a Google font in the Fonts Library, the font stylesheet and font files are loaded from Google on your site's front end. You can enable self-hosting instead, which downloads the files to your own server and stops these requests.
-When requests are sent: on front-end page loads, when a Google font is selected and self-hosting is off. The requests are made by the visitor's browser and may expose the visitor's IP address to Google, as with any Google Fonts usage.
+= Google Fonts =
+
+https://fonts.googleapis.com and https://fonts.gstatic.com
+
+Google's font service, used when you pick a Google font in the fonts library.
+
+* The stylesheet and font files load on your front end, which exposes your visitor's IP address to Google the same way any Google Fonts embed does.
+* Turn on self-hosting and the files are downloaded to your own server. After that nothing is requested from Google.
+
 Terms of use: https://policies.google.com/terms
 Privacy policy: https://policies.google.com/privacy
 
-3. Google Fonts Developer API - https://www.googleapis.com (optional)
-What it is and what it is used for: Google's API for listing available font families. It is used only if you enter your own Google Fonts API key under Fonts > Providers. Without a key, a bundled local font list is used and no request is made.
-When requests are sent: from your site, when the font list is refreshed and an API key is configured.
+= Google Fonts Developer API (optional) =
+
+https://www.googleapis.com
+
+Google's API for listing font families.
+
+* Used only if you enter your own API key under Fonts > Providers. Without a key the plugin reads a bundled list and makes no request.
+* The call goes out from your server when the font list is refreshed.
+
 Terms of use: https://developers.google.com/terms
 Privacy policy: https://policies.google.com/privacy
 
-4. Adobe Fonts (Typekit) - https://use.typekit.net (optional)
-What it is and what it is used for: Adobe's web font service. It is used only if you configure an Adobe Fonts (Typekit) kit ID; the kit stylesheet is then loaded on your site's front end.
-When requests are sent: on front-end page loads, only when a Typekit kit ID is configured.
+= Adobe Fonts (optional) =
+
+https://use.typekit.net
+
+Adobe's font service.
+
+* Used only if you enter a Typekit kit ID.
+* The kit stylesheet then loads on your front end.
+
 Terms of use: https://www.adobe.com/legal/terms.html
 Privacy policy: https://www.adobe.com/privacy/policy.html
 
 == Changelog ==
+
+= 1.0.1 =
+* Rewrote the External Services section so each service is readable at a glance instead of one long paragraph. No change to which services are contacted or what is sent.
 
 = 1.0.0 =
 * First release. Adds demo import, the fonts library, WPML and Polylang support, settings export and import, the What's New and Changelog feeds, cache clearing and an MCP endpoint for AI clients.
