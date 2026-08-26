@@ -75,8 +75,37 @@ final class LinksResolver
                 'privacy_policy'  => $pick('privacy_policy',  null),
                 'terms_of_use'    => $pick('terms_of_use',    null),
                 'refund_policy'   => $pick('refund_policy',   null),
+                // Our own support policy - what the support window covers. The
+                // framework links no marketplace pages.
+                'support_policy'  => $pick('support_policy',  null),
+                // Where an Envato customer upgrades their licence. Resolved
+                // last so the `{source_id}` placeholder is substituted whether
+                // the URL came from the default or from a theme override.
+                'upgrade'         => $this->resolveUpgrade($pick('upgrade', null)),
             ],
         ];
+    }
+
+    /**
+     * Substitute `{source_id}` in the upgrade URL with the product's own id.
+     *
+     * The default points at the customer's licence tab in the Hub cabinet,
+     * which is per-product - so one framework default has to carry a
+     * placeholder rather than a literal. A theme that overrides the link with a
+     * plain URL is left alone.
+     */
+    private function resolveUpgrade(?string $url): ?string
+    {
+        if ($url === null || $url === '') {
+            return null;
+        }
+        if (!str_contains($url, '{source_id}')) {
+            return $url;
+        }
+        $sourceId = (string) $this->config->get('source_id', '');
+        // No id, no cabinet page to land on - the Hub root would be a dead end
+        // dressed as a CTA.
+        return $sourceId === '' ? null : str_replace('{source_id}', rawurlencode($sourceId), $url);
     }
 
     /**
@@ -96,7 +125,7 @@ final class LinksResolver
             return [];
         }
 
-        $allowed = ['license', 'tools', 'version_control', 'integrations', 'ai', 'fonts_library', 'demo_import'];
+        $allowed = ['license', 'tools', 'version_control', 'integrations', 'ai', 'fonts_library', 'demo_import', 'envato_limits'];
         $out = [];
         foreach ($allowed as $key) {
             $val = $links['kb_' . $key] ?? null;

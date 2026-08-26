@@ -136,8 +136,16 @@ final class Theme
         $def = self::optionDefinition($id);
 
         // Demo query-param override wins over stored AND default (frontend + toggle
-        // only; scalar controls only - composite/unknown types resolve to null here).
-        $override = DemoOverride::resolve('to', $id, $def?->type, $def?->choices ?? []);
+        // only; scalar + choice-list controls - responsive/composite/unknown types
+        // resolve to null here).
+        $override = DemoOverride::resolve(
+            'to',
+            $id,
+            $def?->type,
+            $def?->choices ?? [],
+            (bool) ($def?->extra['multiple'] ?? false),
+            (bool) $def?->responsive,
+        );
         if ($override !== null) {
             return $override;
         }

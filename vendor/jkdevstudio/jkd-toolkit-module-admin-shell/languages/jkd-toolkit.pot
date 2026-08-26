@@ -7,7 +7,7 @@ msgstr ""
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-08-10T12:59:52+00:00\n"
+"POT-Creation-Date: 2026-08-26T14:12:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: jkd-toolkit\n"
@@ -27,23 +27,39 @@ msgid "The dashboard could not load."
 msgstr ""
 
 #: packages/base/module-admin-shell/src/Admin/InstallPromptNotice.php:61
-#: resources/js/components/ui/alert.tsx:72
+#: resources/js/components/ui/alert.tsx:84
 msgid "Dismiss"
 msgstr ""
 
-#: packages/base/module-admin-shell/src/Admin/InstallPromptNotice.php:100
+#: packages/base/module-admin-shell/src/Admin/InstallPromptNotice.php:106
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:145
 msgid ""
-"Install the free JKD Theme Companion plugin to unlock demo import, "
+"JKD Theme Companion is installed but not active. Activate it to add demo "
+"import, integrations, fonts and more."
+msgstr ""
+
+#: packages/base/module-admin-shell/src/Admin/InstallPromptNotice.php:107
+msgid ""
+"Install the free JKD Theme Companion plugin to add demo import, "
 "integrations, fonts and more."
 msgstr ""
 
-#: packages/base/module-admin-shell/src/Admin/InstallPromptNotice.php:101
+#: packages/base/module-admin-shell/src/Admin/InstallPromptNotice.php:109
+#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:419
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:147
+#: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:64
+#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:52
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:195
+msgid "Activate JKD Theme Companion"
+msgstr ""
+
+#: packages/base/module-admin-shell/src/Admin/InstallPromptNotice.php:110
 #: packages/base/module-onboarding/src/Services/OnboardingService.php:152
 #: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:416
-#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:73
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:147
 #: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:61
 #: packages/base/module-upgrade/resources/js/TierMatrix.tsx:52
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:197
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:196
 #: resources/js/components/access/InstallLiteScreen.tsx:26
 #: resources/js/components/access/InstallLiteScreen.tsx:36
 msgid "Install JKD Theme Companion"
@@ -265,7 +281,7 @@ msgstr ""
 
 #: packages/base/module-customizer/src/Controls/FontControl.php:102
 #: packages/base/module-customizer/src/Controls/TypographyControl.php:84
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:173
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:171
 msgid "Google Fonts"
 msgstr ""
 
@@ -280,7 +296,7 @@ msgstr ""
 
 #: packages/base/module-customizer/src/Controls/FontControl.php:105
 #: packages/base/module-customizer/src/Controls/TypographyControl.php:87
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:169
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:167
 msgid "System"
 msgstr ""
 
@@ -374,18 +390,18 @@ msgid "WordPress Fonts"
 msgstr ""
 
 #: packages/base/module-customizer/src/Services/CustomizerService.php:610
-#: packages/base/module-customizer/src/Services/CustomizerService.php:1572
+#: packages/base/module-customizer/src/Services/CustomizerService.php:1574
 msgid "Current"
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:1739
+#: packages/base/module-customizer/src/Services/CustomizerService.php:1741
 #: packages/base/module-info/resources/js/InfoPage.tsx:140
 #. translators: %s: theme name.
 #, php-format
 msgid "%s Theme"
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:1740
+#: packages/base/module-customizer/src/Services/CustomizerService.php:1742
 #: packages/base/module-info/src/Services/InfoService.php:44
 #: packages/base/module-info/resources/js/InfoPage.tsx:141
 #: packages/base/module-upgrade/resources/js/TierMatrix.tsx:68
@@ -393,19 +409,19 @@ msgstr ""
 msgid "Theme"
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:2013
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2015
 msgid "Unlock the full theme"
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:2014
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2016
 msgid "Extended customization is available in the Pro version."
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:2015
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2017
 #: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:438
 #: packages/base/module-upgrade/resources/js/DashboardPromoCard.tsx:23
 #: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:48
-#: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:60
+#: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:59
 #: packages/base/module-upgrade/resources/js/LockedFeatureCta.tsx:29
 #: packages/base/module-upgrade/resources/js/LockedFeatureCta.tsx:36
 #: packages/base/module-upgrade/resources/js/PromoBar.tsx:36
@@ -415,24 +431,24 @@ msgstr ""
 #: packages/base/module-upgrade/resources/js/SidebarPromoBanner.tsx:62
 #: packages/base/module-upgrade/resources/js/TierMatrix.tsx:139
 #: packages/base/module-upgrade/resources/js/TierMatrix.tsx:142
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:115
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:177
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:184
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:114
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:176
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:183
 #: resources/js/components/integrations/IntegrationCard.tsx:216
 #: resources/js/components/layout/Sidebar.tsx:199
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:2031
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2033
 #: resources/js/components/layout/Sidebar.tsx:196
 msgid "Activate your license"
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:2032
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2034
 msgid "Activate your license to unlock extended customization."
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:2033
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2035
 #: packages/base/module-dashboard/resources/js/LicenseStatusCard.tsx:93
 #: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:58
 #: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:81
@@ -443,32 +459,32 @@ msgstr ""
 msgid "Activate license"
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:2043
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2045
 msgid "One more step"
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:2044
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2046
 msgid "Install and activate the Pro plugin to unlock extended customization."
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:2045
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2047
 #: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:202
 #: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:422
 #: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:434
 msgid "Open Dashboard"
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:2091
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2093
 #: packages/base/module-preferences/resources/js/PreferencesPage.tsx:108
 #: resources/js/components/layout/SearchOverlay.tsx:182
 msgid "Advanced"
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:2119
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2121
 msgid "Reset"
 msgstr ""
 
-#: packages/base/module-customizer/src/Services/CustomizerService.php:2120
+#: packages/base/module-customizer/src/Services/CustomizerService.php:2122
 msgid "Restore all Customizer settings to their default values."
 msgstr ""
 
@@ -740,12 +756,13 @@ msgstr ""
 msgid "Not set"
 msgstr ""
 
-#: packages/base/module-integrations/bootstrap.php:190
+#: packages/base/module-integrations/bootstrap.php:194
 #: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:94
 #: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:219
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:52
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:66
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:77
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:104
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:61
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:79
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:93
 #: packages/base/module-tools/resources/js/backup/ExportCard.tsx:34
 #: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:23
 #: resources/js/components/access/ProFeatureScreen.tsx:47
@@ -784,7 +801,18 @@ msgstr ""
 msgid "Deactivates and deletes an integration plugin by slug. Destructive."
 msgstr ""
 
-#: packages/base/module-integrations/src/Modules/Integrations/IntegrationsModule.php:225
+#: packages/base/module-integrations/src/Modules/Integrations/IntegrationsModule.php:134
+msgid ""
+"This plugin is part of the integrations that come with a license bought "
+"directly from us. An Envato license does not include them. Upgrade your "
+"license to use it."
+msgstr ""
+
+#: packages/base/module-integrations/src/Modules/Integrations/IntegrationsModule.php:138
+msgid "Not included with your license"
+msgstr ""
+
+#: packages/base/module-integrations/src/Modules/Integrations/IntegrationsModule.php:285
 msgid "Get this plugin from its developer. It is not on WordPress.org."
 msgstr ""
 
@@ -813,7 +841,7 @@ msgid "Hides one notification banner for the current user."
 msgstr ""
 
 #: packages/base/module-notifications/src/Services/NotificationsService.php:241
-#: resources/js/components/layout/NoticeBar.tsx:43
+#: resources/js/components/layout/NoticeBar.tsx:42
 msgid "View"
 msgstr ""
 
@@ -914,7 +942,7 @@ msgid "your theme"
 msgstr ""
 
 #: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:411
-#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:49
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:123
 #: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:52
 #: resources/js/lib/useCompanionInstall.ts:42
 #. translators: %s: Pro plugin name
@@ -937,18 +965,10 @@ msgid "%s is installed. Activate it to use the Pro features."
 msgstr ""
 
 #: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:417
-#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:70
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:144
 msgid ""
 "Install the free JKD Theme Companion to add demo import, integrations, "
 "fonts and more."
-msgstr ""
-
-#: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:419
-#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:73
-#: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:64
-#: packages/base/module-upgrade/resources/js/TierMatrix.tsx:52
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:196
-msgid "Activate JKD Theme Companion"
 msgstr ""
 
 #: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:420
@@ -959,20 +979,20 @@ msgstr ""
 
 #: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:482
 #: packages/base/module-dashboard/resources/js/ResourcesList.tsx:41
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:328
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:327
 msgid "Documentation"
 msgstr ""
 
 #: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:483
 #: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:86
 #: packages/base/module-dashboard/resources/js/ResourcesList.tsx:45
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:341
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:340
 msgid "Changelog"
 msgstr ""
 
 #: packages/base/module-onboarding/src/Services/WelcomeBannerService.php:484
 #: packages/base/module-dashboard/resources/js/ResourcesList.tsx:44
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:339
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:338
 msgid "Support"
 msgstr ""
 
@@ -1096,15 +1116,15 @@ msgstr ""
 msgid "Reports this site's setup and which features are available."
 msgstr ""
 
-#: packages/pro/module-ai/src/Services/AI/AbilitiesRestGate.php:56
+#: packages/pro/module-ai/src/Services/AI/AbilitiesGate.php:136
 msgid "AI access to this site is turned off."
 msgstr ""
 
-#: packages/pro/module-ai/src/Services/AI/AbilitiesRestGate.php:64
+#: packages/pro/module-ai/src/Services/AI/AbilitiesGate.php:143
 msgid "This action is turned off for AI assistants."
 msgstr ""
 
-#: packages/pro/module-ai/src/Services/AI/AbilitiesRestGate.php:77
+#: packages/pro/module-ai/src/Services/AI/AbilitiesGate.php:155
 msgid "This address is not on the allowed list."
 msgstr ""
 
@@ -1198,7 +1218,7 @@ msgid_plural "%d failed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:123
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:121
 msgid "%d font found"
 msgid_plural "%d fonts found"
 msgstr[0] ""
@@ -1234,7 +1254,7 @@ msgid_plural "%d templates, template parts, synced patterns and Styles records."
 msgstr[0] ""
 msgstr[1] ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:345
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:347
 #: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:337
 #: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:222
 msgid "%d variant"
@@ -1254,7 +1274,7 @@ msgstr ""
 msgid "%s activated."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:202
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:200
 msgid "%s added to your library."
 msgstr ""
 
@@ -1262,7 +1282,7 @@ msgstr ""
 msgid "%s errors"
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:153
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:152
 msgid "%s Free"
 msgstr ""
 
@@ -1282,7 +1302,7 @@ msgstr ""
 msgid "%s is installed but not active. Activate it to use all Pro features."
 msgstr ""
 
-#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:45
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:119
 msgid "%s is installed but not active. Activate it to use the Pro features."
 msgstr ""
 
@@ -1292,7 +1312,7 @@ msgstr ""
 
 #: packages/base/module-info/resources/js/InfoPage.tsx:143
 #: packages/base/module-upgrade/resources/js/TierMatrix.tsx:68
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:165
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:164
 #: resources/js/lib/proName.ts:15
 msgid "%s Pro"
 msgstr ""
@@ -1392,11 +1412,11 @@ msgstr ""
 msgid "Add this to your AI assistant config file:"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:370
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:372
 msgid "Add to library"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:367
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:369
 msgid "Adding"
 msgstr ""
 
@@ -1414,7 +1434,7 @@ msgstr ""
 msgid "AI Features"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:110
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:111
 msgid "All"
 msgstr ""
 
@@ -1432,8 +1452,12 @@ msgstr ""
 msgid "All premium features are on."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:168
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:166
 msgid "All sources"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:52
+msgid "Already installed on your visitors' devices, so nothing has to load."
 msgstr ""
 
 #: packages/pro/module-ai/resources/js/McpCard.tsx:48
@@ -1474,7 +1498,7 @@ msgstr ""
 msgid "Available in the Pro version."
 msgstr ""
 
-#: resources/js/components/ui/back-button.tsx:31
+#: resources/js/components/ui/back-button.tsx:28
 msgid "Back"
 msgstr ""
 
@@ -1522,7 +1546,7 @@ msgstr ""
 msgid "Browse fonts and add them to your library."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:329
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:328
 msgid "Browse help articles."
 msgstr ""
 
@@ -1545,7 +1569,7 @@ msgstr ""
 msgid "Catalog"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:213
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:211
 msgid "Catalog refreshed."
 msgstr ""
 
@@ -1661,8 +1685,8 @@ msgstr ""
 msgid "Connect font providers and choose how fonts load."
 msgstr ""
 
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:52
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:66
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:79
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:93
 msgid "Connect other plugins to your theme."
 msgstr ""
 
@@ -1710,7 +1734,7 @@ msgstr ""
 msgid "Copy system info"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:205
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:203
 msgid "Could not add font to library."
 msgstr ""
 
@@ -1763,7 +1787,7 @@ msgstr ""
 msgid "Could not refresh integrations."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:214
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:212
 msgid "Could not refresh the catalog."
 msgstr ""
 
@@ -1771,7 +1795,7 @@ msgstr ""
 msgid "Could not refresh the data."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:92
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:93
 msgid "Could not refresh the demo catalogue. Please try again."
 msgstr ""
 
@@ -1876,7 +1900,7 @@ msgstr ""
 msgid "Demo (full site)"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:89
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:90
 msgid "Demo catalogue refreshed."
 msgstr ""
 
@@ -1905,7 +1929,7 @@ msgstr ""
 msgid "Discard Import"
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/PromoBar.tsx:56
+#: packages/base/module-upgrade/resources/js/PromoBar.tsx:55
 msgid "Dismiss for 48 hours"
 msgstr ""
 
@@ -2009,7 +2033,7 @@ msgid ""
 "alone; the ones marked in red are already off."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:166
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:165
 msgid "Everything included"
 msgstr ""
 
@@ -2051,7 +2075,7 @@ msgstr ""
 msgid "Failed to download the log."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:291
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:289
 msgid "Failed to load catalog."
 msgstr ""
 
@@ -2063,7 +2087,7 @@ msgstr ""
 msgid "Failed to load font settings."
 msgstr ""
 
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:67
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:94
 #: packages/base/module-integrations/resources/js/useIntegrations.ts:96
 msgid "Failed to load integrations."
 msgstr ""
@@ -2092,7 +2116,7 @@ msgstr ""
 msgid "Failed to load system info."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:150
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:165
 msgid "Failed to load the catalogue."
 msgstr ""
 
@@ -2128,7 +2152,7 @@ msgstr ""
 msgid "Fetching the demo package - this only takes a moment."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:247
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:245
 msgid "Filter by source"
 msgstr ""
 
@@ -2161,17 +2185,7 @@ msgid "fonts"
 msgstr ""
 
 #: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:56
-msgid "Fonts added through the WordPress Font Library. Available across your site."
-msgstr ""
-
-#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:52
-msgid ""
-"Fonts already installed on your visitors' devices. Nothing to download, no "
-"speed cost."
-msgstr ""
-
-#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:38
-msgid "Found in your Adobe Fonts (Typekit) project dashboard."
+msgid "Fonts you added in the WordPress Font Library."
 msgstr ""
 
 #: packages/base/module-upgrade/resources/js/TierMatrix.tsx:90
@@ -2182,8 +2196,14 @@ msgstr ""
 msgid "Free companion"
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:160
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:159
 msgid "Free companion with more features"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:53
+msgid ""
+"Free fonts. The built-in set works right away; the full list needs an API "
+"key."
 msgstr ""
 
 #: packages/base/module-upgrade/resources/js/TierMatrix.tsx:91
@@ -2195,8 +2215,12 @@ msgstr ""
 msgid "Free vs Pro"
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:212
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:211
 msgid "Frequently asked questions"
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:38
+msgid "From your Adobe Fonts project dashboard."
 msgstr ""
 
 #: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:227
@@ -2215,7 +2239,7 @@ msgstr ""
 msgid "Get everything."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:339
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:338
 msgid "Get help from our team."
 msgstr ""
 
@@ -2227,11 +2251,11 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:175
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:173
 msgid "Google Fonts (full library)"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:173
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:171
 msgid "Google Fonts (stored on your site)"
 msgstr ""
 
@@ -2244,7 +2268,7 @@ msgstr ""
 msgid "Grace period remaining"
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:328
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:327
 msgid "Guides and setup help."
 msgstr ""
 
@@ -2320,7 +2344,7 @@ msgstr ""
 msgid "Importing..."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:359
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:361
 msgid "In library"
 msgstr ""
 
@@ -2342,8 +2366,8 @@ msgstr[1] ""
 msgid "Inherit (global)"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:33
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:36
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:34
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:37
 #: resources/js/components/integrations/IntegrationCard.tsx:245
 msgid "Install"
 msgstr ""
@@ -2354,6 +2378,10 @@ msgstr ""
 
 #: resources/js/components/access/CompanionLockedScreen.tsx:27
 msgid "Install %s to unlock this feature and the rest of the Pro toolkit."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:99
+msgid "Install it yourself"
 msgstr ""
 
 #: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:242
@@ -2398,6 +2426,10 @@ msgstr ""
 msgid "Integrations and font settings"
 msgstr ""
 
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:66
+msgid "Integrations are not included with an Envato license"
+msgstr ""
+
 #: packages/base/module-integrations/resources/js/useIntegrations.ts:194
 msgid "Integrations refreshed."
 msgstr ""
@@ -2424,18 +2456,12 @@ msgstr ""
 #: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:136
 #: packages/base/module-info/resources/js/InfoPage.tsx:191
 #: packages/base/module-upgrade/resources/js/TierMatrix.tsx:106
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:159
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:158
 msgid "JKD Theme Companion"
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:190
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:189
 msgid "JKD Theme Companion is active"
-msgstr ""
-
-#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:71
-msgid ""
-"JKD Theme Companion is installed but not active. Activate it to add demo "
-"import, integrations, fonts and more."
 msgstr ""
 
 #: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:546
@@ -2447,15 +2473,15 @@ msgid "Kit ID"
 msgstr ""
 
 #: packages/base/module-dashboard/resources/js/ResourcesList.tsx:42
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:329
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:328
 msgid "Knowledge base"
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:343
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:342
 msgid "Latest product news."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:345
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:344
 msgid "Leave a review."
 msgstr ""
 
@@ -2523,11 +2549,11 @@ msgid ""
 "to turn it on."
 msgstr ""
 
-#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:215
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:219
 msgid "Lite"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:122
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:135
 msgid "Live demo"
 msgstr ""
 
@@ -2655,7 +2681,7 @@ msgstr ""
 msgid "News"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:95
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:93
 msgid "Next"
 msgstr ""
 
@@ -2675,11 +2701,11 @@ msgstr ""
 msgid "No demos are available for this theme yet."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:301
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:299
 msgid "No fonts found for \"%s\". Try a different search or refresh the catalog."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:302
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:300
 msgid "No fonts match your filters - try a different filter or refresh the catalog."
 msgstr ""
 
@@ -2746,6 +2772,10 @@ msgstr ""
 msgid "Not connected"
 msgstr ""
 
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:113
+msgid "Not in your license"
+msgstr ""
+
 #: packages/base/module-info/resources/js/InfoPage.tsx:52
 msgid "Not installed"
 msgstr ""
@@ -2788,6 +2818,10 @@ msgstr ""
 msgid "Open Application Passwords"
 msgstr ""
 
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:328
+msgid "Open Font Library"
+msgstr ""
+
 #: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:116
 msgid "Open in the Customizer."
 msgstr ""
@@ -2800,7 +2834,7 @@ msgstr ""
 msgid "Open panel"
 msgstr ""
 
-#: resources/js/components/layout/ActionButtonsBlock.tsx:58
+#: resources/js/components/layout/ActionButtonsBlock.tsx:60
 msgid "Open search"
 msgstr ""
 
@@ -2808,8 +2842,8 @@ msgstr ""
 msgid "Open the Customizer."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:328
-msgid "Open WordPress Font Library"
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:100
+msgid "Open the Plugins screen"
 msgstr ""
 
 #: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:85
@@ -2846,7 +2880,7 @@ msgstr ""
 msgid "Page"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:86
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:85
 msgid "Page %1$d / %2$d"
 msgstr ""
 
@@ -2888,7 +2922,8 @@ msgstr ""
 msgid "Plugins and setup"
 msgstr ""
 
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:78
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:105
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:62
 msgid "Plugins your theme works with. Turn on the ones you want."
 msgstr ""
 
@@ -2908,23 +2943,28 @@ msgstr ""
 msgid "Premium Extension"
 msgstr ""
 
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:440
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:54
+msgid "Premium fonts from your Adobe Fonts kits."
+msgstr ""
+
 #: packages/base/module-demo-import/resources/js/useDemoPack.ts:285
 msgid "Preparing import..."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:83
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:82
 msgid "Previous"
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:334
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:333
 msgid "Priority help from our team."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:353
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:352
 msgid "Privacy Policy"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:115
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:128
 #: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:224
 #: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:359
 #: resources/js/lib/proName.ts:16
@@ -2957,13 +2997,13 @@ msgstr ""
 msgid "Queue"
 msgstr ""
 
-#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:241
-#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:243
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:245
+#: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:247
 msgid "Quick actions"
 msgstr ""
 
 #: packages/base/module-dashboard/resources/js/ResourcesList.tsx:48
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:345
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:344
 msgid "Rate us"
 msgstr ""
 
@@ -3007,12 +3047,12 @@ msgid "Recent activity"
 msgstr ""
 
 #: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:77
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:134
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:84
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:140
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:111
 msgid "Refresh"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:277
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:275
 msgid "Refresh catalog"
 msgstr ""
 
@@ -3028,7 +3068,7 @@ msgstr ""
 msgid "Refresh now"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:275
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:273
 msgid "Refreshing"
 msgstr ""
 
@@ -3036,7 +3076,7 @@ msgstr ""
 msgid "Refreshing..."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:355
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:354
 msgid "Refund Policy"
 msgstr ""
 
@@ -3125,7 +3165,7 @@ msgstr ""
 
 #: packages/base/module-dashboard/resources/js/ResourcesList.tsx:54
 #: packages/base/module-dashboard/resources/js/ResourcesList.tsx:59
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:228
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:227
 msgid "Resources"
 msgstr ""
 
@@ -3153,7 +3193,7 @@ msgstr ""
 msgid "Review Import"
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:342
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:341
 msgid "Roadmap"
 msgstr ""
 
@@ -3204,10 +3244,6 @@ msgstr ""
 msgid "Saved"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:33
-msgid "Saved securely on your site. It is never shown again after you save it."
-msgstr ""
-
 #: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:179
 msgid "Saving"
 msgstr ""
@@ -3226,11 +3262,11 @@ msgstr ""
 msgid "Search and select an option from the list."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:240
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:238
 msgid "Search fonts"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:236
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:234
 msgid "Search fonts..."
 msgstr ""
 
@@ -3239,7 +3275,7 @@ msgid "Search pages, settings, actions..."
 msgstr ""
 
 #: resources/js/components/controls/Select2Control.tsx:320
-#: resources/js/components/layout/ActionButtonsBlock.tsx:61
+#: resources/js/components/layout/ActionButtonsBlock.tsx:63
 msgid "Search..."
 msgstr ""
 
@@ -3257,7 +3293,7 @@ msgid ""
 "license."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:203
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:202
 msgid "Select a plan to continue"
 msgstr ""
 
@@ -3346,6 +3382,10 @@ msgid ""
 "to handle it before importing."
 msgstr ""
 
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:147
+msgid "Some designs are not included with an Envato license"
+msgstr ""
+
 #: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:322
 msgid "Some files will be skipped"
 msgstr ""
@@ -3392,6 +3432,10 @@ msgid ""
 "instead of the provider."
 msgstr ""
 
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:33
+msgid "Stored on your site and hidden once you save it."
+msgstr ""
+
 #: resources/js/components/controls/SecretControl.tsx:66
 msgid "Stored secret (hidden)"
 msgstr ""
@@ -3413,7 +3457,7 @@ msgstr ""
 msgid "System info copied to clipboard."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:354
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:353
 msgid "Terms of Use"
 msgstr ""
 
@@ -3439,7 +3483,7 @@ msgstr ""
 msgid "The content has been imported into your site."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:67
+#: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:66
 msgid "The feature comparison isn't ready yet. Check back soon."
 msgstr ""
 
@@ -3447,17 +3491,15 @@ msgstr ""
 msgid "The following sections will replace your current settings."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:53
-msgid ""
-"The largest free font library. The built-in set works right away; the full "
-"live library needs an API key."
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:81
+msgid "The install did not finish. Try again, or install the plugin yourself."
 msgstr ""
 
 #: packages/base/module-info/resources/js/LogsCard.tsx:42
 msgid "The log is empty."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:336
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:338
 msgid "The quick brown fox jumps over the lazy dog"
 msgstr ""
 
@@ -3502,6 +3544,10 @@ msgstr ""
 msgid ""
 "This data file was created with a different version. Some values may not "
 "apply."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:110
+msgid "This design is not included with an Envato license."
 msgstr ""
 
 #: packages/base/module-preferences/resources/js/DangerZone.tsx:55
@@ -3573,7 +3619,7 @@ msgstr ""
 msgid "This plugin is not a verified integration."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:112
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:125
 msgid "This premium demo needs the Pro plugin and an active license to install."
 msgstr ""
 
@@ -3643,6 +3689,7 @@ msgid ""
 "one click, straight from your dashboard."
 msgstr ""
 
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:90
 #: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:218
 #: resources/js/components/ui/error-state.tsx:34
 msgid "Try again"
@@ -3664,7 +3711,7 @@ msgstr ""
 msgid "Type to search..."
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:177
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:175
 #: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:439
 msgid "Typekit"
 msgstr ""
@@ -3718,7 +3765,7 @@ msgstr ""
 msgid "Updates"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:124
+#: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:122
 msgid "updating..."
 msgstr ""
 
@@ -3729,6 +3776,11 @@ msgstr ""
 
 #: packages/base/module-upgrade/resources/js/register.tsx:39
 msgid "Upgrade to unlock"
+msgstr ""
+
+#: resources/js/components/access/EnvatoLimitScreen.tsx:38
+#: resources/js/components/access/EnvatoLimitScreen.tsx:82
+msgid "Upgrade your license"
 msgstr ""
 
 #: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:415
@@ -3769,16 +3821,6 @@ msgstr ""
 msgid "Upload font"
 msgstr ""
 
-#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:447
-msgid ""
-"Upload your own font files (woff2, woff, ttf, otf) and store them on your "
-"site."
-msgstr ""
-
-#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:55
-msgid "Upload your own font files (woff2, woff, ttf) and store them on your site."
-msgstr ""
-
 #: packages/base/module-fonts-library/resources/js/FontsUploadsPage.tsx:346
 msgid "uploaded"
 msgstr ""
@@ -3789,11 +3831,6 @@ msgstr ""
 
 #: packages/base/module-fonts-library/resources/js/FontsPage.tsx:31
 msgid "Uploads"
-msgstr ""
-
-#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:440
-#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:54
-msgid "Use premium fonts from your Adobe Fonts (Typekit) kits."
 msgstr ""
 
 #: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:87
@@ -3846,11 +3883,11 @@ msgstr ""
 msgid "VIP Priority Support"
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:333
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:332
 msgid "VIP Support"
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:344
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:343
 msgid "Visit our main site."
 msgstr ""
 
@@ -3862,7 +3899,7 @@ msgstr ""
 msgid "We could not verify your license. Re-activate or try again later."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:344
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:343
 msgid "Website"
 msgstr ""
 
@@ -3870,30 +3907,35 @@ msgstr ""
 msgid "Weight for %s"
 msgstr ""
 
+#: resources/js/components/access/EnvatoLimitScreen.tsx:45
+#: resources/js/components/access/EnvatoLimitScreen.tsx:89
+msgid "What an Envato license covers"
+msgstr ""
+
 #: packages/pro/module-ai/resources/js/McpCard.tsx:382
 msgid "What assistants have done here, newest first."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:342
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:341
 msgid "What we're building next."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:341
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:340
 msgid "What's changed in each release."
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:52
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:55
 msgid "What's new"
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:53
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:56
 #: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:67
 #: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:73
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:343
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:342
 msgid "What's New"
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:52
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:55
 msgid "What's new (unread updates)"
 msgstr ""
 
@@ -3924,6 +3966,18 @@ msgstr ""
 msgid "Widget Areas"
 msgstr ""
 
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:77
+msgid ""
+"WordPress could not download JKD Theme Companion from the plugin directory. "
+"Try again in a minute."
+msgstr ""
+
+#: packages/base/module-dashboard/resources/js/LiteAlert.tsx:72
+msgid ""
+"WordPress installed JKD Theme Companion but could not turn it on. Activate "
+"it on the Plugins screen."
+msgstr ""
+
 #: resources/js/components/controls/ButtonControl.tsx:78
 msgid "Working..."
 msgstr ""
@@ -3932,8 +3986,21 @@ msgstr ""
 msgid "You've set up %d%% of your site."
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:154
+#: packages/base/module-upgrade/resources/js/UpgradePage.tsx:153
 msgid "Your current plan"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:148
+msgid ""
+"Your Envato license covers the designs that shipped with the version on the "
+"marketplace. Anything published since needs a license bought directly from "
+"us."
+msgstr ""
+
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:67
+msgid ""
+"Your Envato license covers the theme itself. Installing and managing plugin "
+"integrations from here comes with a license bought directly from us."
 msgstr ""
 
 #: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:241
@@ -3946,6 +4013,14 @@ msgstr ""
 
 #: resources/js/components/access/LicenseLockedScreen.tsx:20
 msgid "Your license is no longer valid. Renew it to restore access."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:447
+msgid "Your own font files (woff2, woff, ttf, otf), hosted on your site."
+msgstr ""
+
+#: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:55
+msgid "Your own font files, hosted on your site."
 msgstr ""
 
 #: packages/base/module-info/resources/js/InfoPage.tsx:162
@@ -3964,7 +4039,7 @@ msgid ""
 "the latest here, or from the Themes and Plugins pages."
 msgstr ""
 
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:95
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:122
 msgid "Your theme has not added any integrations yet."
 msgstr ""
 

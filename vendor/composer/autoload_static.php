@@ -231,7 +231,7 @@ class ComposerStaticInitd6d24dcae70ea03f546c2a6c32288aed
         'JkdToolkit\\Modules\\Upgrade\\UpgradeModule' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-upgrade/src/Modules/Upgrade/UpgradeModule.php',
         'JkdToolkit\\Notices' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Notices.php',
         'JkdToolkit\\Runtime' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Runtime.php',
-        'JkdToolkit\\Services\\AI\\AbilitiesRestGate' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-ai/src/Services/AI/AbilitiesRestGate.php',
+        'JkdToolkit\\Services\\AI\\AbilitiesGate' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-ai/src/Services/AI/AbilitiesGate.php',
         'JkdToolkit\\Services\\AI\\McpAuditLog' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-ai/src/Services/AI/McpAuditLog.php',
         'JkdToolkit\\Services\\AI\\McpSettingsStorage' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-ai/src/Services/AI/McpSettingsStorage.php',
         'JkdToolkit\\Services\\AI\\McpStatusService' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-ai/src/Services/AI/McpStatusService.php',

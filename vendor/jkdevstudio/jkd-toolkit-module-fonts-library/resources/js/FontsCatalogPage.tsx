@@ -76,7 +76,6 @@ function Pagination({
       <Button
         variant="secondary"
         size="sm"
-        className="bg-gray-50 hover:bg-secondary"
         onClick={() => onChange(Math.max(1, page - 1))}
         disabled={page === 1 || isFetching}
       >
@@ -88,7 +87,6 @@ function Pagination({
       <Button
         variant="secondary"
         size="sm"
-        className="bg-gray-50 hover:bg-secondary"
         onClick={() => onChange(Math.min(totalPages, page + 1))}
         disabled={page === totalPages || isFetching}
       >
@@ -321,7 +319,11 @@ export default function FontsCatalogPage() {
               const isAdding = pendingSlug === item.slug;
               return (
                 <Card key={item.slug} className="flex aspect-[12/10] flex-col">
-                  <CardContent className="flex flex-1 flex-col gap-2 overflow-hidden">
+                  {/* min-h-0, never overflow-hidden: the CTA sits flush at the
+                      bottom of this box and its slab edge is painted OUTSIDE the
+                      border box, so clipping here shaves the button's edge off.
+                      Long names are already handled by truncate / line-clamp. */}
+                  <CardContent className="flex min-h-0 flex-1 flex-col gap-2">
                     <p
                       className="truncate text-lg font-semibold text-foreground"
                       style={{ fontFamily: `'${item.family}', ${item.category || 'sans-serif'}` }}

@@ -150,6 +150,11 @@ class DemoImportRestController extends AbstractRestController
             ));
         }
 
+        $limited = $this->envatoLimit($slug, $type);
+        if ($limited !== null) {
+            return $limited;
+        }
+
         $result = $this->packImport->analyze($slug, $type);
         if (isset($result['error'])) {
             return $this->errorResponse(new HubApiError(
@@ -160,6 +165,38 @@ class DemoImportRestController extends AbstractRestController
         }
 
         return $this->successResponse($result);
+    }
+
+    /**
+     * Refuse a design the current licence does not cover, or null to continue.
+     *
+     * Hub answers the catalogue for an Envato licence and withholds the download
+     * on designs published after the marketplace release, so the entry is listed
+     * and marked `locked`. Both entry points into an import check it: the modal
+     * opens through analyze, but a second tab or a replayed request can post
+     * straight to the batch step.
+     *
+     * These routes are capability-only by design (the module ships in Lite,
+     * which has no licence), so the check lives here at the service edge rather
+     * than on the route.
+     */
+    private function envatoLimit(string $slug, string $type): ?WP_REST_Response
+    {
+        foreach ($this->demoImport->getCatalog()[$type] ?? [] as $entry) {
+            if (!is_array($entry) || ($entry['slug'] ?? '') !== $slug) {
+                continue;
+            }
+            if (empty($entry['locked'])) {
+                return null;
+            }
+            return $this->errorResponse(new HubApiError(
+                code: 'envato_license_limit',
+                message: 'This design is not included with an Envato license. It was published after the version on the marketplace. Upgrade your license, or buy one directly from us, to import it.',
+                httpStatus: 403,
+            ));
+        }
+
+        return null;
     }
 
     /**
@@ -197,6 +234,11 @@ class DemoImportRestController extends AbstractRestController
         $type   = sanitize_text_field((string) ($params['type'] ?? 'demos'));
         $step   = sanitize_text_field((string) ($params['step'] ?? ''));
         $selection = is_array($params['selection'] ?? null) ? $params['selection'] : [];
+
+        $limited = $this->envatoLimit($slug, $type);
+        if ($limited !== null) {
+            return $limited;
+        }
 
         if ($slug === '' || $step === '') {
             return $this->errorResponse(new HubApiError(

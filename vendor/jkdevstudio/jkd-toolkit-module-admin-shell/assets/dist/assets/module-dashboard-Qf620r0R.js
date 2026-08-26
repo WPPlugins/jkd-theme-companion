@@ -1,31 +1,37 @@
 import { j as jsxRuntimeExports, r as reactExports, L as Link, e as useNavigate } from "./vendor-react-9iCZ7wKF.js";
-import { _ as __, d as cn, e as cva, u as useAppStore, i as isCompanionActive, g as getExtensions, b as apiFetchData, f as useCompanionInstall, s as sprintf, p as proName, B as Button, r as resolveIcon, h as _x, C as Card, c as CardContent, j as _n, R as RailToggle } from "./module-upgrade-BIXxizCU.js";
-import { X, aI as Lock, i as ChevronDown, aP as Circle, az as BookOpen, aJ as GraduationCap, q as LifeBuoy, ar as History, aa as Globe, aQ as Users, p as Star, aR as Bug, ax as ExternalLink, L as LoaderCircle, C as Crown, P as PackagePlus, K as KeyRound, aj as Image, A as ArrowRight, a1 as SlidersHorizontal, t as ShieldAlert, r as ShieldCheck } from "./vendor-icons-Ces8Taxh.js";
+import { _ as __, d as cn, e as cva, u as useAppStore, i as isCompanionActive, g as getExtensions, b as apiFetchData, f as useCompanionInstall, s as sprintf, p as proName, B as Button, r as resolveIcon, h as _x, C as Card, c as CardContent, j as _n, R as RailToggle } from "./module-upgrade-Btn8l9M5.js";
+import { X, aI as Lock, i as ChevronDown, aP as Circle, az as BookOpen, aJ as GraduationCap, q as LifeBuoy, ar as History, aa as Globe, aQ as Users, p as Star, aR as Bug, ax as ExternalLink, L as LoaderCircle, n as TriangleAlert, C as Crown, P as PackagePlus, K as KeyRound, aj as Image, A as ArrowRight, a1 as SlidersHorizontal, t as ShieldAlert, r as ShieldCheck } from "./vendor-icons-Ces8Taxh.js";
 import { S as Slot } from "./vendor-radix-Cejv9OeI.js";
 import { a as useQuery } from "./vendor-query-DsGSVkxp.js";
 const alertVariants = cva(
-  "group/alert relative grid w-full gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:self-start *:[svg]:text-current *:[svg:not([class*='size-'])]:size-5",
+  "group/alert jkd-slab relative grid w-full gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:self-start *:[svg]:text-current *:[svg:not([class*='size-'])]:size-5",
   {
     variants: {
-      // Alerts are borderless by design - the background tint carries the
-      // separation. Never add a border to a variant here.
+      // Every alert carries the slab - a border plus a hard bottom edge - and one
+      // tone runs through the whole surface: a light tinted fill, an edge in the
+      // same hue, a saturated icon, and prose in the two darkest steps. Set the
+      // edge with `--slab-edge`; never add a `border-*` utility, it would beat
+      // the slab.
       //
-      // Colour lives in the DECORATION, not the prose. Tinting the icon, the
-      // title and the body the same hue turned every alert into one flat block
-      // of blue or amber with no hierarchy inside it and, on a tint that light,
-      // weak contrast on the part people actually read. So the icon and the
-      // background carry the variant, the title is plain foreground and the
-      // description stays muted - which is what AlertDescription already does on
-      // its own, hence no override here.
+      // Every value comes from the `--alert-*` / `--edge-alert-*` tokens in
+      // tokens.css, NOT from the Tailwind ramps. Those ramps are desaturated on
+      // purpose (`blue-100` is a slate blue), which gave the alert a grey-blue
+      // ground, and the `-500`/`-600` edge that went with it was so dark that
+      // the border and the hard edge read as shadow instead of as the tone.
+      // Retune an alert in tokens.css - one hue, four steps - not here.
+      //
+      // Hierarchy lives in the STEPS within one hue - icon, title, body - not in
+      // refusing to tint the prose. That is what keeps an alert from reading as
+      // one flat block while still reading as one surface.
       variant: {
         default: "bg-card text-card-foreground",
-        destructive: "bg-red-50/70 text-foreground *:[svg]:text-red-600",
-        success: "bg-emerald-50/70 text-foreground *:[svg]:text-emerald-600",
-        warning: "bg-amber-50/70 text-foreground *:[svg]:text-amber-600",
-        info: "bg-blue-50/70 text-foreground *:[svg]:text-blue-600",
-        brand: "bg-primary/5 text-foreground *:[svg]:text-primary",
-        error: "bg-red-50/70 text-foreground *:[svg]:text-red-600",
-        neutral: "bg-muted/50 text-foreground *:[svg]:text-muted-foreground"
+        destructive: "bg-[var(--alert-error-fill)] text-[var(--alert-error-text)] [--slab-edge:var(--edge-alert-error)] *:[svg]:text-[var(--alert-error-icon)] *:data-[slot=alert-title]:text-[var(--alert-error-title)] *:data-[slot=alert-description]:text-[var(--alert-error-text)]",
+        success: "bg-[var(--alert-success-fill)] text-[var(--alert-success-text)] [--slab-edge:var(--edge-alert-success)] *:[svg]:text-[var(--alert-success-icon)] *:data-[slot=alert-title]:text-[var(--alert-success-title)] *:data-[slot=alert-description]:text-[var(--alert-success-text)]",
+        warning: "bg-[var(--alert-warning-fill)] text-[var(--alert-warning-text)] [--slab-edge:var(--edge-alert-warning)] *:[svg]:text-[var(--alert-warning-icon)] *:data-[slot=alert-title]:text-[var(--alert-warning-title)] *:data-[slot=alert-description]:text-[var(--alert-warning-text)]",
+        info: "bg-[var(--alert-info-fill)] text-[var(--alert-info-text)] [--slab-edge:var(--edge-alert-info)] *:[svg]:text-[var(--alert-info-icon)] *:data-[slot=alert-title]:text-[var(--alert-info-title)] *:data-[slot=alert-description]:text-[var(--alert-info-text)]",
+        brand: "bg-[var(--alert-brand-fill)] text-[var(--alert-brand-text)] [--slab-edge:var(--edge-alert-brand)] *:[svg]:text-[var(--alert-brand-icon)] *:data-[slot=alert-title]:text-[var(--alert-brand-title)] *:data-[slot=alert-description]:text-[var(--alert-brand-text)]",
+        error: "bg-[var(--alert-error-fill)] text-[var(--alert-error-text)] [--slab-edge:var(--edge-alert-error)] *:[svg]:text-[var(--alert-error-icon)] *:data-[slot=alert-title]:text-[var(--alert-error-title)] *:data-[slot=alert-description]:text-[var(--alert-error-text)]",
+        neutral: "bg-muted text-foreground [--slab-edge:var(--edge-alert-neutral)] *:[svg]:text-muted-foreground"
       }
     },
     defaultVariants: {
@@ -58,7 +64,7 @@ function Alert({
             type: "button",
             onClick: onDismiss,
             "aria-label": __("Dismiss", "jkd-toolkit"),
-            className: "absolute top-1.5 right-2 inline-flex h-6 w-6 items-center justify-center rounded-lg text-current/70 hover:text-current hover:bg-current/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+            className: "absolute top-1.5 right-2 inline-flex h-6 w-6 items-center justify-center rounded-lg text-current/70 hover:text-current hover:bg-current/10 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
             children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "size-3.5" })
           }
         )
@@ -116,32 +122,41 @@ function useProLock() {
   return { shouldLock, marketing, lockHref, reason };
 }
 const badgeVariants = cva(
-  // No base border: a transparent border still consumes 1px top/bottom under
-  // border-box, shrinking the visible height. Badges are bg+text only; the
-  // `outline` variant opts back into a real border. Focus/invalid state is
-  // carried by the ring (box-shadow), not a border, so nothing is lost.
-  "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full font-medium whitespace-nowrap transition-all focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:ring-destructive/20 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  // Badges carry the shallowest slab - a 1px edge, tinted to the tone the badge
+  // already reads as. The border it adds eats 1px top and bottom under
+  // border-box, so the size variants below compensate in height.
+  "group/badge jkd-slab [--slab-depth:1px] inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full font-medium whitespace-nowrap focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:[--slab-edge:var(--edge-danger)] [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
+        default: "bg-primary text-primary-foreground [--slab-edge:var(--edge-brand)] [a]:hover:bg-primary/80",
         secondary: "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
-        destructive: "bg-destructive/10 text-destructive [a]:hover:bg-destructive/15",
-        outline: "border border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
-        ghost: "hover:bg-muted hover:text-muted-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        // Status semantics - kept consistent with legacy + design tokens doc.
-        success: "bg-emerald-100 text-emerald-700",
-        warning: "bg-amber-100 text-amber-600",
-        info: "bg-blue-100 text-blue-700",
-        error: "bg-red-100 text-red-700",
-        breaking: "bg-orange-100 text-orange-700",
-        brand: "bg-primary/10 text-primary"
+        destructive: "bg-[var(--badge-error-fill)] text-[var(--badge-error-text)] [--slab-edge:var(--edge-badge-error)]",
+        outline: "text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
+        // Ghost and link are text, not surfaces - nothing to raise.
+        ghost: "border-transparent shadow-none hover:bg-muted hover:text-muted-foreground",
+        link: "border-transparent shadow-none text-primary underline-offset-4 hover:underline",
+        // Status semantics. Every value comes from the `--badge-*` /
+        // `--edge-badge-*` tokens in tokens.css - one hue per tone, three steps
+        // down it (fill, text, edge). NOT from the Tailwind ramps: those are
+        // deliberately desaturated for prose and chrome, so `blue-100` is a grey
+        // box and `blue-700` is near-black, which left the info badge reading as
+        // a neutral chip that someone had outlined in blue by mistake.
+        success: "bg-[var(--badge-success-fill)] text-[var(--badge-success-text)] [--slab-edge:var(--edge-badge-success)]",
+        warning: "bg-[var(--badge-warning-fill)] text-[var(--badge-warning-text)] [--slab-edge:var(--edge-badge-warning)]",
+        info: "bg-[var(--badge-info-fill)] text-[var(--badge-info-text)] [--slab-edge:var(--edge-badge-info)]",
+        error: "bg-[var(--badge-error-fill)] text-[var(--badge-error-text)] [--slab-edge:var(--edge-badge-error)]",
+        // A breaking change is a warning with more weight behind it - same warm
+        // hue, no second orange palette.
+        breaking: "bg-[var(--badge-warning-fill)] text-[var(--badge-warning-text)] [--slab-edge:var(--edge-badge-warning)]",
+        brand: "bg-[var(--badge-brand-fill)] text-[var(--badge-brand-text)] [--slab-edge:var(--edge-badge-brand)]"
       },
       size: {
-        default: "h-5 px-2 py-0.5 text-xs",
-        sm: "h-5 px-1.5 text-xs",
-        lg: "h-6 px-2.5 text-sm"
+        // Heights absorb the slab's 1px border top and bottom so a badge keeps
+        // its previous visual size.
+        default: "h-[22px] px-2 py-0.5 text-xs",
+        sm: "h-[22px] px-1.5 text-xs",
+        lg: "h-[26px] px-2.5 text-sm"
       }
     },
     defaultVariants: {
@@ -442,7 +457,7 @@ function CompanionAlert() {
     return null;
   }
   const pro = proName();
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "brand", className: "border-0", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "brand", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, {}),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(AlertDescription, { className: "text-sm font-medium text-current", children: [
       installing ? sprintf(
@@ -475,6 +490,22 @@ function CompanionAlert() {
     ] })
   ] });
 }
+const INSTALL_ERRORS = ["not_found", "install_failed", "activate_failed"];
+function useInstallError() {
+  const [code] = reactExports.useState(() => {
+    const raw = new URLSearchParams(window.location.search).get("jkd_toolkit_lite");
+    return INSTALL_ERRORS.includes(raw) ? raw : null;
+  });
+  reactExports.useEffect(() => {
+    if (!code) {
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete("jkd_toolkit_lite");
+    window.history.replaceState({}, "", url.toString());
+  }, [code]);
+  return code;
+}
 function LiteAlert() {
   var _a, _b;
   const liteActive = useAppStore((s) => s.availableModules.lite_bridge === true);
@@ -482,13 +513,36 @@ function LiteAlert() {
   const proPlugin = useAppStore((s) => s.proPlugin);
   const freemium = !!((_a = window.__JKD_TOOLKIT__) == null ? void 0 : _a.upgradeCta);
   const liteUrl = (lite == null ? void 0 : lite.install_url) || ((_b = window.__JKD_TOOLKIT__) == null ? void 0 : _b.lite_install_url) || "";
+  const installError = useInstallError();
   if (!freemium) {
     return null;
   }
   const linkClass = "h-auto p-0 align-baseline text-sm font-medium text-current underline underline-offset-2 hover:no-underline";
+  if (installError && !liteActive) {
+    const fallbackUrl = (lite == null ? void 0 : lite.fallback_url) || "";
+    const message = installError === "activate_failed" ? __(
+      "WordPress installed JKD Theme Companion but could not turn it on. Activate it on the Plugins screen.",
+      "jkd-toolkit"
+    ) : installError === "not_found" ? __(
+      "WordPress could not download JKD Theme Companion from the plugin directory. Try again in a minute.",
+      "jkd-toolkit"
+    ) : __("The install did not finish. Try again, or install the plugin yourself.", "jkd-toolkit");
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "destructive", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(TriangleAlert, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(AlertDescription, { className: "text-sm font-medium text-current", children: [
+        message,
+        " ",
+        installError !== "activate_failed" && liteUrl && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "link", className: linkClass, children: /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: liteUrl, children: __("Try again", "jkd-toolkit") }) }),
+        fallbackUrl && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          installError !== "activate_failed" && liteUrl ? " " : "",
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "link", className: linkClass, children: /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: fallbackUrl, children: (lite == null ? void 0 : lite.state) === "missing" ? __("Install it yourself", "jkd-toolkit") : __("Open the Plugins screen", "jkd-toolkit") }) })
+        ] })
+      ] })
+    ] });
+  }
   if ((proPlugin == null ? void 0 : proPlugin.state) === "installed" && proPlugin.activate_url) {
     const pro = proName();
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "brand", className: "border-0", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "brand", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsxs(AlertDescription, { className: "text-sm font-medium text-current", children: [
         sprintf(
@@ -512,7 +566,7 @@ function LiteAlert() {
     return null;
   }
   const installing = (lite == null ? void 0 : lite.state) !== "installed";
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "brand", className: "border-0", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "brand", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(PackagePlus, {}),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(AlertDescription, { className: "text-sm font-medium text-current", children: [
       installing ? __("Install the free JKD Theme Companion to add demo import, integrations, fonts and more.", "jkd-toolkit") : __("JKD Theme Companion is installed but not active. Activate it to add demo import, integrations, fonts and more.", "jkd-toolkit"),
@@ -780,9 +834,13 @@ function QuickActionsCard() {
         type: "button",
         onClick: () => open(t, locked),
         className: cn(
-          "group relative flex h-full w-full flex-col rounded-lg bg-muted/50 p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2",
-          // A locked tile is inert-looking: no hover background shift.
-          !locked && "hover:bg-muted"
+          // The tile is a surface like any other: the slab carries it, on a
+          // plain ground. Focus is an OUTLINE - a ring is a box-shadow and
+          // would paint over the slab's bottom edge.
+          "group jkd-slab relative flex h-full w-full flex-col rounded-lg bg-background p-3 text-left focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          // A locked tile is inert-looking: it neither lifts nor shifts.
+          // An unlocked one moves on its edge only - no fill change.
+          !locked && "jkd-slab-lift"
         ),
         children: [
           locked && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute right-2.5 top-2.5 z-10", children: !marketing ? (

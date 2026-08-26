@@ -114,10 +114,14 @@ add_action(
                     'permission_callback' => [$controller, 'checkNonce'],
                 ]);
 
+                // Every WRITE path carries the tier check as well. The registry
+                // is already empty on the marketplace tier, so these cannot
+                // resolve a slug anyway - the guard is what makes the refusal
+                // say WHY instead of "unknown integration".
                 register_rest_route($ns, '/integrations/(?P<slug>[a-z0-9_-]+)/toggle', [
                     'methods'             => 'POST',
                     'callback'            => [$controller, 'toggle'],
-                    'permission_callback' => [$controller, 'checkNonce'],
+                    'permission_callback' => [$controller, 'checkNotMarketplaceTier'],
                     'args'                => [
                         'slug'    => $slugArg,
                         'enabled' => ['required' => true, 'type' => 'boolean'],
@@ -132,7 +136,7 @@ add_action(
                     register_rest_route($ns, '/integrations/(?P<slug>[a-z0-9_-]+)/install', [
                         'methods'             => 'POST',
                         'callback'            => [$controller, 'install'],
-                        'permission_callback' => [$controller, 'checkNonce'],
+                        'permission_callback' => [$controller, 'checkNotMarketplaceTier'],
                         'args'                => ['slug' => $slugArg],
                     ]);
 
@@ -146,7 +150,7 @@ add_action(
                     register_rest_route($ns, '/integrations/(?P<slug>[a-z0-9_-]+)/remove', [
                         'methods'             => 'POST',
                         'callback'            => [$controller, 'remove'],
-                        'permission_callback' => [$controller, 'checkNonce'],
+                        'permission_callback' => [$controller, 'checkNotMarketplaceTier'],
                         'args'                => ['slug' => $slugArg],
                     ]);
 

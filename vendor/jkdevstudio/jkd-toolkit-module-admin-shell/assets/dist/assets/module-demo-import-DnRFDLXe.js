@@ -1,10 +1,10 @@
 import { j as jsxRuntimeExports, r as reactExports, f as useSearchParams, L as Link, u as useParams } from "./vendor-react-9iCZ7wKF.js";
-import { a as apiFetch, d as cn, T as Tooltip, m as TooltipTrigger, n as TooltipContent, _ as __, B as Button, u as useAppStore, S as Skeleton, s as sprintf, j as _n, k as jkdToast, P as PageHeader, E as EmptyState, b as apiFetchData, C as Card, o as CardHeader, q as CardTitle, t as CardDescription, c as CardContent } from "./module-upgrade-BIXxizCU.js";
-import { R as RequirementsAlert } from "./module-integrations-Do8U0Xw3.js";
+import { a as apiFetch, d as cn, T as Tooltip, m as TooltipTrigger, n as TooltipContent, _ as __, B as Button, u as useAppStore, S as Skeleton, s as sprintf, j as _n, k as jkdToast, P as PageHeader, E as EmptyState, b as apiFetchData, C as Card, o as CardHeader, q as CardTitle, t as CardDescription, c as CardContent } from "./module-upgrade-Btn8l9M5.js";
+import { E as EnvatoLimitNotice, R as RequirementsAlert } from "./module-integrations-cuJgf9oq.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-DsGSVkxp.js";
-import { E as ErrorState, L as Label, a as Separator, I as Input } from "./module-preferences-BCk7L2Zo.js";
-import { B as Badge, P as Progress, A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-BPKEOdIL.js";
-import { aC as Plug, aW as CircleCheck, D as Download, aI as Lock, ax as ExternalLink, X, aH as Check, L as LoaderCircle, n as TriangleAlert, aP as Circle, h as ChevronRight, V as RefreshCw, i as ChevronDown, aX as ChevronUp, I as Info, aY as Images, al as Sparkles, aZ as Ban, Z as Upload, a_ as CloudUpload, m as CircleX } from "./vendor-icons-Ces8Taxh.js";
+import { E as ErrorState, L as Label, a as Separator, I as Input } from "./module-preferences-AE9zd5FK.js";
+import { B as Badge, P as Progress, A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-Qf620r0R.js";
+import { aC as Plug, aW as CircleCheck, aI as Lock, D as Download, ax as ExternalLink, X, aH as Check, L as LoaderCircle, n as TriangleAlert, aP as Circle, h as ChevronRight, V as RefreshCw, i as ChevronDown, aX as ChevronUp, I as Info, aY as Images, al as Sparkles, aZ as Ban, Z as Upload, a_ as CloudUpload, m as CircleX } from "./vendor-icons-Ces8Taxh.js";
 import { p as Root, q as Trigger, r as Content, s as Close, t as Title, D as Description, u as Portal, O as Overlay, v as Checkbox$1, w as CheckboxIndicator, x as Root2, L as List, y as Trigger$1, z as Content$1, B as Root2$1, E as Item2, F as Root2$2, G as Trigger$2, J as Icon, V as Value, K as Portal$1, M as Content2, N as Viewport, Q as Item, U as ItemIndicator, W as ItemText, X as ScrollUpButton, Y as ScrollDownButton } from "./vendor-radix-Cejv9OeI.js";
 const EMPTY_CATALOG = { demos: [], pages: [] };
 function useDemoCatalog() {
@@ -143,7 +143,24 @@ function DemoCard({
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1", children: [
-      installable ? /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { variant: "primary", size: "sm", onClick: () => onInstall(entry), children: [
+      entry.locked ? (
+        // Not a Pro padlock: the license is valid and this design is simply
+        // newer than the version it covers. The page-level notice carries the
+        // upgrade path, so the card only has to stop being clickable.
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          Button,
+          {
+            variant: "secondary",
+            size: "sm",
+            disabled: true,
+            title: __("This design is not included with an Envato license.", "jkd-toolkit"),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Lock, { size: 15, "aria-hidden": true }),
+              __("Not in your license", "jkd-toolkit")
+            ]
+          }
+        )
+      ) : installable ? /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { variant: "primary", size: "sm", onClick: () => onInstall(entry), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 15, "aria-hidden": true }),
         installLabel
       ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -216,7 +233,7 @@ function DialogContent({
           // Enter-only animation - no exit animation (Radix replays it on close,
           // which reads as a "re-close" flicker; mirrors the OverlayModal, which
           // simply unmounts).
-          "fixed top-1/2 left-1/2 z-[99991] grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-popover p-4 text-sm text-popover-foreground shadow-2xl duration-200 outline-none sm:max-w-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          "fixed top-1/2 left-1/2 z-[99991] grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-popover p-4 text-sm text-popover-foreground jkd-slab [--slab-depth:3px] duration-200 outline-none sm:max-w-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
           className
         ),
         ...props,
@@ -290,11 +307,11 @@ function Checkbox({
     {
       "data-slot": "checkbox",
       className: cn(
-        "peer relative inline-flex size-[18px] shrink-0 items-center justify-center rounded-[4px] border border-input bg-transparent transition-colors outline-none cursor-pointer",
-        "focus-visible:ring-2 focus-visible:ring-ring/50",
+        "peer jkd-slab [--slab-depth:1px] relative inline-flex size-[18px] shrink-0 items-center justify-center rounded-[4px] bg-transparent outline-none cursor-pointer",
+        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20",
-        "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
+        "aria-invalid:[--slab-edge:var(--edge-danger)]",
+        "data-[state=checked]:[--slab-edge:var(--edge-brand)] data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
         className
       ),
       ...props,
@@ -979,6 +996,7 @@ function CatalogGallery({ type, title, subtitle, emptyMessage }) {
     const list = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([label, count]) => ({ id: label, label, count }));
     return [{ id: ALL, label: __("All", "jkd-toolkit"), count: entries.length }, ...list];
   }, [entries]);
+  const lockedCount = reactExports.useMemo(() => entries.filter((e) => e.locked).length, [entries]);
   const visible = reactExports.useMemo(() => {
     const filtered = activeCategory === ALL ? entries : entries.filter((e) => {
       var _a;
@@ -1008,6 +1026,10 @@ function CatalogGallery({ type, title, subtitle, emptyMessage }) {
         ) : void 0
       }
     ),
+    lockedCount > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(EnvatoLimitNotice, { title: __("Some designs are not included with an Envato license", "jkd-toolkit"), children: __(
+      "Your Envato license covers the designs that shipped with the version on the marketplace. Anything published since needs a license bought directly from us.",
+      "jkd-toolkit"
+    ) }),
     isLoading && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 gap-x-5 gap-y-7 @md/page:grid-cols-2 @2xl/page:grid-cols-3 @4xl/page:grid-cols-4", children: [0, 1, 2, 3].map((i) => /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "aspect-[16/10] rounded-lg" }, i)) }),
     isError && /* @__PURE__ */ jsxRuntimeExports.jsx(
       ErrorState,
@@ -1133,7 +1155,7 @@ function TabsList({
     {
       "data-slot": "tabs-list",
       className: cn(
-        "inline-flex items-center gap-1 border-b border-gray-100",
+        "inline-flex items-center gap-1 border-b border-border",
         className
       ),
       ...props
@@ -1249,7 +1271,7 @@ function ToggleGroup({
       ref: rootRef,
       "data-slot": "toggle-group",
       className: cn(
-        "relative inline-flex items-center gap-px rounded-lg border border-gray-200 bg-gray-50 p-[3px]",
+        "jkd-slab relative inline-flex items-center gap-px rounded-lg bg-background p-[3px]",
         className
       ),
       ...props,
@@ -1260,7 +1282,7 @@ function ToggleGroup({
             "aria-hidden": true,
             "data-slot": "toggle-group-pill",
             className: cn(
-              "pointer-events-none absolute inset-y-[3px] left-0 rounded-lg bg-white shadow-sm",
+              "jkd-slab [--slab-depth:1px] pointer-events-none absolute inset-y-[3px] left-0 rounded-lg bg-white",
               "transition-[transform,width,opacity] duration-200 ease-out",
               // Initial mount: keep the pill invisible until we've measured the
               // active item, otherwise the first paint shows a flash at x=0/w=0.
@@ -1292,7 +1314,7 @@ function ToggleGroupItem({
         "relative z-10 inline-flex items-center justify-center rounded-lg px-3 py-1.5",
         "text-sm font-medium text-gray-600 transition-colors",
         "hover:text-gray-900",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-1",
+        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         // Text colour only - the white background lives on the sliding pill,
         // NOT here. Painting bg-white here would compete with the animation.
         "data-[state=on]:text-gray-900",
@@ -1326,7 +1348,9 @@ function SelectTrigger({
       "data-slot": "select-trigger",
       "data-size": size,
       className: cn(
-        "flex w-full items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent px-3 text-sm whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:border-ring data-[state=open]:ring-3 data-[state=open]:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground h-[35px] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        // A Radix trigger is a <button>, not a native <select>, so it needs the
+        // slab class - the reset.css native-control block never sees it.
+        "jkd-slab jkd-slab-lift flex w-full items-center justify-between gap-1.5 rounded-lg bg-transparent px-3 text-sm whitespace-nowrap outline-none select-none focus-visible:[--slab-edge:var(--edge-focus)] data-[state=open]:[--slab-edge:var(--edge-focus)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:[--slab-edge:var(--edge-danger)] data-placeholder:text-muted-foreground h-[35px] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       ),
       ...props,
@@ -1349,7 +1373,7 @@ function SelectContent({
     {
       "data-slot": "select-content",
       "data-align-trigger": position === "item-aligned",
-      className: cn("relative z-50 max-h-(--radix-select-content-available-height) min-w-36 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95", position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1", className),
+      className: cn("relative z-50 max-h-(--radix-select-content-available-height) min-w-36 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground jkd-slab [--slab-depth:3px] duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95", position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1", className),
       position,
       align,
       ...props,
@@ -1483,7 +1507,7 @@ function TypeGroup({
   const selectedCount = ids.filter((id) => selected.has(id)).length;
   const allSelected = selectedCount === ids.length && ids.length > 0;
   const someSelected = selectedCount > 0 && !allSelected;
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-lg border border-border", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jkd-slab rounded-lg bg-white", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2.5 px-3 py-2.5", children: [
       !singleSelect && /* @__PURE__ */ jsxRuntimeExports.jsx(
         Checkbox,
@@ -1566,7 +1590,7 @@ function RequirementsGroup({
   const [open, setOpen] = reactExports.useState(false);
   const count = selectedPlugins.size + selectedIntegrations.size;
   const total = plugins.length + integrations.length;
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-lg border border-border", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jkd-slab rounded-lg bg-white", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "button",
       {

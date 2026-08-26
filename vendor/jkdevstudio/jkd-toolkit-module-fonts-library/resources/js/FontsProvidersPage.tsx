@@ -11,7 +11,7 @@ import { ProviderIcon } from './ProviderIcon';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { inputBaseClass, inputBorderClass } from '@/components/ui/input';
+import { inputBaseClass } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Field, FieldDescription } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -30,12 +30,12 @@ function getFieldMeta(key: string): FieldMeta {
     api_key: {
       label:       __('API key', 'jkd-toolkit'),
       placeholder: __('Paste API key...', 'jkd-toolkit'),
-      help:        __('Saved securely on your site. It is never shown again after you save it.', 'jkd-toolkit'),
+      help:        __('Stored on your site and hidden once you save it.', 'jkd-toolkit'),
     },
     project_id: {
       label:       __('Kit ID', 'jkd-toolkit'),
       placeholder: __('e.g. abc1xyz', 'jkd-toolkit'),
-      help:        __('Found in your Adobe Fonts (Typekit) project dashboard.', 'jkd-toolkit'),
+      help:        __('From your Adobe Fonts project dashboard.', 'jkd-toolkit'),
     },
   };
   return map[key] ?? { label: key };
@@ -49,11 +49,11 @@ function fieldMeta(key: string) {
 // / locked block), so no card is a bare title. Keyed by provider slug.
 function providerDescription(slug: string): string | null {
   const map: Record<string, string> = {
-    system: __('Fonts already installed on your visitors\' devices. Nothing to download, no speed cost.', 'jkd-toolkit'),
-    google: __('The largest free font library. The built-in set works right away; the full live library needs an API key.', 'jkd-toolkit'),
-    typekit: __('Use premium fonts from your Adobe Fonts (Typekit) kits.', 'jkd-toolkit'),
-    custom: __('Upload your own font files (woff2, woff, ttf) and store them on your site.', 'jkd-toolkit'),
-    wordpress: __('Fonts added through the WordPress Font Library. Available across your site.', 'jkd-toolkit'),
+    system: __('Already installed on your visitors\' devices, so nothing has to load.', 'jkd-toolkit'),
+    google: __('Free fonts. The built-in set works right away; the full list needs an API key.', 'jkd-toolkit'),
+    typekit: __('Premium fonts from your Adobe Fonts kits.', 'jkd-toolkit'),
+    custom: __('Your own font files, hosted on your site.', 'jkd-toolkit'),
+    wordpress: __('Fonts you added in the WordPress Font Library.', 'jkd-toolkit'),
   };
   return map[slug] ?? null;
 }
@@ -277,7 +277,7 @@ function ProviderCard({ provider, credentialsLocked = false }: ProviderCardProps
                           // Editing invalidates the prior verify verdict.
                           setVerify('idle');
                         }}
-                        className={cn(inputBaseClass, inputBorderClass, 'pr-10')}
+                        className={cn(inputBaseClass, 'pr-10')}
                       />
                       <button
                         type="button"
@@ -325,7 +325,7 @@ function ProviderCard({ provider, credentialsLocked = false }: ProviderCardProps
             <Button asChild variant="secondary" size="sm">
               <a href="site-editor.php?path=%2Ffont-library" target="_blank" rel="noopener noreferrer">
                 <ExternalLink data-icon="inline-start" aria-hidden />
-                {__('Open WordPress Font Library', 'jkd-toolkit')}
+                {__('Open Font Library', 'jkd-toolkit')}
               </a>
             </Button>
           </div>
@@ -437,14 +437,14 @@ export default function FontsProvidersPage() {
     lockedStubs.push({
       slug: 'typekit',
       label: __('Typekit', 'jkd-toolkit'),
-      note: __('Use premium fonts from your Adobe Fonts (Typekit) kits.', 'jkd-toolkit'),
+      note: __('Premium fonts from your Adobe Fonts kits.', 'jkd-toolkit'),
     });
   }
   if (!customAccessible) {
     lockedStubs.push({
       slug: 'custom',
       label: __('Custom uploads', 'jkd-toolkit'),
-      note: __('Upload your own font files (woff2, woff, ttf, otf) and store them on your site.', 'jkd-toolkit'),
+      note: __('Your own font files (woff2, woff, ttf, otf), hosted on your site.', 'jkd-toolkit'),
     });
   }
 

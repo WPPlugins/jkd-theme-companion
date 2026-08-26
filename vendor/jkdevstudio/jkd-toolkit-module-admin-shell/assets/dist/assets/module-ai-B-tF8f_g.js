@@ -1,15 +1,15 @@
 import { a as useQuery, b as useQueryClient, u as useMutation, _ as __vitePreload } from "./vendor-query-DsGSVkxp.js";
 import { j as jsxRuntimeExports, f as useSearchParams, r as reactExports } from "./vendor-react-9iCZ7wKF.js";
-import { d as cn, b as apiFetchData, _ as __, C as Card, c as CardContent, S as Skeleton, o as CardHeader, q as CardTitle, t as CardDescription, B as Button, A as Accordion, x as AccordionItem, y as AccordionTrigger, z as AccordionContent, k as jkdToast, T as Tooltip, m as TooltipTrigger, n as TooltipContent, u as useAppStore, P as PageHeader, F as FeatureGate } from "./module-upgrade-BIXxizCU.js";
-import { u as useTabParam, T as Tabs, a as TabsList, b as TabsTrigger, c as TabsContent } from "./module-demo-import-DH7rFhQ7.js";
-import { L as LicenseGate } from "./module-tools-D-Uvtt3K.js";
-import { u as useProLock, A as Alert, c as ProChip, B as Badge } from "./module-dashboard-BPKEOdIL.js";
-import { L as Label, S as Switch, I as Input } from "./module-preferences-BCk7L2Zo.js";
+import { d as cn, b as apiFetchData, _ as __, C as Card, c as CardContent, S as Skeleton, o as CardHeader, q as CardTitle, t as CardDescription, B as Button, A as Accordion, x as AccordionItem, y as AccordionTrigger, z as AccordionContent, k as jkdToast, T as Tooltip, m as TooltipTrigger, n as TooltipContent, u as useAppStore, P as PageHeader, F as FeatureGate } from "./module-upgrade-Btn8l9M5.js";
+import { u as useTabParam, T as Tabs, a as TabsList, b as TabsTrigger, c as TabsContent } from "./module-demo-import-DnRFDLXe.js";
+import { L as LicenseGate } from "./module-tools-erqp9NQk.js";
+import { u as useProLock, A as Alert, c as ProChip, B as Badge } from "./module-dashboard-Qf620r0R.js";
+import { L as Label, S as Switch, I as Input } from "./module-preferences-AE9zd5FK.js";
 import { d as Copy, h as ChevronRight, aI as Lock, L as LoaderCircle, e as Trash2, aH as Check, K as KeyRound, b3 as ServerCog, I as Info } from "./vendor-icons-Ces8Taxh.js";
 import "./vendor-radix-Cejv9OeI.js";
 import "./vendor-style-utils-BlsH02dj.js";
 import "./vendor-state-DvapXkaK.js";
-import "./module-integrations-Do8U0Xw3.js";
+import "./module-integrations-cuJgf9oq.js";
 function Textarea({ className, invalid, "aria-invalid": ariaInvalid, ...props }) {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(
     "textarea",
@@ -17,7 +17,9 @@ function Textarea({ className, invalid, "aria-invalid": ariaInvalid, ...props })
       "data-slot": "textarea",
       "aria-invalid": ariaInvalid ?? (invalid || void 0),
       className: cn(
-        "flex min-h-[88px] w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-muted/30 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 resize-y",
+        // Border, bottom edge and focus state come from the native-control block
+        // in resources/css/reset.css - see the note in input.tsx.
+        "flex min-h-[88px] w-full rounded-lg bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:bg-muted/30 disabled:opacity-50 aria-invalid:[--slab-edge:var(--edge-danger)] resize-y",
         className
       ),
       ...props

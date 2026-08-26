@@ -204,10 +204,12 @@ class AssetManager
             // Lite companion state - the Upgrade page uses it to switch its CTA
             // (Install / Activate / Already installed); emitted in every edition.
             // install_url is the one-click install+activate round-trip ('' without
-            // cap).
+            // cap); fallback_url is the manual path (native install screen /
+            // Plugins screen) the SPA offers when that round-trip fails.
             'lite'          => [
-                'state'       => \JkdToolkit\Support\LitePlugin::state(),
-                'install_url' => \JkdToolkit\Support\LitePlugin::installActivateUrl(),
+                'state'        => \JkdToolkit\Support\LitePlugin::state(),
+                'install_url'  => \JkdToolkit\Support\LitePlugin::installActivateUrl(),
+                'fallback_url' => \JkdToolkit\Support\LitePlugin::fallbackUrl(),
             ],
             // Pro Companion plugin presence on disk so the dashboard CTAs can
             // prioritise activating an already-present Pro plugin. Emitted in
@@ -396,18 +398,15 @@ class AssetManager
         $url = $this->config->get('renew_support.url', null);
         $url = is_string($url) ? trim($url) : null;
 
-        $envatoUrl = $this->config->get('renew_support.envato_url', null);
-        $envatoUrl = is_string($envatoUrl) ? trim($envatoUrl) : null;
-
         return [
-            'enabled'    => (bool) $this->config->get('renew_support.enabled', true),
-            'label'      => (string) $this->config->get('renew_support.label', 'Renew support'),
-            // Own-checkout renewal (license source 'jkdevstudio').
-            'url'        => $url === '' ? null : $url,
-            // Marketplace support extension (license source 'envato'). The SPA
-            // picks the destination matching the active license source.
-            'envato_url' => $envatoUrl === '' ? null : $envatoUrl,
-            'message'    => trim((string) $this->config->get('renew_support.message', '')),
+            'enabled' => (bool) $this->config->get('renew_support.enabled', true),
+            'label'   => (string) $this->config->get('renew_support.label', 'Renew support'),
+            // ONE destination, ours. The marketplace variant was removed with
+            // the rest of the Envato links: support is ours to provide, and a
+            // renewal CTA pointing at a marketplace download page taught the
+            // customer the opposite.
+            'url'     => $url === '' ? null : $url,
+            'message' => trim((string) $this->config->get('renew_support.message', '')),
         ];
     }
 

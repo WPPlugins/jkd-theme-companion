@@ -80,6 +80,37 @@ abstract class AbstractRestController
     }
 
     /**
+     * Require a licence that is NOT the Envato marketplace tier.
+     *
+     * The server-side half of the Envato limits. The SPA already replaces these
+     * surfaces with an explanation, so nobody reaches this in normal use - it is
+     * here because a REST route is a public door and a stale tab, a cached SPA
+     * bundle or a direct call must not walk through it.
+     *
+     * Composes with `checkLicensed`: this checks the TIER, that one checks that
+     * a licence exists at all. Routes that need both list both.
+     *
+     * @return true|WP_Error
+     */
+    public function checkNotMarketplaceTier(WP_REST_Request $request): bool|WP_Error
+    {
+        $nonceOk = $this->checkNonce($request);
+        if ($nonceOk !== true) {
+            return $nonceOk;
+        }
+
+        if (\JkdToolkit\License::isMarketplaceTier()) {
+            return new WP_Error(
+                'envato_license_limit',
+                'This feature is not included with an Envato license. Upgrade your license, or buy one directly from us, to use it.',
+                ['status' => 403]
+            );
+        }
+
+        return true;
+    }
+
+    /**
      * Require a logged-in user (used for the /nonce refresh endpoint).
      *
      * @return true|WP_Error

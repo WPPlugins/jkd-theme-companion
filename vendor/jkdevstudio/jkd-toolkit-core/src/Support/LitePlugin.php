@@ -82,4 +82,20 @@ final class LitePlugin
             ? wp_nonce_url($url, 'jkd_toolkit_lite_install')
             : $url;
     }
+
+    /**
+     * Manual fallback for when the one-click round-trip fails: the native
+     * plugin-install screen while the companion is missing, the Plugins screen
+     * (where it can be activated by hand) once it is on disk.
+     */
+    public static function fallbackUrl(): string
+    {
+        if (self::state() === self::STATE_MISSING) {
+            return self::installUrl();
+        }
+
+        return function_exists('current_user_can') && !current_user_can('activate_plugins')
+            ? ''
+            : admin_url('plugins.php');
+    }
 }

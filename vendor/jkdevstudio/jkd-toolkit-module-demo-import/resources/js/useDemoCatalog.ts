@@ -23,6 +23,13 @@ export interface CatalogEntry {
    */
   installable?: boolean;
   /**
+   * Listed but not covered by the current license - an Envato key gets the
+   * designs that shipped with the marketplace version, not the ones published
+   * since. Distinct from `installable`: that one answers "is the Pro layer
+   * here", this one "does this license include this design".
+   */
+  locked?: boolean;
+  /**
    * Hub-served demos have no public pack URL; the modal shows a downloading
    * state and calls POST /demo/download before analyze.
    */

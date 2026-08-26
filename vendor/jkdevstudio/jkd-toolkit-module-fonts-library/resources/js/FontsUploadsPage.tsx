@@ -305,7 +305,7 @@ export default function FontsUploadsPage() {
                   )}
                 </p>
 
-                <ul className="divide-y divide-border rounded-lg border border-border">
+                <ul className="jkd-slab divide-y divide-border rounded-lg bg-white">
                   {queue.map((item) => (
                     <li
                       key={item.id}

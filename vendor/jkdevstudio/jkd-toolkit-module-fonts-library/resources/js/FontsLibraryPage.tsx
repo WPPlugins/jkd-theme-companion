@@ -312,7 +312,7 @@ export default function FontsLibraryPage() {
               key={item.slug}
               className={cn(
                 // overflow-hidden only while collapsing - otherwise it clips the
-                // Card's ring-1 "border" (a box-shadow), flattening the row.
+                // Card's slab edge (a box-shadow), flattening the row.
                 'transition-all duration-300 ease-out',
                 isRemoving ? 'mb-0 max-h-0 scale-95 overflow-hidden opacity-0' : 'mb-3 max-h-40 last:mb-0',
               )}

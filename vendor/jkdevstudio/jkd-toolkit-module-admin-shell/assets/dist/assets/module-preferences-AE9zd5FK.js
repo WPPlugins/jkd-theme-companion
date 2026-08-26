@@ -1,7 +1,7 @@
 import { r as reactExports, j as jsxRuntimeExports } from "./vendor-react-9iCZ7wKF.js";
-import { b as apiFetchData, _ as __, k as jkdToast, a as apiFetch, B as Button, d as cn, P as PageHeader, C as Card, c as CardContent, S as Skeleton } from "./module-upgrade-BIXxizCU.js";
+import { b as apiFetchData, _ as __, k as jkdToast, a as apiFetch, B as Button, d as cn, P as PageHeader, C as Card, c as CardContent, S as Skeleton } from "./module-upgrade-Btn8l9M5.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
-import { A as Alert } from "./module-dashboard-BPKEOdIL.js";
+import { A as Alert } from "./module-dashboard-Qf620r0R.js";
 import { n as TriangleAlert, e as Trash2, L as LoaderCircle, V as RefreshCw, aT as CircleAlert, aH as Check } from "./vendor-icons-Ces8Taxh.js";
 import { l as Root, m as Root$1, n as Root$2, o as Thumb } from "./vendor-radix-Cejv9OeI.js";
 function useSettings() {
@@ -175,15 +175,21 @@ function Input({ className, type, invalid, "aria-invalid": ariaInvalid, ...props
       "data-slot": "input",
       "aria-invalid": ariaInvalid ?? (invalid || void 0),
       className: cn(
-        "h-[35px] w-full min-w-0 rounded-lg border border-input bg-transparent px-3 py-1.5 text-sm transition-colors outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-muted/30 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
+        // Border, bottom edge and focus state come from the native-control
+        // block in resources/css/reset.css, not from a class here: WP admin's
+        // own `input:focus` rules outrank an unlayered class, so only that
+        // !important block reliably holds. Retune by setting the --slab-depth
+        // or --slab-edge custom property, not by adding a border or shadow
+        // utility. Note that Tailwind scans this comment too, so an example of
+        // the arbitrary-property syntax here would emit a junk utility class.
+        "h-[35px] w-full min-w-0 rounded-lg bg-transparent px-3 py-1.5 text-sm outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-muted/30 disabled:opacity-50 aria-invalid:[--slab-edge:var(--edge-danger)]",
         className
       ),
       ...props
     }
   );
 }
-const inputBaseClass = "h-[35px] w-full min-w-0 rounded-lg border bg-transparent px-3 py-1.5 text-sm transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-muted/30 disabled:opacity-50";
-const inputBorderClass = "border-input";
+const inputBaseClass = "h-[35px] w-full min-w-0 rounded-lg bg-transparent px-3 py-1.5 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:bg-muted/30 disabled:opacity-50";
 function Switch({
   className,
   size = "default",
@@ -195,8 +201,19 @@ function Switch({
       "data-slot": "switch",
       "data-size": size,
       className: cn(
-        "peer group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
-        "data-[state=checked]:bg-primary data-[state=unchecked]:bg-muted-foreground/30",
+        // The track is a slab like every other control: a 1px border plus a hard
+        // bottom edge, tinted brand once it is on. It used to be a bare tinted
+        // pill - the one interactive element in the SPA with no edge at all,
+        // which read as unstyled next to the inputs and buttons beside it.
+        //
+        // `p-px` + the slab's 1px border reproduce the 2px gutter the old
+        // `border-2 border-transparent` gave the thumb, so the travel distances
+        // below are unchanged: default 36 - 2 - 16 = 16px, sm 28 - 2 - 12 = 12px.
+        "peer group/switch jkd-slab [--slab-depth:1px] relative inline-flex shrink-0 cursor-pointer items-center rounded-full p-px outline-none",
+        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "disabled:cursor-not-allowed disabled:opacity-50",
+        "data-[state=checked]:[--slab-edge:var(--edge-brand)] data-[state=checked]:bg-primary",
+        "data-[state=unchecked]:bg-muted",
         "data-[size=default]:h-5 data-[size=default]:w-9 data-[size=sm]:h-4 data-[size=sm]:w-7",
         className
       ),
@@ -206,7 +223,10 @@ function Switch({
         {
           "data-slot": "switch-thumb",
           className: cn(
-            "pointer-events-none block rounded-full bg-background shadow-sm ring-0 transition-transform",
+            // Deliberately bare: no edge, no shadow. The thumb is the one part of
+            // the switch that is not a surface - it is the moving indicator, and
+            // ringing it competed with the track's own edge for the same 20px.
+            "pointer-events-none block rounded-full bg-background transition-transform",
             "group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3",
             "data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0",
             "group-data-[size=sm]/switch:data-[state=checked]:translate-x-3"
@@ -357,6 +377,5 @@ export {
   PreferencesPage$1 as P,
   Switch as S,
   Separator as a,
-  inputBaseClass as b,
-  inputBorderClass as i
+  inputBaseClass as i
 };

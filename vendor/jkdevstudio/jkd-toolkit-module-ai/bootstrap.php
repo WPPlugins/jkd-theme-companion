@@ -63,25 +63,40 @@ add_action(
             )
         );
 
-        // The same abilities are reachable over the core Abilities REST route, so
-        // the hardening settings have to apply there too - not only to MCP.
-        // Registered independently of the MCP adapter: that route exists wherever
-        // the Abilities API does.
+        // The same abilities are reachable outside MCP - over the core Abilities
+        // REST route, through the AI Client's tool calling, and through a direct
+        // wp_get_ability()->execute() - so the hardening settings have to apply
+        // there too. Registered independently of the MCP adapter: those paths
+        // exist wherever the Abilities API does.
         $container->singleton(
-            \JkdToolkit\Services\AI\AbilitiesRestGate::class,
-            static fn() => new \JkdToolkit\Services\AI\AbilitiesRestGate(
+            \JkdToolkit\Services\AI\AbilitiesGate::class,
+            static fn() => new \JkdToolkit\Services\AI\AbilitiesGate(
                 $container->make(\JkdToolkit\Services\AI\McpSettingsStorage::class),
                 $container->make(\JkdToolkit\Services\AI\McpAuditLog::class),
             )
         );
-        $container->make(\JkdToolkit\Core\HookManager::class)->filter(
-            'rest_pre_dispatch',
-            static fn(mixed $result, mixed $server, \WP_REST_Request $request): mixed
-                => $container->make(\JkdToolkit\Services\AI\AbilitiesRestGate::class)
-                    ->gate($result, $server, $request),
-            10,
-            3,
-        );
+        // Exactly one seam, so a call is never judged or audited twice. WP 7.1's
+        // lifecycle filter runs inside WP_Ability::execute() and therefore covers
+        // every caller; on WP 7.0 only REST dispatch can be intercepted.
+        if (\JkdToolkit\Services\AI\AbilitiesGate::hasLifecycleFilters()) {
+            $container->make(\JkdToolkit\Core\HookManager::class)->filter(
+                'wp_pre_execute_ability',
+                static fn(mixed $pre, string $abilityId, mixed $input = null, mixed $ability = null): mixed
+                    => $container->make(\JkdToolkit\Services\AI\AbilitiesGate::class)
+                        ->guardExecution($pre, $abilityId, $input, $ability),
+                10,
+                4,
+            );
+        } else {
+            $container->make(\JkdToolkit\Core\HookManager::class)->filter(
+                'rest_pre_dispatch',
+                static fn(mixed $result, mixed $server, \WP_REST_Request $request): mixed
+                    => $container->make(\JkdToolkit\Services\AI\AbilitiesGate::class)
+                        ->gate($result, $server, $request),
+                10,
+                3,
+            );
+        }
 
         $container->singleton(
             \JkdToolkit\Services\Rest\McpRestController::class,

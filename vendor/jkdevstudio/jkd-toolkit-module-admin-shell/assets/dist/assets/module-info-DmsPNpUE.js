@@ -1,14 +1,14 @@
 import { r as reactExports, j as jsxRuntimeExports, L as Link } from "./vendor-react-9iCZ7wKF.js";
-import { b as apiFetchData, _ as __, C as Card, o as CardHeader, q as CardTitle, c as CardContent, S as Skeleton, k as jkdToast, s as sprintf, B as Button, d as cn, u as useAppStore, w as TooltipProvider, P as PageHeader, T as Tooltip, m as TooltipTrigger, n as TooltipContent } from "./module-upgrade-BIXxizCU.js";
-import { B as Badge } from "./module-dashboard-BPKEOdIL.js";
-import { E as ErrorState } from "./module-preferences-BCk7L2Zo.js";
+import { b as apiFetchData, _ as __, C as Card, o as CardHeader, q as CardTitle, c as CardContent, S as Skeleton, k as jkdToast, s as sprintf, B as Button, d as cn, u as useAppStore, w as TooltipProvider, P as PageHeader, T as Tooltip, m as TooltipTrigger, n as TooltipContent } from "./module-upgrade-Btn8l9M5.js";
+import { B as Badge } from "./module-dashboard-Qf620r0R.js";
+import { E as ErrorState } from "./module-preferences-AE9zd5FK.js";
 import { a as useQuery } from "./vendor-query-DsGSVkxp.js";
-import { D as Dialog, d as DialogTrigger, e as DialogContent, f as DialogHeader, g as DialogTitle, h as DialogDescription } from "./module-demo-import-DH7rFhQ7.js";
+import { D as Dialog, d as DialogTrigger, e as DialogContent, f as DialogHeader, g as DialogTitle, h as DialogDescription } from "./module-demo-import-DnRFDLXe.js";
 import { aD as ScrollText, a9 as Eye, D as Download, au as Layers, a$ as Server, aH as Check, d as Copy, aA as Stethoscope, I as Info } from "./vendor-icons-Ces8Taxh.js";
 import "./vendor-radix-Cejv9OeI.js";
 import "./vendor-style-utils-BlsH02dj.js";
 import "./vendor-state-DvapXkaK.js";
-import "./module-integrations-Do8U0Xw3.js";
+import "./module-integrations-cuJgf9oq.js";
 async function copyToClipboard(text) {
   var _a;
   try {

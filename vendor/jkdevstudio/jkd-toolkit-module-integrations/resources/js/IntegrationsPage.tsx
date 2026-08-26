@@ -10,6 +10,8 @@ import { IntegrationCard } from '@/components/integrations/IntegrationCard';
 import { RequirementsAlert } from '@packages/module-diagnostics/resources/js/RequirementsAlert';
 import { useAppStore } from '@/store/appStore';
 import { cn } from '@/lib/utils';
+import { EnvatoLimitScreen } from '@/components/access/EnvatoLimitScreen';
+import { useEnvatoLimit } from '@/components/access/useEnvatoLimit';
 import { useIntegrations } from './useIntegrations';
 
 function IntegrationCardSkeleton() {
@@ -37,6 +39,10 @@ export default function IntegrationsPage() {
   } = useIntegrations();
   const kbUrl = useAppStore((s) => s.knowledgeBase).integrations;
   const hint = kbUrl ? { url: kbUrl } : undefined;
+  // An Envato licence does not cover integrations. The registry is empty in that
+  // case anyway (the backend drops every descriptor), so without this the page
+  // would show a bare "nothing here" and read as a broken install.
+  const { restricted: envatoLimited } = useEnvatoLimit();
   // The Hub integration layer (Pro) owns the catalogue + the Refresh control.
   const hasHubLayer = useAppStore((s) => s.availableModules.integrations_hub === true);
 
@@ -45,6 +51,27 @@ export default function IntegrationsPage() {
   // whole grid.
   const [installingSlug, setInstallingSlug] = useState<string | null>(null);
   const [activatingSlug, setActivatingSlug] = useState<string | null>(null);
+
+  // Checked before the loading branch: the backend serves an empty registry to
+  // an Envato licence, so waiting for that request only delays the same answer.
+  if (envatoLimited) {
+    return (
+      <div className="@container/page space-y-6">
+        <PageHeader
+          title={__('Integrations', 'jkd-toolkit')}
+          description={__('Plugins your theme works with. Turn on the ones you want.', 'jkd-toolkit')}
+          hint={hint}
+        />
+        <EnvatoLimitScreen
+          title={__( 'Integrations are not included with an Envato license', 'jkd-toolkit' )}
+          description={__(
+            'Your Envato license covers the theme itself. Installing and managing plugin integrations from here comes with a license bought directly from us.',
+            'jkd-toolkit'
+          )}
+        />
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

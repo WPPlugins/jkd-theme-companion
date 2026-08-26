@@ -18,12 +18,16 @@ namespace JkdToolkit\Modules\ThemeOptions;
  *     tablet_portrait  (max-width: 768px)    opt-in
  *     mobile           (max-width: 640px)
  *
- * `laptop` and `tablet_portrait` are opt-in because most controls do not need
- * five tabs - a control asks for them by key:
+ * `true` is the shorthand for the core three. A LIST is the exact set a control
+ * authors - naming `laptop` adds it, and NOT naming `mobile` leaves that tab off
+ * entirely, which is how a field that only makes sense on wide screens keeps two
+ * tabs instead of five. `desktop` is the base block, so it is always present
+ * whether the list names it or not:
  *
- *     'responsive' => true                              // desktop / tablet / mobile
- *     'responsive' => ['laptop']                        // + laptop
- *     'responsive' => ['laptop', 'tablet_portrait']     // all five
+ *     'responsive' => true                                  // desktop / tablet / mobile
+ *     'responsive' => ['laptop', 'tablet', 'mobile']        // + laptop
+ *     'responsive' => ['laptop', 'tablet']                  // no mobile tab
+ *     'responsive' => ['laptop']                            // desktop + laptop only
  *
  * The declaration order in MEDIA is the cascade order (widest first). Every
  * query is `max-width`, so a narrower block must come later to win; consumers
@@ -49,16 +53,15 @@ final class Breakpoints
     /** Always present on a responsive control. */
     private const CORE = [self::DESKTOP, self::TABLET, self::MOBILE];
 
-    /** Present only when the control names them. */
-    private const OPTIONAL = [self::LAPTOP, self::TABLET_PORTRAIT];
-
     /**
      * The breakpoints a control authors, in cascade order.
      *
      * Accepts the raw `responsive` declaration: `false` (not responsive), `true`
-     * (the core three), or a list naming the optional extras to add. Core keys in
-     * the list are tolerated and de-duplicated; unknown keys are ignored, so a
-     * typo costs the extra tab rather than the whole control.
+     * (the core three), or a list, which is the EXACT set - a key left out of it
+     * gets no tab, so `['laptop', 'tablet']` drops the mobile tab. `desktop` is
+     * the base block and is always added back. Duplicates and unknown keys are
+     * ignored; a list of nothing but unknown keys falls back to the core three,
+     * so a typo cannot strand a control on desktop alone.
      *
      * @return list<string>
      */
@@ -74,12 +77,16 @@ final class Breakpoints
 
         $requested = [];
         foreach ($responsive as $key) {
-            if (is_string($key) && in_array($key, self::OPTIONAL, true)) {
+            if (is_string($key) && array_key_exists($key, self::MEDIA)) {
                 $requested[] = $key;
             }
         }
 
-        return self::order(array_merge(self::CORE, $requested));
+        if ($requested === []) {
+            return self::CORE;
+        }
+
+        return self::order(array_merge([self::DESKTOP], $requested));
     }
 
     /**

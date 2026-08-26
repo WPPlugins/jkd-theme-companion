@@ -34,10 +34,25 @@ namespace JkdToolkit\Modules\ThemeOptions;
 final class ChoiceGate
 {
     /**
-     * Control types whose stored value is a single choice key. `select2` is absent
-     * because its shape depends on `extra.multiple` - {@see expectsList()}.
+     * Control types whose stored value is ONE choice key. A `select2` is here on
+     * its single-value shape only - in `extra.multiple` mode it stores a list
+     * instead ({@see expectsList()}).
+     *
+     * Public because it is the canonical answer to "is this a choice control",
+     * and callers outside this class need it: {@see \JkdToolkit\DemoOverride}
+     * coerces a raw query string knowing only the type name.
+     *
+     * @var list<string>
      */
-    private const SCALAR_TYPES = ['select', 'radio', 'choose', 'select2'];
+    public const SCALAR_TYPES = ['select', 'radio', 'choose', 'select2'];
+
+    /**
+     * Control types whose stored value is ALWAYS a list of choice keys, whatever
+     * their extras say.
+     *
+     * @var list<string>
+     */
+    public const LIST_TYPES = ['multi_select'];
 
     /**
      * The normalized `extra.disabled` list: choice keys the theme wants visible
@@ -72,7 +87,7 @@ final class ChoiceGate
     public static function applies(ControlDefinition $def): bool
     {
         return in_array($def->type, self::SCALAR_TYPES, strict: true)
-            || $def->type === 'multi_select';
+            || in_array($def->type, self::LIST_TYPES, strict: true);
     }
 
     /**
@@ -80,7 +95,7 @@ final class ChoiceGate
      */
     public static function expectsList(ControlDefinition $def): bool
     {
-        if ($def->type === 'multi_select') {
+        if (in_array($def->type, self::LIST_TYPES, strict: true)) {
             return true;
         }
 

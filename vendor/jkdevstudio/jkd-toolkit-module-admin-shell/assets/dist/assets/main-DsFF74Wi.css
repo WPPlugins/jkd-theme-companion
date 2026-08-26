@@ -180,6 +180,8 @@
 
 .mt-2{margin-top:calc(var(--spacing) * 2)!important}
 
+.mt-2\.5{margin-top:calc(var(--spacing) * 2.5)!important}
+
 .mt-3{margin-top:calc(var(--spacing) * 3)!important}
 
 .mt-4{margin-top:calc(var(--spacing) * 4)!important}
@@ -353,6 +355,10 @@
 .h-40{height:calc(var(--spacing) * 40)!important}
 
 .h-64{height:calc(var(--spacing) * 64)!important}
+
+.h-\[22px\]{height:22px!important}
+
+.h-\[26px\]{height:26px!important}
 
 .h-\[30px\]{height:30px!important}
 
@@ -786,8 +792,6 @@
 
 .rounded-b-lg{border-bottom-right-radius:var(--radius)!important;border-bottom-left-radius:var(--radius)!important}
 
-.rounded-b-xl{border-bottom-right-radius:var(--radius-xl)!important;border-bottom-left-radius:var(--radius-xl)!important}
-
 .border{border-style:var(--tw-border-style)!important;border-width:1px!important}
 
 .border-0{border-style:var(--tw-border-style)!important;border-width:0!important}
@@ -814,19 +818,10 @@
 
 .border-background{border-color:hsl(var(--background))!important}
 
-.border-blue-200{border-color:#a4b5c8!important}
-
 .border-border,.border-border\/60{border-color:hsl(var(--border))!important}
 
 @supports (color:color-mix(in lab, red, red)){
 .border-border\/60{border-color:color-mix(in oklab, hsl(var(--border)) 60%, transparent)!important}}
-
-.border-brand{border-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
-
-.border-destructive\/20{border-color:hsl(var(--destructive))!important}
-
-@supports (color:color-mix(in lab, red, red)){
-.border-destructive\/20{border-color:color-mix(in oklab, hsl(var(--destructive)) 20%, transparent)!important}}
 
 .border-destructive\/30{border-color:hsl(var(--destructive))!important}
 
@@ -860,7 +855,7 @@
 @supports (color:color-mix(in lab, red, red)){
 .border-muted-foreground\/30{border-color:color-mix(in oklab, hsl(var(--muted-foreground)) 30%, transparent)!important}}
 
-.border-primary{border-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.border-primary{border-color:hsl(var(--primary))!important}
 
 .border-red-200{border-color:#fecaca!important}
 
@@ -882,11 +877,29 @@
 
 .bg-\[\#…\]{background-color:#…!important}
 
+.bg-\[var\(--alert-brand-fill\)\]{background-color:var(--alert-brand-fill)!important}
+
+.bg-\[var\(--alert-error-fill\)\]{background-color:var(--alert-error-fill)!important}
+
+.bg-\[var\(--alert-info-fill\)\]{background-color:var(--alert-info-fill)!important}
+
+.bg-\[var\(--alert-success-fill\)\]{background-color:var(--alert-success-fill)!important}
+
+.bg-\[var\(--alert-warning-fill\)\]{background-color:var(--alert-warning-fill)!important}
+
+.bg-\[var\(--badge-brand-fill\)\]{background-color:var(--badge-brand-fill)!important}
+
+.bg-\[var\(--badge-error-fill\)\]{background-color:var(--badge-error-fill)!important}
+
+.bg-\[var\(--badge-info-fill\)\]{background-color:var(--badge-info-fill)!important}
+
+.bg-\[var\(--badge-success-fill\)\]{background-color:var(--badge-success-fill)!important}
+
+.bg-\[var\(--badge-warning-fill\)\]{background-color:var(--badge-warning-fill)!important}
+
 .bg-accent{background-color:hsl(var(--accent))!important}
 
 .bg-amber-50{background-color:#fdf1e7!important}
-
-.bg-amber-50\/70{background-color:oklab(96.4841% .00859988 .0164904/.7)!important}
 
 .bg-amber-100{background-color:#fadac2!important}
 
@@ -912,15 +925,15 @@
 
 .bg-border{background-color:hsl(var(--border))!important}
 
-.bg-brand,.bg-brand\/5{background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.bg-brand,.bg-brand\/5{background-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.bg-brand\/5{background-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 5%, transparent)!important}}
+.bg-brand\/5{background-color:color-mix(in oklab, hsl(var(--primary)) 5%, transparent)!important}}
 
-.bg-brand\/10{background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.bg-brand\/10{background-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.bg-brand\/10{background-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 10%, transparent)!important}}
+.bg-brand\/10{background-color:color-mix(in oklab, hsl(var(--primary)) 10%, transparent)!important}}
 
 .bg-card{background-color:hsl(var(--card))!important}
 
@@ -939,8 +952,6 @@
 .bg-emerald-50{background-color:#ecf7f1!important}
 
 .bg-emerald-50\/40{background-color:oklab(96.6251% -.013396 .00422978/.4)!important}
-
-.bg-emerald-50\/70{background-color:oklab(96.6251% -.013396 .00422978/.7)!important}
 
 .bg-emerald-100{background-color:#d2ecdf!important}
 
@@ -998,25 +1009,23 @@
 
 .bg-popover{background-color:hsl(var(--popover))!important}
 
-.bg-primary{background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.bg-primary{background-color:hsl(var(--primary))!important}
 
 .bg-primary-foreground{background-color:hsl(var(--primary-foreground))!important}
 
-.bg-primary\/5{background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.bg-primary\/5{background-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.bg-primary\/5{background-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 5%, transparent)!important}}
+.bg-primary\/5{background-color:color-mix(in oklab, hsl(var(--primary)) 5%, transparent)!important}}
 
-.bg-primary\/10{background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.bg-primary\/10{background-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.bg-primary\/10{background-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 10%, transparent)!important}}
+.bg-primary\/10{background-color:color-mix(in oklab, hsl(var(--primary)) 10%, transparent)!important}}
 
 .bg-purple-100{background-color:var(--color-purple-100)!important}
 
 .bg-red-50{background-color:#fef2f2!important}
-
-.bg-red-50\/70{background-color:oklab(97.0528% .0123559 .00386727/.7)!important}
 
 .bg-red-100{background-color:#fee2e2!important}
 
@@ -1058,13 +1067,13 @@
 
 .from-sidebar{--tw-gradient-from:#1a1f2e!important;--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position))!important}
 
-.to-brand{--tw-gradient-to:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important;--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position))!important}
+.to-brand{--tw-gradient-to:hsl(var(--primary))!important;--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position))!important}
 
 .bg-clip-padding{background-clip:padding-box!important}
 
 .fill-foreground{fill:hsl(var(--foreground))!important}
 
-.fill-primary{fill:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.fill-primary{fill:hsl(var(--primary))!important}
 
 .fill-primary-foreground{fill:hsl(var(--primary-foreground))!important}
 
@@ -1097,6 +1106,8 @@
 .p-\[3px\]{padding:3px!important}
 
 .p-\[10px\]{padding:10px!important}
+
+.p-px{padding:1px!important}
 
 .px-0{padding-inline:calc(var(--spacing) * 0)!important}
 
@@ -1340,6 +1351,26 @@
 
 .text-\[\#xxxxxx\]{color:#xxxxxx!important}
 
+.text-\[var\(--alert-brand-text\)\]{color:var(--alert-brand-text)!important}
+
+.text-\[var\(--alert-error-text\)\]{color:var(--alert-error-text)!important}
+
+.text-\[var\(--alert-info-text\)\]{color:var(--alert-info-text)!important}
+
+.text-\[var\(--alert-success-text\)\]{color:var(--alert-success-text)!important}
+
+.text-\[var\(--alert-warning-text\)\]{color:var(--alert-warning-text)!important}
+
+.text-\[var\(--badge-brand-text\)\]{color:var(--badge-brand-text)!important}
+
+.text-\[var\(--badge-error-text\)\]{color:var(--badge-error-text)!important}
+
+.text-\[var\(--badge-info-text\)\]{color:var(--badge-info-text)!important}
+
+.text-\[var\(--badge-success-text\)\]{color:var(--badge-success-text)!important}
+
+.text-\[var\(--badge-warning-text\)\]{color:var(--badge-warning-text)!important}
+
 .text-accent-foreground{color:hsl(var(--accent-foreground))!important}
 
 .text-amber-500{color:#c75a1b!important}
@@ -1352,7 +1383,7 @@
 
 .text-blue-700{color:#21323f!important}
 
-.text-brand{color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.text-brand{color:hsl(var(--primary))!important}
 
 .text-card-foreground{color:hsl(var(--card-foreground))!important}
 
@@ -1433,7 +1464,7 @@
 
 .text-popover-foreground{color:hsl(var(--popover-foreground))!important}
 
-.text-primary{color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.text-primary{color:hsl(var(--primary))!important}
 
 .text-primary-foreground,.text-primary-foreground\/80{color:hsl(var(--primary-foreground))!important}
 
@@ -1461,8 +1492,6 @@
 .text-stone-700{color:#3c382b!important}
 
 .text-teal-700{color:#172a23!important}
-
-.text-transparent{color:#0000!important}
 
 .text-white{color:var(--color-white)!important}
 
@@ -1522,10 +1551,6 @@
 
 .shadow-2xl{--tw-shadow:0 25px 50px -12px var(--tw-shadow-color,#00000040)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
 
-.shadow-card{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000000a), 0 1px 2px -1px var(--tw-shadow-color,#00000008)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
-
-.shadow-card-hover{--tw-shadow:0 4px 6px -1px var(--tw-shadow-color,#00000012), 0 2px 4px -2px var(--tw-shadow-color,#0000000a)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
-
 .shadow-lg{--tw-shadow:0 10px 15px -3px var(--tw-shadow-color,#0000001a), 0 4px 6px -4px var(--tw-shadow-color,#0000001a)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
 
 .shadow-md{--tw-shadow:0 4px 6px -1px var(--tw-shadow-color,#0000001a), 0 2px 4px -2px var(--tw-shadow-color,#0000001a)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
@@ -1546,42 +1571,32 @@
 
 .ring-background{--tw-ring-color:hsl(var(--background))!important}
 
-.ring-black\/5{--tw-ring-color:#0000000d!important}
-
-@supports (color:color-mix(in lab, red, red)){
-.ring-black\/5{--tw-ring-color:color-mix(in oklab, var(--color-black) 5%, transparent)!important}}
-
 .ring-border{--tw-ring-color:hsl(var(--border))!important}
 
-.ring-brand,.ring-brand\/30{--tw-ring-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.ring-brand\/30{--tw-ring-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.ring-brand\/30{--tw-ring-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 30%, transparent)!important}}
+.ring-brand\/30{--tw-ring-color:color-mix(in oklab, hsl(var(--primary)) 30%, transparent)!important}}
 
-.ring-brand\/50{--tw-ring-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.ring-brand\/50{--tw-ring-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.ring-brand\/50{--tw-ring-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 50%, transparent)!important}}
+.ring-brand\/50{--tw-ring-color:color-mix(in oklab, hsl(var(--primary)) 50%, transparent)!important}}
 
 .ring-destructive\/50{--tw-ring-color:hsl(var(--destructive))!important}
 
 @supports (color:color-mix(in lab, red, red)){
 .ring-destructive\/50{--tw-ring-color:color-mix(in oklab, hsl(var(--destructive)) 50%, transparent)!important}}
 
-.ring-foreground\/10{--tw-ring-color:hsl(var(--foreground))!important}
-
-@supports (color:color-mix(in lab, red, red)){
-.ring-foreground\/10{--tw-ring-color:color-mix(in oklab, hsl(var(--foreground)) 10%, transparent)!important}}
-
 .ring-muted\/50{--tw-ring-color:hsl(var(--muted))!important}
 
 @supports (color:color-mix(in lab, red, red)){
 .ring-muted\/50{--tw-ring-color:color-mix(in oklab, hsl(var(--muted)) 50%, transparent)!important}}
 
-.ring-ring\/40{--tw-ring-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.ring-ring\/40{--tw-ring-color:hsl(var(--ring))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.ring-ring\/40{--tw-ring-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 40%, transparent)!important}}
+.ring-ring\/40{--tw-ring-color:color-mix(in oklab, hsl(var(--ring)) 40%, transparent)!important}}
 
 .ring-white\/90{--tw-ring-color:#ffffffe6!important}
 
@@ -1652,6 +1667,58 @@
 .zoom-in-95{--tw-enter-scale:.95!important}
 
 .\!running{animation-play-state:running!important}
+
+.\[--slab-depth\:1px\]{--slab-depth:1px!important}
+
+.\[--slab-depth\:2px\]{--slab-depth:2px!important}
+
+.\[--slab-depth\:3px\]{--slab-depth:3px!important}
+
+.\[--slab-edge\:var\(--edge\)\]{--slab-edge:var(--edge)!important}
+
+.\[--slab-edge\:var\(--edge-alert-brand\)\]{--slab-edge:var(--edge-alert-brand)!important}
+
+.\[--slab-edge\:var\(--edge-alert-error\)\]{--slab-edge:var(--edge-alert-error)!important}
+
+.\[--slab-edge\:var\(--edge-alert-info\)\]{--slab-edge:var(--edge-alert-info)!important}
+
+.\[--slab-edge\:var\(--edge-alert-neutral\)\]{--slab-edge:var(--edge-alert-neutral)!important}
+
+.\[--slab-edge\:var\(--edge-alert-success\)\]{--slab-edge:var(--edge-alert-success)!important}
+
+.\[--slab-edge\:var\(--edge-alert-warning\)\]{--slab-edge:var(--edge-alert-warning)!important}
+
+.\[--slab-edge\:var\(--edge-badge-brand\)\]{--slab-edge:var(--edge-badge-brand)!important}
+
+.\[--slab-edge\:var\(--edge-badge-custom\)\]{--slab-edge:var(--edge-badge-custom)!important}
+
+.\[--slab-edge\:var\(--edge-badge-error\)\]{--slab-edge:var(--edge-badge-error)!important}
+
+.\[--slab-edge\:var\(--edge-badge-google\)\]{--slab-edge:var(--edge-badge-google)!important}
+
+.\[--slab-edge\:var\(--edge-badge-info\)\]{--slab-edge:var(--edge-badge-info)!important}
+
+.\[--slab-edge\:var\(--edge-badge-success\)\]{--slab-edge:var(--edge-badge-success)!important}
+
+.\[--slab-edge\:var\(--edge-badge-warning\)\]{--slab-edge:var(--edge-badge-warning)!important}
+
+.\[--slab-edge\:var\(--edge-brand\)\]{--slab-edge:var(--edge-brand)!important}
+
+.\[--slab-edge\:var\(--edge-danger\)\]{--slab-edge:var(--edge-danger)!important}
+
+.\[--slab-edge\:var\(--edge-danger-soft\)\]{--slab-edge:var(--edge-danger-soft)!important}
+
+.\[--slab-edge\:var\(--edge-info-soft\)\]{--slab-edge:var(--edge-info-soft)!important}
+
+.\[--slab-edge\:var\(--edge-soft\)\]{--slab-edge:var(--edge-soft)!important}
+
+.\[--slab-edge\:var\(--edge-strong\)\]{--slab-edge:var(--edge-strong)!important}
+
+.\[--slab-edge\:var\(--edge-success-soft\)\]{--slab-edge:var(--edge-success-soft)!important}
+
+.\[--slab-edge\:var\(--edge-warning-soft\)\]{--slab-edge:var(--edge-warning-soft)!important}
+
+.\[--slab-edge\:…\]{--slab-edge:…!important}
 
 .block-3{block-size:calc(var(--spacing) * 3)!important}
 
@@ -1781,7 +1848,7 @@
 
 [dir="rtl"] .before\:rounded-r-full:before{border-top-left-radius:3.40282e38px!important;border-bottom-left-radius:3.40282e38px!important}
 
-.before\:bg-brand:before{content:var(--tw-content);background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.before\:bg-brand:before{content:var(--tw-content);background-color:hsl(var(--primary))!important}
 
 .before\:content-\[\"\"\]:before{content:var(--tw-content);--tw-content:""!important;content:var(--tw-content)!important}
 
@@ -1836,12 +1903,12 @@
 @supports (color:color-mix(in lab, red, red)){
 .hover\:border-muted-foreground\/40:hover{border-color:color-mix(in oklab, hsl(var(--muted-foreground)) 40%, transparent)!important}}
 
-.hover\:border-primary\/50:hover{border-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.hover\:border-primary\/50:hover{border-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.hover\:border-primary\/50:hover{border-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 50%, transparent)!important}}
+.hover\:border-primary\/50:hover{border-color:color-mix(in oklab, hsl(var(--primary)) 50%, transparent)!important}}
 
-.hover\:border-ring:hover{border-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.hover\:border-ring:hover{border-color:hsl(var(--ring))!important}
 
 .hover\:bg-accent:hover{background-color:hsl(var(--accent))!important}
 
@@ -1849,10 +1916,10 @@
 
 .hover\:bg-blue-200\/70:hover{background-color:oklab(76.6134% -.0106935 -.0314014/.7)!important}
 
-.hover\:bg-brand\/5:hover{background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.hover\:bg-brand\/5:hover{background-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.hover\:bg-brand\/5:hover{background-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 5%, transparent)!important}}
+.hover\:bg-brand\/5:hover{background-color:color-mix(in oklab, hsl(var(--primary)) 5%, transparent)!important}}
 
 .hover\:bg-current\/10:hover{background-color:currentColor!important}
 
@@ -1897,10 +1964,10 @@
 @supports (color:color-mix(in lab, red, red)){
 .hover\:bg-muted\/60:hover{background-color:color-mix(in oklab, hsl(var(--muted)) 60%, transparent)!important}}
 
-.hover\:bg-primary\/90:hover{background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.hover\:bg-primary\/90:hover{background-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.hover\:bg-primary\/90:hover{background-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 90%, transparent)!important}}
+.hover\:bg-primary\/90:hover{background-color:color-mix(in oklab, hsl(var(--primary)) 90%, transparent)!important}}
 
 .hover\:bg-red-500:hover{background-color:#ef4444!important}
 
@@ -1930,7 +1997,7 @@
 
 .hover\:text-accent-foreground:hover{color:hsl(var(--accent-foreground))!important}
 
-.hover\:text-brand:hover{color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.hover\:text-brand:hover{color:hsl(var(--primary))!important}
 
 .hover\:text-current:hover{color:currentColor!important}
 
@@ -1953,7 +2020,7 @@
 
 .hover\:text-muted-foreground:hover{color:hsl(var(--muted-foreground))!important}
 
-.hover\:text-primary:hover{color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.hover\:text-primary:hover{color:hsl(var(--primary))!important}
 
 .hover\:text-secondary-foreground:hover{color:hsl(var(--secondary-foreground))!important}
 
@@ -1967,16 +2034,11 @@
 
 .hover\:shadow:hover{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
 
-.hover\:shadow-md:hover{--tw-shadow:0 4px 6px -1px var(--tw-shadow-color,#0000001a), 0 2px 4px -2px var(--tw-shadow-color,#0000001a)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
-
 .hover\:ring-4:hover{--tw-ring-shadow:var(--tw-ring-inset,) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
 
-.hover\:ring-primary\/40:hover{--tw-ring-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.hover\:\[--slab-edge\:var\(--brand-300\)\]:hover{--slab-edge:var(--brand-300)!important}}
 
-@supports (color:color-mix(in lab, red, red)){
-.hover\:ring-primary\/40:hover{--tw-ring-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 40%, transparent)!important}}}
-
-.focus\:border-brand:focus{border-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.focus\:border-brand:focus{border-color:hsl(var(--primary))!important}
 
 .focus\:border-red-500:focus{border-color:#ef4444!important}
 
@@ -1986,15 +2048,15 @@
 
 .focus\:ring-2:focus{--tw-ring-shadow:var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
 
-.focus\:ring-brand\/10:focus{--tw-ring-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.focus\:ring-brand\/10:focus{--tw-ring-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.focus\:ring-brand\/10:focus{--tw-ring-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 10%, transparent)!important}}
+.focus\:ring-brand\/10:focus{--tw-ring-color:color-mix(in oklab, hsl(var(--primary)) 10%, transparent)!important}}
 
-.focus\:ring-brand\/15:focus{--tw-ring-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.focus\:ring-brand\/15:focus{--tw-ring-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.focus\:ring-brand\/15:focus{--tw-ring-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 15%, transparent)!important}}
+.focus\:ring-brand\/15:focus{--tw-ring-color:color-mix(in oklab, hsl(var(--primary)) 15%, transparent)!important}}
 
 .focus\:ring-red-200:focus{--tw-ring-color:#fecaca!important}
 
@@ -2002,15 +2064,7 @@
 
 :is(.focus\:\*\*\:text-accent-foreground:focus *),:is(.not-data-\[variant\=destructive\]\:focus\:\*\*\:text-accent-foreground:not([data-variant=destructive]):focus *){color:hsl(var(--accent-foreground))!important}
 
-.focus-visible\:border-amber-400:focus-visible{border-color:#dd7330!important}
-
-.focus-visible\:border-blue-400:focus-visible{border-color:#4f6f8b!important}
-
-.focus-visible\:border-destructive:focus-visible{border-color:hsl(var(--destructive))!important}
-
-.focus-visible\:border-emerald-400:focus-visible{border-color:#46a47b!important}
-
-.focus-visible\:border-ring:focus-visible{border-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.focus-visible\:border-ring:focus-visible{border-color:hsl(var(--ring))!important}
 
 .focus-visible\:bg-accent:focus-visible{background-color:hsl(var(--accent))!important}
 
@@ -2022,37 +2076,20 @@
 
 .focus-visible\:ring-4:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
 
-.focus-visible\:ring-\[3px\]:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
-
-.focus-visible\:ring-amber-400\/40:focus-visible{--tw-ring-color:oklab(66.6785% .100107 .116342/.4)!important}
-
-.focus-visible\:ring-blue-400\/40:focus-visible{--tw-ring-color:oklab(52.8388% -.0238681 -.0525999/.4)!important}
-
-.focus-visible\:ring-destructive\/40:focus-visible{--tw-ring-color:hsl(var(--destructive))!important}
+.focus-visible\:ring-ring\/30:focus-visible{--tw-ring-color:hsl(var(--ring))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.focus-visible\:ring-destructive\/40:focus-visible{--tw-ring-color:color-mix(in oklab, hsl(var(--destructive)) 40%, transparent)!important}}
+.focus-visible\:ring-ring\/30:focus-visible{--tw-ring-color:color-mix(in oklab, hsl(var(--ring)) 30%, transparent)!important}}
 
-.focus-visible\:ring-emerald-400\/40:focus-visible{--tw-ring-color:oklab(65.0732% -.104053 .0334051/.4)!important}
-
-.focus-visible\:ring-ring\/30:focus-visible{--tw-ring-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.focus-visible\:ring-ring\/40:focus-visible{--tw-ring-color:hsl(var(--ring))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.focus-visible\:ring-ring\/30:focus-visible{--tw-ring-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 30%, transparent)!important}}
+.focus-visible\:ring-ring\/40:focus-visible{--tw-ring-color:color-mix(in oklab, hsl(var(--ring)) 40%, transparent)!important}}
 
-.focus-visible\:ring-ring\/40:focus-visible{--tw-ring-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
-
-@supports (color:color-mix(in lab, red, red)){
-.focus-visible\:ring-ring\/40:focus-visible{--tw-ring-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 40%, transparent)!important}}
-
-.focus-visible\:ring-ring\/50:focus-visible{--tw-ring-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.focus-visible\:ring-ring\/50:focus-visible{--tw-ring-color:hsl(var(--ring))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.focus-visible\:ring-ring\/50:focus-visible{--tw-ring-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 50%, transparent)!important}}
-
-.focus-visible\:ring-offset-1:focus-visible{--tw-ring-offset-width:1px!important;--tw-ring-offset-shadow:var(--tw-ring-inset,) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color)!important}
-
-.focus-visible\:ring-offset-2:focus-visible{--tw-ring-offset-width:2px!important;--tw-ring-offset-shadow:var(--tw-ring-inset,) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color)!important}
+.focus-visible\:ring-ring\/50:focus-visible{--tw-ring-color:color-mix(in oklab, hsl(var(--ring)) 50%, transparent)!important}}
 
 .focus-visible\:outline-hidden:focus-visible{--tw-outline-style:none!important;outline-style:none!important}
 
@@ -2063,6 +2100,18 @@
 
 .focus-visible\:outline-2:focus-visible{outline-style:var(--tw-outline-style)!important;outline-width:2px!important}
 
+.focus-visible\:outline-offset-2:focus-visible{outline-offset:2px!important}
+
+.focus-visible\:outline-amber-400:focus-visible{outline-color:#dd7330!important}
+
+.focus-visible\:outline-blue-400:focus-visible{outline-color:#4f6f8b!important}
+
+.focus-visible\:outline-destructive:focus-visible{outline-color:hsl(var(--destructive))!important}
+
+.focus-visible\:outline-emerald-400:focus-visible{outline-color:#46a47b!important}
+
+.focus-visible\:outline-ring:focus-visible{outline-color:hsl(var(--ring))!important}
+
 .focus-visible\:outline-white\/60:focus-visible{outline-color:#fff9!important}
 
 @supports (color:color-mix(in lab, red, red)){
@@ -2070,15 +2119,15 @@
 
 .focus-visible\:outline-none:focus-visible{--tw-outline-style:none!important;outline-style:none!important}
 
+.focus-visible\:outline-solid:focus-visible{--tw-outline-style:solid!important;outline-style:solid!important}
+
+.focus-visible\:\[--slab-edge\:var\(--edge-focus\)\]:focus-visible{--slab-edge:var(--edge-focus)!important}
+
 .active\:scale-105:active{--tw-scale-x:105%!important;--tw-scale-y:105%!important;--tw-scale-z:105%!important;scale:var(--tw-scale-x) var(--tw-scale-y)!important}
 
 .active\:scale-\[0\.98\]:active{scale:.98!important}
 
 .active\:cursor-grabbing:active{cursor:grabbing!important}
-
-.active\:not-aria-\[haspopup\]\:translate-y-0:active:not([aria-haspopup]){--tw-translate-y:calc(var(--spacing) * 0)!important;translate:var(--tw-translate-x) var(--tw-translate-y)!important}
-
-.active\:not-aria-\[haspopup\]\:translate-y-px:active:not([aria-haspopup]){--tw-translate-y:1px!important;translate:var(--tw-translate-x) var(--tw-translate-y)!important}
 
 .disabled\:pointer-events-none:disabled{pointer-events:none!important}
 
@@ -2143,15 +2192,15 @@
 
 [dir="rtl"] .has-data-\[slot\=kbd\]\:pr-1\.5:has([data-slot=kbd]){padding-left:calc(var(--spacing) * 1.5)!important}
 
-.has-\[\[data-state\=checked\]\]\:border-primary\/30:has([data-state=checked]){border-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.has-\[\[data-state\=checked\]\]\:border-primary\/30:has([data-state=checked]){border-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.has-\[\[data-state\=checked\]\]\:border-primary\/30:has([data-state=checked]){border-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 30%, transparent)!important}}
+.has-\[\[data-state\=checked\]\]\:border-primary\/30:has([data-state=checked]){border-color:color-mix(in oklab, hsl(var(--primary)) 30%, transparent)!important}}
 
-.has-\[\[data-state\=checked\]\]\:bg-primary\/5:has([data-state=checked]){background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.has-\[\[data-state\=checked\]\]\:bg-primary\/5:has([data-state=checked]){background-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.has-\[\[data-state\=checked\]\]\:bg-primary\/5:has([data-state=checked]){background-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 5%, transparent)!important}}
+.has-\[\[data-state\=checked\]\]\:bg-primary\/5:has([data-state=checked]){background-color:color-mix(in oklab, hsl(var(--primary)) 5%, transparent)!important}}
 
 .has-\[\>\[data-slot\=checkbox-group\]\]\:gap-3:has(>[data-slot=checkbox-group]){gap:calc(var(--spacing) * 3)!important}
 
@@ -2175,13 +2224,9 @@
 
 .aria-expanded\:bg-muted[aria-expanded=true]{background-color:hsl(var(--muted))!important}
 
-.aria-expanded\:bg-secondary[aria-expanded=true]{background-color:hsl(var(--secondary))!important}
-
 .aria-expanded\:text-foreground[aria-expanded=true]{color:hsl(var(--foreground))!important}
 
 .aria-invalid\:border-destructive[aria-invalid=true]{border-color:hsl(var(--destructive))!important}
-
-.aria-invalid\:ring-2[aria-invalid=true]{--tw-ring-shadow:var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
 
 .aria-invalid\:ring-3[aria-invalid=true]{--tw-ring-shadow:var(--tw-ring-inset,) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
 
@@ -2190,9 +2235,11 @@
 @supports (color:color-mix(in lab, red, red)){
 .aria-invalid\:ring-destructive\/20[aria-invalid=true]{--tw-ring-color:color-mix(in oklab, hsl(var(--destructive)) 20%, transparent)!important}}
 
-.aria-invalid\:aria-checked\:border-primary[aria-invalid=true][aria-checked=true]{border-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.aria-invalid\:\[--slab-edge\:var\(--edge-danger\)\][aria-invalid=true]{--slab-edge:var(--edge-danger)!important}
 
-.data-checked\:bg-primary[data-checked]{background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.aria-invalid\:aria-checked\:border-primary[aria-invalid=true][aria-checked=true]{border-color:hsl(var(--primary))!important}
+
+.data-checked\:bg-primary[data-checked]{background-color:hsl(var(--primary))!important}
 
 .data-disabled\:pointer-events-none[data-disabled]{pointer-events:none!important}
 
@@ -2270,6 +2317,26 @@
 
 .data-\[size\=sm\]\:has-data-\[slot\=card-footer\]\:pb-0[data-size=sm]:has([data-slot=card-footer]){padding-bottom:calc(var(--spacing) * 0)!important}
 
+:is(.\*\:data-\[slot\=alert-description\]\:text-\[var\(--alert-brand-text\)\]>*)[data-slot=alert-description]{color:var(--alert-brand-text)!important}
+
+:is(.\*\:data-\[slot\=alert-description\]\:text-\[var\(--alert-error-text\)\]>*)[data-slot=alert-description]{color:var(--alert-error-text)!important}
+
+:is(.\*\:data-\[slot\=alert-description\]\:text-\[var\(--alert-info-text\)\]>*)[data-slot=alert-description]{color:var(--alert-info-text)!important}
+
+:is(.\*\:data-\[slot\=alert-description\]\:text-\[var\(--alert-success-text\)\]>*)[data-slot=alert-description]{color:var(--alert-success-text)!important}
+
+:is(.\*\:data-\[slot\=alert-description\]\:text-\[var\(--alert-warning-text\)\]>*)[data-slot=alert-description]{color:var(--alert-warning-text)!important}
+
+:is(.\*\:data-\[slot\=alert-title\]\:text-\[var\(--alert-brand-title\)\]>*)[data-slot=alert-title]{color:var(--alert-brand-title)!important}
+
+:is(.\*\:data-\[slot\=alert-title\]\:text-\[var\(--alert-error-title\)\]>*)[data-slot=alert-title]{color:var(--alert-error-title)!important}
+
+:is(.\*\:data-\[slot\=alert-title\]\:text-\[var\(--alert-info-title\)\]>*)[data-slot=alert-title]{color:var(--alert-info-title)!important}
+
+:is(.\*\:data-\[slot\=alert-title\]\:text-\[var\(--alert-success-title\)\]>*)[data-slot=alert-title]{color:var(--alert-success-title)!important}
+
+:is(.\*\:data-\[slot\=alert-title\]\:text-\[var\(--alert-warning-title\)\]>*)[data-slot=alert-title]{color:var(--alert-warning-title)!important}
+
 .data-\[slot\=checkbox-group\]\:gap-3[data-slot=checkbox-group]{gap:calc(var(--spacing) * 3)!important}
 
 :is(.\*\:data-\[slot\=field\]\:p-2\.5>*)[data-slot=field]{padding:calc(var(--spacing) * 2.5)!important}
@@ -2294,21 +2361,23 @@
 
 :is(.\*\:data-\[slot\=select-value\]\:gap-1\.5>*)[data-slot=select-value]{gap:calc(var(--spacing) * 1.5)!important}
 
-.data-\[state\=active\]\:text-brand[data-state=active]{color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.data-\[state\=active\]\:text-brand[data-state=active]{color:hsl(var(--primary))!important}
 
 .data-\[state\=active\]\:text-gray-700[data-state=active]{color:#323433!important}
 
-.data-\[state\=active\]\:after\:bg-brand[data-state=active]:after{content:var(--tw-content);background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.data-\[state\=active\]\:after\:bg-brand[data-state=active]:after{content:var(--tw-content);background-color:hsl(var(--primary))!important}
 
 .data-\[state\=active\]\:after\:bg-gray-400[data-state=active]:after{content:var(--tw-content);background-color:#777a77!important}
 
 .data-\[state\=checked\]\:translate-x-4[data-state=checked]{--tw-translate-x:calc(var(--spacing) * 4)!important;translate:var(--tw-translate-x) var(--tw-translate-y)!important}
 
-.data-\[state\=checked\]\:border-primary[data-state=checked]{border-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.data-\[state\=checked\]\:border-primary[data-state=checked]{border-color:hsl(var(--primary))!important}
 
-.data-\[state\=checked\]\:bg-primary[data-state=checked]{background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.data-\[state\=checked\]\:bg-primary[data-state=checked]{background-color:hsl(var(--primary))!important}
 
 .data-\[state\=checked\]\:text-primary-foreground[data-state=checked]{color:hsl(var(--primary-foreground))!important}
+
+.data-\[state\=checked\]\:\[--slab-edge\:var\(--edge-brand\)\][data-state=checked]{--slab-edge:var(--edge-brand)!important}
 
 .group-data-\[size\=sm\]\/switch\:data-\[state\=checked\]\:translate-x-3:is(:where(.group\/switch)[data-size=sm] *)[data-state=checked]{--tw-translate-x:calc(var(--spacing) * 3)!important;translate:var(--tw-translate-x) var(--tw-translate-y)!important}
 
@@ -2332,7 +2401,7 @@
 
 .data-\[state\=open\]\:animate-in[data-state=open]{animation:enter var(--tw-animation-duration,var(--tw-duration,.15s))var(--tw-ease,ease)var(--tw-animation-delay,0s)var(--tw-animation-iteration-count,1)var(--tw-animation-direction,normal)var(--tw-animation-fill-mode,none)!important}
 
-.data-\[state\=open\]\:border-ring[data-state=open]{border-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.data-\[state\=open\]\:border-ring[data-state=open]{border-color:hsl(var(--ring))!important}
 
 .data-\[state\=open\]\:bg-accent[data-state=open]{background-color:hsl(var(--accent))!important}
 
@@ -2340,21 +2409,20 @@
 
 .data-\[state\=open\]\:ring-3[data-state=open]{--tw-ring-shadow:var(--tw-ring-inset,) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
 
-.data-\[state\=open\]\:ring-ring\/50[data-state=open]{--tw-ring-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.data-\[state\=open\]\:ring-ring\/50[data-state=open]{--tw-ring-color:hsl(var(--ring))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.data-\[state\=open\]\:ring-ring\/50[data-state=open]{--tw-ring-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 50%, transparent)!important}}
+.data-\[state\=open\]\:ring-ring\/50[data-state=open]{--tw-ring-color:color-mix(in oklab, hsl(var(--ring)) 50%, transparent)!important}}
 
 .data-\[state\=open\]\:fade-in-0[data-state=open]{--tw-enter-opacity:0!important}
 
 .data-\[state\=open\]\:zoom-in-95[data-state=open]{--tw-enter-scale:.95!important}
 
+.data-\[state\=open\]\:\[--slab-edge\:var\(--edge-focus\)\][data-state=open]{--slab-edge:var(--edge-focus)!important}
+
 .data-\[state\=unchecked\]\:translate-x-0[data-state=unchecked]{--tw-translate-x:calc(var(--spacing) * 0)!important;translate:var(--tw-translate-x) var(--tw-translate-y)!important}
 
-.data-\[state\=unchecked\]\:bg-muted-foreground\/30[data-state=unchecked]{background-color:hsl(var(--muted-foreground))!important}
-
-@supports (color:color-mix(in lab, red, red)){
-.data-\[state\=unchecked\]\:bg-muted-foreground\/30[data-state=unchecked]{background-color:color-mix(in oklab, hsl(var(--muted-foreground)) 30%, transparent)!important}}
+.data-\[state\=unchecked\]\:bg-muted[data-state=unchecked]{background-color:hsl(var(--muted))!important}
 
 .data-\[variant\=destructive\]\:text-destructive[data-variant=destructive]{color:hsl(var(--destructive))!important}
 
@@ -2513,15 +2581,15 @@
 
 .dark\:text-red-400:where(.dark,.dark *){color:#f87171!important}
 
-.dark\:has-\[\[data-state\=checked\]\]\:border-primary\/20:where(.dark,.dark *):has([data-state=checked]){border-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.dark\:has-\[\[data-state\=checked\]\]\:border-primary\/20:where(.dark,.dark *):has([data-state=checked]){border-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.dark\:has-\[\[data-state\=checked\]\]\:border-primary\/20:where(.dark,.dark *):has([data-state=checked]){border-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 20%, transparent)!important}}
+.dark\:has-\[\[data-state\=checked\]\]\:border-primary\/20:where(.dark,.dark *):has([data-state=checked]){border-color:color-mix(in oklab, hsl(var(--primary)) 20%, transparent)!important}}
 
-.dark\:has-\[\[data-state\=checked\]\]\:bg-primary\/10:where(.dark,.dark *):has([data-state=checked]){background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.dark\:has-\[\[data-state\=checked\]\]\:bg-primary\/10:where(.dark,.dark *):has([data-state=checked]){background-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.dark\:has-\[\[data-state\=checked\]\]\:bg-primary\/10:where(.dark,.dark *):has([data-state=checked]){background-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 10%, transparent)!important}}
+.dark\:has-\[\[data-state\=checked\]\]\:bg-primary\/10:where(.dark,.dark *):has([data-state=checked]){background-color:color-mix(in oklab, hsl(var(--primary)) 10%, transparent)!important}}
 
 .dark\:aria-invalid\:border-destructive\/50:where(.dark,.dark *)[aria-invalid=true]{border-color:hsl(var(--destructive))!important}
 
@@ -2533,7 +2601,7 @@
 @supports (color:color-mix(in lab, red, red)){
 .dark\:aria-invalid\:ring-destructive\/40:where(.dark,.dark *)[aria-invalid=true]{--tw-ring-color:color-mix(in oklab, hsl(var(--destructive)) 40%, transparent)!important}}
 
-.dark\:data-\[state\=checked\]\:bg-primary:where(.dark,.dark *)[data-state=checked]{background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.dark\:data-\[state\=checked\]\:bg-primary:where(.dark,.dark *)[data-state=checked]{background-color:hsl(var(--primary))!important}
 
 .dark\:data-\[variant\=destructive\]\:focus\:bg-destructive\/20:where(.dark,.dark *)[data-variant=destructive]:focus{background-color:hsl(var(--destructive))!important}
 
@@ -2544,7 +2612,7 @@
 
 .\[\&_\[data-slot\=dialog-close\]\]\:top-\[7px\] [data-slot=dialog-close]{top:7px!important}
 
-.\[\&_a\]\:text-primary a{color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.\[\&_a\]\:text-primary a{color:hsl(var(--primary))!important}
 
 .\[\&_a\]\:underline a{text-decoration-line:underline!important}
 
@@ -2594,17 +2662,12 @@
 :is(.\*\:\[a\]\:underline-offset-3>*):is(a){text-underline-offset:3px!important}
 
 @media (hover:hover){
-.\[a\]\:hover\:bg-destructive\/15:is(a):hover{background-color:hsl(var(--destructive))!important}
-
-@supports (color:color-mix(in lab, red, red)){
-.\[a\]\:hover\:bg-destructive\/15:is(a):hover{background-color:color-mix(in oklab, hsl(var(--destructive)) 15%, transparent)!important}}
-
 .\[a\]\:hover\:bg-muted:is(a):hover{background-color:hsl(var(--muted))!important}
 
-.\[a\]\:hover\:bg-primary\/80:is(a):hover{background-color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.\[a\]\:hover\:bg-primary\/80:is(a):hover{background-color:hsl(var(--primary))!important}
 
 @supports (color:color-mix(in lab, red, red)){
-.\[a\]\:hover\:bg-primary\/80:is(a):hover{background-color:color-mix(in oklab, rgb(var(--wp-admin-theme-color--rgb,56, 88, 233)) 80%, transparent)!important}}
+.\[a\]\:hover\:bg-primary\/80:is(a):hover{background-color:color-mix(in oklab, hsl(var(--primary)) 80%, transparent)!important}}
 
 .\[a\]\:hover\:bg-secondary\/80:is(a):hover{background-color:hsl(var(--secondary))!important}
 
@@ -2627,19 +2690,19 @@
 
 :is(.\*\:\[svg\]\:self-start>*):is(svg){align-self:flex-start!important}
 
-:is(.\*\:\[svg\]\:text-amber-600>*):is(svg){color:#a24514!important}
+:is(.\*\:\[svg\]\:text-\[var\(--alert-brand-icon\)\]>*):is(svg){color:var(--alert-brand-icon)!important}
 
-:is(.\*\:\[svg\]\:text-blue-600>*):is(svg){color:#2c4255!important}
+:is(.\*\:\[svg\]\:text-\[var\(--alert-error-icon\)\]>*):is(svg){color:var(--alert-error-icon)!important}
+
+:is(.\*\:\[svg\]\:text-\[var\(--alert-info-icon\)\]>*):is(svg){color:var(--alert-info-icon)!important}
+
+:is(.\*\:\[svg\]\:text-\[var\(--alert-success-icon\)\]>*):is(svg){color:var(--alert-success-icon)!important}
+
+:is(.\*\:\[svg\]\:text-\[var\(--alert-warning-icon\)\]>*):is(svg){color:var(--alert-warning-icon)!important}
 
 :is(.\*\:\[svg\]\:text-current>*):is(svg){color:currentColor!important}
 
-:is(.\*\:\[svg\]\:text-emerald-600>*):is(svg){color:#236e4f!important}
-
 :is(.\*\:\[svg\]\:text-muted-foreground>*):is(svg){color:hsl(var(--muted-foreground))!important}
-
-:is(.\*\:\[svg\]\:text-primary>*):is(svg){color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
-
-:is(.\*\:\[svg\]\:text-red-600>*):is(svg){color:#dc2626!important}
 
 :is(.data-\[variant\=destructive\]\:\*\:\[svg\]\:text-destructive[data-variant=destructive]>*):is(svg){color:hsl(var(--destructive))!important}
 
@@ -2656,7 +2719,7 @@
 
 .\[\&\>a\]\:underline-offset-4>a{text-underline-offset:4px!important}
 
-.\[\&\>a\:hover\]\:text-primary>a:hover{color:rgb(var(--wp-admin-theme-color--rgb,56, 88, 233))!important}
+.\[\&\>a\:hover\]\:text-primary>a:hover{color:hsl(var(--primary))!important}
 
 .\[\&\>li\]\:m-0>li{margin:calc(var(--spacing) * 0)!important}
 
@@ -2711,7 +2774,7 @@
 @property --tw-exit-translate-y{syntax:"*";inherits:false;initial-value:0}
 
 @layer base{
-:root,bodybody[class*=page_jkd-toolkit],#jkd-toolkit-app{--background:0 0% 100%;--foreground:0 0% 3.9%;--card:0 0% 100%;--card-foreground:0 0% 3.9%;--popover:0 0% 100%;--popover-foreground:0 0% 3.9%;--primary:0 0% 9%;--primary-foreground:0 0% 98%;--secondary:0 0% 93%;--secondary-foreground:0 0% 9%;--muted:0 0% 93%;--muted-foreground:0 0% 45.1%;--accent:0 0% 93%;--accent-foreground:0 0% 9%;--destructive:3 58% 48%;--destructive-foreground:0 0% 98%;--border:0 0% 89.8%;--input:0 0% 89.8%;--ring:0 0% 3.9%;--radius:.5rem;--radius-sm:calc(var(--radius) - 4px);--radius-md:calc(var(--radius) - 2px);--radius-lg:var(--radius);--radius-xl:calc(var(--radius) + 4px);--jkd-toolkit-accent:var(--wp-admin-theme-color,#3858e9);--jkd-toolkit-accent-rgb:var(--wp-admin-theme-color--rgb,56, 88, 233)}
+:root,bodybody[class*=page_jkd-toolkit],#jkd-toolkit-app{--background:0 0% 100%;--foreground:0 0% 3.9%;--card:0 0% 100%;--card-foreground:0 0% 3.9%;--popover:0 0% 100%;--popover-foreground:0 0% 3.9%;--primary:243 75% 59%;--primary-foreground:0 0% 100%;--secondary:0 0% 93%;--secondary-foreground:0 0% 9%;--muted:0 0% 93%;--muted-foreground:0 0% 45.1%;--accent:0 0% 93%;--accent-foreground:0 0% 9%;--destructive:3 58% 48%;--destructive-foreground:0 0% 98%;--border:0 0% 89.8%;--input:0 0% 89.8%;--ring:243 75% 59%;--radius:.5rem;--radius-sm:calc(var(--radius) - 4px);--radius-md:calc(var(--radius) - 2px);--radius-lg:var(--radius);--radius-xl:calc(var(--radius) + 4px);--brand-50:#eef2ff;--brand-100:#e0e7ff;--brand-200:#c7d2fe;--brand-300:#a5b4fc;--brand-400:#818cf8;--brand-500:#6366f1;--brand-600:hsl(var(--primary));--brand-700:#4338ca;--brand-800:#3730a3;--brand-900:#312e81;--jkd-toolkit-accent:hsl(var(--primary));--jkd-toolkit-accent-rgb:79, 70, 229;--edge:#d1d5db;--edge-soft:#e5e7eb;--edge-muted:#9ca3af;--edge-strong:#111827;--edge-focus:#111827;--edge-brand:#312e81;--edge-danger:#991b1b;--edge-danger-soft:#fecaca;--edge-success:#064e3b;--edge-success-soft:#b5d9b9;--edge-warning-soft:#fde68a;--edge-info-soft:#bfdbfe;--alert-info-fill:#edf4fc;--alert-info-icon:#2a6ba8;--alert-info-title:#143d64;--alert-info-text:#235076;--alert-success-fill:#eaf6f0;--alert-success-icon:#1f7a57;--alert-success-title:#0e4430;--alert-success-text:#1a5b41;--alert-warning-fill:#fdf3e9;--alert-warning-icon:#b0530f;--alert-warning-title:#6b3007;--alert-warning-text:#8a420f;--alert-error-fill:#fdf0f0;--alert-error-icon:#c53030;--alert-error-title:#7b1d1d;--alert-error-text:#982626;--alert-brand-fill:#eef0fe;--alert-brand-icon:hsl(var(--primary));--alert-brand-title:#2f2c7a;--alert-brand-text:#3e39a8;--edge-alert-success:#96cfb2;--edge-alert-error:#f0a8a8;--edge-alert-warning:#f0be92;--edge-alert-info:#a3c6e8;--edge-alert-brand:#b4bafa;--edge-alert-neutral:#c9cdd3;--badge-info-fill:#ddeaf8;--badge-info-text:#143d64;--badge-success-fill:#daf0e6;--badge-success-text:#0e4430;--badge-warning-fill:#fbe7d5;--badge-warning-text:#6b3007;--badge-error-fill:#fbe0e0;--badge-error-text:#7b1d1d;--badge-brand-fill:#e4e8fd;--badge-brand-text:#2f2c7a;--edge-badge-success:#83c6a4;--edge-badge-error:#ec9797;--edge-badge-warning:#ebb07e;--edge-badge-info:#8fbbe2;--edge-badge-brand:#a9b1f8;--edge-badge-google:#6c97a4;--edge-badge-custom:#d8b4fe}
 
 @font-face{font-family:Geist Sans;src:url(./Geist-Variable-CrgPqtmy.woff2)format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 
@@ -2815,6 +2878,19 @@ button:where(#jkd-toolkit-app,#jkd-toolkit-app *):where(:not(.wp-editor-wrap,.wp
 
 [hidden]:where(:not([hidden=until-found])):where(#jkd-toolkit-app,#jkd-toolkit-app *):where(:not(.wp-editor-wrap,.wp-editor-wrap *)){display:none!important}}
 
+.jkd-slab{--slab-edge:var(--edge);--slab-depth:2px;--slab-edge-hover:var(--slab-edge)}
+
+@supports (color:color-mix(in lab, red, red)){
+.jkd-slab{--slab-edge-hover:color-mix(in oklab, var(--slab-edge) 78%, black)}}
+
+.jkd-slab{border:1px solid var(--slab-edge);box-shadow:0 var(--slab-depth,2px) 0 0 var(--slab-edge);transition:background-color .15s cubic-bezier(.4,0,.2,1),color .15s cubic-bezier(.4,0,.2,1),border-color .15s cubic-bezier(.4,0,.2,1),box-shadow .15s cubic-bezier(.4,0,.2,1),transform .15s cubic-bezier(.4,0,.2,1)}
+
+.jkd-slab-lift:hover:not(:disabled):not([aria-disabled=true]){border-color:var(--slab-edge-hover);box-shadow:0 calc(var(--slab-depth,2px) + 1px) 0 0 var(--slab-edge-hover);transform:translateY(-1px)}
+
+.jkd-slab-lift:active:not(:disabled):not([aria-disabled=true]),.jkd-slab-lift[aria-expanded=true],.jkd-slab-lift[data-state=open]{box-shadow:0 calc(var(--slab-depth,2px) - 1px) 0 0 var(--slab-edge);transform:translateY(1px)}
+
+.jkd-slab:disabled,.jkd-slab[aria-disabled=true]{box-shadow:none;transform:none}
+
 #jkd-toolkit-app{color:#374151;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-family:Geist Sans,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;font-size:14px;line-height:1.5}
 
 :where(#jkd-toolkit-app,#jkd-toolkit-app *){box-sizing:border-box;border-color:hsl(var(--border));margin:0;padding:0}
@@ -2827,11 +2903,13 @@ button:where(#jkd-toolkit-app,#jkd-toolkit-app *):where(:not(.wp-editor-wrap,.wp
 
 #jkd-toolkit-app button{cursor:pointer}
 
-#jkd-toolkit-app :is(input[type=text],input[type=number],input[type=email],input[type=password],input[type=search],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=month],input[type=week],input[type=datetime-local],input[type=file],textarea,select):not(.wp-editor-wrap *){appearance:none;border:1px solid hsl(var(--input))!important;border-radius:var(--radius)!important;color:hsl(var(--foreground))!important;box-shadow:none!important;background-color:#0000!important;outline:0!important}
+#jkd-toolkit-app :is(input[type=text],input[type=number],input[type=email],input[type=password],input[type=search],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=month],input[type=week],input[type=datetime-local],input[type=file],textarea,select):not(.wp-editor-wrap *){--slab-edge:var(--edge);--slab-depth:2px;appearance:none;transition:border-color .15s cubic-bezier(.4,0,.2,1),box-shadow .15s cubic-bezier(.4,0,.2,1),transform .15s cubic-bezier(.4,0,.2,1);border:1px solid var(--slab-edge,var(--edge))!important;border-radius:var(--radius)!important;color:hsl(var(--foreground))!important;box-shadow:0 var(--slab-depth,2px) 0 0 var(--slab-edge,var(--edge))!important;background-color:#0000!important;outline:0!important}
 
 #jkd-toolkit-app :is(input[type=text],input[type=number],input[type=email],input[type=password],input[type=search],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=month],input[type=week],input[type=datetime-local],select):not(.wp-editor-wrap *){box-sizing:border-box!important;height:35px!important;min-height:35px!important;max-height:35px!important;padding-top:0!important;padding-bottom:0!important;line-height:1!important}
 
-#jkd-toolkit-app :is(input[type=text],input[type=number],input[type=email],input[type=password],input[type=search],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=month],input[type=week],input[type=datetime-local],input[type=file],textarea,select):not(.wp-editor-wrap *):focus,#jkd-toolkit-app :is(input[type=text],input[type=number],input[type=email],input[type=password],input[type=search],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=month],input[type=week],input[type=datetime-local],input[type=file],textarea,select):not(.wp-editor-wrap *):focus-visible{border-color:var(--jkd-toolkit-accent)!important;box-shadow:0 0 0 3px rgba(var(--jkd-toolkit-accent-rgb), .3)!important;outline:0!important}
+#jkd-toolkit-app :is(input[type=text],input[type=number],input[type=email],input[type=password],input[type=search],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=month],input[type=week],input[type=datetime-local],input[type=file],textarea,select):not(.wp-editor-wrap *):focus,#jkd-toolkit-app :is(input[type=text],input[type=number],input[type=email],input[type=password],input[type=search],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=month],input[type=week],input[type=datetime-local],input[type=file],textarea,select):not(.wp-editor-wrap *):focus-visible{border-color:var(--edge-focus)!important;box-shadow:0 var(--slab-depth,2px) 0 0 var(--edge-focus)!important;outline:0!important}
+
+#jkd-toolkit-app :is(input[type=text],input[type=number],input[type=email],input[type=password],input[type=search],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=month],input[type=week],input[type=datetime-local],textarea,select):not(.wp-editor-wrap *):active:not(:disabled):not([readonly]){transform:translateY(1px);box-shadow:0 calc(var(--slab-depth,2px) - 1px) 0 0 var(--slab-edge,var(--edge))!important}
 
 :where(#jkd-toolkit-app) img{max-width:100%;height:auto}
 
@@ -2839,9 +2917,9 @@ button:where(#jkd-toolkit-app,#jkd-toolkit-app *):where(:not(.wp-editor-wrap,.wp
 
 #jkd-toolkit-app li,#jkd-toolkit-app p{margin:0}
 
-#jkd-toolkit-app :focus:not(input,textarea,select,[role=textbox],.wp-editor-wrap *){outline:0!important}
+#jkd-toolkit-app :focus:not(input,textarea,select,[role=textbox],.wp-editor-wrap *,[data-slot]){outline:0!important}
 
-#jkd-toolkit-app a:focus:not(:focus-visible,.wp-editor-wrap *),#jkd-toolkit-app button:focus:not(:focus-visible,.wp-editor-wrap *),#jkd-toolkit-app [role=button]:focus:not(:focus-visible,.wp-editor-wrap *){box-shadow:none!important}
+#jkd-toolkit-app a:focus:not(:focus-visible,.wp-editor-wrap *,[data-slot],.jkd-slab),#jkd-toolkit-app button:focus:not(:focus-visible,.wp-editor-wrap *,[data-slot],.jkd-slab),#jkd-toolkit-app [role=button]:focus:not(:focus-visible,.wp-editor-wrap *,[data-slot],.jkd-slab){box-shadow:none!important}
 
 :where(#jkd-toolkit-app) label{cursor:default}
 
@@ -2925,7 +3003,7 @@ to{--jkd-toolkit-beam-angle:360deg}}
 
 #jkd-toolkit-app a:focus-visible:not(.wp-editor-wrap *),#jkd-toolkit-app button:focus-visible:not(.wp-editor-wrap *){outline:2px solid var(--jkd-toolkit-accent);outline-offset:2px}
 
-#jkd-toolkit-app button:not(.wp-editor-wrap *){box-shadow:none}
+#jkd-toolkit-app button:not(.wp-editor-wrap *):not([data-slot]):not(.jkd-slab){box-shadow:none}
 
 [data-sonner-toast][data-type=success]{background:var(--jkd-toolkit-accent)!important;color:hsl(var(--primary-foreground))!important}
 

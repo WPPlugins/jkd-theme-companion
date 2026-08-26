@@ -99,7 +99,20 @@ export function DemoCard({
       </div>
 
       <div className="flex items-center gap-1">
-        {installable ? (
+        {entry.locked ? (
+          // Not a Pro padlock: the license is valid and this design is simply
+          // newer than the version it covers. The page-level notice carries the
+          // upgrade path, so the card only has to stop being clickable.
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled
+            title={__('This design is not included with an Envato license.', 'jkd-toolkit')}
+          >
+            <Lock size={15} aria-hidden />
+            {__('Not in your license', 'jkd-toolkit')}
+          </Button>
+        ) : installable ? (
           <Button variant="primary" size="sm" onClick={() => onInstall(entry)}>
             <Download size={15} aria-hidden />
             {installLabel}

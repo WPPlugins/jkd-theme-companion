@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Megaphone } from 'lucide-react';
 import { __ } from '@wordpress/i18n';
 import { useAppStore } from '@/store/appStore';
+import { Button } from '@/components/ui/button';
 import { WhatsNewPanel } from './WhatsNewPanel';
 import { useAnnouncements } from '../useAnnouncements';
 
@@ -45,10 +46,12 @@ export default function WhatsNewLauncher() {
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        variant="secondary"
+        size="icon"
         onClick={() => setOpen(true)}
-        className="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+        className="text-muted-foreground hover:text-foreground"
         aria-label={hasUnread ? __("What's new (unread updates)", 'jkd-toolkit') : __("What's new", 'jkd-toolkit')}
         title={__("What's New", 'jkd-toolkit')}
       >
@@ -59,7 +62,7 @@ export default function WhatsNewLauncher() {
             className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background"
           />
         )}
-      </button>
+      </Button>
       <WhatsNewPanel open={open} onOpenChange={setOpen} items={items} onRefresh={refresh} refreshing={refreshing} />
     </>
   );

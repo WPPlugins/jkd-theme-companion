@@ -68,7 +68,7 @@ function TypeGroup({
   const someSelected = selectedCount > 0 && !allSelected;
 
   return (
-    <div className="rounded-lg border border-border">
+    <div className="jkd-slab rounded-lg bg-white">
       <div className="flex items-center gap-2.5 px-3 py-2.5">
         {!singleSelect && (
           <Checkbox
@@ -164,7 +164,7 @@ function RequirementsGroup({
   const total = plugins.length + integrations.length;
 
   return (
-    <div className="rounded-lg border border-border">
+    <div className="jkd-slab rounded-lg bg-white">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

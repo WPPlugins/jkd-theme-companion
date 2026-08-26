@@ -46,8 +46,7 @@ export default function FreeVsProPage() {
             <div
               role="region"
               aria-label={__('Upgrade to Pro', 'jkd-toolkit')}
-              className="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm text-white shadow-sm"
-              style={{ backgroundColor: 'var(--wp-admin-theme-color, #2271b1)' }}
+              className="jkd-slab [--slab-edge:var(--edge-brand)] flex w-full items-center gap-3 rounded-lg bg-primary px-4 py-2.5 text-sm text-primary-foreground"
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden />
               <span className="flex-1 truncate">{message}</span>

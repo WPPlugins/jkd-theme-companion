@@ -165,7 +165,7 @@ return array(
     'JkdToolkit\\Modules\\Upgrade\\UpgradeModule' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-upgrade/src/Modules/Upgrade/UpgradeModule.php',
     'JkdToolkit\\Notices' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Notices.php',
     'JkdToolkit\\Runtime' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Runtime.php',
-    'JkdToolkit\\Services\\AI\\AbilitiesRestGate' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-ai/src/Services/AI/AbilitiesRestGate.php',
+    'JkdToolkit\\Services\\AI\\AbilitiesGate' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-ai/src/Services/AI/AbilitiesGate.php',
     'JkdToolkit\\Services\\AI\\McpAuditLog' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-ai/src/Services/AI/McpAuditLog.php',
     'JkdToolkit\\Services\\AI\\McpSettingsStorage' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-ai/src/Services/AI/McpSettingsStorage.php',
     'JkdToolkit\\Services\\AI\\McpStatusService' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-ai/src/Services/AI/McpStatusService.php',

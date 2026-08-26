@@ -2,7 +2,7 @@ var _a, _b;
 import { u as useMutation, _ as __vitePreload, a as useQuery } from "./vendor-query-DsGSVkxp.js";
 import { j as jsxRuntimeExports, L as Link, R as React, c as ReactDOM, r as reactExports, u as useParams, d as useLocation, N as Navigate, e as useNavigate } from "./vendor-react-9iCZ7wKF.js";
 import { L as LoaderCircle, K as KeyRound, D as Download, P as PackagePlus, A as ArrowRight, C as Crown, T as TextAlignJustify, a as TextAlignEnd, b as TextAlignCenter, c as TextAlignStart, S as Save, d as Copy, e as Trash2, f as SquarePen, M as Minus, g as Plus, h as ChevronRight, i as ChevronDown, X, j as Archive, k as Menu, l as Search, m as CircleX, n as TriangleAlert, I as Info, o as CircleCheckBig, p as Star, H as Heart, q as LifeBuoy, r as ShieldCheck, s as ShieldX, t as ShieldAlert, u as CalendarClock, v as Clock, w as Calendar, x as MapPin, y as Phone, R as Rss, z as Twitch, B as Dribbble, G as Github, E as Linkedin, Y as Youtube, F as Twitter, J as Instagram, N as Facebook, O as Bot, Q as Settings2, U as ArrowDownUp, V as RefreshCw, W as GitCompareArrows, Z as Upload, _ as LayoutGrid, $ as Library, a0 as Box, a1 as SlidersHorizontal, a2 as SlidersVertical, a3 as Paintbrush, a4 as WandSparkles, a5 as Share2, a6 as Mail, a7 as ShoppingCart, a8 as Megaphone, a9 as Eye, aa as Globe, ab as Folder, ac as Tag, ad as Newspaper, ae as FileText, af as Navigation, ag as PanelBottom, ah as PanelTop, ai as PanelsTopLeft, aj as Image, ak as Type, al as Sparkles, am as Brush, an as Palette, ao as Map, ap as ShoppingBag, aq as Rocket, ar as History, as as RotateCcw, at as Bell, au as Layers, av as ArrowLeftRight, aw as Puzzle, ax as ExternalLink, ay as MessageCircle, az as BookOpen, aA as Stethoscope, aB as Wrench, aC as Plug, aD as ScrollText, aE as CircleArrowDown, aF as LayoutDashboard, aG as Settings, aH as Check, aI as Lock, aJ as GraduationCap, aK as Ellipsis, aL as ArrowLeft, aM as PanelRight, aN as House } from "./vendor-icons-Ces8Taxh.js";
-import { B as Badge } from "./module-dashboard-BPKEOdIL.js";
+import { B as Badge } from "./module-dashboard-Qf620r0R.js";
 import { S as Slot, R as Root3, T as Trigger, P as Portal, C as Content2, A as Arrow2, a as Provider, b as Root2, I as Item2, c as Indicator, d as Root2$1, e as Item, H as Header, f as Trigger2, g as Content2$1, h as Root2$2, i as Trigger$1, j as Portal$1, k as Content2$2 } from "./vendor-radix-Cejv9OeI.js";
 import { c as clsx, t as twMerge } from "./vendor-style-utils-BlsH02dj.js";
 import { c as create } from "./vendor-state-DvapXkaK.js";
@@ -180,32 +180,51 @@ function cn$1(...inputs) {
   return twMerge(clsx(inputs));
 }
 const buttonVariants = cva(
-  "relative group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  // The slab (border + hard bottom edge, lifting on hover and sinking on press)
+  // comes from `.jkd-slab` / `.jkd-slab-lift` in resources/css/edge.css. It is
+  // applied PER VARIANT, not here: `ghost` and `link` are flat by design, and a
+  // base class cannot be taken back by a variant. Each variant that opts in
+  // also picks its edge COLOUR via `--slab-edge`. Buttons sit at 3px depth,
+  // icon buttons at 2px. Never add a `border-*` utility alongside the slab - it
+  // would beat the slab's own border colour.
+  //
+  // Focus is an OUTLINE, not a ring. Tailwind's `ring-*` compiles to box-shadow,
+  // which replaces the slab's bottom edge wholesale - so tabbing to a button
+  // used to flatten it. Outline sits on its own property and stacks cleanly.
+  "relative group/button inline-flex shrink-0 items-center justify-center rounded-lg bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none [--slab-depth:3px] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:[--slab-edge:var(--edge-danger)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default: "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-brand)] bg-primary text-primary-foreground hover:bg-primary/90",
         // Project alias kept so legacy consumers using `variant="primary"` work.
-        primary: "bg-primary text-primary-foreground hover:bg-primary/90",
+        primary: "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-brand)] bg-primary text-primary-foreground hover:bg-primary/90",
         // `brand` was the explicit brand-teal variant - same role as primary now.
-        brand: "bg-primary text-primary-foreground hover:bg-primary/90",
-        outline: "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
-        secondary: "bg-gray-50 text-secondary-foreground hover:bg-secondary aria-expanded:bg-secondary",
-        ghost: "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
-        // Destructive variants override the focus ring to match their own
-        // colour - a red button gets a red ring, not the neutral accent ring.
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:border-destructive focus-visible:ring-destructive/40",
-        "destructive-outline": "border-destructive/30 text-destructive hover:bg-destructive/10 focus-visible:border-destructive focus-visible:ring-destructive/40",
-        "danger-soft": "bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/15 focus-visible:border-destructive focus-visible:ring-destructive/40",
+        brand: "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-brand)] bg-primary text-primary-foreground hover:bg-primary/90",
+        // Neutral surfaces do NOT change fill on hover - `.jkd-slab-lift` darkens
+        // the edge and lifts instead. A grey wash under the cursor read as a
+        // second, heavier button dropping in. The open state still fills, since
+        // that is a held state and needs to survive the pointer leaving.
+        outline: "jkd-slab jkd-slab-lift bg-background aria-expanded:bg-muted aria-expanded:text-foreground",
+        // Plain ground, not a grey fill: the slab already separates the button
+        // from the page, so tinting it as well made every secondary action read
+        // heavier than the primary one next to it. Hover is the edge, nothing
+        // else (see `outline` above).
+        secondary: "jkd-slab jkd-slab-lift bg-background text-secondary-foreground aria-expanded:bg-muted",
+        // Ghost is a bare hover surface, not a raised one - no slab.
+        ghost: "transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+        // Destructive variants override the focus outline to match their own
+        // colour - a red button gets a red outline, not the neutral accent one.
+        destructive: "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-danger)] bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:outline-destructive",
+        "destructive-outline": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-danger-soft)] text-destructive hover:bg-destructive/10 focus-visible:outline-destructive",
+        "danger-soft": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-danger-soft)] bg-destructive/10 text-destructive hover:bg-destructive/15 focus-visible:outline-destructive",
         // Tone-matched soft buttons for actions INSIDE an Alert - the button
         // colour follows the alert variant (info -> blue, warning -> amber,
         // success -> emerald), so a blue alert gets a blue button, etc.
-        "info-soft": "bg-blue-100 text-blue-700 border-blue-200 hover:bg-blue-200/70 focus-visible:border-blue-400 focus-visible:ring-blue-400/40",
-        "warning-soft": "bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-200/70 focus-visible:border-amber-400 focus-visible:ring-amber-400/40",
-        "success-soft": "bg-emerald-100 text-emerald-700 border-emerald-200 hover:bg-emerald-200/70 focus-visible:border-emerald-400 focus-visible:ring-emerald-400/40",
-        // A text link is not a pressable surface - cancel the shared
-        // active-state nudge so it never twitches down on click.
-        link: "text-primary underline-offset-4 hover:underline active:not-aria-[haspopup]:translate-y-0"
+        "info-soft": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-info-soft)] bg-blue-100 text-blue-700 hover:bg-blue-200/70 focus-visible:outline-blue-400",
+        "warning-soft": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-warning-soft)] bg-amber-100 text-amber-700 hover:bg-amber-200/70 focus-visible:outline-amber-400",
+        "success-soft": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-success-soft)] bg-emerald-100 text-emerald-700 hover:bg-emerald-200/70 focus-visible:outline-emerald-400",
+        // A text link is not a pressable surface - flat, and no nudge.
+        link: "transition-colors text-primary underline-offset-4 hover:underline"
       },
       size: {
         // Canonical 4-size scale: XS 28 / SM 32 / MD 36 / LG 40 (px).
@@ -215,10 +234,12 @@ const buttonVariants = cva(
         sm: "h-8 gap-1.5 rounded-lg px-3 text-sm has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3.5",
         md: "h-9 gap-2 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         lg: "h-10 gap-2 px-6 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
-        icon: "size-9",
-        "icon-xs": "size-6 rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8 rounded-lg",
-        "icon-lg": "size-10"
+        // Icon buttons sit one step shallower than a labelled button - a 3px
+        // edge under a 28px square reads as a slab, not a control.
+        icon: "size-9 [--slab-depth:2px]",
+        "icon-xs": "size-6 rounded-lg [--slab-depth:2px] [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm": "size-8 rounded-lg [--slab-depth:2px]",
+        "icon-lg": "size-10 [--slab-depth:2px]"
       }
     },
     defaultVariants: {
@@ -281,20 +302,21 @@ function Button({
 }
 function GateShell({
   icon: Icon,
+  image,
   tone = "primary",
   title,
   description,
   children
 }) {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex min-h-[360px] w-full flex-col items-center justify-center rounded-xl border border-dashed border-muted-foreground/30 bg-card px-8 py-10 text-center", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
+    image ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: image, alt: "", "aria-hidden": true, className: "mb-5 size-10" }) : Icon ? /* @__PURE__ */ jsxRuntimeExports.jsx(
       Icon,
       {
         size: 38,
         className: cn$1("mb-5", tone === "primary" ? "text-primary" : "opacity-30"),
         "aria-hidden": true
       }
-    ),
+    ) : null,
     /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-lg font-semibold text-foreground", children: title }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground", children: description }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-5 flex flex-col items-center gap-1", children })
@@ -1935,8 +1957,7 @@ function PromoBar() {
     {
       role: "region",
       "aria-label": __("Upgrade to Pro", "jkd-toolkit"),
-      className: "relative flex w-full items-center gap-3 px-4 py-2 text-sm text-white shadow-sm",
-      style: { backgroundColor: "var(--wp-admin-theme-color, #2271b1)" },
+      className: "relative flex w-full items-center gap-3 bg-primary px-4 py-2 text-sm text-primary-foreground",
       children: [
         (() => {
           const Icon = resolveIcon(cta.icon || "Crown");
@@ -2040,8 +2061,10 @@ function Card({
       "data-size": size,
       "data-interactive": interactive || void 0,
       className: cn$1(
-        "group/card flex flex-col gap-4 overflow-hidden rounded-lg bg-card py-4 text-sm text-card-foreground ring-1 ring-border has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-lg *:[img:last-child]:rounded-b-lg",
-        interactive && "cursor-pointer transition-all hover:ring-primary/40 hover:shadow-md",
+        // `jkd-slab` replaces the old `ring-1 ring-border`: a ring IS a
+        // box-shadow, so it and the slab's bottom edge cannot coexist.
+        "group/card jkd-slab flex flex-col gap-4 overflow-hidden rounded-lg bg-card py-4 text-sm text-card-foreground has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-lg *:[img:last-child]:rounded-b-lg",
+        interactive && "jkd-slab-lift cursor-pointer hover:[--slab-edge:var(--brand-300)]",
         className
       ),
       ...props
@@ -2419,7 +2442,7 @@ function TooltipContent({
         // Enter-only animation. The close/exit animation is intentionally
         // omitted: Radix replays it on pointer-leave, which reads as a one-frame
         // "re-close" flicker. Without it the tooltip just unmounts cleanly.
-        "z-50 inline-flex w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) items-center gap-1.5 rounded-lg bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+        "z-50 inline-flex w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) items-center gap-1.5 rounded-lg bg-foreground jkd-slab [--slab-edge:var(--edge-strong)] px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
         className
       ),
       ...props,
@@ -2557,7 +2580,7 @@ function UpgradePage() {
   const legal = buildLegal(links);
   const preview = previewImage || welcome.screenshot || "";
   const baseName = themeBaseName || __("Theme", "jkd-toolkit");
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "min-h-[calc(100vh-2rem)] w-full bg-muted/30 p-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-full max-w-xl", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "overflow-hidden rounded-xl bg-white shadow-md ring-1 ring-black/5", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "min-h-[calc(100vh-2rem)] w-full bg-muted/30 p-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-full max-w-xl", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jkd-slab overflow-hidden rounded-xl bg-white", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-6 py-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx(BrandHeader, {}) }),
     preview && /* @__PURE__ */ jsxRuntimeExports.jsx(
       "img",
@@ -2985,7 +3008,7 @@ function PopoverContent({
       align,
       sideOffset,
       className: cn$1(
-        "z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+        "z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground jkd-slab [--slab-depth:3px] outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
         className
       ),
       ...props
@@ -3005,11 +3028,11 @@ function BackButton({
     Button,
     {
       type: "button",
-      variant: "ghost",
+      variant: "secondary",
       size: "xs",
       onClick: goBack,
       iconLeft: ArrowLeft,
-      className: cn$1("bg-gray-50 hover:bg-secondary", className),
+      className,
       children: __("Back", "jkd-toolkit")
     }
   );
@@ -3290,8 +3313,7 @@ function FreeVsProPage() {
         {
           role: "region",
           "aria-label": __("Upgrade to Pro", "jkd-toolkit"),
-          className: "flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm text-white shadow-sm",
-          style: { backgroundColor: "var(--wp-admin-theme-color, #2271b1)" },
+          className: "jkd-slab [--slab-edge:var(--edge-brand)] flex w-full items-center gap-3 rounded-lg bg-primary px-4 py-2.5 text-sm text-primary-foreground",
           children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { className: "h-4 w-4 shrink-0", "aria-hidden": true }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "flex-1 truncate", children: message }),

@@ -12,6 +12,7 @@ import type { ApiResponse } from '@/types/api';
 import { cn } from '@/lib/utils';
 import { jkdToast } from '@/lib/toast';
 import { useAppStore } from '@/store/appStore';
+import { EnvatoLimitNotice } from '@/components/access/EnvatoLimitScreen';
 import { useDemoCatalog } from '../useDemoCatalog';
 import type { CatalogType, CatalogEntry } from '../useDemoCatalog';
 import { DemoCard } from '../DemoCard';
@@ -110,6 +111,11 @@ export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogG
     return [{ id: ALL, label: __('All', 'jkd-toolkit'), count: entries.length }, ...list];
   }, [entries]);
 
+  // The notice is driven by the catalogue itself, not by the licence tier: a
+  // locked entry is Hub's answer, and reading it here keeps the banner honest if
+  // the rule ever moves (a promotion, a different tier, a per-demo exception).
+  const lockedCount = useMemo(() => entries.filter((e) => e.locked).length, [entries]);
+
   const visible = useMemo(() => {
     const filtered =
       activeCategory === ALL ? entries : entries.filter((e) => e.category?.trim() === activeCategory);
@@ -136,6 +142,15 @@ export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogG
           ) : undefined
         }
       />
+
+      {lockedCount > 0 && (
+        <EnvatoLimitNotice title={__('Some designs are not included with an Envato license', 'jkd-toolkit')}>
+          {__(
+            'Your Envato license covers the designs that shipped with the version on the marketplace. Anything published since needs a license bought directly from us.',
+            'jkd-toolkit'
+          )}
+        </EnvatoLimitNotice>
+      )}
 
       {isLoading && (
         <div className="grid grid-cols-1 gap-x-5 gap-y-7 @md/page:grid-cols-2 @2xl/page:grid-cols-3 @4xl/page:grid-cols-4">

@@ -13,8 +13,13 @@ use JkdToolkit\Config\ConfigManager;
  * NoticeBar). When the notifications module is bound, {@see syncNotifications()}
  * also records update events in the permanent inbox (deduped).
  *
+ * LICENSE STATE HAS NO ENTRY HERE. Every license banner (grace, blocked,
+ * unverified, expired) is owned by the Pro License module, which pushes it
+ * through the notifications inbox in LicenseModule::syncStatusNotice(). The SPA
+ * merges BOTH sources into one banner list, so a condition mirrored here renders
+ * the same warning twice - which is exactly what grace_period used to do.
+ *
  * Conditions:
- *  - license_grace            (warning) - grace period; non-dismissable.
  *  - hub_error                (error)   - Hub unreachable; non-dismissable.
  *  - theme_update:<version>   (info)    - a newer theme version (native
  *                                         update_themes transient); dismissable
@@ -47,18 +52,6 @@ final class NoticeService
     public function getActiveNotices(int $userId): array
     {
         $notices = [];
-
-        // license_grace - non-dismissable, shown for the whole grace period.
-        if ($this->isInGracePeriod()) {
-            $notices[] = $this->buildNotice(
-                'license_grace',
-                'warning',
-                'License verification is failing. Re-verify before the grace period ends to avoid losing access.',
-                '#/license',
-                $userId,
-                dismissable: false,
-            );
-        }
 
         // hub_error - non-dismissable, shown until the connection recovers.
         if ($this->hasHubError()) {
@@ -188,12 +181,6 @@ final class NoticeService
     // -------------------------------------------------------------------------
     // Condition checks
     // -------------------------------------------------------------------------
-
-    private function isInGracePeriod(): bool
-    {
-        $license = get_option('JkdToolkit_license_' . $this->sourceId, []);
-        return is_array($license) && ($license['status'] ?? '') === 'grace_period';
-    }
 
     private function hasHubError(): bool
     {

@@ -89,9 +89,8 @@ export default function UpgradePage() {
     <div className="min-h-[calc(100vh-2rem)] w-full bg-muted/30 p-4">
       {/* Left-aligned (not centered), no extra top padding. */}
       <div className="w-full max-w-xl">
-        {/* Single elevation source: a soft shadow + hairline ring (NOT border +
-            shadow together, which read as a doubled edge on the rounded corner). */}
-        <div className="overflow-hidden rounded-xl bg-white shadow-md ring-1 ring-black/5">
+        {/* Same slab as every other surface - border plus a hard bottom edge. */}
+        <div className="jkd-slab overflow-hidden rounded-xl bg-white">
           {/* Header - mirrors the nav sidebar brand block; half the vertical pad.
               No bottom border: the preview image starts immediately below. */}
           <div className="px-6 py-2">

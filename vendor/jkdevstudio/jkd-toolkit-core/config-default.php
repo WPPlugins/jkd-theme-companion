@@ -51,6 +51,20 @@ return [
         'kb_ai'              => 'https://jkdevstudio.com/knowledge-base/ai',
         'kb_fonts_library'   => 'https://jkdevstudio.com/knowledge-base/fonts-library',
         'kb_demo_import'     => 'https://jkdevstudio.com/knowledge-base/demo-import',
+        // What an Envato licence does and does not include, and how to move to a
+        // direct one. Linked under the Upgrade button on every Envato-limited
+        // screen, so it is the article that has to exist before this ships.
+        'kb_envato_limits'   => 'https://jkdevstudio.com/knowledge-base/envato-license-limits',
+
+        // Where an Envato customer goes to upgrade their licence or buy a direct
+        // one. Framework-owned like the Hub URL: `{source_id}` is substituted
+        // with the theme's own id, so one default serves every product. A theme
+        // may override it outright with a plain URL.
+        'upgrade'         => 'https://hub.jkdevstudio.com/cabinet/product/{source_id}?tab=licenses',
+        // Our own support policy - what support covers and how long it lasts.
+        // Every "renew support" affordance points here; the framework links no
+        // marketplace pages.
+        'support_policy'  => 'https://jkdevstudio.com/support-policy/',
 
         // Legal links surfaced on the Upgrade page footer + FAQ. Generic studio
         // policies, identical for every theme, shown in EVERY edition (the free

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace JkdToolkit;
 
 use JkdToolkit\Config\ConfigManager;
+use JkdToolkit\Modules\ThemeOptions\ChoiceGate;
 
 /**
  * Demo-only, opt-in query-param overrides for the theme read facades.
@@ -24,8 +25,10 @@ use JkdToolkit\Config\ConfigManager;
  * (default OFF), only on the frontend, and every value is coerced+sanitized to
  * its control's type. It must never be enabled on a production content site.
  *
- * Scope (locked): facade reads only (no CSS/cache), scalar controls only.
- * Composite/unknown control types are ignored - the facade returns its normal
+ * Scope (locked): facade reads only (no CSS/cache), and only controls whose whole
+ * value one URL parameter can carry - a scalar, or a choice list written
+ * comma-separated (`...[share_placement]=sticky,footer`). Composite, responsive
+ * and unknown control types are ignored - the facade returns its normal
  * stored/default value.
  */
 final class DemoOverride
@@ -48,18 +51,31 @@ final class DemoOverride
 
     /**
      * Coerced override for a control, or `null` when no valid override applies
-     * (feature off, admin context, missing param, invalid value, or a
-     * composite/unknown type). A `null` return is the caller's signal to keep
+     * (feature off, admin context, missing param, invalid value, or a responsive
+     * / composite / unknown type). A `null` return is the caller's signal to keep
      * its normal stored/default value - overrides never resolve to `null`.
      *
-     * @param string                $system  One of self::SYSTEMS.
-     * @param string                $id      Control / field id.
-     * @param string|null           $type    Control type (drives coercion).
-     * @param array<string, string> $choices value => label, for select/radio validation.
+     * @param string                $system     One of self::SYSTEMS.
+     * @param string                $id         Control / field id.
+     * @param string|null           $type       Control type (drives coercion).
+     * @param array<string, string> $choices    value => label, validating every choice type.
+     * @param bool                  $multiple   The control's `extra.multiple` - a `select2` in that
+     *                                          mode stores a list, not a single key.
+     * @param bool                  $responsive The control stores a per-breakpoint map.
      */
-    public static function resolve(string $system, string $id, ?string $type, array $choices = []): mixed
-    {
-        if ($type === null || !self::isActive()) {
+    public static function resolve(
+        string $system,
+        string $id,
+        ?string $type,
+        array $choices = [],
+        bool $multiple = false,
+        bool $responsive = false,
+    ): mixed {
+        // A responsive control hands theme code a { desktop, tablet, mobile } map.
+        // A coerced scalar would REPLACE that map, so every consumer reading
+        // $value['desktop'] would silently get null. One query parameter cannot
+        // carry the whole map, so the override is dropped instead of half-applied.
+        if ($type === null || $responsive || !self::isActive()) {
             return null;
         }
 
@@ -68,7 +84,7 @@ final class DemoOverride
             return null;
         }
 
-        return self::coerce($raw, $type, $choices);
+        return self::coerce($raw, $type, $choices, $multiple);
     }
 
     /**
@@ -165,18 +181,30 @@ final class DemoOverride
     }
 
     /**
-     * Coerce a raw string to the control's scalar type, or return `null` to
-     * signal "no override" (invalid value or a composite/unknown type).
+     * Coerce a raw string to the control's value, or return `null` to signal
+     * "no override" (invalid value or a composite/unknown type).
+     *
+     * The choice types are read off {@see ChoiceGate} rather than restated here:
+     * that class already decides which controls store a choice key and which
+     * store a list of them, and a second copy would drift the day a new choice
+     * type lands.
      *
      * @param array<string, string> $choices
      */
-    private static function coerce(string $raw, string $type, array $choices): mixed
+    private static function coerce(string $raw, string $type, array $choices, bool $multiple): mixed
     {
+        if (in_array($type, ChoiceGate::LIST_TYPES, strict: true) || ($type === 'select2' && $multiple)) {
+            return self::coerceChoiceList($raw, $choices);
+        }
+
+        if (in_array($type, ChoiceGate::SCALAR_TYPES, strict: true)) {
+            return self::coerceChoice($raw, $choices);
+        }
+
         return match ($type) {
             'toggle' => in_array(strtolower(trim($raw)), ['1', 'true', 'on', 'yes'], true),
             'number', 'range'    => self::coerceNumber($raw),
             'color'              => self::coerceColor($raw),
-            'select', 'radio'    => self::coerceChoice($raw, $choices),
             'url'                => self::coerceUrl($raw),
             'text', 'textarea', 'date' => self::sanitizeText($raw),
             default              => null,
@@ -219,6 +247,41 @@ final class DemoOverride
         }
 
         return $raw;
+    }
+
+    /**
+     * Coerce a comma-separated list ("sticky,footer") to validated choice keys.
+     *
+     * An EMPTY parameter (`...[header_meta]=`) is a deliberate "show nothing" and
+     * returns `[]` - an empty list is still an override, unlike `null`. A
+     * non-empty parameter whose keys are ALL rejected returns `null` instead, so a
+     * typo falls back to the stored value rather than silently blanking the
+     * control and looking like a broken demo.
+     *
+     * @param  array<string, string> $choices
+     * @return list<string>|null
+     */
+    private static function coerceChoiceList(string $raw, array $choices): ?array
+    {
+        if (trim($raw) === '') {
+            return [];
+        }
+
+        $keys = [];
+        foreach (explode(',', $raw) as $part) {
+            $key = self::sanitizeText(trim($part));
+            if ($key === '' || in_array($key, $keys, strict: true)) {
+                continue;
+            }
+
+            if ($choices !== [] && !array_key_exists($key, $choices)) {
+                continue;
+            }
+
+            $keys[] = $key;
+        }
+
+        return $keys === [] ? null : $keys;
     }
 
     private static function coerceUrl(string $raw): ?string

@@ -95,11 +95,20 @@ final class InstallPromptNotice
             return null;
         }
 
+        // One-click install + activate (the same round-trip every other surface
+        // uses); the native install-only screen stays as the fallback.
+        $url     = LitePlugin::installActivateUrl() ?: LitePlugin::installUrl();
+        $onDisk  = LitePlugin::state() === LitePlugin::STATE_INSTALLED;
+
         return [
             'kind'    => 'lite',
-            'message' => __('Install the free JKD Theme Companion plugin to unlock demo import, integrations, fonts and more.', 'jkd-toolkit'),
-            'label'   => __('Install JKD Theme Companion', 'jkd-toolkit'),
-            'url'     => LitePlugin::installUrl(),
+            'message' => $onDisk
+                ? __('JKD Theme Companion is installed but not active. Activate it to add demo import, integrations, fonts and more.', 'jkd-toolkit')
+                : __('Install the free JKD Theme Companion plugin to add demo import, integrations, fonts and more.', 'jkd-toolkit'),
+            'label'   => $onDisk
+                ? __('Activate JKD Theme Companion', 'jkd-toolkit')
+                : __('Install JKD Theme Companion', 'jkd-toolkit'),
+            'url'     => $url,
         ];
     }
 

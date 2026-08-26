@@ -75,6 +75,60 @@ final class License
     }
 
     /**
+     * The COMMERCIAL tier of the active licence: 'regular' (the Envato
+     * marketplace tier), 'premium' or 'agency'. Empty string when unknown -
+     * no License module, no licence, or a licence activated before Hub started
+     * reporting the tier and not yet re-verified.
+     *
+     * The tier is NOT the source: an Envato-sourced key that was upgraded stays
+     * `source = envato` forever and only the tier moves. Never answer "what did
+     * they buy" from the source.
+     */
+    public static function tier(): string
+    {
+        $module = self::module();
+        if ($module === null) {
+            return '';
+        }
+        return (string) ($module->getStatus()['tier'] ?? '');
+    }
+
+    /**
+     * Whether the licence includes automatic updates.
+     *
+     * Reads Hub's own flag rather than testing the tier by hand - the
+     * entitlement ladder is Hub's to move, and it has moved once already.
+     * Defaults to TRUE when unknown: this gates a marketing lock, not access,
+     * and Hub re-decides entitlement server-side on every update and download
+     * call. Locking a customer out on missing data would be the worse failure.
+     */
+    public static function automaticUpdates(): bool
+    {
+        $module = self::module();
+        if ($module === null) {
+            return true;
+        }
+        $flag = $module->getStatus()['automatic_updates'] ?? null;
+        return $flag === null ? true : (bool) $flag;
+    }
+
+    /**
+     * Whether the site runs on the marketplace (Envato Regular) tier, whose
+     * entitlements exclude integrations, automatic updates, rollback and demos
+     * published after the marketplace release.
+     *
+     * FAILS OPEN by design. It is true only for an ACTIVE licence that reports
+     * `tier === 'regular'`; an unknown tier, an inactive licence and a base
+     * build all read false. An unlicensed install is already gated by the Pro
+     * lock, and a licence that has not re-verified since the tier shipped must
+     * not lose features it paid for while it waits for the next cron run.
+     */
+    public static function isMarketplaceTier(): bool
+    {
+        return self::isActive() && self::tier() === 'regular';
+    }
+
+    /**
      * Full read-only status snapshot (purchase code stripped). Returns a minimal
      * inactive shape when the License module is unavailable.
      *

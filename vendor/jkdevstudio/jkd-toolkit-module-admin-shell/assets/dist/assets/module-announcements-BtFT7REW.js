@@ -1,6 +1,6 @@
 import { r as reactExports, a as reactDomExports, j as jsxRuntimeExports } from "./vendor-react-9iCZ7wKF.js";
-import { d as cn, _ as __, E as EmptyState, B as Button, b as apiFetchData, u as useAppStore } from "./module-upgrade-BIXxizCU.js";
-import { B as Badge } from "./module-dashboard-BPKEOdIL.js";
+import { d as cn, _ as __, E as EmptyState, B as Button, b as apiFetchData, u as useAppStore } from "./module-upgrade-Btn8l9M5.js";
+import { B as Badge } from "./module-dashboard-Qf620r0R.js";
 import { a8 as Megaphone, V as RefreshCw, X, aS as CalendarDays, ax as ExternalLink } from "./vendor-icons-Ces8Taxh.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
 const ADMIN_BAR_OFFSET = "var(--wp-admin--admin-bar--height, 32px)";
@@ -82,7 +82,7 @@ function OverlayModal({
           {
             ref: panelRef,
             className: cn(
-              "relative z-[99991] w-full overflow-hidden rounded-lg bg-white shadow-2xl animate-in fade-in-0 zoom-in-95 duration-200",
+              "relative z-[99991] w-full overflow-hidden rounded-lg bg-white jkd-slab [--slab-depth:3px] animate-in fade-in-0 zoom-in-95 duration-200",
               panelClassName
             ),
             onClick: (e) => e.stopPropagation(),
@@ -288,11 +288,13 @@ function WhatsNewLauncher() {
   if (!available) return null;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "button",
+      Button,
       {
         type: "button",
+        variant: "secondary",
+        size: "icon",
         onClick: () => setOpen(true),
-        className: "relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+        className: "text-muted-foreground hover:text-foreground",
         "aria-label": hasUnread ? __("What's new (unread updates)", "jkd-toolkit") : __("What's new", "jkd-toolkit"),
         title: __("What's New", "jkd-toolkit"),
         children: [

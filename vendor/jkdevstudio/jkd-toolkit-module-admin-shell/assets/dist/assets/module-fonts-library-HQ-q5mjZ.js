@@ -1,13 +1,13 @@
 import { r as reactExports, j as jsxRuntimeExports, L as Link, u as useParams, N as Navigate } from "./vendor-react-9iCZ7wKF.js";
-import { s as sprintf, _ as __, a as apiFetch, E as EmptyState, w as TooltipProvider, C as Card, c as CardContent, d as cn, j as _n, T as Tooltip, m as TooltipTrigger, B as Button, n as TooltipContent, k as jkdToast, S as Skeleton, u as useAppStore, e as cva, P as PageHeader, h as _x, F as FeatureGate } from "./module-upgrade-BIXxizCU.js";
-import { L as LicenseGate } from "./module-tools-D-Uvtt3K.js";
+import { s as sprintf, _ as __, a as apiFetch, E as EmptyState, w as TooltipProvider, C as Card, c as CardContent, d as cn, j as _n, T as Tooltip, m as TooltipTrigger, B as Button, n as TooltipContent, k as jkdToast, S as Skeleton, u as useAppStore, e as cva, P as PageHeader, h as _x, F as FeatureGate } from "./module-upgrade-Btn8l9M5.js";
+import { L as LicenseGate } from "./module-tools-erqp9NQk.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-DsGSVkxp.js";
-import { B as Badge, c as ProChip, u as useProLock } from "./module-dashboard-BPKEOdIL.js";
-import { E as ErrorState, I as Input, L as Label, i as inputBorderClass, b as inputBaseClass, S as Switch } from "./module-preferences-BCk7L2Zo.js";
-import { O as OverlayModal } from "./module-announcements-BjN10Fv0.js";
+import { B as Badge, c as ProChip, u as useProLock } from "./module-dashboard-Qf620r0R.js";
+import { E as ErrorState, I as Input, L as Label, i as inputBaseClass, S as Switch } from "./module-preferences-AE9zd5FK.js";
+import { O as OverlayModal } from "./module-announcements-BtFT7REW.js";
 import { f as SquarePen, e as Trash2, ak as Type, X, l as Search, aI as Lock, V as RefreshCw, aH as Check, b0 as FileType, Z as Upload, b1 as Monitor, C as Crown, D as Download, P as PackagePlus, b2 as EyeOff, a9 as Eye, ax as ExternalLink } from "./vendor-icons-Ces8Taxh.js";
-import { S as Select, i as SelectTrigger, j as SelectValue, k as SelectContent, l as SelectItem, U as UploadZone } from "./module-demo-import-DH7rFhQ7.js";
-import { R as RequirementsAlert } from "./module-integrations-Do8U0Xw3.js";
+import { S as Select, i as SelectTrigger, j as SelectValue, k as SelectContent, l as SelectItem, U as UploadZone } from "./module-demo-import-DnRFDLXe.js";
+import { R as RequirementsAlert } from "./module-integrations-cuJgf9oq.js";
 import "./vendor-radix-Cejv9OeI.js";
 import "./vendor-style-utils-BlsH02dj.js";
 import "./vendor-state-DvapXkaK.js";
@@ -145,14 +145,14 @@ function useRefreshCatalog() {
 function sourceBadgeClass(source) {
   switch (source) {
     case "google":
-      return "bg-sky-100 text-sky-600";
+      return "bg-sky-100 text-sky-600 [--slab-edge:var(--edge-badge-google)]";
     case "typekit":
     case "adobe":
-      return "bg-red-100 text-red-700";
+      return "bg-red-100 text-red-700 [--slab-edge:var(--edge-badge-error)]";
     case "custom":
-      return "bg-purple-100 text-purple-700";
+      return "bg-purple-100 text-purple-700 [--slab-edge:var(--edge-badge-custom)]";
     default:
-      return "bg-secondary text-secondary-foreground";
+      return "bg-secondary text-secondary-foreground [--slab-edge:var(--edge)]";
   }
 }
 function variantLabel(v) {
@@ -370,7 +370,7 @@ function FontsLibraryPage() {
         {
           className: cn(
             // overflow-hidden only while collapsing - otherwise it clips the
-            // Card's ring-1 "border" (a box-shadow), flattening the row.
+            // Card's slab edge (a box-shadow), flattening the row.
             "transition-all duration-300 ease-out",
             isRemoving ? "mb-0 max-h-0 scale-95 overflow-hidden opacity-0" : "mb-3 max-h-40 last:mb-0"
           ),
@@ -486,7 +486,6 @@ function Pagination({
       {
         variant: "secondary",
         size: "sm",
-        className: "bg-gray-50 hover:bg-secondary",
         onClick: () => onChange(Math.max(1, page - 1)),
         disabled: page === 1 || isFetching,
         children: __("Previous", "jkd-toolkit")
@@ -498,7 +497,6 @@ function Pagination({
       {
         variant: "secondary",
         size: "sm",
-        className: "bg-gray-50 hover:bg-secondary",
         onClick: () => onChange(Math.min(totalPages, page + 1)),
         disabled: page === totalPages || isFetching,
         children: __("Next", "jkd-toolkit")
@@ -685,7 +683,7 @@ function FontsCatalogPage() {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 @sm/page:grid-cols-3 @2xl/page:grid-cols-4 @4xl/page:grid-cols-5 gap-4", children: items.map((item) => {
         const inLibrary = librarySlugs.has(item.slug) || justAdded.has(item.slug);
         const isAdding = pendingSlug === item.slug;
-        return /* @__PURE__ */ jsxRuntimeExports.jsx(Card, { className: "flex aspect-[12/10] flex-col", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "flex flex-1 flex-col gap-2 overflow-hidden", children: [
+        return /* @__PURE__ */ jsxRuntimeExports.jsx(Card, { className: "flex aspect-[12/10] flex-col", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "flex min-h-0 flex-1 flex-col gap-2", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             "p",
             {
@@ -1059,7 +1057,7 @@ function FontsUploadsPage() {
             ")"
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "divide-y divide-border rounded-lg border border-border", children: queue.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "jkd-slab divide-y divide-border rounded-lg bg-white", children: queue.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
           "li",
           {
             className: cn(
@@ -1216,12 +1214,12 @@ function getFieldMeta(key) {
     api_key: {
       label: __("API key", "jkd-toolkit"),
       placeholder: __("Paste API key...", "jkd-toolkit"),
-      help: __("Saved securely on your site. It is never shown again after you save it.", "jkd-toolkit")
+      help: __("Stored on your site and hidden once you save it.", "jkd-toolkit")
     },
     project_id: {
       label: __("Kit ID", "jkd-toolkit"),
       placeholder: __("e.g. abc1xyz", "jkd-toolkit"),
-      help: __("Found in your Adobe Fonts (Typekit) project dashboard.", "jkd-toolkit")
+      help: __("From your Adobe Fonts project dashboard.", "jkd-toolkit")
     }
   };
   return map[key] ?? { label: key };
@@ -1231,11 +1229,11 @@ function fieldMeta(key) {
 }
 function providerDescription(slug) {
   const map = {
-    system: __("Fonts already installed on your visitors' devices. Nothing to download, no speed cost.", "jkd-toolkit"),
-    google: __("The largest free font library. The built-in set works right away; the full live library needs an API key.", "jkd-toolkit"),
-    typekit: __("Use premium fonts from your Adobe Fonts (Typekit) kits.", "jkd-toolkit"),
-    custom: __("Upload your own font files (woff2, woff, ttf) and store them on your site.", "jkd-toolkit"),
-    wordpress: __("Fonts added through the WordPress Font Library. Available across your site.", "jkd-toolkit")
+    system: __("Already installed on your visitors' devices, so nothing has to load.", "jkd-toolkit"),
+    google: __("Free fonts. The built-in set works right away; the full list needs an API key.", "jkd-toolkit"),
+    typekit: __("Premium fonts from your Adobe Fonts kits.", "jkd-toolkit"),
+    custom: __("Your own font files, hosted on your site.", "jkd-toolkit"),
+    wordpress: __("Fonts you added in the WordPress Font Library.", "jkd-toolkit")
   };
   return map[slug] ?? null;
 }
@@ -1363,7 +1361,7 @@ function ProviderCard({ provider, credentialsLocked = false }) {
                     setCredentials((prev) => ({ ...prev, [key]: e.target.value }));
                     setVerify("idle");
                   },
-                  className: cn(inputBaseClass, inputBorderClass, "pr-10")
+                  className: cn(inputBaseClass, "pr-10")
                 }
               ),
               /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -1411,7 +1409,7 @@ function ProviderCard({ provider, credentialsLocked = false }) {
       // picker as a separate group). Pinned to the bottom like the CTAs.
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-auto", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "secondary", size: "sm", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: "site-editor.php?path=%2Ffont-library", target: "_blank", rel: "noopener noreferrer", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { "data-icon": "inline-start", "aria-hidden": true }),
-        __("Open WordPress Font Library", "jkd-toolkit")
+        __("Open Font Library", "jkd-toolkit")
       ] }) }) })
     ) : null
   ] }) });
@@ -1468,14 +1466,14 @@ function FontsProvidersPage() {
     lockedStubs.push({
       slug: "typekit",
       label: __("Typekit", "jkd-toolkit"),
-      note: __("Use premium fonts from your Adobe Fonts (Typekit) kits.", "jkd-toolkit")
+      note: __("Premium fonts from your Adobe Fonts kits.", "jkd-toolkit")
     });
   }
   if (!customAccessible) {
     lockedStubs.push({
       slug: "custom",
       label: __("Custom uploads", "jkd-toolkit"),
-      note: __("Upload your own font files (woff2, woff, ttf, otf) and store them on your site.", "jkd-toolkit")
+      note: __("Your own font files (woff2, woff, ttf, otf), hosted on your site.", "jkd-toolkit")
     });
   }
   const lockedSlugs = new Set(lockedStubs.map((s) => s.slug));

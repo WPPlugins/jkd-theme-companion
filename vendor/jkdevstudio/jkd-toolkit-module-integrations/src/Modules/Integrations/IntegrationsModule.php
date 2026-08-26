@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Modules\Integrations;
 
+use JkdToolkit\License;
 use JkdToolkit\Modules\PluginInstaller\PluginInstaller;
 use JkdToolkit\Support\Contracts\ModuleInterface;
 
@@ -77,8 +78,67 @@ class IntegrationsModule implements ModuleInterface
         if (!is_array($entries)) {
             return;
         }
-        foreach ($this->collapseBySlug($entries) as $entry) {
+
+        $collapsed = $this->collapseBySlug($entries);
+
+        // An Envato licence does not cover integrations. The registry stays
+        // EMPTY rather than being filtered later in the REST layer: every read
+        // and every write - status, toggle, install, remove, update, the demo
+        // exporter - resolves through the registrar, so an empty registry closes
+        // all of them at once and no future endpoint can forget the check.
+        //
+        // The plugin files are captured on the way out, because the activation
+        // guard below still needs to know which plugins were ours.
+        if (License::isMarketplaceTier()) {
+            $this->guardRestrictedPlugins($collapsed);
+            return;
+        }
+
+        foreach ($collapsed as $entry) {
             $this->registrar->register($entry);
+        }
+    }
+
+    /**
+     * Refuse activation of OUR OWN integration plugins on the marketplace tier.
+     *
+     * Scoped to integrations we distribute (`install.source === hub`) and never
+     * to a wp.org plugin. WooCommerce is listed as an integration and is also a
+     * plugin the customer has every right to run on their own site - blocking it
+     * would take away something we never sold them. A bridge plugin we ship is
+     * ours to gate.
+     *
+     * @param list<array<string, mixed>> $entries
+     */
+    private function guardRestrictedPlugins(array $entries): void
+    {
+        if (!function_exists('add_action')) {
+            return;
+        }
+
+        foreach ($entries as $entry) {
+            $install = $entry['install'] ?? null;
+            if (!is_array($install)) {
+                continue;
+            }
+            if (($install['source'] ?? '') !== IntegrationDescriptor::INSTALL_SOURCE_HUB) {
+                continue;
+            }
+            $base = $install['plugin_slug'] ?? ($install['package'] ?? null);
+            if (!is_string($base) || $base === '') {
+                continue;
+            }
+
+            add_action("activate_{$base}/{$base}.php", static function (): void {
+                wp_die(
+                    esc_html__(
+                        'This plugin is part of the integrations that come with a license bought directly from us. An Envato license does not include them. Upgrade your license to use it.',
+                        'jkd-toolkit'
+                    ),
+                    esc_html__('Not included with your license', 'jkd-toolkit'),
+                    ['back_link' => true]
+                );
+            });
         }
     }
 

@@ -1,7 +1,7 @@
 import { j as jsxRuntimeExports } from "./vendor-react-9iCZ7wKF.js";
-import { u as useAppStore, a as apiFetch, b as apiFetchData, _ as __, P as PageHeader, B as Button, C as Card, c as CardContent, S as Skeleton, E as EmptyState } from "./module-upgrade-BIXxizCU.js";
-import { B as Badge } from "./module-dashboard-BPKEOdIL.js";
-import { E as ErrorState } from "./module-preferences-BCk7L2Zo.js";
+import { u as useAppStore, a as apiFetch, b as apiFetchData, _ as __, P as PageHeader, B as Button, C as Card, c as CardContent, S as Skeleton, E as EmptyState } from "./module-upgrade-Btn8l9M5.js";
+import { B as Badge } from "./module-dashboard-Qf620r0R.js";
+import { E as ErrorState } from "./module-preferences-AE9zd5FK.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
 import { aO as CheckCheck, aH as Check } from "./vendor-icons-Ces8Taxh.js";
 function useNotifications() {

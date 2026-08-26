@@ -2,9 +2,9 @@
 Contributors: jkdevstudio
 Tags: demo import, starter content, fonts, google fonts, theme setup
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,11 @@ Adobe's font service.
 **Privacy policy:** [adobe.com/privacy/policy.html](https://www.adobe.com/privacy/policy.html)
 
 == Changelog ==
+
+= 1.0.3 =
+* Tested with WordPress 7.1.
+* The plugin's screens look cleaner, with more contrast on buttons, cards and notices.
+* Demo import now applies more of a demo's theme settings, so the imported site comes up closer to the preview.
 
 = 1.0.2 =
 * External Services is now formatted properly: clickable links, a labelled when/what line per service, and the API key call spelled out.

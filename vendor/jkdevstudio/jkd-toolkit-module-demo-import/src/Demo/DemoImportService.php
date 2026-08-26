@@ -167,6 +167,13 @@ class DemoImportService
             'installable' => array_key_exists('installable', $entry)
                 ? (bool) $entry['installable']
                 : (!empty($entry['url']) || !empty($entry['content_url']) || !empty($entry['hub'])),
+            // Listed, previewable, but not covered by this licence - an Envato
+            // key gets the designs that shipped with the marketplace version and
+            // not the ones published since. Distinct from `installable`, which
+            // answers "is the Pro layer here at all": a locked design needs a
+            // different licence, not a missing plugin, and the two must not
+            // collapse into one padlock that says the wrong thing.
+            'locked'      => !empty($entry['locked']),
         ];
 
         // required_plugins / required_integrations are meaningful only for demos +
