@@ -4,7 +4,7 @@ Tags: demo import, starter content, fonts, google fonts, theme setup
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,7 +65,7 @@ Our own service. It serves the demo files, the demo and integration catalogues w
 * **Sent:** your active theme's product id (`source_id`) on catalogue and changelog requests. The What's New feed and the theme list send nothing about your site.
 * **Received:** preview images, loaded into your admin screen.
 
-**Terms of use:** [jkdevstudio.com/terms-of-use](https://jkdevstudio.com/terms-of-use)
+**Terms and conditions:** [jkdevstudio.com/terms-conditions](https://jkdevstudio.com/terms-conditions/)
 **Privacy policy:** [jkdevstudio.com/privacy-policy](https://jkdevstudio.com/privacy-policy)
 
 = Google Fonts =
@@ -107,19 +107,22 @@ Adobe's font service.
 
 == Changelog ==
 
+= 1.0.4 =
+* Fixed a broken link in the plugin description.
+
 = 1.0.3 =
-* Tested with WordPress 7.1.
-* The plugin's screens look cleaner, with more contrast on buttons, cards and notices.
-* Demo import now applies more of a demo's theme settings, so the imported site comes up closer to the preview.
+* Works with WordPress 7.1.
+* Cleaner look across the plugin's screens.
+* Demo import brings over more of the demo's settings.
 
 = 1.0.2 =
-* External Services is now formatted properly: clickable links, a labelled when/what line per service, and the API key call spelled out.
+* The list of outside services the plugin contacts now reads clearly, with working links.
 
 = 1.0.1 =
-* Rewrote the External Services section so each service is readable at a glance instead of one long paragraph. No change to which services are contacted or what is sent.
+* Plainer wording in the plugin description.
 
 = 1.0.0 =
-* First release. Adds demo import, the fonts library, WPML and Polylang support, settings export and import, the What's New and Changelog feeds, cache clearing and an MCP endpoint for AI clients.
+* First release: demo import, the fonts library, WPML and Polylang, settings export and import, update feeds, cache clearing, and an MCP endpoint for AI clients.
 
 == License ==
 

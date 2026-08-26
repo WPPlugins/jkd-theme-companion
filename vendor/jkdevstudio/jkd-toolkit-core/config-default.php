@@ -70,7 +70,7 @@ return [
         // policies, identical for every theme, shown in EVERY edition (the free
         // Upgrade page links them), so they live in the BASE overlay.
         'privacy_policy'  => 'https://jkdevstudio.com/privacy-policy',
-        'terms_of_use'    => 'https://jkdevstudio.com/terms-of-use',
+        'terms_of_use'    => 'https://jkdevstudio.com/terms-conditions/',
         'refund_policy'   => 'https://jkdevstudio.com/refund-policy',
     ],
 
