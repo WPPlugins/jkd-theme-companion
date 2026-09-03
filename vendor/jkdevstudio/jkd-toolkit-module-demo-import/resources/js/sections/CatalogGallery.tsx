@@ -38,7 +38,8 @@ function typeConfig(type: CatalogType): { installLabel: string; selectable: bool
   }
 }
 
-/** The category filter bar - a muted panel of chip buttons. */
+/** The category filter bar - bare buttons, no track: an outer panel behind a
+ *  row of decorated buttons stacked two borders on top of each other. */
 function FilterBar({
   categories,
   active,
@@ -49,13 +50,12 @@ function FilterBar({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-gray-50 p-1">
+    <div className="flex flex-wrap items-center gap-2">
       {categories.map((cat) => (
         <Button
           key={cat.id}
-          variant={active === cat.id ? 'primary' : 'ghost'}
-          size="xs"
-          className="text-sm"
+          variant={active === cat.id ? 'primary' : 'secondary'}
+          size="sm"
           onClick={() => onSelect(cat.id)}
         >
           {cat.label}
@@ -89,8 +89,17 @@ export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogG
       queryClient.invalidateQueries({ queryKey: ['demo-catalog'] });
       jkdToast({ type: 'success', message: __('Demo catalogue refreshed.', 'jkd-toolkit') });
     },
-    onError: () =>
-      jkdToast({ type: 'error', message: __('Could not refresh the demo catalogue. Please try again.', 'jkd-toolkit') }),
+    // Show what the server actually said - a throttle ("you just refreshed") and
+    // an unreachable Hub are different problems, and the generic sentence sent
+    // the customer to click the same button again in both cases.
+    onError: (err: unknown) =>
+      jkdToast({
+        type: 'error',
+        message:
+          err instanceof Error && err.message
+            ? err.message
+            : __('Could not refresh the demo catalogue. Please try again.', 'jkd-toolkit'),
+      }),
   });
 
   const [activeCategory, setActiveCategory] = useState<string>(ALL);

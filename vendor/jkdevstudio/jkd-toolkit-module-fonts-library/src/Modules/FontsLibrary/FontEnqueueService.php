@@ -42,9 +42,16 @@ class FontEnqueueService
         private readonly ?\Closure $settingsProvider = null,
     ) {}
 
+    /** Cron hook that finishes a family the render path did not have time for. */
+    public const CACHE_EVENT = 'jkd-toolkit/fonts/cache_family';
+
     public function register(): void
     {
         add_action('wp_enqueue_scripts', [$this, 'enqueueFonts'], 5);
+        // Finish caching out of band. A page render pays a few seconds at most
+        // (see LocalFontsCacheService::DEFAULT_BUDGET); whatever is left is
+        // downloaded here, where no one is waiting for a response.
+        add_action(self::CACHE_EVENT, [$this, 'cacheFamilyInBackground'], 10, 4);
         add_action('wp_head', [$this, 'outputPreloadHints'], 1);
         // Block-editor canvas: load the same fonts inside the editor iframe so the
         // selected typefaces render while editing, mirroring the front-end.
@@ -164,11 +171,20 @@ class FontEnqueueService
     private function enqueueLocalGoogle(array $families): void
     {
         foreach ($families as $slug => $family) {
-            $remoteUrl = $this->buildGoogleSingleFamilyUrl($family);
+            $remoteUrl = self::buildGoogleSingleFamilyUrl($family);
 
             // $family comes from list() (already restricted to the stored
             // selection), so $family->subsets is exactly the subsets to keep.
-            $this->cache->fetchAndStore($slug, $family->family, $remoteUrl, $family->subsets);
+            //
+            // Budgeted: a family is ~90 files across five subsets and nine
+            // weights, and downloading them inline is how a page render ends up
+            // past `fastcgi_read_timeout` holding a dead FPM worker. This pass
+            // takes its few seconds and schedules the rest.
+            $progress = $this->cache->fetchAndStore($slug, $family->family, $remoteUrl, $family->subsets);
+            if (($progress['complete'] ?? true) !== true) {
+                $this->scheduleCacheCompletion($slug, $family->family, $remoteUrl, $family->subsets);
+            }
+
             $localUrl = $this->cache->getLocalCssUrl($slug);
             // Fetch failed -> fall back to the remote URL so the page still
             // renders with the intended font.
@@ -176,9 +192,87 @@ class FontEnqueueService
         }
     }
 
-    private function buildGoogleSingleFamilyUrl(FontFamily $family): string
+    /**
+     * Queue the remaining faces for the next cron tick. Idempotent: WordPress
+     * refuses a duplicate single event with the same hook AND args, so a busy
+     * site does not stack one job per page view.
+     *
+     * @param list<string> $subsets
+     */
+    private function scheduleCacheCompletion(string $slug, string $familyName, string $remoteUrl, array $subsets): void
     {
-        return 'https://fonts.googleapis.com/css2?family=' . $this->buildGoogleFamilyParam($family) . '&display=swap';
+        if (!function_exists('wp_next_scheduled') || !function_exists('wp_schedule_single_event')) {
+            return;
+        }
+
+        $args = [$slug, $familyName, $remoteUrl, $subsets];
+        if (wp_next_scheduled(self::CACHE_EVENT, $args) !== false) {
+            return;
+        }
+
+        wp_schedule_single_event(time() + 30, self::CACHE_EVENT, $args);
+    }
+
+    /**
+     * Cron worker: keep going until the family is complete or the budget runs out.
+     * A site with cron disabled still converges - each page render does its own
+     * slice - so this is the fast path, not the only one.
+     *
+     * @param list<string> $subsets
+     */
+    public function cacheFamilyInBackground(string $slug, string $familyName, string $remoteUrl, array $subsets): void
+    {
+        if ($this->cache === null) {
+            return;
+        }
+
+        // A generous budget: nobody is waiting on a cron request, but it still
+        // ends rather than running until the process is killed.
+        $progress = $this->cache->fetchAndStore($slug, $familyName, $remoteUrl, $subsets, 45.0);
+
+        if (($progress['complete'] ?? true) !== true) {
+            $this->scheduleCacheCompletion($slug, $familyName, $remoteUrl, $subsets);
+        }
+    }
+
+    /**
+     * Run ONE budgeted caching slice for a single library family, resolving
+     * everything it needs from the container.
+     *
+     * The explicit install path (the style-kit AJAX handler) needs the same
+     * sliced work as the render path, but has no service instance to hand - and
+     * duplicating the URL building there is how the two would come to disagree
+     * about which subsets a family was cached for. Returns null when local
+     * caching is not in play (the family is served remotely, so there is nothing
+     * to download).
+     *
+     * @return array{done:int,total:int,remaining:int,complete:bool}|null
+     */
+    public static function cacheOneFamily(\JkdToolkit\Core\Container $container, string $slug, float $budgetSeconds): ?array
+    {
+        $library = $container->make(FontLibraryService::class);
+        $family  = $library->list()[$slug] ?? null;
+        if ($family === null || $family->source !== 'google') {
+            return null;
+        }
+
+        $remote   = self::buildGoogleSingleFamilyUrl($family);
+        $cache    = $container->make(LocalFontsCacheService::class);
+        $progress = $cache->fetchAndStore($slug, $family->family, $remote, $family->subsets, $budgetSeconds);
+
+        if ($progress['complete'] !== true && function_exists('wp_schedule_single_event')) {
+            $args = [$slug, $family->family, $remote, $family->subsets];
+            if (!function_exists('wp_next_scheduled') || wp_next_scheduled(self::CACHE_EVENT, $args) === false) {
+                wp_schedule_single_event(time() + 30, self::CACHE_EVENT, $args);
+            }
+        }
+
+        return $progress;
+    }
+
+    private static function buildGoogleSingleFamilyUrl(FontFamily $family): string
+    {
+        return 'https://fonts.googleapis.com/css2?family=' . self::buildGoogleFamilyParam($family) . '&display=swap';
     }
 
     private function loadLocally(): bool
@@ -205,20 +299,20 @@ class FontEnqueueService
     private function buildGoogleUrl(array $families): string
     {
         $families = array_map(
-            fn(FontFamily $f) => $this->buildGoogleFamilyParam($f),
+            fn(FontFamily $f) => self::buildGoogleFamilyParam($f),
             $families
         );
         $query = 'family=' . implode('&family=', $families) . '&display=swap';
         return 'https://fonts.googleapis.com/css2?' . $query;
     }
 
-    private function buildGoogleFamilyParam(FontFamily $family): string
+    private static function buildGoogleFamilyParam(FontFamily $family): string
     {
         $name = str_replace(' ', '+', $family->family);
         if (empty($family->variants)) {
             return $name;
         }
-        return $name . ':' . $this->buildCss2AxisSpec($family->variants);
+        return $name . ':' . self::buildCss2AxisSpec($family->variants);
     }
 
     /**
@@ -233,7 +327,7 @@ class FontEnqueueService
      *
      * @param list<FontVariant> $variants
      */
-    private function buildCss2AxisSpec(array $variants): string
+    private static function buildCss2AxisSpec(array $variants): string
     {
         $hasItalic = false;
         foreach ($variants as $v) {

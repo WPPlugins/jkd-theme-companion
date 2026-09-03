@@ -86,6 +86,9 @@ add_action(
             static fn() => new \JkdToolkit\Demo\DemoImportService(
                 $container->make(\JkdToolkit\Config\ConfigManager::class),
                 $container->make(\JkdToolkit\Demo\DemoTypeRegistry::class),
+                $container->has(\JkdToolkit\Services\LogService::class)
+                    ? $container->make(\JkdToolkit\Services\LogService::class)
+                    : null,
             )
         );
 
@@ -122,6 +125,12 @@ add_action(
                     : null,
                 $container->make(\JkdToolkit\Demo\DemoTypeRegistry::class),
                 $container->make(\JkdToolkit\Demo\PreflightService::class),
+                // The import writes hundreds of rows into a customer's site; when
+                // the result is wrong the question is what it DID, and the job row
+                // only remembers the last run.
+                $container->has(\JkdToolkit\Services\LogService::class)
+                    ? $container->make(\JkdToolkit\Services\LogService::class)
+                    : null,
             )
         );
 

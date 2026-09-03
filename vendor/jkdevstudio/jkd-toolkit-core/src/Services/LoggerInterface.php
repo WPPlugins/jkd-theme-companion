@@ -27,4 +27,14 @@ interface LoggerInterface
      * @param array<string, mixed> $context
      */
     public function error(string $message, array $context = []): void;
+
+    /**
+     * Log an informational message - the trail of a long operation that
+     * SUCCEEDED, which is what a support case needs when nothing errored and the
+     * result is still wrong.
+     *
+     * @param string               $message
+     * @param array<string, mixed> $context
+     */
+    public function info(string $message, array $context = []): void;
 }

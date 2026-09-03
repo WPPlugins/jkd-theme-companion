@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { __ } from '@wordpress/i18n';
-import { apiFetchData } from '@/api/client';
+import { apiFetchData, apiFetchRaw } from '@/api/client';
 
 export interface LogSummary {
   exists: boolean;
@@ -46,13 +46,21 @@ export function useLogs(): UseLogsReturn {
 }
 
 /**
- * Fetch the full log contents for download. Called on demand (button click), so
- * the heavy payload is never loaded with the page.
+ * Fetch the log file for download, as a Blob.
+ *
+ * The route streams raw text rather than wrapping it in JSON: the file may be
+ * 50MB, and a string that size in a response body costs several times its own
+ * weight in memory on the server.
  */
-export function fetchLogDownload(): Promise<{ filename: string; content: string }> {
-  return apiFetchData<{ filename: string; content: string }>(
-    'logs/download',
-    undefined,
-    __('Failed to download the log.', 'jkd-toolkit')
-  );
+export async function fetchLogDownload(): Promise<{ filename: string; blob: Blob }> {
+  const response = await apiFetchRaw('logs/download');
+
+  if (!response.ok) {
+    throw new Error(__('Failed to download the log.', 'jkd-toolkit'));
+  }
+
+  return {
+    filename: `jkd-toolkit-log-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}.log`,
+    blob: await response.blob(),
+  };
 }

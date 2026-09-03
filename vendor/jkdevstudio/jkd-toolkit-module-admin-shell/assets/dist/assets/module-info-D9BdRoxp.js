@@ -1,14 +1,14 @@
 import { r as reactExports, j as jsxRuntimeExports, L as Link } from "./vendor-react-9iCZ7wKF.js";
-import { b as apiFetchData, _ as __, C as Card, o as CardHeader, q as CardTitle, c as CardContent, S as Skeleton, k as jkdToast, s as sprintf, B as Button, d as cn, u as useAppStore, w as TooltipProvider, P as PageHeader, T as Tooltip, m as TooltipTrigger, n as TooltipContent } from "./module-upgrade-Btn8l9M5.js";
-import { B as Badge } from "./module-dashboard-Qf620r0R.js";
-import { E as ErrorState } from "./module-preferences-AE9zd5FK.js";
+import { b as apiFetchData, _ as __, w as apiFetchRaw, C as Card, o as CardHeader, q as CardTitle, c as CardContent, S as Skeleton, k as jkdToast, s as sprintf, B as Button, d as cn, u as useAppStore, x as TooltipProvider, P as PageHeader, T as Tooltip, m as TooltipTrigger, n as TooltipContent } from "./module-upgrade-CK5Ji2DW.js";
+import { B as Badge } from "./module-dashboard-BUZA7qLH.js";
+import { E as ErrorState } from "./module-preferences-CqbcneI0.js";
 import { a as useQuery } from "./vendor-query-DsGSVkxp.js";
-import { D as Dialog, d as DialogTrigger, e as DialogContent, f as DialogHeader, g as DialogTitle, h as DialogDescription } from "./module-demo-import-DnRFDLXe.js";
-import { aD as ScrollText, a9 as Eye, D as Download, au as Layers, a$ as Server, aH as Check, d as Copy, aA as Stethoscope, I as Info } from "./vendor-icons-Ces8Taxh.js";
+import { D as Dialog, d as DialogTrigger, e as DialogContent, f as DialogHeader, g as DialogTitle, h as DialogDescription } from "./module-demo-import-CzqmfsG4.js";
+import { aD as ScrollText, a9 as Eye, D as Download, au as Layers, b1 as Server, aI as Check, e as Copy, aA as Stethoscope, I as Info } from "./vendor-icons-BRWJphsu.js";
 import "./vendor-radix-Cejv9OeI.js";
 import "./vendor-style-utils-BlsH02dj.js";
 import "./vendor-state-DvapXkaK.js";
-import "./module-integrations-cuJgf9oq.js";
+import "./module-integrations-BHthdUeB.js";
 async function copyToClipboard(text) {
   var _a;
   try {
@@ -59,12 +59,15 @@ function useLogs() {
     refetch
   };
 }
-function fetchLogDownload() {
-  return apiFetchData(
-    "logs/download",
-    void 0,
-    __("Failed to download the log.", "jkd-toolkit")
-  );
+async function fetchLogDownload() {
+  const response = await apiFetchRaw("logs/download");
+  if (!response.ok) {
+    throw new Error(__("Failed to download the log.", "jkd-toolkit"));
+  }
+  return {
+    filename: `jkd-toolkit-log-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 19).replace(/[-:T]/g, "")}.log`,
+    blob: await response.blob()
+  };
 }
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -75,16 +78,94 @@ function formatModified(ts) {
   if (!ts) return "";
   return new Date(ts * 1e3).toLocaleString();
 }
-function lineClass(line) {
-  if (line.includes("] [ERROR]")) return "text-red-600 dark:text-red-400 font-medium";
-  if (line.includes("] [WARNING]")) return "text-amber-600 dark:text-amber-500";
-  return "text-muted-foreground";
+const LINE = /^\[([^\]]+)\]\s*\[([A-Z]+)\]\s*([\s\S]*)$/;
+function parseLine(raw) {
+  const match = LINE.exec(raw.trim());
+  if (!match) {
+    return { time: "", level: "OTHER", message: raw.trim(), context: "" };
+  }
+  const [, time, rawLevel, rest] = match;
+  const level = rawLevel === "ERROR" || rawLevel === "WARNING" || rawLevel === "INFO" ? rawLevel : "OTHER";
+  const cut = rest.lastIndexOf(" | ");
+  const message = cut === -1 ? rest : rest.slice(0, cut);
+  const context = cut === -1 ? "" : rest.slice(cut + 3);
+  return { time, level, message: message.trim(), context: formatContext(context.trim()) };
+}
+const LEVEL_BADGE = {
+  ERROR: "error",
+  WARNING: "warning",
+  INFO: "info",
+  OTHER: "secondary"
+};
+function formatContext(context) {
+  if (context === "") return "";
+  try {
+    return JSON.stringify(JSON.parse(context), null, 2);
+  } catch {
+    return context;
+  }
 }
 function LogViewer({ lines }) {
+  const [level, setLevel] = reactExports.useState("ALL");
+  const records = reactExports.useMemo(
+    // Newest first: the reason someone opens this is almost always "what just
+    // happened".
+    () => [...lines].reverse().map(parseLine),
+    [lines]
+  );
+  const counts = reactExports.useMemo(() => {
+    const out = { ERROR: 0, WARNING: 0, INFO: 0, OTHER: 0 };
+    for (const record of records) out[record.level]++;
+    return out;
+  }, [records]);
+  const shown = level === "ALL" ? records : records.filter((r) => r.level === level);
   if (lines.length === 0) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-lg border bg-muted/30 py-10 text-center text-sm text-muted-foreground", children: __("The log is empty.", "jkd-toolkit") });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "jkd-slab rounded-lg bg-muted/30 py-10 text-center text-sm text-muted-foreground", children: __("No log entries yet.", "jkd-toolkit") });
   }
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "max-h-[60vh] overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-xs leading-relaxed", children: [...lines].reverse().map((line, idx) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cn("whitespace-pre-wrap break-words", lineClass(line)), children: line }, idx)) });
+  const filters = [
+    { id: "ALL", label: __("All", "jkd-toolkit"), count: records.length },
+    { id: "ERROR", label: __("Errors", "jkd-toolkit"), count: counts.ERROR },
+    { id: "WARNING", label: __("Warnings", "jkd-toolkit"), count: counts.WARNING },
+    { id: "INFO", label: __("Info", "jkd-toolkit"), count: counts.INFO }
+  ];
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-3", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap items-center gap-1.5", children: filters.filter((f) => f.id === "ALL" || f.count > 0).map((f) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      Button,
+      {
+        type: "button",
+        size: "sm",
+        variant: level === f.id ? "primary" : "secondary",
+        onClick: () => setLevel(f.id),
+        children: [
+          f.label,
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "opacity-70", children: f.count })
+        ]
+      },
+      f.id
+    )) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "max-h-[60vh] overflow-auto rounded-lg", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-1.5", children: [
+      shown.map((record, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
+        {
+          className: cn(
+            "jkd-slab [--slab-depth:1px] rounded-lg bg-background px-3 py-2",
+            record.level === "ERROR" && "[--slab-edge:var(--edge-badge-error)]",
+            record.level === "WARNING" && "[--slab-edge:var(--edge-badge-warning)]"
+          ),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Badge, { variant: LEVEL_BADGE[record.level], size: "sm", children: record.level === "OTHER" ? __("Other", "jkd-toolkit") : record.level }),
+              record.time && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-2xs text-muted-foreground", children: record.time })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1.5 text-sm leading-relaxed text-foreground break-words", children: record.message }),
+            record.context && /* @__PURE__ */ jsxRuntimeExports.jsx("pre", { className: "mt-1.5 overflow-x-auto rounded-md bg-muted/50 px-2 py-1.5 font-mono text-2xs leading-relaxed text-muted-foreground", children: record.context })
+          ]
+        },
+        idx
+      )),
+      shown.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "py-6 text-center text-sm text-muted-foreground", children: __("No records match this filter.", "jkd-toolkit") })
+    ] }) })
+  ] });
 }
 function LogsCard() {
   const { data, loading, error } = useLogs();
@@ -92,8 +173,7 @@ function LogsCard() {
   const handleDownload = async () => {
     setDownloading(true);
     try {
-      const { filename, content } = await fetchLogDownload();
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const { filename, blob } = await fetchLogDownload();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -134,7 +214,7 @@ function LogsBody({
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Badge, { variant: "secondary", size: "sm", children: sprintf(
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Badge, { variant: "info", size: "sm", children: sprintf(
         /* translators: %s: number of log records */
         __("%s records", "jkd-toolkit"),
         String(summary.total)
@@ -166,10 +246,10 @@ function LogsBody({
         ] }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs(DialogContent, { className: "sm:max-w-3xl", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs(DialogHeader, { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(DialogTitle, { children: __("Toolkit log", "jkd-toolkit") }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(DialogTitle, { children: __("Log details", "jkd-toolkit") }),
             /* @__PURE__ */ jsxRuntimeExports.jsx(DialogDescription, { children: sprintf(
-              /* translators: 1: shown record count, 2: total record count */
-              __("Showing the most recent %1$s of %2$s records (%3$s).", "jkd-toolkit"),
+              /* translators: 1: shown record count, 2: total record count, 3: log file path */
+              __("The newest %1$s of %2$s records. Saved in %3$s.", "jkd-toolkit"),
               String(lines.length),
               String(summary.total),
               summary.path
@@ -201,7 +281,9 @@ function StatusPill({ label, state }) {
     "span",
     {
       className: cn(
-        "inline-flex h-[30px] items-center gap-2 rounded-full border border-border bg-background px-3 text-sm",
+        // A slab, like every other raised surface in the SPA - a bare
+        // `border border-border` was the flat exception.
+        "jkd-slab [--slab-depth:1px] inline-flex h-[30px] items-center gap-2 rounded-full bg-background px-3 text-sm",
         state === "missing" && "opacity-60"
       ),
       children: [

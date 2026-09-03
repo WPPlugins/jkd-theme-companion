@@ -13,7 +13,7 @@ namespace JkdToolkit\Modules\ThemeOptions;
  * Five breakpoints exist; only three are on by default:
  *
  *     desktop          base, no media query
- *     laptop           (max-width: 1440px)   opt-in
+ *     laptop           (max-width: 1280px)   opt-in
  *     tablet           (max-width: 1024px)
  *     tablet_portrait  (max-width: 768px)    opt-in
  *     mobile           (max-width: 640px)
@@ -41,13 +41,27 @@ final class Breakpoints
     public const TABLET_PORTRAIT = 'tablet_portrait';
     public const MOBILE          = 'mobile';
 
+    /**
+     * The widest screen each breakpoint still applies to, in pixels. Desktop is
+     * the unqualified base block, so it has no ceiling.
+     *
+     * This is where a breakpoint's number LIVES - {@see MEDIA} is built from it,
+     * so the query and the number can never say different things.
+     */
+    private const WIDTHS = [
+        self::LAPTOP          => 1280,
+        self::TABLET          => 1024,
+        self::TABLET_PORTRAIT => 768,
+        self::MOBILE          => 640,
+    ];
+
     /** Cascade order, widest first. Desktop is the unqualified base block. */
     private const MEDIA = [
         self::DESKTOP         => '',
-        self::LAPTOP          => '(max-width: 1440px)',
-        self::TABLET          => '(max-width: 1024px)',
-        self::TABLET_PORTRAIT => '(max-width: 768px)',
-        self::MOBILE          => '(max-width: 640px)',
+        self::LAPTOP          => '(max-width: ' . self::WIDTHS[self::LAPTOP] . 'px)',
+        self::TABLET          => '(max-width: ' . self::WIDTHS[self::TABLET] . 'px)',
+        self::TABLET_PORTRAIT => '(max-width: ' . self::WIDTHS[self::TABLET_PORTRAIT] . 'px)',
+        self::MOBILE          => '(max-width: ' . self::WIDTHS[self::MOBILE] . 'px)',
     ];
 
     /** Always present on a responsive control. */
@@ -96,6 +110,34 @@ final class Breakpoints
     public static function media(string $breakpoint): string
     {
         return self::MEDIA[$breakpoint] ?? '';
+    }
+
+    /**
+     * The breakpoint's width in pixels - the widest screen it still applies to.
+     *
+     * `null` for `desktop` (the base block has no ceiling) and for an unknown key,
+     * so a caller building its own query or comparison gets nothing to work with
+     * rather than a plausible wrong number. Theme code that needs the number - a
+     * `wp_is_mobile`-style check, an inline `sizes` attribute, a JS handoff - reads
+     * it here instead of running a regex over {@see media()}.
+     *
+     *     Breakpoints::value('tablet');   // 1024
+     *     Breakpoints::value('desktop');  // null
+     */
+    public static function value(string $breakpoint): ?int
+    {
+        return self::WIDTHS[$breakpoint] ?? null;
+    }
+
+    /**
+     * Every breakpoint that HAS a width, in cascade order, keyed by breakpoint.
+     * The base block is absent - it has no ceiling to report.
+     *
+     * @return array<string, int>
+     */
+    public static function widths(): array
+    {
+        return self::WIDTHS;
     }
 
     /** The core three, for callers that need the default set directly. */

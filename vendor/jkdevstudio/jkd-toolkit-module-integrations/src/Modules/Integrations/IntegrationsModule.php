@@ -33,6 +33,10 @@ class IntegrationsModule implements ModuleInterface
     // Pro-only public-catalog integration with no free download - the SPA shows
     // an Upgrade / Required-license affordance rather than an Install button.
     public const STATE_GATED               = 'gated';
+    // The installed integration declares a MINIMUM framework version this site
+    // does not meet - it is built against APIs that are not here. Distinct from
+    // `unavailable`, which means the integration's own runtime is missing.
+    public const STATE_TOOLKIT_OUTDATED    = 'toolkit_outdated';
 
     private readonly IntegrationVerifier $verifier;
 
@@ -496,10 +500,24 @@ class IntegrationsModule implements ModuleInterface
             'guidelines_url' => $d->guidelinesUrl,
             'thumbnail'      => $d->thumbnail,
             'gated'          => $d->gated,
+            'requires_toolkit' => $d->requiresToolkit,
             'offline'        => $offline,
             'invalid'        => $invalid,
             'dependencies'   => $depState['dependencies'],
         ];
+
+        // An integration built against a newer framework cannot be trusted to run
+        // here: its code calls APIs this build does not have. Reported before every
+        // other state, because "active" would be a lie and "unavailable" would send
+        // the user looking for a missing plugin.
+        if (!$d->meetsToolkitRequirement()) {
+            return [
+                ...$base,
+                'state'    => self::STATE_TOOLKIT_OUTDATED,
+                'enabled'  => false,
+                'detected' => false,
+            ];
+        }
 
         // Public-catalog integration (from the base PublicCatalogClient).
         if ($d->isPublicCatalog()) {

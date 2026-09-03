@@ -22,7 +22,15 @@ use WP_REST_Response;
 class LogsRestController extends AbstractRestController
 {
     /** Records returned to the in-app viewer (newest last). */
-    private const TAIL_LINES = 1000;
+    /**
+     * How many records the detail modal receives.
+     *
+     * The FILE is allowed to grow (50MB); this is the admin screen's limit, and
+     * the two are separate on purpose - truncating the log to keep a modal fast
+     * throws away the history somebody is about to need. 300 rows render
+     * instantly and cover any single run; the full file is one Download away.
+     */
+    private const TAIL_LINES = 300;
 
     public function __construct(
         private readonly LogService $logs,
@@ -43,14 +51,31 @@ class LogsRestController extends AbstractRestController
     }
 
     /**
-     * Full log contents for the download button. The frontend turns this into a
-     * Blob and saves it, so we ship the raw text plus a dated filename.
+     * The log file itself, streamed.
+     *
+     * Deliberately NOT a JSON envelope: the file may be 50MB, and putting that in
+     * a response body means the string, its JSON-escaped copy and WP's
+     * serialization all in memory at once. The browser saves the stream straight
+     * to disk; the filename rides in Content-Disposition.
      */
     public function download(WP_REST_Request $request): WP_REST_Response
     {
-        return $this->successResponse([
-            'filename' => 'jkd-toolkit-log-' . gmdate('Ymd-His') . '.log',
-            'content'  => $this->logs->contents(),
-        ]);
+        $filename = 'jkd-toolkit-log-' . gmdate('Ymd-His') . '.log';
+
+        add_filter('rest_pre_serve_request', function (bool $served) use ($filename): bool {
+            // Another plugin printing a notice before us is not our failure to
+            // report; the body still streams, the browser just names the file
+            // from the URL.
+            if (!headers_sent()) {
+                header('Content-Type: text/plain; charset=utf-8');
+                header('Content-Disposition: attachment; filename="' . $filename . '"');
+            }
+
+            $this->logs->stream();
+
+            return true;
+        });
+
+        return new WP_REST_Response(null, 200);
     }
 }

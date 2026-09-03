@@ -54,6 +54,8 @@ class DemoImportService
         // Active content types. Core registers `demos`; add-ons add the rest.
         // Null falls back to the full set for bare unit-test construction.
         private readonly ?DemoTypeRegistry $typeRegistry = null,
+        // Optional so bare unit construction stays a one-liner.
+        private readonly ?\JkdToolkit\Services\LoggerInterface $log = null,
     ) {}
 
     // -------------------------------------------------------------------------
@@ -174,6 +176,12 @@ class DemoImportService
             // different licence, not a missing plugin, and the two must not
             // collapse into one padlock that says the wrong thing.
             'locked'      => !empty($entry['locked']),
+            // WHY an entry is not installable, when the source said so:
+            // 'pending' (no package file uploaded yet), 'preview' (anonymous
+            // catalogue) or 'locked' (this licence does not cover it). The card
+            // says a different sentence for each, so the reason has to survive
+            // the trip to the SPA.
+            'lock_reason' => (string) ($entry['lock_reason'] ?? ''),
         ];
 
         // required_plugins / required_integrations are meaningful only for demos +
@@ -261,9 +269,15 @@ class DemoImportService
     {
         $job = $this->loadJob();
 
+        // Measured from the last WRITE, not from the start: every step saves the
+        // job, so silence for the threshold means the runner really is gone. Keyed
+        // on `started_at` this flagged any import that simply took longer than two
+        // minutes - which a large pack on a slow host always does.
+        $lastSeen = (int) ($job['updated_at'] ?? $job['started_at'] ?? 0);
+
         if (($job['status'] ?? '') === 'running'
-            && isset($job['started_at'])
-            && ($job['started_at'] + self::STALE_THRESHOLD) < time()
+            && $lastSeen > 0
+            && ($lastSeen + self::STALE_THRESHOLD) < time()
         ) {
             // Interrupted, not failed: the id_map + ledger are preserved so the
             // partial import can be cleanly rolled back. The lock is released so a
@@ -286,6 +300,15 @@ class DemoImportService
     public function cancel(): array
     {
         $job = $this->loadJob();
+        // Cancelling mid-run leaves a half-imported site, so the log has to say
+        // where it stopped - "the demo looks wrong" months later reads very
+        // differently once you can see it never finished.
+        $this->log?->warning('Demo import: cancelled by the user', [
+            'slug'     => (string) ($job['slug'] ?? ''),
+            'step'     => (string) ($job['step'] ?? ''),
+            'progress' => (int) ($job['processed'] ?? 0) . '/' . (int) ($job['total'] ?? 0),
+        ]);
+
         $job['status'] = 'cancelled';
         delete_transient(self::LOCK_KEY);
         $saved = $this->saveJob($job);
@@ -382,6 +405,11 @@ class DemoImportService
             update_option($this->historyKey(), $history, autoload: false);
         }
 
+        $this->log?->info('Demo import: rolled back', [
+            'slug'  => (string) ($job['demo_slug'] ?? $job['slug'] ?? ''),
+            'undone' => array_filter($undone, static fn($n): bool => (int) $n > 0),
+        ]);
+
         delete_transient(self::LOCK_KEY);
         do_action('jkd-toolkit/demo_import/rollback', $job);
         $saved = $this->saveJob($job);
@@ -425,6 +453,8 @@ class DemoImportService
      */
     private function saveJob(array $job): array
     {
+        $job['updated_at'] = time();
+
         update_option($this->jobKey(), $job, autoload: false);
         return $job;
     }

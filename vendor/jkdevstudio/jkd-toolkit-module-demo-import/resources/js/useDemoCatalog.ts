@@ -29,6 +29,8 @@ export interface CatalogEntry {
    * here", this one "does this license include this design".
    */
   locked?: boolean;
+  /** Why an entry is not installable: 'pending' | 'preview' | 'locked'. */
+  lock_reason?: string;
   /**
    * Hub-served demos have no public pack URL; the modal shows a downloading
    * state and calls POST /demo/download before analyze.

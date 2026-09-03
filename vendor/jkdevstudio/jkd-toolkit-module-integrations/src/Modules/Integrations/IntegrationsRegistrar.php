@@ -185,6 +185,14 @@ class IntegrationsRegistrar
             $declarationFile = $entry['declaration_file'];
         }
 
+        // The minimum framework version the integration declares. Kept as the raw
+        // string: version_compare reads it, and a normalization pass here would
+        // only invent a second spelling of the same thing.
+        $requiresToolkit = null;
+        if (isset($entry['requires_toolkit']) && is_string($entry['requires_toolkit']) && trim($entry['requires_toolkit']) !== '') {
+            $requiresToolkit = trim($entry['requires_toolkit']);
+        }
+
         return new IntegrationDescriptor(
             slug: $slug,
             name: (string) $entry['name'],
@@ -200,6 +208,7 @@ class IntegrationsRegistrar
             downloadUrl: $downloadUrl,
             version: $version,
             declarationFile: $declarationFile,
+            requiresToolkit: $requiresToolkit,
         );
     }
 

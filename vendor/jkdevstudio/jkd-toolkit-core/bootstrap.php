@@ -126,6 +126,15 @@ add_action(
             static fn() => \JkdToolkit\Modules\ThemeOptions\IconPackRegistry::getInstance()
         );
 
+        // An icon-FONT pack delivers itself to the block-editor canvas. The canvas
+        // is its own iframe, so a stylesheet enqueued for the editor page never
+        // reaches it - a registered glyph rendered fine on the published page and
+        // showed a tofu box while editing. Registering the pack with a `font_css`
+        // is now all a theme does; it should not also have to know that this
+        // particular pack is a font rather than SVG.
+        \JkdToolkit\Modules\ThemeOptions\IconPackRegistry::getInstance()
+            ->registerEditorFonts(\JkdToolkit\Runtime::version());
+
         $container->singleton(
             \JkdToolkit\Modules\ThemeOptions\Sanitizers\SanitizerRegistry::class,
             static function () use ($container) {

@@ -183,10 +183,170 @@ class IconPackRegistry
         return $out;
     }
 
+    /**
+     * Turn a stored `"<pack>:<icon>"` value into markup.
+     *
+     * The stored string is meaningless on its own, and how it renders is the
+     * PACK's business, not the consumer's: a `font` pack becomes an `<i class>`
+     * built from its `class_template`, an `svg` pack returns its authored markup.
+     * Every consumer that wrote this itself assumed the font form and re-derived
+     * the class prefix - which is how a value can fail its own validation and
+     * render as "nothing was picked".
+     *
+     * Returns '' when the value is empty, malformed, names an unknown pack, or
+     * names an icon the pack does not carry - never a broken tag.
+     *
+     * `$attrs` are merged onto the `<i>` of a font pack (`class` is appended to the
+     * pack's own, never replaces it). They are ignored by an SVG pack, whose markup
+     * the theme authored.
+     *
+     * @param array<string, string|null> $attrs
+     */
+    public function render(string $stored, array $attrs = []): string
+    {
+        [$packId, $iconId] = $this->split($stored);
+        if ($packId === '') {
+            return '';
+        }
+
+        $pack = $this->getRenderablePacks()[$packId] ?? null;
+        if ($pack === null || !isset($pack['icons'][$iconId])) {
+            return '';
+        }
+
+        if (($pack['type'] ?? 'svg') !== 'font') {
+            // SVG packs hold theme-authored markup - the same trust model every
+            // picker already applies when it previews a tile.
+            return (string) $pack['icons'][$iconId];
+        }
+
+        $class = trim(str_replace('{id}', $iconId, (string) ($pack['class_template'] ?? '')));
+        if ($class === '') {
+            return '';
+        }
+
+        $extraClass = isset($attrs['class']) ? trim((string) $attrs['class']) : '';
+        if ($extraClass !== '') {
+            $class .= ' ' . $extraClass;
+        }
+        unset($attrs['class']);
+
+        $rendered = ['class' => $class, 'aria-hidden' => 'true'];
+        foreach ($attrs as $name => $value) {
+            $name = (string) $name;
+            if ($name === '' || $value === null) {
+                continue;
+            }
+            $rendered[$name] = (string) $value;
+        }
+
+        $html = '';
+        foreach ($rendered as $name => $value) {
+            $html .= ' ' . $this->escAttrName($name) . '="' . $this->escAttr($value) . '"';
+        }
+
+        return '<i' . $html . '></i>';
+    }
+
+    /**
+     * The icon-font class a stored value resolves to - `"verba-icons:briefcase"`
+     * -> `"ti ti-briefcase"` - for the callers that need to put it on their own
+     * element instead of taking the registry's `<i>`.
+     *
+     * `$fallback` is returned when the value is empty, unknown, or belongs to an
+     * SVG pack (which has no class at all); it is returned VERBATIM, so a caller
+     * asking for a default glyph gets exactly what it asked for.
+     */
+    public function className(string $stored, string $fallback = ''): string
+    {
+        [$packId, $iconId] = $this->split($stored);
+        if ($packId === '') {
+            return $fallback;
+        }
+
+        $pack = $this->getRenderablePacks()[$packId] ?? null;
+        if ($pack === null || ($pack['type'] ?? 'svg') !== 'font' || !isset($pack['icons'][$iconId])) {
+            return $fallback;
+        }
+
+        $class = trim(str_replace('{id}', $iconId, (string) ($pack['class_template'] ?? '')));
+
+        return $class === '' ? $fallback : $class;
+    }
+
+    /**
+     * Split a stored value into `[pack, icon]`, or `['', '']` when it is not a
+     * `"<pack>:<icon>"` pair. A bare icon name is NOT guessed into a pack: which
+     * pack it belongs to is exactly the thing the consumer could not know.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public function split(string $stored): array
+    {
+        $stored = trim($stored);
+        if ($stored === '' || !str_contains($stored, ':')) {
+            return ['', ''];
+        }
+
+        [$packId, $iconId] = explode(':', $stored, 2);
+        $packId = trim($packId);
+        $iconId = trim($iconId);
+
+        return ($packId === '' || $iconId === '') ? ['', ''] : [$packId, $iconId];
+    }
+
+    private function escAttr(string $value): string
+    {
+        return function_exists('esc_attr')
+            ? esc_attr($value)
+            : htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    }
+
+    /** Attribute NAMES are not escaped by WP; anything unexpected is dropped. */
+    private function escAttrName(string $name): string
+    {
+        return preg_replace('/[^A-Za-z0-9_:.-]/', '', $name) ?? '';
+    }
+
     public function hasPack(string $packId): bool
     {
         $this->build();
         return isset($this->packs[$packId]);
+    }
+
+    /**
+     * Deliver every icon-FONT pack to the block-editor CANVAS.
+     *
+     * The canvas is its own iframe, so a stylesheet enqueued for the editor page
+     * never reaches it. `Icons::render()` emits a correct `<i class="ti ti-send">`
+     * that renders on the published page and shows a tofu box while editing -
+     * which reads as a broken block, not a missing stylesheet.
+     *
+     * The obvious fix, `add_editor_style()`, is a trap: core INLINES that file
+     * into the iframe with no base URL, so a `@font-face` with a relative
+     * `src: url("./fonts/tabler-icons.woff2")` resolves against `/wp-admin/` and
+     * 404s. `enqueue_block_assets` keeps the stylesheet a LINK, so its own URL is
+     * the base and relative paths inside it resolve where the pack put them.
+     *
+     * Registering a pack with a `font_css` is therefore all a theme has to do:
+     * the pack already told the framework where its font lives, and it should not
+     * also have to know that this particular pack is a font rather than SVG.
+     */
+    public function registerEditorFonts(string $ver = '1.0.0'): void
+    {
+        if (!function_exists('add_action')) {
+            return;
+        }
+
+        add_action('enqueue_block_assets', function () use ($ver): void {
+            // Admin only: the front end gets its icon font from the theme's own
+            // stylesheet, and this hook fires there too.
+            if (!function_exists('is_admin') || !is_admin()) {
+                return;
+            }
+
+            $this->enqueueJkdToolkitAdminFonts($ver);
+        });
     }
 
     /**
@@ -204,21 +364,37 @@ class IconPackRegistry
             return;
         }
 
+        // Two packs can be two faces of ONE stylesheet - an icon set and a social
+        // set built from the same font are the ordinary case. The browser fetches
+        // that file once either way, but two <link>s for it in the head is us
+        // saying the same thing twice.
+        $seen = [];
+
         foreach ($this->getPacks() as $packId => $pack) {
             if (($pack['type'] ?? 'svg') !== 'font') {
                 continue;
             }
             $css = (string) ($pack['font_css'] ?? '');
-            if ($css === '') {
+            if ($css === '' || isset($seen[$css])) {
                 continue;
             }
+            $seen[$css] = true;
 
             if (function_exists('wp_style_is') && (wp_style_is($css, 'registered') || wp_style_is($css, 'enqueued'))) {
                 wp_enqueue_style($css);
-            } else {
-                $handle = 'jkd-toolkit-iconfont-' . (function_exists('sanitize_key') ? sanitize_key((string) $packId) : (string) $packId);
-                wp_enqueue_style($handle, $css, [], $ver);
+                continue;
             }
+
+            // A consumer that already enqueues the same URL under its own handle
+            // keeps it - enqueueing it twice would ship the font twice. Our own
+            // handle is checked for the same reason, since a page can draw a
+            // picker and the canvas in one request.
+            $handle = 'jkd-toolkit-iconfont-' . (function_exists('sanitize_key') ? sanitize_key((string) $packId) : (string) $packId);
+            if (function_exists('wp_style_is') && wp_style_is($handle, 'enqueued')) {
+                continue;
+            }
+
+            wp_enqueue_style($handle, $css, [], $ver);
         }
     }
 

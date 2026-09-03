@@ -1,8 +1,8 @@
 import { j as jsxRuntimeExports, r as reactExports } from "./vendor-react-9iCZ7wKF.js";
-import { k as jkdToast, _ as __, a as apiFetch, b as apiFetchData, C as Card, c as CardContent, B as Button, l as resolveUpgradeUrl, s as sprintf, d as cn, u as useAppStore, P as PageHeader, E as EmptyState, S as Skeleton } from "./module-upgrade-Btn8l9M5.js";
-import { A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-Qf620r0R.js";
-import { aU as WifiOff, t as ShieldAlert, aT as CircleAlert, I as Info, C as Crown, K as KeyRound, L as LoaderCircle, aV as CircleArrowUp, ax as ExternalLink, V as RefreshCw } from "./vendor-icons-Ces8Taxh.js";
-import { S as Switch, E as ErrorState } from "./module-preferences-AE9zd5FK.js";
+import { k as jkdToast, _ as __, a as apiFetch, b as apiFetchData, C as Card, c as CardContent, s as sprintf, B as Button, l as resolveUpgradeUrl, d as cn, u as useAppStore, P as PageHeader, E as EmptyState, S as Skeleton } from "./module-upgrade-CK5Ji2DW.js";
+import { A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-BUZA7qLH.js";
+import { aW as WifiOff, u as ShieldAlert, aV as CircleAlert, I as Info, C as Crown, aF as KeyRound, L as LoaderCircle, aX as CircleArrowUp, ax as ExternalLink, V as RefreshCw } from "./vendor-icons-BRWJphsu.js";
+import { S as Switch, E as ErrorState } from "./module-preferences-CqbcneI0.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
 function useIntegrations() {
   var _a;
@@ -243,6 +243,11 @@ function IntegrationCard({
             (integration.state === "dependency_missing" || integration.state === "dependency_inactive") && /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "warning", icon: CircleAlert, children: dependencyMessage }),
             integration.state === "unavailable" && !isExternal && /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "info", icon: Info, children: __("Install the required plugins to enable this integration.", "jkd-toolkit") }),
             integration.state === "unavailable" && isExternal && integration.offline && /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "info", icon: Info, children: __("This integration is registered locally and not available on the Hub. Install and activate its plugin to enable it.", "jkd-toolkit") }),
+            integration.state === "toolkit_outdated" && /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "warning", icon: CircleAlert, children: sprintf(
+              /* translators: %s: version number. */
+              __("Needs version %s or newer of the toolkit. Update the theme to turn this on.", "jkd-toolkit"),
+              integration.requires_toolkit ?? ""
+            ) }),
             integration.state === "gated" && (marketing ? /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "primary", size: "sm", className: "self-start", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: resolveUpgradeUrl() || "#/upgrade", target: "_blank", rel: "noopener noreferrer", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { size: 14, "aria-hidden": true }),
               __("Upgrade to Pro", "jkd-toolkit")
@@ -313,6 +318,14 @@ function IntegrationCard({
                     ] })
                   }
                 ),
+                isExternal && integration.update_withheld && // An update EXISTS but is held back: the user is entitled to know
+                // that, and to know the fix is updating the theme rather than
+                // touching this plugin.
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-muted-foreground", children: sprintf(
+                  /* translators: %s: version number. */
+                  __("Update held back - needs toolkit %s", "jkd-toolkit"),
+                  integration.requires_toolkit ?? ""
+                ) }),
                 removable && onRemove && // Remove is enabled only while the integration is OFF (inactive).
                 /* @__PURE__ */ jsxRuntimeExports.jsx(
                   Button,
@@ -361,6 +374,9 @@ function useEnvatoLimit() {
   };
 }
 const envatoLogo = "data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%2387e64b'%20aria-hidden='true'%3e%3cpath%20d='M12.87%2021.37a1.1%201.1%200%201%201-2.2%200%201.1%201.1%200%200%201%202.2%200zm5.23-7.5-6.2.66c-.12.01-.17-.13-.08-.2l6.07-4.72c.39-.32.65-.82.54-1.36-.1-.82-.79-1.36-1.65-1.25l-6.6.96c-.12.02-.18-.13-.09-.2l6.54-4.99c1.29-1%201.4-2.97.22-4.12-1.08-1.07-2.8-1.04-3.87.04L2.4%209.39c-.39.43-.57%201-.47%201.61.18.97%201.15%201.61%202.12%201.43l5.68-1.16c.12-.02.19.14.08.21l-6.3%204.03c-.79.5-1.15%201.4-.9%202.29.25%201.18%201.44%201.86%202.58%201.57l9.43-2.32c.1-.03.18.1.11.18l-1.47%201.81c-.39.5.25%201.18.79.79l4.84-3.97c.86-.72.29-2.12-.82-2z'%3e%3c/path%3e%3c/svg%3e";
+function routesOut() {
+  return __("You can buy a license from us, or upgrade the Envato license you already own.", "jkd-toolkit");
+}
 function EnvatoLimitNotice({
   title,
   children,
@@ -368,12 +384,19 @@ function EnvatoLimitNotice({
 }) {
   const { upgradeUrl, kbUrl } = useEnvatoLimit();
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "warning", className, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: envatoLogo, alt: "", "aria-hidden": true, className: "size-5" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(AlertTitle, { children: title }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(AlertTitle, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: envatoLogo, alt: "", "aria-hidden": true, className: "mr-1.5 inline-block size-4 align-[-3px]" }),
+      title
+    ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(AlertDescription, { className: "text-[var(--alert-warning-text)]", children: [
       children,
+      " ",
+      routesOut(),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2.5 flex flex-wrap items-center gap-2", children: [
-        upgradeUrl && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "warning-soft", size: "sm", children: /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: upgradeUrl, target: "_blank", rel: "noopener noreferrer", children: __("Upgrade your license", "jkd-toolkit") }) }),
+        upgradeUrl && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "warning-soft", size: "sm", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: upgradeUrl, target: "_blank", rel: "noopener noreferrer", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { "data-icon": "inline-start", "aria-hidden": true }),
+          __("Upgrade your license", "jkd-toolkit")
+        ] }) }),
         kbUrl && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "link", size: "sm", className: "h-auto p-0 font-medium", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: kbUrl, target: "_blank", rel: "noopener noreferrer", children: [
           __("What an Envato license covers", "jkd-toolkit"),
           /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { "data-icon": "inline-end", "aria-hidden": true })
@@ -484,5 +507,6 @@ const IntegrationsPage$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.
 export {
   EnvatoLimitNotice as E,
   IntegrationsPage$1 as I,
-  RequirementsAlert as R
+  RequirementsAlert as R,
+  useEnvatoLimit as u
 };

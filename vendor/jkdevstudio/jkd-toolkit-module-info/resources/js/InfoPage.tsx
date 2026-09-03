@@ -53,7 +53,9 @@ function StatusPill({ label, state }: { label: string; state: PartState }) {
   return (
     <span
       className={cn(
-        'inline-flex h-[30px] items-center gap-2 rounded-full border border-border bg-background px-3 text-sm',
+        // A slab, like every other raised surface in the SPA - a bare
+        // `border border-border` was the flat exception.
+        'jkd-slab [--slab-depth:1px] inline-flex h-[30px] items-center gap-2 rounded-full bg-background px-3 text-sm',
         state === 'missing' && 'opacity-60'
       )}
     >

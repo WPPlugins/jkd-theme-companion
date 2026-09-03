@@ -1,10 +1,13 @@
 import { j as jsxRuntimeExports, r as reactExports, L as Link, e as useNavigate } from "./vendor-react-9iCZ7wKF.js";
-import { _ as __, d as cn, e as cva, u as useAppStore, i as isCompanionActive, g as getExtensions, b as apiFetchData, f as useCompanionInstall, s as sprintf, p as proName, B as Button, r as resolveIcon, h as _x, C as Card, c as CardContent, j as _n, R as RailToggle } from "./module-upgrade-Btn8l9M5.js";
-import { X, aI as Lock, i as ChevronDown, aP as Circle, az as BookOpen, aJ as GraduationCap, q as LifeBuoy, ar as History, aa as Globe, aQ as Users, p as Star, aR as Bug, ax as ExternalLink, L as LoaderCircle, n as TriangleAlert, C as Crown, P as PackagePlus, K as KeyRound, aj as Image, A as ArrowRight, a1 as SlidersHorizontal, t as ShieldAlert, r as ShieldCheck } from "./vendor-icons-Ces8Taxh.js";
+import { _ as __, d as cn, e as cva, u as useAppStore, i as isCompanionActive, g as getExtensions, b as apiFetchData, f as useCompanionInstall, s as sprintf, p as proName, B as Button, r as resolveIcon, h as _x, C as Card, c as CardContent, j as _n, R as RailToggle } from "./module-upgrade-CK5Ji2DW.js";
+import { X, aJ as Lock, j as ChevronDown, aR as Circle, az as BookOpen, aK as GraduationCap, r as LifeBuoy, aL as MessagesSquare, ar as History, aa as Globe, aS as Users, q as Star, aT as Bug, ax as ExternalLink, L as LoaderCircle, o as TriangleAlert, C as Crown, a as PackagePlus, aF as KeyRound, aj as Image, A as ArrowRight, a1 as SlidersHorizontal, u as ShieldAlert, s as ShieldCheck } from "./vendor-icons-BRWJphsu.js";
 import { S as Slot } from "./vendor-radix-Cejv9OeI.js";
 import { a as useQuery } from "./vendor-query-DsGSVkxp.js";
 const alertVariants = cva(
-  "group/alert jkd-slab relative grid w-full gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:self-start *:[svg]:text-current *:[svg:not([class*='size-'])]:size-5",
+  // A `link` button inside an alert inherits the alert's tone instead of the
+  // brand blue: a blue link on an orange panel reads as a piece of another UI
+  // that landed there.
+  "group/alert jkd-slab relative grid w-full gap-0.5 rounded-lg px-3.5 py-3 text-left text-sm [&_[data-slot=button][data-variant=link]]:text-inherit has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:self-start *:[svg]:text-current *:[svg:not([class*='size-'])]:size-5",
   {
     variants: {
       // Every alert carries the slab - a border plus a hard bottom edge - and one
@@ -64,7 +67,7 @@ function Alert({
             type: "button",
             onClick: onDismiss,
             "aria-label": __("Dismiss", "jkd-toolkit"),
-            className: "absolute top-1.5 right-2 inline-flex h-6 w-6 items-center justify-center rounded-lg text-current/70 hover:text-current hover:bg-current/10 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            className: "absolute top-1.5 right-2 inline-flex h-6 w-6 items-center justify-center rounded-lg text-current/70 hover:text-current hover:bg-current/10 focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring",
             children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "size-3.5" })
           }
         )
@@ -78,7 +81,7 @@ function AlertTitle({ className, ...props }) {
     {
       "data-slot": "alert-title",
       className: cn(
-        "font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
+        "font-medium group-has-[>svg]/alert:col-start-2 [&_a:not([data-slot=button])]:underline [&_a:not([data-slot=button])]:underline-offset-3 [&_a:not([data-slot=button])]:hover:text-foreground",
         className
       ),
       ...props
@@ -94,7 +97,7 @@ function AlertDescription({
     {
       "data-slot": "alert-description",
       className: cn(
-        "text-sm text-balance text-muted-foreground group-has-[>svg]/alert:col-start-2 md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+        "text-sm text-balance text-muted-foreground group-has-[>svg]/alert:col-start-2 md:text-pretty [&_a:not([data-slot=button])]:underline [&_a:not([data-slot=button])]:underline-offset-3 [&_a:not([data-slot=button])]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
         className
       ),
       ...props
@@ -125,7 +128,7 @@ const badgeVariants = cva(
   // Badges carry the shallowest slab - a 1px edge, tinted to the tone the badge
   // already reads as. The border it adds eats 1px top and bottom under
   // border-box, so the size variants below compensate in height.
-  "group/badge jkd-slab [--slab-depth:1px] inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full font-medium whitespace-nowrap focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:[--slab-edge:var(--edge-danger)] [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge jkd-slab [--slab-depth:1px] inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full font-medium whitespace-nowrap focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:[--slab-edge:var(--edge-danger)] [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {
@@ -400,7 +403,7 @@ function ResourcesList() {
   const docs = useUrl("docs");
   const knowledgeBase = useUrl("knowledge_base");
   const support = useUrl("support");
-  const supportPremium = useUrl("support_premium");
+  const supportForum = useUrl("support_forum");
   const changelog = useUrl("changelog");
   const mainWebsite = useUrl("main_website");
   const customersHub = useUrl("customers_hub");
@@ -409,8 +412,8 @@ function ResourcesList() {
   const items = [];
   if (docs) items.push({ label: __("Documentation", "jkd-toolkit"), href: docs, icon: BookOpen });
   if (knowledgeBase) items.push({ label: __("Knowledge base", "jkd-toolkit"), href: knowledgeBase, icon: GraduationCap });
-  if (supportPremium) items.push({ label: __("VIP Priority Support", "jkd-toolkit"), href: supportPremium, icon: LifeBuoy });
-  else if (support) items.push({ label: __("Support", "jkd-toolkit"), href: support, icon: LifeBuoy });
+  if (support) items.push({ label: __("Technical support", "jkd-toolkit"), href: support, icon: LifeBuoy });
+  if (supportForum) items.push({ label: __("Support forum", "jkd-toolkit"), href: supportForum, icon: MessagesSquare });
   if (changelog) items.push({ label: __("Changelog", "jkd-toolkit"), href: changelog, icon: History });
   if (mainWebsite) items.push({ label: __("Our website", "jkd-toolkit"), href: mainWebsite, icon: Globe });
   if (customersHub) items.push({ label: __("Customers Hub", "jkd-toolkit"), href: customersHub, icon: Users });
@@ -837,7 +840,7 @@ function QuickActionsCard() {
           // The tile is a surface like any other: the slab carries it, on a
           // plain ground. Focus is an OUTLINE - a ring is a box-shadow and
           // would paint over the slab's bottom edge.
-          "group jkd-slab relative flex h-full w-full flex-col rounded-lg bg-background p-3 text-left focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "group jkd-slab relative flex h-full w-full flex-col rounded-lg bg-background p-3 text-left focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring",
           // A locked tile is inert-looking: it neither lifts nor shifts.
           // An unlocked one moves on its edge only - no fill change.
           !locked && "jkd-slab-lift"

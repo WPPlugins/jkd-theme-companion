@@ -50,20 +50,12 @@ final class Theme
     private static array $slugs = [];
 
     /**
-     * Per-request memo of the Theme Options control definitions.
-     *
-     * @var array<string, ControlDefinition>
-     */
-    private static array $optionDefs = [];
-
-    /**
      * Drop the per-request memos. Test seam - production never needs it, since a
      * request registers its controls once.
      */
     public static function resetCaches(): void
     {
-        self::$slugs      = [];
-        self::$optionDefs = [];
+        self::$slugs = [];
     }
 
     /**
@@ -83,6 +75,144 @@ final class Theme
     public static function option(string $id, mixed $default = null): mixed
     {
         return self::resolveOption($id, self::setting('options.' . $id, null), $default);
+    }
+
+    /**
+     * Read an id-valued option as an `int`.
+     *
+     * The control's type is known at registration and lost at the read boundary,
+     * so every caller re-established it - `(int) preg_replace('/[^0-9]/', '', $raw)`
+     * is the line this exists to delete. A `post_object`, or a `select` whose keys
+     * are ids, comes back an int without anyone asking.
+     *
+     * `$default` stands when the value is absent, empty, or not a number at all
+     * (an array, a slug); it is NOT a "0 means default" rule - a stored 0 is a
+     * stored 0.
+     */
+    public static function optionInt(string $id, int $default = 0): int
+    {
+        return self::toInt(self::option($id, null), $default);
+    }
+
+    /**
+     * Read an option as a `bool`.
+     *
+     * A `toggle` already stores a real boolean, but a checkbox that arrived from an
+     * import, a REST payload or a legacy row can be `'1'` / `'on'` / `'yes'` /
+     * `'false'`. All of them are settled here, once, instead of in every template.
+     */
+    public static function optionBool(string $id, bool $default = false): bool
+    {
+        $value = self::option($id, null);
+
+        if (is_bool($value)) {
+            return $value;
+        }
+        if (is_int($value) || is_float($value)) {
+            return (bool) $value;
+        }
+        if (is_string($value)) {
+            $v = strtolower(trim($value));
+            if ($v === '') {
+                return $default;
+            }
+
+            return !in_array($v, ['0', 'false', 'no', 'off'], true);
+        }
+
+        return $default;
+    }
+
+    /**
+     * Read an option as a `string`. A number is stringified; anything with no
+     * single sensible text form (an array, a bool - where `'1'` and `''` would
+     * both be lies) falls back to `$default`.
+     */
+    public static function optionString(string $id, string $default = ''): string
+    {
+        $value = self::option($id, null);
+
+        if (is_string($value)) {
+            return $value;
+        }
+
+        return (is_int($value) || is_float($value)) ? (string) $value : $default;
+    }
+
+    /**
+     * Read an option as an array - a `multi_select`, a `gallery`, a `repeater`'s
+     * rows.
+     *
+     * A single stored scalar is wrapped rather than dropped: a control narrowed
+     * from `multi_select` to `select` (or the other way) leaves exactly that in
+     * storage, and one value is a list of one, not a failure. An empty string is
+     * nothing, not a list containing nothing.
+     *
+     * @param  array<mixed> $default
+     * @return array<mixed>
+     */
+    public static function optionList(string $id, array $default = []): array
+    {
+        $value = self::option($id, null);
+
+        if (is_array($value)) {
+            return $value;
+        }
+        if ($value === null || $value === '') {
+            return $default;
+        }
+
+        return is_scalar($value) ? [$value] : $default;
+    }
+
+    /**
+     * Several id-valued options in ONE storage hit, each coerced like
+     * {@see optionInt()}.
+     *
+     * @param  list<string>          $ids
+     * @return array<string, int>
+     */
+    public static function optionInts(array $ids, int $default = 0): array
+    {
+        $out = [];
+        foreach (self::options($ids, null) as $id => $value) {
+            $out[$id] = self::toInt($value, $default);
+        }
+
+        return $out;
+    }
+
+    /**
+     * Whether a stored value counts as "not set" for a control that declared
+     * `empty_is_unset`. Only strings qualify: a `0`, an empty array or a `false`
+     * are values a control can legitimately hold, and turning those into the
+     * default is a different (and much more surprising) rule.
+     */
+    private static function isUnsetEmpty(mixed $stored, ControlDefinition $def): bool
+    {
+        return !empty($def->extra['empty_is_unset'])
+            && is_string($stored)
+            && trim($stored) === '';
+    }
+
+    /**
+     * Numbers only - a numeric string counts, an array or a slug does not. A bool
+     * is deliberately excluded: `true` is not the id 1, and a caller that means a
+     * flag wants {@see optionBool()}.
+     */
+    private static function toInt(mixed $value, int $default): int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+        if (is_float($value)) {
+            return (int) $value;
+        }
+        if (is_string($value) && is_numeric(trim($value))) {
+            return (int) (float) trim($value);
+        }
+
+        return $default;
     }
 
     /**
@@ -183,6 +313,15 @@ final class Theme
         // gate it here rather than hand theme code a selection whose backing code
         // is gone. Read-only: the stored key survives, so restoring the
         // precondition restores the selection with no re-save.
+        // `empty_is_unset`: a text field the user cleared says "use the default",
+        // not "render nothing". Without it every consumer wraps every read in a
+        // trim-and-fall-back helper, in the one place the framework cannot see it.
+        // Emptiness is decided AFTER trimming; a value that survives is returned
+        // exactly as stored.
+        if ($def !== null && self::isUnsetEmpty($stored, $def)) {
+            return $def->default;
+        }
+
         if ($stored !== null && $def !== null) {
             return ChoiceGate::gateRead($stored, $def);
         }
@@ -286,9 +425,8 @@ final class Theme
     }
 
     /**
-     * Resolve a Theme Options control definition by id (or null). Memoized per
-     * request; degrades to null before boot or when the Theme Options module is
-     * absent.
+     * Resolve a Theme Options control definition by id (or null). Degrades to
+     * null before boot or when the Theme Options module is absent.
      */
     private static function optionDefinition(string $id): ?ControlDefinition
     {
@@ -300,18 +438,26 @@ final class Theme
             return null;
         }
 
-        // Memoize the map, but RE-FETCH while empty: a theme may call option()
-        // during boot - before `jkd-toolkit/theme_options/register` has populated the
-        // manager - and we must not cache that empty snapshot for the request.
-        if (self::$optionDefs === []) {
-            try {
-                self::$optionDefs = ThemeOptionsManager::getInstance()->getAllDefinitions();
-            } catch (\Throwable $e) {
-                self::$optionDefs = [];
-            }
+        // Ask the manager, which memoizes the map once the registry is FINAL.
+        //
+        // This used to keep a memo of its own, refreshed only "while empty". That
+        // is the wrong condition: a read before the theme's own registration has
+        // run gets a NON-empty map - the integrations register at plugin load,
+        // the theme's controls come later - and the guard then held that partial
+        // snapshot for the whole request. Every type-aware read for the missing
+        // controls silently degraded: a demo override resolved with a null type
+        // and returned null, choice validation had no choices to check, and
+        // typography/secret handling never fired.
+        //
+        // The manager is the one place that knows whether the schema is done, so
+        // the caching decision lives there rather than being re-guessed here.
+        try {
+            $definitions = ThemeOptionsManager::getInstance()->getAllDefinitions();
+        } catch (\Throwable $e) {
+            return null;
         }
 
-        $def = self::$optionDefs[$id] ?? null;
+        $def = $definitions[$id] ?? null;
         return $def instanceof ControlDefinition ? $def : null;
     }
 

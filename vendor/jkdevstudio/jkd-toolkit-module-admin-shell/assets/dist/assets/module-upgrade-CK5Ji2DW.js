@@ -1,8 +1,8 @@
 var _a, _b;
+import { j as jsxRuntimeExports, R as React, c as ReactDOM, r as reactExports, u as useParams, L as Link, d as useLocation, N as Navigate, e as useNavigate } from "./vendor-react-9iCZ7wKF.js";
 import { u as useMutation, _ as __vitePreload, a as useQuery } from "./vendor-query-DsGSVkxp.js";
-import { j as jsxRuntimeExports, L as Link, R as React, c as ReactDOM, r as reactExports, u as useParams, d as useLocation, N as Navigate, e as useNavigate } from "./vendor-react-9iCZ7wKF.js";
-import { L as LoaderCircle, K as KeyRound, D as Download, P as PackagePlus, A as ArrowRight, C as Crown, T as TextAlignJustify, a as TextAlignEnd, b as TextAlignCenter, c as TextAlignStart, S as Save, d as Copy, e as Trash2, f as SquarePen, M as Minus, g as Plus, h as ChevronRight, i as ChevronDown, X, j as Archive, k as Menu, l as Search, m as CircleX, n as TriangleAlert, I as Info, o as CircleCheckBig, p as Star, H as Heart, q as LifeBuoy, r as ShieldCheck, s as ShieldX, t as ShieldAlert, u as CalendarClock, v as Clock, w as Calendar, x as MapPin, y as Phone, R as Rss, z as Twitch, B as Dribbble, G as Github, E as Linkedin, Y as Youtube, F as Twitter, J as Instagram, N as Facebook, O as Bot, Q as Settings2, U as ArrowDownUp, V as RefreshCw, W as GitCompareArrows, Z as Upload, _ as LayoutGrid, $ as Library, a0 as Box, a1 as SlidersHorizontal, a2 as SlidersVertical, a3 as Paintbrush, a4 as WandSparkles, a5 as Share2, a6 as Mail, a7 as ShoppingCart, a8 as Megaphone, a9 as Eye, aa as Globe, ab as Folder, ac as Tag, ad as Newspaper, ae as FileText, af as Navigation, ag as PanelBottom, ah as PanelTop, ai as PanelsTopLeft, aj as Image, ak as Type, al as Sparkles, am as Brush, an as Palette, ao as Map, ap as ShoppingBag, aq as Rocket, ar as History, as as RotateCcw, at as Bell, au as Layers, av as ArrowLeftRight, aw as Puzzle, ax as ExternalLink, ay as MessageCircle, az as BookOpen, aA as Stethoscope, aB as Wrench, aC as Plug, aD as ScrollText, aE as CircleArrowDown, aF as LayoutDashboard, aG as Settings, aH as Check, aI as Lock, aJ as GraduationCap, aK as Ellipsis, aL as ArrowLeft, aM as PanelRight, aN as House } from "./vendor-icons-Ces8Taxh.js";
-import { B as Badge } from "./module-dashboard-Qf620r0R.js";
+import { L as LoaderCircle, P as PackageX, D as Download, a as PackagePlus, A as ArrowRight, C as Crown, T as TextAlignJustify, b as TextAlignEnd, c as TextAlignCenter, d as TextAlignStart, S as Save, e as Copy, f as Trash2, g as SquarePen, M as Minus, h as Plus, i as ChevronRight, j as ChevronDown, X, k as Archive, l as Menu, m as Search, n as CircleX, o as TriangleAlert, I as Info, p as CircleCheckBig, q as Star, H as Heart, r as LifeBuoy, s as ShieldCheck, t as ShieldX, u as ShieldAlert, v as CalendarClock, w as Clock, x as Calendar, y as MapPin, z as Phone, R as Rss, B as Twitch, E as Dribbble, G as Github, F as Linkedin, Y as Youtube, J as Twitter, K as Instagram, N as Facebook, O as Bot, Q as Settings2, U as ArrowDownUp, V as RefreshCw, W as GitCompareArrows, Z as Upload, _ as LayoutGrid, $ as Library, a0 as Box, a1 as SlidersHorizontal, a2 as SlidersVertical, a3 as Paintbrush, a4 as WandSparkles, a5 as Share2, a6 as Mail, a7 as ShoppingCart, a8 as Megaphone, a9 as Eye, aa as Globe, ab as Folder, ac as Tag, ad as Newspaper, ae as FileText, af as Navigation, ag as PanelBottom, ah as PanelTop, ai as PanelsTopLeft, aj as Image, ak as Type, al as Sparkles, am as Brush, an as Palette, ao as Map, ap as ShoppingBag, aq as Rocket, ar as History, as as RotateCcw, at as Bell, au as Layers, av as ArrowLeftRight, aw as Puzzle, ax as ExternalLink, ay as MessageCircle, az as BookOpen, aA as Stethoscope, aB as Wrench, aC as Plug, aD as ScrollText, aE as CircleArrowDown, aF as KeyRound, aG as LayoutDashboard, aH as Settings, aI as Check, aJ as Lock, aK as GraduationCap, aL as MessagesSquare, aM as Ellipsis, aN as ArrowLeft, aO as PanelRight, aP as House } from "./vendor-icons-BRWJphsu.js";
+import { B as Badge } from "./module-dashboard-BUZA7qLH.js";
 import { S as Slot, R as Root3, T as Trigger, P as Portal, C as Content2, A as Arrow2, a as Provider, b as Root2, I as Item2, c as Indicator, d as Root2$1, e as Item, H as Header, f as Trigger2, g as Content2$1, h as Root2$2, i as Trigger$1, j as Portal$1, k as Content2$2 } from "./vendor-radix-Cejv9OeI.js";
 import { c as clsx, t as twMerge } from "./vendor-style-utils-BlsH02dj.js";
 import { c as create } from "./vendor-state-DvapXkaK.js";
@@ -191,38 +191,47 @@ const buttonVariants = cva(
   // Focus is an OUTLINE, not a ring. Tailwind's `ring-*` compiles to box-shadow,
   // which replaces the slab's bottom edge wholesale - so tabbing to a button
   // used to flatten it. Outline sits on its own property and stacks cleanly.
-  "relative group/button inline-flex shrink-0 items-center justify-center rounded-lg bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none [--slab-depth:3px] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:[--slab-edge:var(--edge-danger)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  //
+  // `no-underline` is not cosmetic: with `asChild` the button IS an <a>, and WP
+  // admin underlines every link. A button label is never underlined - only the
+  // `link` variant puts it back, on hover.
+  "relative group/button inline-flex shrink-0 items-center justify-center rounded-lg bg-clip-padding no-underline text-sm font-medium whitespace-nowrap outline-none select-none [--slab-depth:3px] focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:[--slab-edge:var(--edge-danger)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-brand)] bg-primary text-primary-foreground hover:bg-primary/90",
+        default: "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-brand)] bg-primary text-primary-foreground",
         // Project alias kept so legacy consumers using `variant="primary"` work.
-        primary: "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-brand)] bg-primary text-primary-foreground hover:bg-primary/90",
+        primary: "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-brand)] bg-primary text-primary-foreground",
         // `brand` was the explicit brand-teal variant - same role as primary now.
-        brand: "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-brand)] bg-primary text-primary-foreground hover:bg-primary/90",
-        // Neutral surfaces do NOT change fill on hover - `.jkd-slab-lift` darkens
-        // the edge and lifts instead. A grey wash under the cursor read as a
-        // second, heavier button dropping in. The open state still fills, since
-        // that is a held state and needs to survive the pointer leaving.
+        brand: "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-brand)] bg-primary text-primary-foreground",
+        // No slab variant changes colour on hover - `.jkd-slab-lift` lifts the
+        // surface and grows the edge, and that is the whole hover. A wash under
+        // the cursor read as a second, heavier button dropping in. The open
+        // state still fills, since that is a held state and needs to survive
+        // the pointer leaving.
         outline: "jkd-slab jkd-slab-lift bg-background aria-expanded:bg-muted aria-expanded:text-foreground",
         // Plain ground, not a grey fill: the slab already separates the button
         // from the page, so tinting it as well made every secondary action read
-        // heavier than the primary one next to it. Hover is the edge, nothing
+        // heavier than the primary one next to it. Hover is the lift, nothing
         // else (see `outline` above).
         secondary: "jkd-slab jkd-slab-lift bg-background text-secondary-foreground aria-expanded:bg-muted",
         // Ghost is a bare hover surface, not a raised one - no slab.
         ghost: "transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         // Destructive variants override the focus outline to match their own
         // colour - a red button gets a red outline, not the neutral accent one.
-        destructive: "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-danger)] bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:outline-destructive",
-        "destructive-outline": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-danger-soft)] text-destructive hover:bg-destructive/10 focus-visible:outline-destructive",
-        "danger-soft": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-danger-soft)] bg-destructive/10 text-destructive hover:bg-destructive/15 focus-visible:outline-destructive",
-        // Tone-matched soft buttons for actions INSIDE an Alert - the button
-        // colour follows the alert variant (info -> blue, warning -> amber,
-        // success -> emerald), so a blue alert gets a blue button, etc.
-        "info-soft": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-info-soft)] bg-blue-100 text-blue-700 hover:bg-blue-200/70 focus-visible:outline-blue-400",
-        "warning-soft": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-warning-soft)] bg-amber-100 text-amber-700 hover:bg-amber-200/70 focus-visible:outline-amber-400",
-        "success-soft": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-success-soft)] bg-emerald-100 text-emerald-700 hover:bg-emerald-200/70 focus-visible:outline-emerald-400",
+        destructive: "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-danger)] bg-destructive text-destructive-foreground focus-visible:outline-destructive",
+        "destructive-outline": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-alert-error)] text-destructive focus-visible:outline-destructive",
+        "danger-soft": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-alert-error)] bg-[var(--btn-danger-soft-fill)] text-[var(--alert-error-title)] focus-visible:outline-destructive",
+        // Tone-matched soft buttons for actions INSIDE an Alert. Fill, edge and
+        // label all come from that alert's OWN `--alert-*` / `--edge-alert-*`
+        // set, so the button is the same hue as the panel under it and as the
+        // border around it. They used to mix a Tailwind ramp fill (`amber-100`)
+        // with an edge token derived from stock Tailwind - and since the ramps
+        // are desaturated here, the button ended up one colour and its own
+        // decoration another.
+        "info-soft": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-alert-info)] bg-[var(--btn-info-soft-fill)] text-[var(--alert-info-title)] focus-visible:outline-[var(--alert-info-icon)]",
+        "warning-soft": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-alert-warning)] bg-[var(--btn-warning-soft-fill)] text-[var(--alert-warning-title)] focus-visible:outline-[var(--alert-warning-icon)]",
+        "success-soft": "jkd-slab jkd-slab-lift [--slab-edge:var(--edge-alert-success)] bg-[var(--btn-success-soft-fill)] text-[var(--alert-success-title)] focus-visible:outline-[var(--alert-success-icon)]",
         // A text link is not a pressable surface - flat, and no nudge.
         link: "transition-colors text-primary underline-offset-4 hover:underline"
       },
@@ -234,6 +243,11 @@ const buttonVariants = cva(
         sm: "h-8 gap-1.5 rounded-lg px-3 text-sm has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3.5",
         md: "h-9 gap-2 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         lg: "h-10 gap-2 px-6 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
+        // 35px - the height reset.css enforces on every input / select. Use it
+        // for a button standing IN a row of controls (a toolbar's Refresh next
+        // to a search field and a filter), where `md`'s 36px reads as a taller
+        // button that missed the line.
+        control: "h-[35px] gap-2 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         // Icon buttons sit one step shallower than a labelled button - a 3px
         // edge under a 28px square reads as a slab, not a control.
         icon: "size-9 [--slab-depth:2px]",
@@ -319,46 +333,8 @@ function GateShell({
     ) : null,
     /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-lg font-semibold text-foreground", children: title }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground", children: description }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-5 flex flex-col items-center gap-1", children })
+    children && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-5 flex flex-col items-center gap-1", children })
   ] });
-}
-function useLicenseGate() {
-  return {
-    isActive: true,
-    status: "active",
-    loading: false,
-    error: null
-  };
-}
-function getReasonCopy() {
-  return {
-    inactive: {
-      title: __("License required", "jkd-toolkit"),
-      description: __("Activate your license to unlock this feature.", "jkd-toolkit")
-    },
-    unverified: {
-      title: __("License required", "jkd-toolkit"),
-      description: __("Activate your license to unlock this feature.", "jkd-toolkit")
-    },
-    expired: {
-      title: __("License expired", "jkd-toolkit"),
-      description: __("Your license is no longer valid. Renew it to restore access.", "jkd-toolkit")
-    },
-    blocked: {
-      title: __("License blocked", "jkd-toolkit"),
-      description: __("This license has been blocked. Contact support for details.", "jkd-toolkit")
-    },
-    error: {
-      title: __("License check failed", "jkd-toolkit"),
-      description: __("We could not verify your license. Re-activate or try again later.", "jkd-toolkit")
-    }
-  };
-}
-function LicenseLockedScreen() {
-  const { status } = useLicenseGate();
-  const reasonCopy = getReasonCopy();
-  const copy = reasonCopy[status] ?? reasonCopy.inactive;
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(GateShell, { icon: KeyRound, tone: "muted", title: copy.title, description: copy.description, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, size: "md", variant: "secondary", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/license", children: __("Activate license", "jkd-toolkit") }) }) });
 }
 function proName() {
   var _a2;
@@ -368,6 +344,22 @@ function proName() {
     __("%s Pro", "jkd-toolkit"),
     base
   ) : __("Pro", "jkd-toolkit");
+}
+function CompanionOutdatedScreen() {
+  const pro = proName();
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    GateShell,
+    {
+      icon: PackageX,
+      tone: "muted",
+      title: __("This feature is not in your plugin yet", "jkd-toolkit"),
+      description: sprintf(
+        /* translators: %s: Pro plugin name */
+        __("Your license is active, but the installed %s does not include this feature. Update the plugin to get it.", "jkd-toolkit"),
+        pro
+      )
+    }
+  );
 }
 function getBootstrap() {
   return window.__JKD_TOOLKIT__;
@@ -392,7 +384,19 @@ async function refreshNonce() {
   });
   return nonceRefreshPromise;
 }
+async function apiFetchRaw(path, options = {}) {
+  return request(path, options);
+}
 async function apiFetch(path, options = {}) {
+  const response = await request(path, options);
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    const message = body && typeof body.message === "string" && body.message ? body.message : `API request failed with status ${response.status}`;
+    throw new Error(message);
+  }
+  return response.json();
+}
+async function request(path, options = {}) {
   const bootstrap = getBootstrap();
   if (!(bootstrap == null ? void 0 : bootstrap.rest_url)) {
     throw new Error("Toolkit bootstrap data is not available.");
@@ -420,12 +424,7 @@ async function apiFetch(path, options = {}) {
     }
     throw err;
   }
-  if (!response.ok) {
-    const body = await response.json().catch(() => null);
-    const message = body && typeof body.message === "string" && body.message ? body.message : `API request failed with status ${response.status}`;
-    throw new Error(message);
-  }
-  return response.json();
+  return response;
 }
 async function apiFetchData(path, options = {}, errorMessage = "Request failed.") {
   const res = await apiFetch(path, options);
@@ -1794,10 +1793,9 @@ function FeatureGate({
   if (freemium) {
     return requiresLicense || liteActive ? /* @__PURE__ */ jsxRuntimeExports.jsx(ProFeatureScreen, { feature: resolved, label, tagline }) : /* @__PURE__ */ jsxRuntimeExports.jsx(InstallLiteScreen, { label });
   }
-  if (!isCompanionActive()) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(CompanionLockedScreen, {});
+  {
+    return isCompanionActive() ? /* @__PURE__ */ jsxRuntimeExports.jsx(CompanionOutdatedScreen, {}) : /* @__PURE__ */ jsxRuntimeExports.jsx(CompanionLockedScreen, {});
   }
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(LicenseLockedScreen, {});
 }
 const ICON_REGISTRY = {
   Settings,
@@ -2744,17 +2742,8 @@ function buildResources(links) {
   };
   push("docs", __("Documentation", "jkd-toolkit"), __("Guides and setup help.", "jkd-toolkit"), BookOpen);
   push("knowledge_base", __("Knowledge base", "jkd-toolkit"), __("Browse help articles.", "jkd-toolkit"), GraduationCap);
-  if (links.support_premium) {
-    out.push({
-      key: "support_premium",
-      label: __("VIP Support", "jkd-toolkit"),
-      description: __("Priority help from our team.", "jkd-toolkit"),
-      href: links.support_premium,
-      icon: LifeBuoy
-    });
-  } else {
-    push("support", __("Support", "jkd-toolkit"), __("Get help from our team.", "jkd-toolkit"), LifeBuoy);
-  }
+  push("support", __("Technical support", "jkd-toolkit"), __("Get help from our team.", "jkd-toolkit"), LifeBuoy);
+  push("support_forum", __("Support forum", "jkd-toolkit"), __("Ask other users on WordPress.org.", "jkd-toolkit"), MessagesSquare);
   push("changelog", __("Changelog", "jkd-toolkit"), __("What's changed in each release.", "jkd-toolkit"), History);
   push("roadmap", __("Roadmap", "jkd-toolkit"), __("What we're building next.", "jkd-toolkit"), Map);
   push("announcements", __("What's New", "jkd-toolkit"), __("Latest product news.", "jkd-toolkit"), Megaphone);
@@ -3349,15 +3338,16 @@ export {
   Accordion as A,
   Button as B,
   Card as C,
-  getSubPageScopes as D,
+  AccordionContent as D,
   EmptyState as E,
   FeatureGate as F,
-  SCOPE_DASHBOARD as G,
-  SCOPE_FONTS as H,
-  SCOPE_DEMO_IMPORT as I,
-  useActiveSubPage as J,
-  BrandHeader as K,
-  Toaster as L,
+  getSubPageScopes as G,
+  SCOPE_DASHBOARD as H,
+  SCOPE_FONTS as I,
+  SCOPE_DEMO_IMPORT as J,
+  useActiveSubPage as K,
+  BrandHeader as L,
+  Toaster as M,
   PageHeader as P,
   RailToggle as R,
   Skeleton as S,
@@ -3385,8 +3375,8 @@ export {
   CardDescription as t,
   useAppStore as u,
   CardFooter as v,
-  TooltipProvider as w,
-  AccordionItem as x,
-  AccordionTrigger as y,
-  AccordionContent as z
+  apiFetchRaw as w,
+  TooltipProvider as x,
+  AccordionItem as y,
+  AccordionTrigger as z
 };

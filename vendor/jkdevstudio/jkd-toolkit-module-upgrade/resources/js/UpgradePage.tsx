@@ -7,6 +7,7 @@ import {
   Crown,
   BookOpen,
   LifeBuoy,
+  MessagesSquare,
   History,
   Map,
   Globe,
@@ -326,17 +327,11 @@ function buildResources(links: Record<string, string | null>): ResourceBox[] {
 
   push('docs', __('Documentation', 'jkd-toolkit'), __('Guides and setup help.', 'jkd-toolkit'), BookOpen);
   push('knowledge_base', __('Knowledge base', 'jkd-toolkit'), __('Browse help articles.', 'jkd-toolkit'), GraduationCap);
-  if (links.support_premium) {
-    out.push({
-      key: 'support_premium',
-      label: __('VIP Support', 'jkd-toolkit'),
-      description: __('Priority help from our team.', 'jkd-toolkit'),
-      href: links.support_premium,
-      icon: LifeBuoy,
-    });
-  } else {
-    push('support', __('Support', 'jkd-toolkit'), __('Get help from our team.', 'jkd-toolkit'), LifeBuoy);
-  }
+  push('support', __('Technical support', 'jkd-toolkit'), __('Get help from our team.', 'jkd-toolkit'), LifeBuoy);
+  // This page only ever renders in the free edition (the marketing module ships
+  // where the License module does not), so the wp.org forum belongs here beside
+  // our own desk - not instead of it.
+  push('support_forum', __('Support forum', 'jkd-toolkit'), __('Ask other users on WordPress.org.', 'jkd-toolkit'), MessagesSquare);
   push('changelog', __('Changelog', 'jkd-toolkit'), __("What's changed in each release.", 'jkd-toolkit'), History);
   push('roadmap', __('Roadmap', 'jkd-toolkit'), __("What we're building next.", 'jkd-toolkit'), Map);
   push('announcements', __("What's New", 'jkd-toolkit'), __('Latest product news.', 'jkd-toolkit'), Megaphone);

@@ -1,13 +1,13 @@
 import { r as reactExports, j as jsxRuntimeExports, L as Link, u as useParams, N as Navigate } from "./vendor-react-9iCZ7wKF.js";
-import { s as sprintf, _ as __, a as apiFetch, E as EmptyState, w as TooltipProvider, C as Card, c as CardContent, d as cn, j as _n, T as Tooltip, m as TooltipTrigger, B as Button, n as TooltipContent, k as jkdToast, S as Skeleton, u as useAppStore, e as cva, P as PageHeader, h as _x, F as FeatureGate } from "./module-upgrade-Btn8l9M5.js";
-import { L as LicenseGate } from "./module-tools-erqp9NQk.js";
+import { s as sprintf, _ as __, a as apiFetch, E as EmptyState, x as TooltipProvider, C as Card, c as CardContent, d as cn, j as _n, T as Tooltip, m as TooltipTrigger, B as Button, n as TooltipContent, k as jkdToast, S as Skeleton, u as useAppStore, e as cva, P as PageHeader, h as _x, F as FeatureGate } from "./module-upgrade-CK5Ji2DW.js";
+import { L as LicenseGate } from "./module-tools-rhz3hIHB.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-DsGSVkxp.js";
-import { B as Badge, c as ProChip, u as useProLock } from "./module-dashboard-Qf620r0R.js";
-import { E as ErrorState, I as Input, L as Label, i as inputBaseClass, S as Switch } from "./module-preferences-AE9zd5FK.js";
-import { O as OverlayModal } from "./module-announcements-BtFT7REW.js";
-import { f as SquarePen, e as Trash2, ak as Type, X, l as Search, aI as Lock, V as RefreshCw, aH as Check, b0 as FileType, Z as Upload, b1 as Monitor, C as Crown, D as Download, P as PackagePlus, b2 as EyeOff, a9 as Eye, ax as ExternalLink } from "./vendor-icons-Ces8Taxh.js";
-import { S as Select, i as SelectTrigger, j as SelectValue, k as SelectContent, l as SelectItem, U as UploadZone } from "./module-demo-import-DnRFDLXe.js";
-import { R as RequirementsAlert } from "./module-integrations-cuJgf9oq.js";
+import { B as Badge, c as ProChip, u as useProLock } from "./module-dashboard-BUZA7qLH.js";
+import { E as ErrorState, I as Input, L as Label, i as inputBaseClass, S as Switch } from "./module-preferences-CqbcneI0.js";
+import { O as OverlayModal } from "./module-announcements-Dme9XlZS.js";
+import { g as SquarePen, f as Trash2, ak as Type, X, m as Search, aJ as Lock, V as RefreshCw, aI as Check, b2 as FileType, Z as Upload, b3 as Monitor, C as Crown, D as Download, a as PackagePlus, b4 as EyeOff, a9 as Eye, ax as ExternalLink } from "./vendor-icons-BRWJphsu.js";
+import { S as Select, i as SelectTrigger, j as SelectValue, k as SelectContent, l as SelectItem, U as UploadZone } from "./module-demo-import-CzqmfsG4.js";
+import { R as RequirementsAlert } from "./module-integrations-BHthdUeB.js";
 import "./vendor-radix-Cejv9OeI.js";
 import "./vendor-style-utils-BlsH02dj.js";
 import "./vendor-state-DvapXkaK.js";
@@ -647,6 +647,7 @@ function FontsCatalogPage() {
         Button,
         {
           variant: "primary",
+          size: "control",
           iconLeft: RefreshCw,
           onClick: handleRefresh,
           loading: refresh.isPending,

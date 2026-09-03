@@ -1,8 +1,8 @@
 import { r as reactExports, j as jsxRuntimeExports } from "./vendor-react-9iCZ7wKF.js";
-import { b as apiFetchData, _ as __, k as jkdToast, a as apiFetch, B as Button, d as cn, P as PageHeader, C as Card, c as CardContent, S as Skeleton } from "./module-upgrade-Btn8l9M5.js";
+import { b as apiFetchData, _ as __, k as jkdToast, a as apiFetch, B as Button, d as cn, P as PageHeader, C as Card, c as CardContent, S as Skeleton } from "./module-upgrade-CK5Ji2DW.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
-import { A as Alert } from "./module-dashboard-Qf620r0R.js";
-import { n as TriangleAlert, e as Trash2, L as LoaderCircle, V as RefreshCw, aT as CircleAlert, aH as Check } from "./vendor-icons-Ces8Taxh.js";
+import { A as Alert } from "./module-dashboard-BUZA7qLH.js";
+import { o as TriangleAlert, f as Trash2, L as LoaderCircle, V as RefreshCw, aV as CircleAlert, aI as Check } from "./vendor-icons-BRWJphsu.js";
 import { l as Root, m as Root$1, n as Root$2, o as Thumb } from "./vendor-radix-Cejv9OeI.js";
 function useSettings() {
   var _a;
@@ -210,7 +210,7 @@ function Switch({
         // `border-2 border-transparent` gave the thumb, so the travel distances
         // below are unchanged: default 36 - 2 - 16 = 16px, sm 28 - 2 - 12 = 12px.
         "peer group/switch jkd-slab [--slab-depth:1px] relative inline-flex shrink-0 cursor-pointer items-center rounded-full p-px outline-none",
-        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "data-[state=checked]:[--slab-edge:var(--edge-brand)] data-[state=checked]:bg-primary",
         "data-[state=unchecked]:bg-muted",

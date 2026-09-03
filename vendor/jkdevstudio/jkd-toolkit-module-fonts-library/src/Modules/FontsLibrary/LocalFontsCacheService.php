@@ -25,6 +25,16 @@ use JkdToolkit\Modules\FontsLibrary\Storage\LocalFontsCacheStorage;
  * Wired into FontEnqueueService: when `fonts.local_cache.load_locally` is true,
  * each family's CSS URL is funneled through fetchAndStore() (idempotent - skips
  * if already in the manifest) and then served from the local URL.
+ *
+ * **The work is SLICED, not just idempotent.** A Google family across five
+ * subsets, nine weights and two styles is ~90 files; downloading them in one
+ * request runs past a typical `fastcgi_read_timeout` and holds an FPM worker
+ * until the socket dies - and this used to happen on `wp_enqueue_scripts`, i.e.
+ * while rendering a page. Every call now takes a wall-clock BUDGET and returns
+ * what is left ({@see fetchAndStore()}), so a request does a few seconds of work
+ * and hands the rest back. Resumption is free because a file already on disk is
+ * skipped, and the family stays marked incomplete until every face is there - a
+ * partially cached family must not short-circuit the next attempt.
  */
 final class LocalFontsCacheService
 {
@@ -32,6 +42,16 @@ final class LocalFontsCacheService
      * @param \Closure(string $url): string|false $downloader Returns raw bytes or false on failure.
      * @param string $baseUrl Public URL pointing at the cache directory (no trailing slash).
      */
+    /**
+     * Seconds of downloading one call may do before handing the rest back.
+     *
+     * Five is a page render's share: enough to finish a small family in one go,
+     * short enough that nobody waits on it. The explicit install path passes a
+     * bigger budget, because there a human IS waiting and a progress bar is
+     * moving.
+     */
+    public const DEFAULT_BUDGET = 5.0;
+
     public function __construct(
         private readonly LocalFontsCacheStorage $storage,
         private readonly \Closure $downloader,
@@ -100,46 +120,83 @@ final class LocalFontsCacheService
      * one (`is_file()` short-circuit), leaving e.g. the latin face pointing at a
      * cyrillic-only file and the text silently falling back to the generic.
      *
-     * Idempotent: callers may invoke this every request - it short-circuits when
-     * the family is already cached for the SAME subset selection, and re-builds
-     * when the selection changes.
+     * Idempotent AND resumable: callers may invoke this every request - it
+     * short-circuits when the family is already cached COMPLETE for the same
+     * subset selection, and re-builds when the selection changes.
      *
-     * @param list<string> $subsets Selected subset slugs; empty keeps every subset.
+     * Downloading stops when `$budgetSeconds` is spent and the rest is reported
+     * back rather than attempted: ~90 faces at a 30s per-file timeout is how a
+     * page render ends up past `fastcgi_read_timeout` holding a dead worker. The
+     * next call picks up where this one stopped (a file on disk is skipped), and
+     * the family is registered `complete => false` until every face has landed.
+     *
+     * @param  list<string> $subsets Selected subset slugs; empty keeps every subset.
+     * @param  float|null   $budgetSeconds Wall-clock budget; {@see DEFAULT_BUDGET}.
+     * @return array{done: int, total: int, remaining: int, complete: bool}
      */
-    public function fetchAndStore(string $familySlug, string $familyName, string $remoteCssUrl, array $subsets = []): void
-    {
+    public function fetchAndStore(
+        string $familySlug,
+        string $familyName,
+        string $remoteCssUrl,
+        array $subsets = [],
+        ?float $budgetSeconds = null,
+    ): array {
         $subsets  = array_values($subsets);
         $existing = $this->storage->getFamilyEntry($familySlug);
-        if ($existing !== null && ($existing['subsets'] ?? null) === $subsets) {
-            return;
-        }
 
-        $css = ($this->downloader)($remoteCssUrl);
-        if ($css === false || $css === '') {
-            return;
+        // Already done for THIS subset selection. `complete` is checked too: a
+        // partially cached family must not short-circuit the next attempt, or the
+        // remaining faces would never arrive.
+        if ($existing !== null
+            && ($existing['subsets'] ?? null) === $subsets
+            && ($existing['complete'] ?? true) === true
+        ) {
+            $done = count($existing['files'] ?? []);
+
+            return self::progress($done, $done, true);
         }
 
         $this->storage->ensureDirExists();
         $familyDir = rtrim($this->storage->getCacheDir(), '/') . '/' . $familySlug;
         if (!is_dir($familyDir) && !wp_mkdir_p($familyDir)) {
-            return;
+            return self::progress(0, 0, false);
         }
 
-        $faces  = $this->parseCss($css);
+        // The source CSS is kept on disk so a RESUMED pass does not re-fetch it.
+        // It is small, and re-downloading it on every poll would be a request the
+        // slicing exists to avoid.
+        $css = $this->readSourceCss($familyDir, $remoteCssUrl, $subsets, $existing);
+        if ($css === null) {
+            return self::progress(0, 0, false);
+        }
+
+        $deadline = microtime(true) + ($budgetSeconds ?? self::DEFAULT_BUDGET);
+
+        $faces  = array_values(array_filter(
+            $this->parseCss($css),
+            fn(array $face): bool => $this->subsetAllowed($face['subset'], $subsets),
+        ));
+        $total  = count($faces);
         $blocks = [];
         $files  = [];
+        $done   = 0;
+        $ranOut = false;
 
         foreach ($faces as $face) {
-            if (!$this->subsetAllowed($face['subset'], $subsets)) {
-                continue;
-            }
-
             $prefix   = $face['subset'] !== null ? $this->slugifySubset($face['subset']) . '-' : '';
             $filename = sprintf('%s%s-%s.woff2', $prefix, $face['weight'], $face['style']);
             $relPath  = $familySlug . '/' . $filename;
             $absPath  = $familyDir . '/' . $filename;
 
             if (!is_file($absPath)) {
+                // Out of budget: stop BEFORE starting another download rather than
+                // after. One 30s-timeout request past the deadline is exactly the
+                // overrun this exists to prevent.
+                if ($ranOut || microtime(true) >= $deadline) {
+                    $ranOut = true;
+                    continue;
+                }
+
                 $bytes = ($this->downloader)($face['url']);
                 if ($bytes === false) {
                     continue;
@@ -150,17 +207,68 @@ final class LocalFontsCacheService
             $rewritten = str_replace($face['url'], $this->baseUrl . '/' . $relPath, $face['raw']);
             $blocks[]  = ($face['subset'] !== null ? "/* {$face['subset']} */\n" : '') . $rewritten;
             $files[]   = $relPath;
+            $done++;
         }
 
+        // The CSS is rewritten every pass with the faces that ARE on disk, so a
+        // partially cached family already renders the weights it has instead of
+        // waiting for the whole set.
         $cssRelPath = $familySlug . '/' . $familySlug . '.css';
         file_put_contents($familyDir . '/' . $familySlug . '.css', implode("\n", $blocks));
+
+        $complete = $done === $total;
 
         $this->storage->registerFamily($familySlug, [
             'css'        => $cssRelPath,
             'files'      => $files,
             'subsets'    => $subsets,
+            'complete'   => $complete,
+            'total'      => $total,
             'fetched_at' => time(),
         ]);
+
+        return self::progress($done, $total, $complete);
+    }
+
+    /**
+     * @return array{done: int, total: int, remaining: int, complete: bool}
+     */
+    private static function progress(int $done, int $total, bool $complete): array
+    {
+        return [
+            'done'      => $done,
+            'total'     => $total,
+            'remaining' => max(0, $total - $done),
+            'complete'  => $complete,
+        ];
+    }
+
+    /**
+     * The family's source CSS: the copy on disk when this is a resumed pass for
+     * the same subset selection, else a fresh download (which replaces it).
+     *
+     * @param array<string, mixed>|null $existing
+     */
+    private function readSourceCss(string $familyDir, string $remoteCssUrl, array $subsets, ?array $existing): ?string
+    {
+        $sourcePath  = $familyDir . '/source.css';
+        $sameRequest = $existing !== null && ($existing['subsets'] ?? null) === $subsets;
+
+        if ($sameRequest && is_file($sourcePath)) {
+            $cached = file_get_contents($sourcePath);
+            if (is_string($cached) && $cached !== '') {
+                return $cached;
+            }
+        }
+
+        $css = ($this->downloader)($remoteCssUrl);
+        if ($css === false || $css === '') {
+            return null;
+        }
+
+        file_put_contents($sourcePath, $css); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.ABSPATHDetected -- controlled cache dir.
+
+        return $css;
     }
 
     /**
@@ -196,6 +304,16 @@ final class LocalFontsCacheService
         if ($entry === null) {
             return null;
         }
+
+        // A pass that ran out of budget before landing a single face leaves an
+        // EMPTY stylesheet. Serving it would render the family in no font at all
+        // until a later pass; the caller's fallback (the remote URL) is the right
+        // answer while the cache is still empty. A partial-but-non-empty CSS IS
+        // served - it carries the weights that made it.
+        if (($entry['files'] ?? []) === []) {
+            return null;
+        }
+
         return $this->baseUrl . '/' . $entry['css'];
     }
 

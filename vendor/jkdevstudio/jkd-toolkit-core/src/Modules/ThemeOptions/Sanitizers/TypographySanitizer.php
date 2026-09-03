@@ -47,8 +47,8 @@ class TypographySanitizer implements SanitizerInterface
                 : (string) ($defaults['weight'] ?? '400');
         }
 
-        // numeric subfields
-        foreach (['size', 'line_height', 'letter_spacing'] as $key) {
+        // numeric subfields (size / line-height / letter-spacing / font-stretch)
+        foreach (TypographyValue::NUMERIC as $key) {
             if (!in_array($key, $output, strict: true)) {
                 continue;
             }
@@ -82,6 +82,16 @@ class TypographySanitizer implements SanitizerInterface
             );
         }
 
+        // Free-form variable-font axes ('"wdth" 85, "wght" 600'). Anything that is
+        // not a quoted 4-character axis tag followed by a number is dropped whole -
+        // this string lands in a stylesheet, so a partial clean-up would be worse
+        // than none.
+        if (in_array('font_variation_settings', $output, strict: true)) {
+            $out['font_variation_settings'] = $this->sanitizeVariationSettings(
+                $value['font_variation_settings'] ?? $defaults['font_variation_settings'] ?? null,
+            );
+        }
+
         return $out;
     }
 
@@ -109,7 +119,7 @@ class TypographySanitizer implements SanitizerInterface
             }
         }
 
-        foreach (['size', 'line_height', 'letter_spacing'] as $key) {
+        foreach (TypographyValue::NUMERIC as $key) {
             if (array_key_exists($key, $value)
                 && !is_int($value[$key]) && !is_float($value[$key])
                 && TypographyValue::keyword($key, $value[$key]) === null) {
@@ -134,6 +144,12 @@ class TypographySanitizer implements SanitizerInterface
         if (isset($value['font_style'])
             && !in_array((string) $value['font_style'], TypographyValue::FONT_STYLES, strict: true)) {
             return 'font_style: must be one of ' . implode(', ', TypographyValue::FONT_STYLES);
+        }
+
+        if (isset($value['font_variation_settings'])
+            && $this->sanitizeVariationSettings($value['font_variation_settings']) === ''
+            && trim((string) $value['font_variation_settings']) !== '') {
+            return 'font_variation_settings: must be `normal` or axis pairs like \'"wdth" 85, "wght" 600\'';
         }
 
         return null;
@@ -162,6 +178,34 @@ class TypographySanitizer implements SanitizerInterface
         }
 
         return $clean;
+    }
+
+    /**
+     * `normal` (or a global keyword), or a comma-separated list of `"tag" number`
+     * pairs. Returns '' for anything else, which the emitter treats as "write no
+     * font-variation-settings at all".
+     */
+    private function sanitizeVariationSettings(mixed $value): string
+    {
+        $value = is_string($value) ? trim($value) : '';
+        if ($value === '') {
+            return '';
+        }
+
+        if (in_array(strtolower($value), ['normal', 'inherit', 'initial', 'unset', 'revert'], strict: true)) {
+            return strtolower($value);
+        }
+
+        $pairs = [];
+        foreach (explode(',', $value) as $pair) {
+            $pair = trim($pair);
+            if (!preg_match('/^["\']([A-Za-z0-9]{4})["\']\s+(-?\d+(?:\.\d+)?)$/', $pair, $m)) {
+                return '';
+            }
+            $pairs[] = '"' . $m[1] . '" ' . $m[2];
+        }
+
+        return implode(', ', $pairs);
     }
 
     /**

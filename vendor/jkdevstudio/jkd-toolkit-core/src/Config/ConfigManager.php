@@ -178,7 +178,7 @@ class ConfigManager
      * logical type. Examples:
      *
      *   add_filter('jkd-toolkit/config.full_name', fn() => 'Verba - Blog Theme');
-     *   add_filter('jkd-toolkit/config.links.support_premium', fn() => 'https://...');
+     *   add_filter('jkd-toolkit/config.links.support_forum', fn() => 'https://...');
      */
     public function get(string $key, mixed $default = null): mixed
     {

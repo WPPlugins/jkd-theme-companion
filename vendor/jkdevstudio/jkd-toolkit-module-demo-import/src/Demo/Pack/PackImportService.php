@@ -110,6 +110,13 @@ final class PackImportService
 
     private readonly \JkdToolkit\Demo\PreflightService $preflight;
 
+    /**
+     * How many of one step's warnings (or errors) reach the log verbatim. A pack
+     * that fails on every row would otherwise flood the file, and the rotation
+     * would then eat the beginning of the run - the part that says what happened.
+     */
+    private const TRAIL_ITEM_CAP = 20;
+
     public function __construct(
         private readonly ConfigManager        $config,
         // Optional; null when the Theme Options module is absent.
@@ -119,8 +126,62 @@ final class PackImportService
         // Null falls back to the full set for bare unit-test construction.
         private readonly ?\JkdToolkit\Demo\DemoTypeRegistry $typeRegistry = null,
         ?\JkdToolkit\Demo\PreflightService $preflight = null,
+        // Optional so unit construction stays a one-liner; supplied in bootstrap.
+        private readonly ?\JkdToolkit\Services\LoggerInterface $log = null,
     ) {
         $this->preflight = $preflight ?? new \JkdToolkit\Demo\PreflightService();
+    }
+
+    /**
+     * Record what an import DID.
+     *
+     * A demo import writes hundreds of posts, terms and attachments into a
+     * customer's site, and when the result is wrong the question is never "did it
+     * error" - it usually did not - but "what did it actually do, and in what
+     * order". Nothing recorded that, so every support case started by asking the
+     * customer to reproduce it. Each step now leaves a line with the counters it
+     * moved, and its warnings and errors are written as their own records rather
+     * than only living in a job row that the next run overwrites.
+     *
+     * @param 'info'|'warning'|'error' $level
+     * @param array<string, mixed>      $context
+     */
+    private function trail(string $level, string $message, array $context = []): void
+    {
+        if ($this->log === null) {
+            return;
+        }
+
+        $this->log->{$level}('Demo import: ' . $message, $context);
+    }
+
+    /**
+     * The part of a job worth writing down: what it is importing and how far it
+     * has got. Deliberately small - a log line is read by a person.
+     *
+     * @param  array<string, mixed> $job
+     * @return array<string, mixed>
+     */
+    private function jobContext(array $job): array
+    {
+        $context = [
+            'slug' => (string) ($job['slug'] ?? ''),
+            'type' => (string) ($job['type'] ?? ''),
+        ];
+
+        if (isset($job['processed'], $job['total'])) {
+            $context['progress'] = (int) $job['processed'] . '/' . (int) $job['total'];
+        }
+
+        $imported = array_filter(
+            is_array($job['imported'] ?? null) ? $job['imported'] : [],
+            static fn($count): bool => (int) $count > 0,
+        );
+        if ($imported !== []) {
+            $context['imported'] = $imported;
+        }
+
+        return $context;
     }
 
     /** @return list<string> The active content types. */
@@ -372,6 +433,8 @@ final class PackImportService
             return $job;
         }
 
+        $startedAt = microtime(true);
+
         $result = match ($step) {
             'init'     => $this->stepInit($slug, $type, $selection, $job),
             'terms'    => $this->stepTerms($job),
@@ -383,6 +446,8 @@ final class PackImportService
             default    => throw new \InvalidArgumentException(esc_html("Unknown step: {$step}")),
         };
 
+        $this->trailStep($step, $result, microtime(true) - $startedAt, $job);
+
         // Keep the lock alive for as long as the run is alive. stepDone / failedJob
         // release it.
         $token = (string) ($result['run_token'] ?? '');
@@ -392,6 +457,50 @@ final class PackImportService
 
         unset($result['parsed']);
         return $result;
+    }
+
+    /**
+     * One line per step, plus a line for anything the step complained about.
+     *
+     * Warnings and errors are written INDIVIDUALLY rather than as one blob: the
+     * job row keeps only the last run's list, and a dropped reference or a failed
+     * insert is exactly what someone reads this log to find. The lists are capped
+     * so a pack that fails on every row leaves a readable trail instead of
+     * flooding the file the rotation then eats.
+     *
+     * @param array<string, mixed> $result
+     * @param array<string, mixed> $before
+     */
+    private function trailStep(string $step, array $result, float $seconds, array $before): void
+    {
+        if ($this->log === null) {
+            return;
+        }
+
+        $context = $this->jobContext($result + ['slug' => $before['slug'] ?? '', 'type' => $before['type'] ?? '']);
+        $context['step']    = $step;
+        $context['seconds'] = round($seconds, 3);
+
+        $status = (string) ($result['status'] ?? '');
+        if ($status === 'failed') {
+            $this->trail('error', 'step failed', $context);
+        } else {
+            $this->trail('info', 'step ' . $step, $context + ['status' => $status]);
+        }
+
+        // Only what THIS step added - a step re-logging the whole accumulated list
+        // would repeat every earlier problem on every later step.
+        $seen = static fn(array $job, string $key): array => is_array($job[$key] ?? null) ? $job[$key] : [];
+        foreach (['warnings' => 'warning', 'errors' => 'error'] as $key => $level) {
+            $fresh = array_slice($seen($result, $key), count($seen($before, $key)));
+            foreach (array_slice($fresh, 0, self::TRAIL_ITEM_CAP) as $entry) {
+                $this->trail($level, (string) $entry, ['slug' => $context['slug'], 'step' => $step]);
+            }
+            $overflow = count($fresh) - self::TRAIL_ITEM_CAP;
+            if ($overflow > 0) {
+                $this->trail($level, sprintf('%d more %s not logged', $overflow, $key), ['slug' => $context['slug'], 'step' => $step]);
+            }
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -2118,6 +2227,12 @@ final class PackImportService
             $job['error_overflow'] = count($errors) - self::MAX_ERRORS;
             $job['errors']         = array_slice($errors, 0, self::MAX_ERRORS);
         }
+
+        // Every write is a heartbeat. The stale check compares against THIS, not
+        // against `started_at`: a legitimately long import (a big pack on a slow
+        // host) makes progress the whole time, and judging it by when it started
+        // declared it interrupted while it was still working.
+        $job['updated_at'] = time();
 
         update_option($this->jobKey(), $job, autoload: false);
         return $job;

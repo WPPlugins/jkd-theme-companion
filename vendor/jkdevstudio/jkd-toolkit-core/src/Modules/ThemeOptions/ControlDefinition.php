@@ -522,6 +522,16 @@ class ControlDefinition
     {
         $extra = $this->extra;
 
+        // A repeater sub-field is a raw array, so it never reaches
+        // resolvedChoices() on its own - its `choices_callback` would never run and
+        // the picker would offer whatever was baked in at registration. Resolve it
+        // here, where the admin schema is built (the same moment a top-level
+        // control's callback fires), and drop the callable, which is not a JSON
+        // value.
+        if (isset($extra['fields']) && is_array($extra['fields'])) {
+            $extra['fields'] = SubFieldChoices::applyAll($extra['fields']);
+        }
+
         if (!in_array($this->type, ['image', 'gallery'], true)) {
             return $extra;
         }

@@ -1,16 +1,18 @@
 import { __ } from '@wordpress/i18n';
-import { ExternalLink, Download, CheckCircle2, Lock } from 'lucide-react';
+import { ExternalLink, Download, CheckCircle2, Lock, Crown, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useEnvatoLimit } from '@/components/access/useEnvatoLimit';
 import { PluginLogoRow, IntegrationLogoRow } from './PluginLogo';
 import type { CatalogEntry } from './useDemoCatalog';
 import placeholderImage from './assets/placeholder.svg';
 
 /**
- * One catalogue card - borderless and padding-free by design: a 16:10 preview on
- * a muted underlay (rounded-lg), the name + inline dependent-plugin logos, an
- * optional subtitle, then the Install / Live demo actions. The card chrome is
- * intentionally absent so the grid reads as a gallery of previews.
+ * One catalogue card - borderless and padding-free by design: the preview at its
+ * OWN aspect ratio on a muted underlay (rounded-lg), the name + inline
+ * dependent-plugin logos, the category, an optional subtitle, then the Install /
+ * Live demo actions. The card chrome is intentionally absent so the grid reads
+ * as a gallery of previews.
  */
 export function DemoCard({
   entry,
@@ -24,6 +26,7 @@ export function DemoCard({
   /** Style kits have no meaningful preview image - drop the 16:10 thumbnail. */
   hideThumbnail?: boolean;
 }) {
+  const { upgradeUrl } = useEnvatoLimit();
   const deps = entry.required_plugins ?? [];
   const integrations = entry.required_integrations ?? [];
 
@@ -45,7 +48,11 @@ export function DemoCard({
   return (
     <div className="group flex flex-col gap-3">
       {!hideThumbnail && (
-        <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-lg bg-muted">
+        // The preview is a surface like any other: it carries the slab, so it
+        // gets the same border and hard bottom edge as the cards and controls
+        // around it. No hover scale - the image is the content, and zooming it
+        // under the cursor moves the design the customer is trying to read.
+        <div className="jkd-slab relative overflow-hidden rounded-lg bg-muted">
           {/* A missing preview falls back to the branded placeholder, never a
               bare icon, so the grid stays visually consistent. */}
           <img
@@ -59,7 +66,9 @@ export function DemoCard({
               e.currentTarget.onerror = null;
               e.currentTarget.src = placeholderImage;
             }}
-            className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            // No crop: a demo's own proportions are part of what it looks like,
+            // so the card is as tall as its preview rather than the reverse.
+            className="block h-auto w-full"
           />
           {entry.imported && (
             <Badge variant="success" size="sm" className="absolute right-2 top-2 gap-1">
@@ -86,8 +95,11 @@ export function DemoCard({
               </div>
             )}
           </div>
+          {entry.category?.trim() && (
+            <p className="truncate text-sm text-muted-foreground">{entry.category}</p>
+          )}
           {entry.subtitle && (
-            <p className="mt-0.5 truncate text-sm text-muted-foreground">{entry.subtitle}</p>
+            <p className="truncate text-sm text-muted-foreground">{entry.subtitle}</p>
           )}
         </div>
         {hideThumbnail && entry.imported && (
@@ -99,19 +111,49 @@ export function DemoCard({
       </div>
 
       <div className="flex items-center gap-1">
-        {entry.locked ? (
-          // Not a Pro padlock: the license is valid and this design is simply
-          // newer than the version it covers. The page-level notice carries the
-          // upgrade path, so the card only has to stop being clickable.
+        {entry.lock_reason === 'pending' ? (
+          // Not a licence problem at all: the package has no file uploaded yet,
+          // so it is missing for everyone. Saying "Pro" or "upgrade" here would
+          // sell something that does not exist.
           <Button
             variant="secondary"
             size="sm"
             disabled
-            title={__('This design is not included with an Envato license.', 'jkd-toolkit')}
+            title={__('This design is not ready to install yet.', 'jkd-toolkit')}
           >
-            <Lock size={15} aria-hidden />
-            {__('Not in your license', 'jkd-toolkit')}
+            <Clock size={15} aria-hidden />
+            {__('Coming soon', 'jkd-toolkit')}
           </Button>
+        ) : entry.locked ? (
+          // Not a Pro padlock: the license is valid and this design is simply
+          // newer than the version it covers. So the card offers the way to get
+          // it rather than a dead disabled button - a locked design is the best
+          // possible moment to show the upgrade. Without an upgrade URL there is
+          // nowhere to send anyone, and only then does it fall back to the
+          // padlock.
+          upgradeUrl ? (
+            <Button variant="primary" size="sm" asChild>
+              <a
+                href={upgradeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={__('This design comes with a license bought from us.', 'jkd-toolkit')}
+              >
+                <Crown size={15} aria-hidden />
+                {__('Upgrade', 'jkd-toolkit')}
+              </a>
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled
+              title={__('This design is not included with an Envato license.', 'jkd-toolkit')}
+            >
+              <Lock size={15} aria-hidden />
+              {__('Not included', 'jkd-toolkit')}
+            </Button>
+          )
         ) : installable ? (
           <Button variant="primary" size="sm" onClick={() => onInstall(entry)}>
             <Download size={15} aria-hidden />

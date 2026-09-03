@@ -31,11 +31,18 @@ return [
         // Customer area / purchases / downloads on the Hub. Rendered as
         // "Customers Hub" in the Resources list.
         'customers_hub' => 'https://hub.jkdevstudio.com/',
-        // Standard support forum / help desk (free tier).
-        'support'       => 'https://jkdevstudio.com/support',
+        // Technical support - ONE destination for every edition, ours. Reaching
+        // it needs a Hub account, which is exactly why the free tier gets the
+        // wp.org forum next to it rather than instead of it.
+        'support'       => 'https://hub.jkdevstudio.com/support',
+        // The theme's support forum on WordPress.org. Shown ONLY while the
+        // License module is absent - a licensed or bundled customer has our own
+        // support and has no reason to be sent to a public forum. `{slug}` is
+        // substituted with the theme slug, so one default serves every product.
+        'support_forum' => 'https://wordpress.org/support/theme/{slug}/',
         // Knowledge Base landing - the generic "Knowledge base" entry in the
         // Resources list (NOT per-theme; identical for every JkdToolkit theme).
-        'knowledge_base' => 'https://jkdevstudio.com/knowledge-base',
+        'knowledge_base' => 'https://hub.jkdevstudio.com/knowledge-base',
         // Bug reports - last entry in the Resources list. Points at Hub support
         // until a dedicated bug tracker exists; swap the URL here when it does.
         'bug_report'    => 'https://hub.jkdevstudio.com/support',
@@ -44,17 +51,17 @@ return [
         // PageHeader hint link. Kept in the BASE overlay so they resolve in every
         // edition - base, JKD Theme Companion, and Pro alike (the per-module pages they
         // annotate, e.g. Integrations / AI / Fonts, exist in Lite + Pro).
-        'kb_license'         => 'https://jkdevstudio.com/knowledge-base/license-activation',
-        'kb_tools'           => 'https://jkdevstudio.com/knowledge-base/tools',
-        'kb_version_control' => 'https://jkdevstudio.com/knowledge-base/version-control',
-        'kb_integrations'    => 'https://jkdevstudio.com/knowledge-base/integrations',
-        'kb_ai'              => 'https://jkdevstudio.com/knowledge-base/ai',
-        'kb_fonts_library'   => 'https://jkdevstudio.com/knowledge-base/fonts-library',
-        'kb_demo_import'     => 'https://jkdevstudio.com/knowledge-base/demo-import',
+        'kb_license'         => 'https://hub.jkdevstudio.com/knowledge-base/general/activating-your-theme-license',
+        'kb_tools'           => 'https://hub.jkdevstudio.com/knowledge-base/general/exporting-and-importing-your-theme-settings',
+        'kb_version_control' => 'https://hub.jkdevstudio.com/knowledge-base/general/updating-your-theme-and-rolling-back-a-version',
+        'kb_integrations'    => 'https://hub.jkdevstudio.com/knowledge-base/general/installing-and-managing-plugin-integrations',
+        'kb_ai'              => 'https://hub.jkdevstudio.com/knowledge-base/general/setting-up-the-ai-assistant',
+        'kb_fonts_library'   => 'https://hub.jkdevstudio.com/knowledge-base/general/adding-fonts-to-your-site',
+        'kb_demo_import'     => 'https://hub.jkdevstudio.com/knowledge-base/general/importing-a-demo-site',
         // What an Envato licence does and does not include, and how to move to a
         // direct one. Linked under the Upgrade button on every Envato-limited
         // screen, so it is the article that has to exist before this ships.
-        'kb_envato_limits'   => 'https://jkdevstudio.com/knowledge-base/envato-license-limits',
+        'kb_envato_limits'   => 'https://hub.jkdevstudio.com/knowledge-base/general/what-an-envato-license-covers',
 
         // Where an Envato customer goes to upgrade their licence or buy a direct
         // one. Framework-owned like the Hub URL: `{source_id}` is substituted

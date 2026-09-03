@@ -20,6 +20,10 @@ use JkdToolkit\Modules\ThemeOptions\ResponsiveDefaults;
  * Responsive controls (`$def->responsive === true`) split their value across one media
  * block per breakpoint they author: desktop (base), then each `max-width` in cascade
  * order - see {@see \JkdToolkit\Modules\ThemeOptions\Breakpoints}.
+ *
+ * A choice control (select / radio / choose) can map each stored choice to the CSS
+ * value it stands for via `extra.value_map` - the way a per-breakpoint layout
+ * switch becomes real CSS instead of the word `stacked`.
  */
 class ScalarEmitter implements EmitterInterface
 {
@@ -289,6 +293,10 @@ class ScalarEmitter implements EmitterInterface
 
     private function withUnits(string $cssValue, mixed $rawValue, ControlDefinition $def): string
     {
+        if ($this->mappedValue($def, $rawValue) !== null) {
+            return $cssValue;
+        }
+
         if ($def->units !== null && $def->units !== '' && is_numeric($rawValue)) {
             return $cssValue . $def->units;
         }
@@ -308,7 +316,7 @@ class ScalarEmitter implements EmitterInterface
         ControlDefinition $def,
     ): string {
         if ($pattern === null || $pattern === '') {
-            if ($def->units !== null && is_numeric($rawValue)) {
+            if ($def->units !== null && is_numeric($rawValue) && $this->mappedValue($def, $rawValue) === null) {
                 return $cssValue . $def->units;
             }
             return $cssValue;
@@ -317,8 +325,40 @@ class ScalarEmitter implements EmitterInterface
         return str_replace('{value}', $cssValue, $pattern);
     }
 
+    /**
+     * The CSS value a stored CHOICE maps to.
+     *
+     * A choice control stores what the setting means to a person - `inline`,
+     * `stacked` - which is not a CSS value, so a responsive select had nothing
+     * useful to write into its media blocks. `extra.value_map` names the CSS
+     * value each choice stands for:
+     *
+     *     'value_map' => ['inline' => 'row', 'stacked' => 'column']
+     *
+     * The theme then reads one token (`flex-direction: var(--jkd-byg-layout)`) and
+     * the breakpoints do the rest. A value the map does not list is emitted as-is,
+     * so a partial map is safe. The mapped string is the FINAL value: no unit is
+     * appended to it.
+     */
+    private function mappedValue(ControlDefinition $def, mixed $value): ?string
+    {
+        $map = $def->extra['value_map'] ?? null;
+        if (!is_array($map) || !is_scalar($value)) {
+            return null;
+        }
+
+        $key = is_bool($value) ? ($value ? '1' : '0') : (string) $value;
+
+        return array_key_exists($key, $map) && is_scalar($map[$key]) ? (string) $map[$key] : null;
+    }
+
     private function toCssValue(ControlDefinition $def, mixed $value): string
     {
+        $mapped = $this->mappedValue($def, $value);
+        if ($mapped !== null) {
+            return $mapped;
+        }
+
         return match ($def->type) {
             'toggle' => $value ? '1' : '0',
             'number', 'range'    => $this->numericToString($value, $def),

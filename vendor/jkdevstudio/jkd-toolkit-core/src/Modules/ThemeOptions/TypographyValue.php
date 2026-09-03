@@ -13,13 +13,24 @@ namespace JkdToolkit\Modules\ThemeOptions;
  * Resolution per subfield (exact, never a blanket spread):
  *   stored[field] -> control default[field] -> built-in FALLBACK[field]
  *
- * Subfields: the 5 base fields are the default set; `text_transform` + `font_style`
- * are opt-in (only active when listed in `extra.fields`).
+ * Subfields: the 5 base fields are the default set. `text_transform`, `font_style`,
+ * `font_stretch` and `font_variation_settings` are opt-in - `extra.fields` is the
+ * EXACT set a control stores, edits and emits.
  */
 final class TypographyValue
 {
     /** Every subfield this control can carry. */
-    public const SUPPORTED = ['family', 'size', 'weight', 'line_height', 'letter_spacing', 'text_transform', 'font_style'];
+    public const SUPPORTED = [
+        'family',
+        'size',
+        'weight',
+        'line_height',
+        'letter_spacing',
+        'text_transform',
+        'font_style',
+        'font_stretch',
+        'font_variation_settings',
+    ];
 
     /** The default subfield set when `extra.fields` is omitted. */
     public const BASE = ['family', 'size', 'weight', 'line_height', 'letter_spacing'];
@@ -33,19 +44,26 @@ final class TypographyValue
         'letter_spacing' => 0,
         'text_transform' => 'none',
         'font_style'     => 'normal',
+        'font_stretch'   => 'normal',
+        'font_variation_settings' => '',
     ];
 
     public const TEXT_TRANSFORMS = ['none', 'capitalize', 'uppercase', 'lowercase'];
     public const FONT_STYLES     = ['normal', 'italic', 'oblique'];
 
-    /** Numeric subfields that carry a CSS unit. */
-    public const NUMERIC = ['size', 'line_height', 'letter_spacing'];
+    /**
+     * Numeric subfields that carry a CSS unit. `font_stretch` is one of them: a
+     * percentage IS the variable-font `wdth` axis, so the same number + keyword
+     * machinery (and unit picker) covers condensed / expanded faces.
+     */
+    public const NUMERIC = ['size', 'line_height', 'letter_spacing', 'font_stretch'];
 
     /** Numeric axis -> the value key that stores its chosen unit. */
     public const UNIT_FIELD = [
         'size'           => 'size_unit',
         'line_height'    => 'line_height_unit',
         'letter_spacing' => 'letter_spacing_unit',
+        'font_stretch'   => 'font_stretch_unit',
     ];
 
     /**
@@ -56,6 +74,9 @@ final class TypographyValue
         'size'           => ['px', 'rem', 'em', '%', 'vw'],
         'line_height'    => ['', 'px', 'rem', 'em'],
         'letter_spacing' => ['px', 'em', 'rem'],
+        // font-stretch takes a percentage and nothing else; the named widths are
+        // keywords, not units.
+        'font_stretch'   => ['%'],
     ];
 
     /** Built-in default unit per numeric axis (last resort behind `extra.units`). */
@@ -63,6 +84,7 @@ final class TypographyValue
         'size'           => 'px',
         'line_height'    => '',
         'letter_spacing' => 'em',
+        'font_stretch'   => '%',
     ];
 
     /**
@@ -75,6 +97,21 @@ final class TypographyValue
         'size'           => ['auto', 'inherit', 'initial', 'unset', 'revert'],
         'line_height'    => ['normal', 'inherit', 'initial', 'unset', 'revert'],
         'letter_spacing' => ['normal', 'inherit', 'initial', 'unset', 'revert'],
+        'font_stretch'   => [
+            'normal',
+            'ultra-condensed',
+            'extra-condensed',
+            'condensed',
+            'semi-condensed',
+            'semi-expanded',
+            'expanded',
+            'extra-expanded',
+            'ultra-expanded',
+            'inherit',
+            'initial',
+            'unset',
+            'revert',
+        ],
     ];
 
     /**
@@ -90,35 +127,35 @@ final class TypographyValue
         return in_array($candidate, self::KEYWORDS[$axis] ?? [], true) ? $candidate : null;
     }
 
-    private const STRING_FIELDS = ['family', 'weight', 'text_transform', 'font_style'];
+    private const STRING_FIELDS = ['family', 'weight', 'text_transform', 'font_style', 'font_variation_settings'];
+
+    /**
+     * Subfields that are ALWAYS one value for the whole control, never authored
+     * per breakpoint. A single typeface per element is the only real use case,
+     * and the per-axis units follow their axis rather than the device.
+     */
+    private const ALWAYS_SHARED = ['family'];
 
     /**
      * The OUTPUT subfield set - what the control stores / emits / the reader
-     * returns. The base 5 are ALWAYS present; `text_transform` / `font_style` are
-     * added only when listed in `extra.fields` (opt-in). `extra.fields` restricting
-     * the base fields affects only which are EDITABLE ({@see editable()}), not the
-     * stored set (unlisted base fields still persist at their default).
+     * returns. `extra.fields` is the EXACT set (filtered to SUPPORTED, in the
+     * canonical order); omitting it gives the base 5.
+     *
+     * A field left out of `extra.fields` is therefore not stored and emits no CSS
+     * at all - declaring `['family', 'size']` no longer parks an unused
+     * `--jkd-{id}-line-height` on `:root`.
      *
      * @return list<string>
      */
     public static function fields(ControlDefinition $def): array
     {
-        $listed = is_array($def->extra['fields'] ?? null) ? array_map('strval', $def->extra['fields']) : null;
-
-        $extras = [];
-        foreach (['text_transform', 'font_style'] as $opt) {
-            if ($listed !== null && in_array($opt, $listed, true)) {
-                $extras[] = $opt;
-            }
-        }
-
-        return array_merge(self::BASE, $extras);
+        return self::editable($def);
     }
 
     /**
      * The EDITABLE subfields (rendered in the UI / read from input on save):
-     * `extra.fields` filtered to SUPPORTED, else all BASE. Non-editable output
-     * fields fall back to their default on save.
+     * `extra.fields` filtered to SUPPORTED, else all BASE. Same set as
+     * {@see fields()} - a control edits exactly what it stores.
      *
      * @return list<string>
      */
@@ -130,6 +167,47 @@ final class TypographyValue
         }
         $clean = array_values(array_intersect(self::SUPPORTED, array_map('strval', $fields)));
         return $clean === [] ? self::BASE : $clean;
+    }
+
+    /**
+     * Subfields that carry ONE value for the whole control instead of one per
+     * breakpoint: the family (always) plus whatever the author names in
+     * `extra.shared_fields`.
+     *
+     *     'shared_fields' => ['weight', 'text_transform', 'font_style']
+     *
+     * A shared subfield is written into every breakpoint leg on save and emitted
+     * only in the base block, so setting `uppercase` on Desktop is no longer
+     * undone by a `text-transform: none` the narrower legs inherited from the
+     * control default. Weight stays per-breakpoint unless the author shares it -
+     * heavier headings on wide screens is a real design, not a bug.
+     *
+     * The unit of every active numeric axis is shared too: a unit belongs to the
+     * axis, not to the device.
+     *
+     * @return list<string>
+     */
+    public static function sharedFields(ControlDefinition $def): array
+    {
+        $active = self::fields($def);
+        $shared = array_values(array_intersect($active, self::ALWAYS_SHARED));
+
+        $declared = $def->extra['shared_fields'] ?? null;
+        if (is_array($declared)) {
+            foreach (array_map('strval', $declared) as $field) {
+                if (in_array($field, $active, true) && !in_array($field, $shared, true)) {
+                    $shared[] = $field;
+                }
+            }
+        }
+
+        foreach (self::NUMERIC as $axis) {
+            if (in_array($axis, $active, true)) {
+                $shared[] = self::UNIT_FIELD[$axis];
+            }
+        }
+
+        return $shared;
     }
 
     /**

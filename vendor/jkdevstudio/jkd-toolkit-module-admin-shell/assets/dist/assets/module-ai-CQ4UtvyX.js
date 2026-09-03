@@ -1,15 +1,15 @@
 import { a as useQuery, b as useQueryClient, u as useMutation, _ as __vitePreload } from "./vendor-query-DsGSVkxp.js";
 import { j as jsxRuntimeExports, f as useSearchParams, r as reactExports } from "./vendor-react-9iCZ7wKF.js";
-import { d as cn, b as apiFetchData, _ as __, C as Card, c as CardContent, S as Skeleton, o as CardHeader, q as CardTitle, t as CardDescription, B as Button, A as Accordion, x as AccordionItem, y as AccordionTrigger, z as AccordionContent, k as jkdToast, T as Tooltip, m as TooltipTrigger, n as TooltipContent, u as useAppStore, P as PageHeader, F as FeatureGate } from "./module-upgrade-Btn8l9M5.js";
-import { u as useTabParam, T as Tabs, a as TabsList, b as TabsTrigger, c as TabsContent } from "./module-demo-import-DnRFDLXe.js";
-import { L as LicenseGate } from "./module-tools-erqp9NQk.js";
-import { u as useProLock, A as Alert, c as ProChip, B as Badge } from "./module-dashboard-Qf620r0R.js";
-import { L as Label, S as Switch, I as Input } from "./module-preferences-AE9zd5FK.js";
-import { d as Copy, h as ChevronRight, aI as Lock, L as LoaderCircle, e as Trash2, aH as Check, K as KeyRound, b3 as ServerCog, I as Info } from "./vendor-icons-Ces8Taxh.js";
+import { d as cn, b as apiFetchData, _ as __, C as Card, c as CardContent, S as Skeleton, o as CardHeader, q as CardTitle, t as CardDescription, B as Button, A as Accordion, y as AccordionItem, z as AccordionTrigger, D as AccordionContent, k as jkdToast, T as Tooltip, m as TooltipTrigger, n as TooltipContent, u as useAppStore, P as PageHeader, F as FeatureGate } from "./module-upgrade-CK5Ji2DW.js";
+import { u as useTabParam, T as Tabs, a as TabsList, b as TabsTrigger, c as TabsContent } from "./module-demo-import-CzqmfsG4.js";
+import { L as LicenseGate } from "./module-tools-rhz3hIHB.js";
+import { u as useProLock, A as Alert, c as ProChip, B as Badge } from "./module-dashboard-BUZA7qLH.js";
+import { L as Label, S as Switch, I as Input } from "./module-preferences-CqbcneI0.js";
+import { e as Copy, i as ChevronRight, aJ as Lock, L as LoaderCircle, f as Trash2, aI as Check, aF as KeyRound, b5 as ServerCog, I as Info } from "./vendor-icons-BRWJphsu.js";
 import "./vendor-radix-Cejv9OeI.js";
 import "./vendor-style-utils-BlsH02dj.js";
 import "./vendor-state-DvapXkaK.js";
-import "./module-integrations-cuJgf9oq.js";
+import "./module-integrations-BHthdUeB.js";
 function Textarea({ className, invalid, "aria-invalid": ariaInvalid, ...props }) {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(
     "textarea",

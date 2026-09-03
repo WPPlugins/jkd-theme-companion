@@ -1,7 +1,7 @@
 import { r as reactExports, a as reactDomExports, j as jsxRuntimeExports } from "./vendor-react-9iCZ7wKF.js";
-import { d as cn, _ as __, E as EmptyState, B as Button, b as apiFetchData, u as useAppStore } from "./module-upgrade-Btn8l9M5.js";
-import { B as Badge } from "./module-dashboard-Qf620r0R.js";
-import { a8 as Megaphone, V as RefreshCw, X, aS as CalendarDays, ax as ExternalLink } from "./vendor-icons-Ces8Taxh.js";
+import { d as cn, _ as __, E as EmptyState, B as Button, b as apiFetchData, u as useAppStore } from "./module-upgrade-CK5Ji2DW.js";
+import { B as Badge } from "./module-dashboard-BUZA7qLH.js";
+import { a8 as Megaphone, V as RefreshCw, X, aU as CalendarDays, ax as ExternalLink, j as ChevronDown } from "./vendor-icons-BRWJphsu.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
 const ADMIN_BAR_OFFSET = "var(--wp-admin--admin-bar--height, 32px)";
 function portalTarget() {
@@ -138,6 +138,31 @@ const TAG_VARIANT = {
   tip: "success",
   breaking_news: "breaking"
 };
+const LONG_BODY = 1e3;
+function AnnouncementBody({ html }) {
+  const [expanded, setExpanded] = reactExports.useState(false);
+  const long = reactExports.useMemo(
+    () => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().length > LONG_BODY,
+    [html]
+  );
+  const collapsed = long && !expanded;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "div",
+      {
+        className: cn(
+          "jkd-prose mt-3",
+          collapsed && "relative max-h-72 overflow-hidden after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-14 after:bg-gradient-to-t after:from-white after:to-transparent"
+        ),
+        dangerouslySetInnerHTML: { __html: html }
+      }
+    ),
+    long && /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { variant: "secondary", size: "xs", className: "mt-2.5", onClick: () => setExpanded((v) => !v), children: [
+      expanded ? __("Show less", "jkd-toolkit") : __("Read more", "jkd-toolkit"),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronDown, { size: 14, "aria-hidden": true, className: expanded ? "rotate-180" : void 0 })
+    ] })
+  ] });
+}
 function formatDate(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
@@ -203,13 +228,7 @@ function WhatsNewPanel({
         ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "m-0 list-none divide-y divide-border p-0", children: items.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "px-5 py-4", children: [
           item.tag && /* @__PURE__ */ jsxRuntimeExports.jsx(Badge, { variant: TAG_VARIANT[item.tag], size: "sm", className: "mb-2", children: tagLabel(item.tag) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-lg font-semibold leading-snug text-foreground", children: item.title }),
-          item.body && /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "div",
-            {
-              className: "mt-3 text-sm leading-relaxed text-muted-foreground [&_a]:text-primary [&_a]:underline [&_p]:m-0 [&_p+p]:mt-[5px]",
-              dangerouslySetInnerHTML: { __html: item.body }
-            }
-          ),
+          item.body && /* @__PURE__ */ jsxRuntimeExports.jsx(AnnouncementBody, { html: item.body }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-3 flex items-center justify-between gap-2", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "inline-flex items-center gap-1 text-xs text-foreground", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(CalendarDays, { size: 12, "aria-hidden": true }),
@@ -223,7 +242,7 @@ function WhatsNewPanel({
                 rel: "noopener noreferrer",
                 className: "inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline",
                 children: [
-                  __("Read more", "jkd-toolkit"),
+                  __("Read the full post", "jkd-toolkit"),
                   /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { size: 12, "aria-hidden": true })
                 ]
               }

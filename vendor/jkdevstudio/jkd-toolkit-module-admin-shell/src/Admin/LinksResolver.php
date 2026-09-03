@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Admin;
 
+use JkdToolkit\Bootstrap;
 use JkdToolkit\Config\ConfigManager;
 use JkdToolkit\Services\ItemInfoService;
 
@@ -22,6 +23,12 @@ use JkdToolkit\Services\ItemInfoService;
  * Edition (free/pro) is NOT consulted here - it's decided once in the
  * AssetManager bootstrap. This resolver only assembles the link URLs; the
  * theme owns any per-link labelling via its own config.
+ *
+ * ONE exception, and it earns it: `support_forum` (the theme's wp.org board) is
+ * dropped when the License module is present. A licensed or bundled customer
+ * has our own support desk and no reason to be pointed at a public forum, and
+ * the rule has to hold for every consumer - the SPA payload, the welcome banner
+ * and the Upgrade page all read this one resolver.
  */
 final class LinksResolver
 {
@@ -61,7 +68,13 @@ final class LinksResolver
                 // Generic Knowledge Base landing - framework-owned (config-default).
                 'knowledge_base'  => $pick('knowledge_base',  null),
                 'support'         => $pick('support',         isset($infoLinks['support'])     && is_string($infoLinks['support'])     ? $infoLinks['support']     : null),
-                'support_premium' => $pick('support_premium', null),
+                // The theme's wp.org forum. Resolved like `upgrade` because it
+                // carries a `{slug}` placeholder - one framework default, every
+                // product. Null when the theme has no slug to substitute; the
+                // SPA hides it once the License module is present anyway.
+                'support_forum'   => $this->hasLicenseModule()
+                    ? null
+                    : $this->resolveSlugUrl($pick('support_forum', null)),
                 'rate'            => $pick('rate',            isset($infoLinks['marketplace']) && is_string($infoLinks['marketplace']) ? $infoLinks['marketplace'] : null),
                 'roadmap'         => $pick('roadmap',         isset($infoLinks['roadmap'])     && is_string($infoLinks['roadmap'])     ? $infoLinks['roadmap']     : null),
                 'changelog'       => $pick('changelog',       isset($infoLinks['changelog'])   && is_string($infoLinks['changelog'])   ? $infoLinks['changelog']   : null),
@@ -94,6 +107,35 @@ final class LinksResolver
      * placeholder rather than a literal. A theme that overrides the link with a
      * plain URL is left alone.
      */
+    /** Whether the License module is loaded - i.e. this is not the free edition. */
+    private function hasLicenseModule(): bool
+    {
+        $container = Bootstrap::container();
+
+        return $container !== null && AvailableModulesRegistry::isAvailable($container, 'license');
+    }
+
+    /**
+     * Substitute `{slug}` with the theme's own slug (the wp.org forum URL).
+     *
+     * Same shape as the upgrade link's `{source_id}`: one framework-owned
+     * default serves every product, and a theme that overrides it with a plain
+     * URL is left alone. No slug means no forum to point at, so the link is
+     * dropped rather than rendered against a broken path.
+     */
+    private function resolveSlugUrl(?string $url): ?string
+    {
+        if ($url === null || $url === '') {
+            return null;
+        }
+        if (!str_contains($url, '{slug}')) {
+            return $url;
+        }
+        $slug = (string) $this->config->get('slug', '');
+
+        return $slug === '' ? null : str_replace('{slug}', rawurlencode($slug), $url);
+    }
+
     private function resolveUpgrade(?string $url): ?string
     {
         if ($url === null || $url === '') {

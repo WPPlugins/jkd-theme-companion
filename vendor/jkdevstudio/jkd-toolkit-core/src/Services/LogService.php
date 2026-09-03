@@ -8,12 +8,23 @@ namespace JkdToolkit\Services;
  * Custom log file writer for JkdToolkit.
  *
  * Writes to wp-content/uploads/<theme-slug>/logs/JkdToolkit.log.
- * Rotates the log file when it exceeds 1MB (renames to .log.old and starts fresh).
+ * Rotates the log file when it exceeds 50MB (renames to .log.old and starts fresh).
  * Does NOT write to WP_DEBUG_LOG or the PHP error log.
  */
 final class LogService implements LoggerInterface
 {
-    private const MAX_SIZE = 1048576; // 1MB
+    /**
+     * Rotation ceiling.
+     *
+     * 1MB was too small for what this file is for: a demo import writes a record
+     * per step plus one per problem, so an investigation could rotate its own
+     * evidence away mid-read. 50MB keeps a long history; what protects the ADMIN
+     * screen is reading the tail, not truncating the file.
+     */
+    private const MAX_SIZE = 52428800; // 50MB
+
+    /** Cached record counts, keyed by the file's own size + mtime. */
+    private const COUNT_KEY = 'jkd_toolkit_log_counts';
 
     /** Resolved lazily on first use - the theme slug may not be known at construction. */
     private ?string $logDir = null;
@@ -81,6 +92,17 @@ final class LogService implements LoggerInterface
     }
 
     /**
+     * Log an informational message.
+     *
+     * @param string               $message
+     * @param array<string, mixed> $context
+     */
+    public function info(string $message, array $context = []): void
+    {
+        $this->log('INFO', $message, $context);
+    }
+
+    /**
      * Summarize the current log file for the System Info screen: record count,
      * error/warning tallies, byte size, and last-modified time. Scans the file
      * once (it is capped at 1MB by rotation, so a full read is cheap).
@@ -105,19 +127,51 @@ final class LogService implements LoggerInterface
             return $base;
         }
 
+        // Counting 485k lines takes ~75ms at the 50MB ceiling, and the file only
+        // ever grows by appends - so size+mtime is an exact cache key. A second
+        // visit to System Info costs one option read.
+        $stamp  = filesize($this->logFile) . '|' . ((int) filemtime($this->logFile));
+        $cached = function_exists('get_transient') ? get_transient(self::COUNT_KEY) : false;
+        if (is_array($cached) && ($cached['stamp'] ?? null) === $stamp) {
+            return array_merge($base, [
+                'exists'   => true,
+                'total'    => (int) $cached['total'],
+                'errors'   => (int) $cached['errors'],
+                'warnings' => (int) $cached['warnings'],
+                'size'     => (int) filesize($this->logFile),
+                'modified' => ((int) filemtime($this->logFile)) ?: null,
+            ]);
+        }
+
+        // Streamed, not slurped: the file is allowed to reach 50MB and this runs
+        // on every System Info render, so it must not build an array of it.
         $errors   = 0;
         $warnings = 0;
         $total    = 0;
-        foreach ($this->readLines() as $line) {
-            if ($line === '') {
-                continue;
+
+        $handle = @fopen($this->logFile, 'rb');
+        if ($handle !== false) {
+            while (($line = fgets($handle)) !== false) {
+                $line = rtrim($line);
+                if ($line === '') {
+                    continue;
+                }
+                $total++;
+                if (str_contains($line, '] [ERROR]')) {
+                    $errors++;
+                } elseif (str_contains($line, '] [WARNING]')) {
+                    $warnings++;
+                }
             }
-            $total++;
-            if (str_contains($line, '] [ERROR]')) {
-                $errors++;
-            } elseif (str_contains($line, '] [WARNING]')) {
-                $warnings++;
-            }
+            fclose($handle);
+        }
+
+        if (function_exists('set_transient')) {
+            set_transient(
+                self::COUNT_KEY,
+                ['stamp' => $stamp, 'total' => $total, 'errors' => $errors, 'warnings' => $warnings],
+                DAY_IN_SECONDS,
+            );
         }
 
         return [
@@ -139,45 +193,81 @@ final class LogService implements LoggerInterface
     public function tail(int $maxLines = 500): array
     {
         $this->resolvePaths();
-        $lines = array_values(array_filter($this->readLines(), static fn(string $l): bool => $l !== ''));
-        if (count($lines) <= $maxLines) {
-            return $lines;
+
+        if ($maxLines < 1 || !is_file($this->logFile)) {
+            return [];
         }
+
+        $handle = @fopen($this->logFile, 'rb');
+        if ($handle === false) {
+            return [];
+        }
+
+        // Read BACKWARDS in chunks until enough newlines have gone by. Reading the
+        // whole file to keep its last few hundred lines is what makes a big log
+        // expensive to look at - and looking at it is the entire point of keeping
+        // one.
+        $chunk     = 8192;
+        $position  = (int) filesize($this->logFile);
+        $buffer    = '';
+        $newlines  = 0;
+
+        while ($position > 0 && $newlines <= $maxLines) {
+            $read     = min($chunk, $position);
+            $position -= $read;
+
+            fseek($handle, $position);
+            $piece     = (string) fread($handle, $read);
+            $buffer    = $piece . $buffer;
+            // Count the NEW piece only: re-counting the growing buffer each pass
+            // is O(bytes^2), which is the cost this reader exists to avoid.
+            $newlines += substr_count($piece, "\n");
+        }
+
+        fclose($handle);
+
+        $lines = array_values(array_filter(
+            array_map('rtrim', explode("\n", $buffer)),
+            static fn(string $l): bool => $l !== '',
+        ));
+
+        // array_slice() with a negative offset already returns the whole array
+        // when it is shorter than the count asked for.
         return array_slice($lines, -$maxLines);
     }
 
     /**
-     * Full log contents, for download. Empty string when no log exists.
+     * Stream the whole log to output, for download. Returns false when there is
+     * nothing to send.
+     *
+     * Never returns the contents as a string: the file is allowed to reach 50MB,
+     * and a 50MB string handed to a JSON response is that string plus its escaped
+     * copy plus WP's own serialization - a few hundred MB of peak memory for a
+     * request whose only job is to hand over a file.
      */
-    public function contents(): string
+    public function stream(): bool
     {
         $this->resolvePaths();
-        if (!is_file($this->logFile)) {
-            return '';
+
+        if (!is_file($this->logFile) || filesize($this->logFile) === 0) {
+            return false;
         }
-        return (string) @file_get_contents($this->logFile);
+
+        return @readfile($this->logFile) !== false;
+    }
+
+    /** Absolute path of the log file, for a caller that streams it itself. */
+    public function path(): string
+    {
+        $this->resolvePaths();
+
+        return (string) $this->logFile;
     }
 
     // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
 
-    /**
-     * Read the log file into trimmed lines. Returns an empty list when absent.
-     *
-     * @return list<string>
-     */
-    private function readLines(): array
-    {
-        if (!is_file($this->logFile)) {
-            return [];
-        }
-        $raw = @file($this->logFile, FILE_IGNORE_NEW_LINES);
-        if ($raw === false) {
-            return [];
-        }
-        return array_map('rtrim', $raw);
-    }
 
     /**
      * Log file path relative to wp-content, for display (never the absolute
@@ -200,8 +290,9 @@ final class LogService implements LoggerInterface
     }
 
     /**
-     * Rotate the log file if it exceeds MAX_SIZE bytes.
-     * Old log is renamed to JkdToolkit.log.old; new writes start a fresh file.
+     * Rotate the log file once it passes MAX_SIZE (50MB).
+     * The old log is renamed to JkdToolkit.log.old; new writes start a fresh file,
+     * so one rotation back is always still on disk.
      */
     private function maybeRotate(): void
     {

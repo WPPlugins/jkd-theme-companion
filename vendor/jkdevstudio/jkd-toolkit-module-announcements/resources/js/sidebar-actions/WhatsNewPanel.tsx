@@ -1,10 +1,12 @@
-import { Megaphone, X, ExternalLink, RefreshCw, CalendarDays } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Megaphone, X, ExternalLink, RefreshCw, CalendarDays, ChevronDown } from 'lucide-react';
 import { __ } from '@wordpress/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { OverlayModal } from '@/components/ui/overlay-modal';
 import { useHubRateLimit } from '@/hooks/useHubRateLimit';
+import { cn } from '@/lib/utils';
 import type { Announcement, AnnouncementTag } from '../useAnnouncements';
 
 /**
@@ -38,6 +40,50 @@ const TAG_VARIANT: Record<AnnouncementTag, 'brand' | 'info' | 'secondary' | 'suc
   tip: 'success',
   breaking_news: 'breaking',
 };
+
+/** Beyond this many characters of actual text, an item opens collapsed. */
+const LONG_BODY = 1000;
+
+/**
+ * One announcement body.
+ *
+ * Hub sends real HTML - lists, headings, quotes - so it renders through
+ * `.jkd-prose`, which puts back the list markers and heading sizes the SPA's
+ * scoped preflight strips.
+ *
+ * A long item collapses to a fixed height rather than being CUT AT 1000
+ * CHARACTERS: slicing the string would cut through a tag and hand
+ * `dangerouslySetInnerHTML` broken markup. The character count decides WHETHER
+ * to collapse; CSS decides where the fold lands, so the markup stays intact.
+ */
+function AnnouncementBody({ html }: { html: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const long = useMemo(
+    () => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().length > LONG_BODY,
+    [html]
+  );
+  const collapsed = long && !expanded;
+
+  return (
+    <>
+      <div
+        className={cn(
+          'jkd-prose mt-3',
+          collapsed &&
+            'relative max-h-72 overflow-hidden after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-14 after:bg-gradient-to-t after:from-white after:to-transparent'
+        )}
+        // Body is sanitized server-side by Hub before storage.
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+      {long && (
+        <Button variant="secondary" size="xs" className="mt-2.5" onClick={() => setExpanded((v) => !v)}>
+          {expanded ? __('Show less', 'jkd-toolkit') : __('Read more', 'jkd-toolkit')}
+          <ChevronDown size={14} aria-hidden className={expanded ? 'rotate-180' : undefined} />
+        </Button>
+      )}
+    </>
+  );
+}
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
@@ -118,13 +164,7 @@ export function WhatsNewPanel({
                 <h3 className="text-lg font-semibold leading-snug text-foreground">
                   {item.title}
                 </h3>
-                {item.body && (
-                  <div
-                    className="mt-3 text-sm leading-relaxed text-muted-foreground [&_a]:text-primary [&_a]:underline [&_p]:m-0 [&_p+p]:mt-[5px]"
-                    // Body is sanitized server-side by Hub before storage.
-                    dangerouslySetInnerHTML={{ __html: item.body }}
-                  />
-                )}
+                {item.body && <AnnouncementBody html={item.body} />}
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1 text-xs text-foreground">
                     <CalendarDays size={12} aria-hidden />
@@ -137,7 +177,7 @@ export function WhatsNewPanel({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                     >
-                      {__('Read more', 'jkd-toolkit')}
+                      {__('Read the full post', 'jkd-toolkit')}
                       <ExternalLink size={12} aria-hidden />
                     </a>
                   )}

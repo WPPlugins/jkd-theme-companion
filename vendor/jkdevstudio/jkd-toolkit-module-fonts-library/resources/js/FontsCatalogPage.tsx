@@ -267,6 +267,7 @@ export default function FontsCatalogPage() {
         </div>
         <Button
           variant="primary"
+          size="control"
           iconLeft={RefreshCw}
           onClick={handleRefresh}
           loading={refresh.isPending}

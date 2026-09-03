@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollText, Eye, Download } from 'lucide-react';
 import { __, sprintf } from '@wordpress/i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,28 +28,160 @@ function formatModified(ts: number | null): string {
   return new Date(ts * 1000).toLocaleString();
 }
 
-/** Color a raw log line by its level marker. */
-function lineClass(line: string): string {
-  if (line.includes('] [ERROR]')) return 'text-red-600 dark:text-red-400 font-medium';
-  if (line.includes('] [WARNING]')) return 'text-amber-600 dark:text-amber-500';
-  return 'text-muted-foreground';
+/**
+ * One parsed record. The writer's format is
+ * `[YYYY-mm-dd HH:ii:ss] [LEVEL] message | {json context}` - see
+ * `LogService::log()`. A line that does not match is kept whole as its own
+ * record rather than dropped: an un-parsed line is still evidence.
+ */
+interface LogRecord {
+  time: string;
+  level: 'ERROR' | 'WARNING' | 'INFO' | 'OTHER';
+  message: string;
+  /** Pretty-printed when it parsed as JSON, verbatim when it did not. */
+  context: string;
 }
 
+const LINE = /^\[([^\]]+)\]\s*\[([A-Z]+)\]\s*([\s\S]*)$/;
+
+function parseLine(raw: string): LogRecord {
+  const match = LINE.exec(raw.trim());
+  if (!match) {
+    return { time: '', level: 'OTHER', message: raw.trim(), context: '' };
+  }
+
+  const [, time, rawLevel, rest] = match;
+  const level =
+    rawLevel === 'ERROR' || rawLevel === 'WARNING' || rawLevel === 'INFO' ? rawLevel : 'OTHER';
+
+  // The context is appended after a ` | ` separator as JSON. Split on the LAST
+  // one: a message may legitimately contain a pipe, the separator is emitted
+  // once, and losing half a message is worse than showing an odd context.
+  const cut = rest.lastIndexOf(' | ');
+  const message = cut === -1 ? rest : rest.slice(0, cut);
+  const context = cut === -1 ? '' : rest.slice(cut + 3);
+
+  return { time, level, message: message.trim(), context: formatContext(context.trim()) };
+}
+
+const LEVEL_BADGE: Record<LogRecord['level'], 'error' | 'warning' | 'info' | 'secondary'> = {
+  ERROR: 'error',
+  WARNING: 'warning',
+  INFO: 'info',
+  OTHER: 'secondary',
+};
+
+/** Pretty-print the context JSON; leave it alone when it is not JSON. */
+function formatContext(context: string): string {
+  if (context === '') return '';
+  try {
+    return JSON.stringify(JSON.parse(context), null, 2);
+  } catch {
+    return context;
+  }
+}
+
+/**
+ * The log as RECORDS, not as a wall of text.
+ *
+ * The raw file is one long line per entry with the timestamp, level, message and
+ * a JSON context run together; wrapped in a narrow modal that reads as porridge,
+ * and the thing a reader is actually scanning for - which entries are errors, and
+ * what the context of one was - is the hardest part to find. Each record now
+ * carries its level as a badge, its timestamp in a dim mono column, the message
+ * as prose, and the context as pretty-printed JSON underneath.
+ */
 function LogViewer({ lines }: { lines: string[] }) {
+  const [level, setLevel] = useState<'ALL' | LogRecord['level']>('ALL');
+
+  const records = useMemo(
+    // Newest first: the reason someone opens this is almost always "what just
+    // happened".
+    () => [...lines].reverse().map(parseLine),
+    [lines]
+  );
+
+  const counts = useMemo(() => {
+    const out = { ERROR: 0, WARNING: 0, INFO: 0, OTHER: 0 } as Record<LogRecord['level'], number>;
+    for (const record of records) out[record.level]++;
+    return out;
+  }, [records]);
+
+  const shown = level === 'ALL' ? records : records.filter((r) => r.level === level);
+
   if (lines.length === 0) {
     return (
-      <div className="rounded-lg border bg-muted/30 py-10 text-center text-sm text-muted-foreground">
-        {__('The log is empty.', 'jkd-toolkit')}
+      <div className="jkd-slab rounded-lg bg-muted/30 py-10 text-center text-sm text-muted-foreground">
+        {__('No log entries yet.', 'jkd-toolkit')}
       </div>
     );
   }
+
+  const filters: Array<{ id: 'ALL' | LogRecord['level']; label: string; count: number }> = [
+    { id: 'ALL', label: __('All', 'jkd-toolkit'), count: records.length },
+    { id: 'ERROR', label: __('Errors', 'jkd-toolkit'), count: counts.ERROR },
+    { id: 'WARNING', label: __('Warnings', 'jkd-toolkit'), count: counts.WARNING },
+    { id: 'INFO', label: __('Info', 'jkd-toolkit'), count: counts.INFO },
+  ];
+
   return (
-    <div className="max-h-[60vh] overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-xs leading-relaxed">
-      {[...lines].reverse().map((line, idx) => (
-        <div key={idx} className={cn('whitespace-pre-wrap break-words', lineClass(line))}>
-          {line}
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {filters
+          .filter((f) => f.id === 'ALL' || f.count > 0)
+          .map((f) => (
+            <Button
+              key={f.id}
+              type="button"
+              size="sm"
+              variant={level === f.id ? 'primary' : 'secondary'}
+              onClick={() => setLevel(f.id)}
+            >
+              {f.label}
+              <span className="opacity-70">{f.count}</span>
+            </Button>
+          ))}
+      </div>
+
+      <div className="max-h-[60vh] overflow-auto rounded-lg">
+        <div className="flex flex-col gap-1.5">
+          {shown.map((record, idx) => (
+            <div
+              key={idx}
+              className={cn(
+                'jkd-slab [--slab-depth:1px] rounded-lg bg-background px-3 py-2',
+                record.level === 'ERROR' && '[--slab-edge:var(--edge-badge-error)]',
+                record.level === 'WARNING' && '[--slab-edge:var(--edge-badge-warning)]'
+              )}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={LEVEL_BADGE[record.level]} size="sm">
+                  {record.level === 'OTHER' ? __('Other', 'jkd-toolkit') : record.level}
+                </Badge>
+                {record.time && (
+                  <span className="font-mono text-2xs text-muted-foreground">{record.time}</span>
+                )}
+              </div>
+
+              <p className="mt-1.5 text-sm leading-relaxed text-foreground break-words">
+                {record.message}
+              </p>
+
+              {record.context && (
+                <pre className="mt-1.5 overflow-x-auto rounded-md bg-muted/50 px-2 py-1.5 font-mono text-2xs leading-relaxed text-muted-foreground">
+                  {record.context}
+                </pre>
+              )}
+            </div>
+          ))}
+
+          {shown.length === 0 && (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              {__('No records match this filter.', 'jkd-toolkit')}
+            </p>
+          )}
         </div>
-      ))}
+      </div>
     </div>
   );
 }
@@ -68,8 +200,7 @@ export default function LogsCard() {
   const handleDownload = async () => {
     setDownloading(true);
     try {
-      const { filename, content } = await fetchLogDownload();
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const { filename, blob } = await fetchLogDownload();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -131,7 +262,10 @@ function LogsBody({
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="secondary" size="sm">
+        {/* The record count sits beside the error/warning tallies, so it takes a
+            tone of its own rather than the neutral grey that read as "disabled"
+            next to two coloured siblings. */}
+        <Badge variant="info" size="sm">
           {sprintf(
             /* translators: %s: number of log records */
             __('%s records', 'jkd-toolkit'),
@@ -169,11 +303,11 @@ function LogsBody({
           </DialogTrigger>
           <DialogContent className="sm:max-w-3xl">
             <DialogHeader>
-              <DialogTitle>{__('Toolkit log', 'jkd-toolkit')}</DialogTitle>
+              <DialogTitle>{__('Log details', 'jkd-toolkit')}</DialogTitle>
               <DialogDescription>
                 {sprintf(
-                  /* translators: 1: shown record count, 2: total record count */
-                  __('Showing the most recent %1$s of %2$s records (%3$s).', 'jkd-toolkit'),
+                  /* translators: 1: shown record count, 2: total record count, 3: log file path */
+                  __('The newest %1$s of %2$s records. Saved in %3$s.', 'jkd-toolkit'),
                   String(lines.length),
                   String(summary.total),
                   summary.path

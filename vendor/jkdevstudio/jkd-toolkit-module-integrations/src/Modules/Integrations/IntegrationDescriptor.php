@@ -53,7 +53,29 @@ final class IntegrationDescriptor
         // descriptors whose plugin file the module resolves itself (public
         // catalogue / theme-declared external companions).
         public readonly ?string $declarationFile = null,
+        // The MINIMUM framework version this integration works against, declared
+        // by the integration itself (`Requires JkdToolkit:` header or the
+        // `requires_toolkit` arg). An integration is built against the framework's
+        // APIs, so shipping one that needs a newer framework to a site running an
+        // older one breaks the site - the same problem a plugin's `Requires at
+        // least` exists to prevent.
+        public readonly ?string $requiresToolkit = null,
     ) {}
+
+    /**
+     * Whether the running framework satisfies this integration's minimum.
+     *
+     * FAILS OPEN when nothing is declared: most integrations declare no minimum,
+     * and treating silence as "incompatible" would hide every one of them.
+     */
+    public function meetsToolkitRequirement(?string $running = null): bool
+    {
+        if ($this->requiresToolkit === null || $this->requiresToolkit === '') {
+            return true;
+        }
+
+        return version_compare($running ?? \JkdToolkit\Runtime::version(), $this->requiresToolkit, '>=');
+    }
 
     /**
      * The companion plugin's main file, relative to `WP_PLUGIN_DIR`.

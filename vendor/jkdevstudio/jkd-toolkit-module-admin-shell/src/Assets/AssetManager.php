@@ -398,6 +398,14 @@ class AssetManager
         $url = $this->config->get('renew_support.url', null);
         $url = is_string($url) ? trim($url) : null;
 
+        // The default points at the customer's licence in the Hub cabinet, which
+        // is per-product - so it carries the same `{source_id}` placeholder the
+        // upgrade link does. No id, no cabinet page to land on.
+        if ($url !== null && str_contains($url, '{source_id}')) {
+            $sourceId = (string) $this->config->get('source_id', '');
+            $url      = $sourceId === '' ? null : str_replace('{source_id}', rawurlencode($sourceId), $url);
+        }
+
         return [
             'enabled' => (bool) $this->config->get('renew_support.enabled', true),
             'label'   => (string) $this->config->get('renew_support.label', 'Renew support'),

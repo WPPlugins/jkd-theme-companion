@@ -70,8 +70,23 @@ class CssOutputGenerator
      */
     public function generate(array $definitions, array $values): string
     {
+        return $this->formatBlocks($this->blocks($definitions, $values));
+    }
+
+    /**
+     * The merged `[ media => [ selector => [ property => value ] ] ]` map, before
+     * it becomes text. Exposed for callers that need to transform the emissions
+     * first - {@see InstanceCss} drops a media declaration that only repeats the
+     * base one, which matters when the same CSS is printed once per block instance.
+     *
+     * @param  array<string, ControlDefinition> $definitions Keyed by control ID.
+     * @param  array<string, mixed>             $values      Stored control values keyed by ID.
+     * @return array<string, array<string, array<string, string>>>
+     */
+    public function blocks(array $definitions, array $values): array
+    {
         if ($definitions === []) {
-            return '';
+            return [];
         }
 
         /** @var array<string, array<string, array<string, string>>> $blocks */
@@ -98,6 +113,16 @@ class CssOutputGenerator
             }
         }
 
+        return $blocks;
+    }
+
+    /**
+     * Format a (possibly transformed) emission map as CSS.
+     *
+     * @param array<string, array<string, array<string, string>>> $blocks
+     */
+    public function format(array $blocks): string
+    {
         return $this->formatBlocks($blocks);
     }
 
@@ -225,7 +250,7 @@ class CssOutputGenerator
      * Put the breakpoint media blocks back into cascade order (widest first).
      *
      * Blocks are merged in the order controls emit them, so a control that opts
-     * into `laptop` can insert `(max-width: 1440px)` after another control has
+     * into `laptop` can insert `(max-width: 1280px)` after another control has
      * already inserted `(max-width: 640px)`. Every breakpoint query is a
      * `max-width`, so the later block wins wherever they overlap - the wide one
      * would then override the mobile value ON MOBILE. Sorting them fixes that.

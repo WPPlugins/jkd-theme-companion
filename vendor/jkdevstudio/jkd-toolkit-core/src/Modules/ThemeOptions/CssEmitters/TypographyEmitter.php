@@ -12,8 +12,9 @@ use JkdToolkit\Modules\ThemeOptions\TypographyValue;
 /**
  * CSS emitter for the `typography` composite control.
  *
- * For each ACTIVE subfield (the base 5, plus opt-in `text_transform` /
- * `font_style` when listed in `extra.fields`) it emits one custom property,
+ * For each ACTIVE subfield (the base 5, or exactly what `extra.fields` lists -
+ * which is also how `text_transform`, `font_style`, `font_stretch` and
+ * `font_variation_settings` are opted into) it emits one custom property,
  * mirroring ScalarEmitter exactly so the composite behaves natively per subfield:
  *
  *   - subfield WITH `extra.css_tokens[subfield]`  -> that token on `$def->scopeSelector()`
@@ -29,37 +30,41 @@ use JkdToolkit\Modules\ThemeOptions\TypographyValue;
  *
  * Output bindings support placeholders in `value_pattern` for every active
  * subfield ({family}, {size}, {weight}, {line_height}, {letter_spacing},
- * {text_transform}, {font_style}). Convenience auto-emit: when `output[]` is empty
+ * {text_transform}, {font_style}, {font_stretch}, {font_variation_settings}). Convenience auto-emit: when `output[]` is empty
  * AND `$def->selector` is set, the matching CSS font properties are applied on
  * that selector. Responsive: one media block per breakpoint the control authors.
  */
 class TypographyEmitter implements EmitterInterface
 {
-    private const NUMERIC_FIELDS = ['size', 'line_height', 'letter_spacing'];
-
     /** Subfield -> the CSS property it maps to (for auto-emit). */
     private const CSS_PROP = [
-        'family'         => 'font-family',
-        'size'           => 'font-size',
-        'weight'         => 'font-weight',
-        'line_height'    => 'line-height',
-        'letter_spacing' => 'letter-spacing',
-        'text_transform' => 'text-transform',
-        'font_style'     => 'font-style',
+        'family'                  => 'font-family',
+        'size'                    => 'font-size',
+        'weight'                  => 'font-weight',
+        'line_height'             => 'line-height',
+        'letter_spacing'          => 'letter-spacing',
+        'text_transform'          => 'text-transform',
+        'font_style'              => 'font-style',
+        'font_stretch'            => 'font-stretch',
+        'font_variation_settings' => 'font-variation-settings',
     ];
 
     public function emit(ControlDefinition $def, mixed $value): array
     {
         if ($def->responsive && $this->isResponsiveValue($value)) {
-            $bp = ResponsiveDefaults::mediaBlocks($value, $def);
+            $bp     = ResponsiveDefaults::mediaBlocks($value, $def);
+            $shared = TypographyValue::sharedFields($def);
+
             $emissions = [];
             $isBase    = true;
             foreach ($bp as $media => $bpValue) {
-                // font-family is a SINGLE per-element value, not a per-breakpoint
-                // one (different fonts per breakpoint is not a real use case), so it
-                // is emitted only in the base block. The responsive axes (size,
-                // line-height, weight, letter-spacing) still vary per breakpoint.
-                $emissions[$media] = $this->emitForValue($def, $bpValue, includeFamily: $isBase);
+                // A SHARED subfield is one value for the whole control, so it is
+                // emitted once, in the base block. font-family is always shared
+                // (different typefaces per device is not a real use case); the
+                // author adds more via `extra.shared_fields`. Re-emitting one in
+                // every media block is what silently undid a Desktop-only
+                // `text-transform: uppercase`.
+                $emissions[$media] = $this->emitForValue($def, $bpValue, $isBase ? [] : $shared);
                 $isBase = false;
             }
             return $emissions;
@@ -69,18 +74,19 @@ class TypographyEmitter implements EmitterInterface
     }
 
     /**
+     * @param list<string> $omit Subfields already emitted in the base block.
      * @return array<string, array<string, string>>
      */
-    private function emitForValue(ControlDefinition $def, mixed $value, bool $includeFamily = true): array
+    private function emitForValue(ControlDefinition $def, mixed $value, array $omit = []): array
     {
         $shape           = TypographyValue::resolve($value, $def);   // active fields, defaults resolved
         $units           = $this->resolveUnits($def, $value);        // value unit -> extra.units -> default
         $formatted       = $this->formatShape($shape, $units);       // field => CSS-ready string
 
-        // Non-base breakpoint blocks carry only the responsive axes - the family is
-        // emitted once in the base block (see emit()).
-        if (!$includeFamily) {
-            unset($formatted['family']);
+        // Non-base breakpoint blocks carry only the per-breakpoint axes; the shared
+        // ones are emitted once in the base block (see emit()).
+        foreach ($omit as $field) {
+            unset($formatted[$field]);
         }
 
         // An empty family - OR the explicit `inherit` keyword - means "use the global
@@ -92,6 +98,12 @@ class TypographyEmitter implements EmitterInterface
             if ($family === '' || strcasecmp($family, 'inherit') === 0) {
                 unset($formatted['family']);
             }
+        }
+
+        // Same rule for the variable-font axes: nothing declared means the theme's
+        // own CSS wins, not `font-variation-settings:;`.
+        if (isset($formatted['font_variation_settings']) && trim($formatted['font_variation_settings']) === '') {
+            unset($formatted['font_variation_settings']);
         }
         $defaultSelector = $def->selector ?? ':root';
         $tokens          = is_array($def->extra['css_tokens'] ?? null) ? $def->extra['css_tokens'] : [];
@@ -144,7 +156,7 @@ class TypographyEmitter implements EmitterInterface
     {
         $out = [];
         foreach ($shape as $field => $value) {
-            if (in_array($field, self::NUMERIC_FIELDS, true)) {
+            if (in_array($field, TypographyValue::NUMERIC, true)) {
                 // A CSS keyword (normal / auto / ...) is emitted verbatim, with no
                 // unit; a real number gets its per-axis unit suffix.
                 if (is_string($value) && !is_numeric($value)) {
@@ -182,11 +194,12 @@ class TypographyEmitter implements EmitterInterface
      */
     private function resolveUnits(ControlDefinition $def, mixed $value): array
     {
-        return [
-            'size'           => TypographyValue::unit('size', $value, $def),
-            'line_height'    => TypographyValue::unit('line_height', $value, $def),
-            'letter_spacing' => TypographyValue::unit('letter_spacing', $value, $def),
-        ];
+        $units = [];
+        foreach (TypographyValue::NUMERIC as $axis) {
+            $units[$axis] = TypographyValue::unit($axis, $value, $def);
+        }
+
+        return $units;
     }
 
     private function numericOrZero(mixed $v): int|float

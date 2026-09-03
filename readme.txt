@@ -4,7 +4,7 @@ Tags: demo import, starter content, fonts, google fonts, theme setup
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.4
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,13 @@ Adobe's font service.
 **Privacy policy:** [adobe.com/privacy/policy.html](https://www.adobe.com/privacy/policy.html)
 
 == Changelog ==
+
+= 1.1.0 =
+* A long demo import is no longer reported as interrupted while it is still working.
+* Demo import now records what it did, so a support request can start from the log instead of a description.
+* Fonts are cached locally in small batches. A large family no longer holds up a page while it downloads.
+* An add-on update that needs a newer version of your theme is held back, with a note saying so, instead of breaking the site.
+* The log keeps much more history, and the log viewer shows each entry with its level, time and details.
 
 = 1.0.4 =
 * Fixed a broken link in the plugin description.

@@ -6,6 +6,7 @@ namespace JkdToolkit;
 
 use JkdToolkit\Services\AI\AiClientInterface;
 use JkdToolkit\Services\AI\AiSettingsStorage;
+use JkdToolkit\Services\AI\JsonShape;
 
 /**
  * Theme-facing AI API - the stable seam for building AI features in a theme.
@@ -66,6 +67,13 @@ final class AI
      *   - `model`   string  a model id (overrides admin selection for this call).
      *   - `feature` string  a stable key: enables the admin per-feature model
      *                        override and labels the call for the feature registry.
+     *   - `cache`   bool|int OPT-IN result cache: `true` for a day, or a TTL in
+     *                        seconds. The key covers the prompt, system
+     *                        instruction, model, feature and JSON shape, so a
+     *                        changed prompt is a different key and there is nothing
+     *                        to invalidate. Off by default: a cached answer where a
+     *                        fresh one was expected reads as the model being
+     *                        stubborn, which is a bad way to find out.
      *
      * @param array<string, mixed> $opts
      */
@@ -76,11 +84,25 @@ final class AI
             return null;
         }
 
+        $cacheKey = self::cacheKey($prompt, $opts);
+        if ($cacheKey !== null) {
+            $hit = self::cacheGet($cacheKey);
+            if (is_string($hit)) {
+                return $hit;
+            }
+        }
+
         try {
-            return $client->generateText($prompt, $opts);
+            $text = $client->generateText($prompt, $opts);
         } catch (\Throwable $e) {
             return null;
         }
+
+        if ($cacheKey !== null) {
+            self::cacheSet($cacheKey, $text, self::cacheTtl($opts));
+        }
+
+        return $text;
     }
 
     /**
@@ -100,13 +122,133 @@ final class AI
             );
         }
 
+        $cacheKey = self::cacheKey($prompt, $opts);
+        if ($cacheKey !== null) {
+            $hit = self::cacheGet($cacheKey);
+            if (is_string($hit)) {
+                return $hit;
+            }
+        }
+
         try {
-            return $client->generateText($prompt, $opts);
+            $text = $client->generateText($prompt, $opts);
         } catch (\Throwable $e) {
             // Re-wrap the backing client's exception so callers depend only on the
             // core AiException type, never the Pro AI package's internals.
             throw new AiException($e->getMessage(), (int) $e->getCode(), $e);
         }
+
+        if ($cacheKey !== null) {
+            self::cacheSet($cacheKey, $text, self::cacheTtl($opts));
+        }
+
+        return $text;
+    }
+
+    /**
+     * Generate a STRUCTURED answer: JSON matching $schema, decoded and validated.
+     * NULL-SAFE - null when AI is unavailable, the call fails, or the answer does
+     * not match the shape after one repair attempt.
+     *
+     * `generateText()` returns prose, so anything needing several fields at once
+     * either made one call per field or parsed sentences back into data. The shape
+     * is declared the way theme code declares everything else:
+     *
+     *     $meta = \JkdToolkit\AI::generateJson($excerpt, [
+     *         'title'   => 'string',
+     *         'tags'    => 'string[]',
+     *         'score'   => 'int',
+     *         'summary' => 'string?',
+     *     ], ['feature' => 'post_meta']);
+     *
+     * See {@see JsonShape} for the type vocabulary. Same opts as generate(),
+     * including `cache`.
+     *
+     * @param  array<string, mixed> $schema
+     * @param  array<string, mixed> $opts
+     * @return array<string, mixed>|null
+     */
+    public static function generateJson(string $prompt, array $schema, array $opts = []): ?array
+    {
+        try {
+            return self::generateJsonOrFail($prompt, $schema, $opts);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * {@see generateJson()}, THROWING {@see AiException} when the call fails or the
+     * answer does not match the shape. The message carries the offending key path,
+     * which is the only thing that makes a bad answer debuggable.
+     *
+     * @param  array<string, mixed> $schema
+     * @param  array<string, mixed> $opts
+     * @return array<string, mixed>
+     * @throws AiException
+     */
+    public static function generateJsonOrFail(string $prompt, array $schema, array $opts = []): array
+    {
+        if ($schema === []) {
+            throw new AiException('generateJson needs a schema; an empty one cannot validate anything.');
+        }
+
+        $opts['system'] = trim((string) ($opts['system'] ?? '') . "\n\n" . JsonShape::instruction($schema));
+        // The schema is part of the answer's identity: two calls with the same
+        // prompt and different shapes are different questions.
+        $opts['cache_scope'] = md5(serialize($schema));
+
+        // Caching is handled HERE rather than by generate(), so only a VALIDATED
+        // answer is stored. Letting the inner call cache would remember a
+        // malformed one and replay it - plus its repair round trip - on every
+        // later request.
+        $cacheKey = self::cacheKey($prompt, $opts);
+        $call     = $opts;
+        unset($call['cache']);
+
+        if ($cacheKey !== null) {
+            $hit = self::cacheGet($cacheKey);
+            if (is_string($hit)) {
+                try {
+                    return JsonShape::coerce(JsonShape::decode($hit), $schema);
+                } catch (\Throwable) {
+                    // A cached answer that no longer fits (the shape changed under
+                    // the same key scope) is simply re-asked for.
+                }
+            }
+        }
+
+        $raw = self::generateOrFail($prompt, $call);
+
+        try {
+            $out = JsonShape::coerce(JsonShape::decode($raw), $schema);
+        } catch (\Throwable $first) {
+            // One repair attempt, quoting the model its own answer and the fault.
+            // Models fix a named mistake far more reliably than they avoid it, and
+            // a second blind call would just re-roll the same dice.
+            $retry = self::generate(
+                "Your previous answer was rejected: {$first->getMessage()}.\n\n"
+                . "Previous answer:\n{$raw}\n\nOriginal request:\n{$prompt}",
+                $call,
+            );
+
+            if ($retry === null) {
+                throw new AiException($first->getMessage(), 0, $first);
+            }
+
+            try {
+                $out = JsonShape::coerce(JsonShape::decode($retry), $schema);
+                $raw = $retry;
+            } catch (\Throwable $second) {
+                throw new AiException($second->getMessage(), 0, $second);
+            }
+        }
+
+        if ($cacheKey !== null) {
+            self::cacheSet($cacheKey, $raw, self::cacheTtl($opts));
+        }
+
+        return $out;
     }
 
     /**
@@ -162,6 +304,79 @@ final class AI
         }
 
         return $out;
+    }
+
+    /**
+     * Run a registered AI feature and validate its answer against $schema.
+     * NULL-SAFE, like {@see feature()}.
+     *
+     * @param  array<string, mixed> $schema
+     * @param  array<string, mixed> $opts
+     * @return array<string, mixed>|null
+     */
+    public static function featureJson(string $key, string $input, array $schema, array $opts = []): ?array
+    {
+        return self::generateJson($input, $schema, self::applyFeature($key, $opts));
+    }
+
+    /**
+     * The cache key for a call, or null when the caller did not opt in.
+     *
+     * OPT-IN (`opts['cache'] => true` or a TTL in seconds), because a cached answer
+     * where a fresh one was expected is a bug that looks like the model being
+     * stubborn. The key covers everything that changes the answer - prompt, system
+     * instruction, model, feature, and the JSON shape - so a changed prompt is
+     * simply a different key and there is nothing to invalidate.
+     *
+     * @param array<string, mixed> $opts
+     */
+    private static function cacheKey(string $prompt, array $opts): ?string
+    {
+        $cache = $opts['cache'] ?? null;
+        if ($cache === null || $cache === false || !function_exists('get_transient')) {
+            return null;
+        }
+
+        $identity = implode('|', [
+            (string) ($opts['feature'] ?? ''),
+            (string) ($opts['model'] ?? ''),
+            (string) ($opts['system'] ?? ''),
+            (string) ($opts['cache_scope'] ?? ''),
+            $prompt,
+        ]);
+
+        // 40 chars leaves room under WordPress's 172-char option-name limit.
+        return 'jkd_ai_' . substr(hash('sha256', $identity), 0, 40);
+    }
+
+    /**
+     * @param array<string, mixed> $opts
+     */
+    private static function cacheTtl(array $opts): int
+    {
+        $cache = $opts['cache'] ?? null;
+
+        if (is_int($cache) && $cache > 0) {
+            return $cache;
+        }
+
+        // A day: long enough that a listing page stops paying per render, short
+        // enough that a model or prompt change is not remembered forever.
+        return 86400;
+    }
+
+    private static function cacheGet(string $key): mixed
+    {
+        $hit = get_transient($key);
+
+        return $hit === false ? null : $hit;
+    }
+
+    private static function cacheSet(string $key, string $value, int $ttl): void
+    {
+        if (function_exists('set_transient')) {
+            set_transient($key, $value, $ttl);
+        }
     }
 
     /**

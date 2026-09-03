@@ -14,7 +14,9 @@ export type IntegrationState =
   | 'active'
   | 'inactive'
   | 'unavailable'
-  | 'gated';
+  | 'gated'
+  /** Built against a newer toolkit than this site runs - held back, not broken. */
+  | 'toolkit_outdated';
 
 export interface IntegrationDependency {
   /** 'plugin' deps can be missing/inactive/active; 'theme' deps are missing/active. */
@@ -28,6 +30,10 @@ export interface IntegrationDependency {
 
 export interface Integration {
   slug: string;
+  /** Minimum toolkit version the integration declares; null when it declares none. */
+  requires_toolkit?: string | null;
+  /** An update exists but needs a newer toolkit than this site runs, so it is not offered. */
+  update_withheld?: boolean;
   name: string;
   description: string;
   color: string;

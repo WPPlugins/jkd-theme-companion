@@ -1,10 +1,10 @@
 import { j as jsxRuntimeExports, r as reactExports, f as useSearchParams, L as Link, u as useParams } from "./vendor-react-9iCZ7wKF.js";
-import { a as apiFetch, d as cn, T as Tooltip, m as TooltipTrigger, n as TooltipContent, _ as __, B as Button, u as useAppStore, S as Skeleton, s as sprintf, j as _n, k as jkdToast, P as PageHeader, E as EmptyState, b as apiFetchData, C as Card, o as CardHeader, q as CardTitle, t as CardDescription, c as CardContent } from "./module-upgrade-Btn8l9M5.js";
-import { E as EnvatoLimitNotice, R as RequirementsAlert } from "./module-integrations-cuJgf9oq.js";
+import { a as apiFetch, d as cn, T as Tooltip, m as TooltipTrigger, n as TooltipContent, _ as __, B as Button, u as useAppStore, S as Skeleton, s as sprintf, j as _n, k as jkdToast, P as PageHeader, E as EmptyState, b as apiFetchData, C as Card, o as CardHeader, q as CardTitle, t as CardDescription, c as CardContent } from "./module-upgrade-CK5Ji2DW.js";
+import { u as useEnvatoLimit, E as EnvatoLimitNotice, R as RequirementsAlert } from "./module-integrations-BHthdUeB.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-DsGSVkxp.js";
-import { E as ErrorState, L as Label, a as Separator, I as Input } from "./module-preferences-AE9zd5FK.js";
-import { B as Badge, P as Progress, A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-Qf620r0R.js";
-import { aC as Plug, aW as CircleCheck, aI as Lock, D as Download, ax as ExternalLink, X, aH as Check, L as LoaderCircle, n as TriangleAlert, aP as Circle, h as ChevronRight, V as RefreshCw, i as ChevronDown, aX as ChevronUp, I as Info, aY as Images, al as Sparkles, aZ as Ban, Z as Upload, a_ as CloudUpload, m as CircleX } from "./vendor-icons-Ces8Taxh.js";
+import { E as ErrorState, L as Label, a as Separator, I as Input } from "./module-preferences-CqbcneI0.js";
+import { B as Badge, P as Progress, A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-BUZA7qLH.js";
+import { aC as Plug, aY as CircleCheck, w as Clock, C as Crown, aJ as Lock, D as Download, ax as ExternalLink, X, aI as Check, L as LoaderCircle, o as TriangleAlert, aR as Circle, i as ChevronRight, V as RefreshCw, j as ChevronDown, aZ as ChevronUp, I as Info, a_ as Images, al as Sparkles, a$ as Ban, Z as Upload, b0 as CloudUpload, n as CircleX } from "./vendor-icons-BRWJphsu.js";
 import { p as Root, q as Trigger, r as Content, s as Close, t as Title, D as Description, u as Portal, O as Overlay, v as Checkbox$1, w as CheckboxIndicator, x as Root2, L as List, y as Trigger$1, z as Content$1, B as Root2$1, E as Item2, F as Root2$2, G as Trigger$2, J as Icon, V as Value, K as Portal$1, M as Content2, N as Viewport, Q as Item, U as ItemIndicator, W as ItemText, X as ScrollUpButton, Y as ScrollDownButton } from "./vendor-radix-Cejv9OeI.js";
 const EMPTY_CATALOG = { demos: [], pages: [] };
 function useDemoCatalog() {
@@ -95,6 +95,8 @@ function DemoCard({
   onInstall,
   hideThumbnail = false
 }) {
+  var _a;
+  const { upgradeUrl } = useEnvatoLimit();
   const deps = entry.required_plugins ?? [];
   const integrations = entry.required_integrations ?? [];
   const installable = entry.installable ?? (Boolean(entry.url) || entry.requires_download === true);
@@ -103,7 +105,11 @@ function DemoCard({
   const shownIntegrations = integrations.slice(0, Math.max(0, MAX_MARKS - shownDeps.length));
   const overflow = deps.length + integrations.length - (shownDeps.length + shownIntegrations.length);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "group flex flex-col gap-3", children: [
-    !hideThumbnail && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-lg bg-muted", children: [
+    !hideThumbnail && // The preview is a surface like any other: it carries the slab, so it
+    // gets the same border and hard bottom edge as the cards and controls
+    // around it. No hover scale - the image is the content, and zooming it
+    // under the cursor moves the design the customer is trying to read.
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jkd-slab relative overflow-hidden rounded-lg bg-muted", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(
         "img",
         {
@@ -114,7 +120,7 @@ function DemoCard({
             e.currentTarget.onerror = null;
             e.currentTarget.src = placeholderImage;
           },
-          className: "size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          className: "block h-auto w-full"
         }
       ),
       entry.imported && /* @__PURE__ */ jsxRuntimeExports.jsxs(Badge, { variant: "success", size: "sm", className: "absolute right-2 top-2 gap-1", children: [
@@ -135,7 +141,8 @@ function DemoCard({
             ] })
           ] })
         ] }),
-        entry.subtitle && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-0.5 truncate text-sm text-muted-foreground", children: entry.subtitle })
+        ((_a = entry.category) == null ? void 0 : _a.trim()) && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "truncate text-sm text-muted-foreground", children: entry.category }),
+        entry.subtitle && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "truncate text-sm text-muted-foreground", children: entry.subtitle })
       ] }),
       hideThumbnail && entry.imported && /* @__PURE__ */ jsxRuntimeExports.jsxs(Badge, { variant: "success", size: "sm", className: "shrink-0 gap-1", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 12, "aria-hidden": true }),
@@ -143,11 +150,43 @@ function DemoCard({
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1", children: [
-      entry.locked ? (
-        // Not a Pro padlock: the license is valid and this design is simply
-        // newer than the version it covers. The page-level notice carries the
-        // upgrade path, so the card only has to stop being clickable.
+      entry.lock_reason === "pending" ? (
+        // Not a licence problem at all: the package has no file uploaded yet,
+        // so it is missing for everyone. Saying "Pro" or "upgrade" here would
+        // sell something that does not exist.
         /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          Button,
+          {
+            variant: "secondary",
+            size: "sm",
+            disabled: true,
+            title: __("This design is not ready to install yet.", "jkd-toolkit"),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Clock, { size: 15, "aria-hidden": true }),
+              __("Coming soon", "jkd-toolkit")
+            ]
+          }
+        )
+      ) : entry.locked ? (
+        // Not a Pro padlock: the license is valid and this design is simply
+        // newer than the version it covers. So the card offers the way to get
+        // it rather than a dead disabled button - a locked design is the best
+        // possible moment to show the upgrade. Without an upgrade URL there is
+        // nowhere to send anyone, and only then does it fall back to the
+        // padlock.
+        upgradeUrl ? /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { variant: "primary", size: "sm", asChild: true, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "a",
+          {
+            href: upgradeUrl,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            title: __("This design comes with a license bought from us.", "jkd-toolkit"),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { size: 15, "aria-hidden": true }),
+              __("Upgrade", "jkd-toolkit")
+            ]
+          }
+        ) }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(
           Button,
           {
             variant: "secondary",
@@ -156,7 +195,7 @@ function DemoCard({
             title: __("This design is not included with an Envato license.", "jkd-toolkit"),
             children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(Lock, { size: 15, "aria-hidden": true }),
-              __("Not in your license", "jkd-toolkit")
+              __("Not included", "jkd-toolkit")
             ]
           }
         )
@@ -308,7 +347,7 @@ function Checkbox({
       "data-slot": "checkbox",
       className: cn(
         "peer jkd-slab [--slab-depth:1px] relative inline-flex size-[18px] shrink-0 items-center justify-center rounded-[4px] bg-transparent outline-none cursor-pointer",
-        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "aria-invalid:[--slab-edge:var(--edge-danger)]",
         "data-[state=checked]:[--slab-edge:var(--edge-brand)] data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
@@ -950,12 +989,11 @@ function FilterBar({
   active,
   onSelect
 }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "inline-flex flex-wrap items-center gap-1 rounded-lg bg-gray-50 p-1", children: categories.map((cat) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap items-center gap-2", children: categories.map((cat) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
     Button,
     {
-      variant: active === cat.id ? "primary" : "ghost",
-      size: "xs",
-      className: "text-sm",
+      variant: active === cat.id ? "primary" : "secondary",
+      size: "sm",
       onClick: () => onSelect(cat.id),
       children: [
         cat.label,
@@ -981,7 +1019,13 @@ function CatalogGallery({ type, title, subtitle, emptyMessage }) {
       queryClient.invalidateQueries({ queryKey: ["demo-catalog"] });
       jkdToast({ type: "success", message: __("Demo catalogue refreshed.", "jkd-toolkit") });
     },
-    onError: () => jkdToast({ type: "error", message: __("Could not refresh the demo catalogue. Please try again.", "jkd-toolkit") })
+    // Show what the server actually said - a throttle ("you just refreshed") and
+    // an unreachable Hub are different problems, and the generic sentence sent
+    // the customer to click the same button again in both cases.
+    onError: (err) => jkdToast({
+      type: "error",
+      message: err instanceof Error && err.message ? err.message : __("Could not refresh the demo catalogue. Please try again.", "jkd-toolkit")
+    })
   });
   const [activeCategory, setActiveCategory] = reactExports.useState(ALL);
   const [modalEntry, setModalEntry] = reactExports.useState(null);
@@ -1314,7 +1358,7 @@ function ToggleGroupItem({
         "relative z-10 inline-flex items-center justify-center rounded-lg px-3 py-1.5",
         "text-sm font-medium text-gray-600 transition-colors",
         "hover:text-gray-900",
-        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring",
         // Text colour only - the white background lives on the sliding pill,
         // NOT here. Painting bg-white here would compete with the animation.
         "data-[state=on]:text-gray-900",

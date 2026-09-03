@@ -29,6 +29,12 @@ final class Integrations
      *                             INVALID in the UI. Also used as a slug fallback.
      *   Integration Slug       -> slug     (falls back to the declaration, then folder)
      *   Integration Color      -> color    (Tailwind hue; defaults to "gray")
+     *   Requires JkdToolkit    -> requires_toolkit - the MINIMUM framework version
+     *                             this build works against. An integration is built
+     *                             on framework APIs, so an update built against a
+     *                             newer framework reaching a site on an older one
+     *                             breaks it; declaring the floor lets the framework
+     *                             withhold that update instead.
      *
      * The thumbnail is resolved through the per-integration filter
      * `jkd-toolkit/integrations/thumbnail/{slug}` (or the `thumbnail` arg); for
@@ -57,6 +63,7 @@ final class Integrations
      *     name?: string,
      *     description?: string,
      *     version?: string,
+     *     requires_toolkit?: string,
      *     color?: string,
      *     thumbnail?: string,
      *     type?: string,
@@ -85,6 +92,11 @@ final class Integrations
                         'Declaration' => \JkdToolkit\Modules\Integrations\IntegrationVerifier::DECLARATION_HEADER,
                         'Slug'        => 'Integration Slug',
                         'Color'       => 'Integration Color',
+                        // The framework version this build of the integration was
+                        // written against. Read like WP's own `Requires at least`,
+                        // and for the same reason: an update built on newer APIs
+                        // reaching an older framework breaks the site.
+                        'RequiresToolkit' => 'Requires JkdToolkit',
                     ]);
                 }
 
@@ -113,6 +125,9 @@ final class Integrations
 
                 $type = (string) ($args['type'] ?? 'external');
 
+                $requiresToolkit = $args['requires_toolkit']
+                    ?? ($header['RequiresToolkit'] !== '' ? $header['RequiresToolkit'] : null);
+
                 $entry = [
                     'slug'           => $slug,
                     'name'           => (string) ($args['name'] ?? $header['Name'] ?? $slug),
@@ -124,6 +139,7 @@ final class Integrations
                     // real rename without false-positiving on every localized site.
                     'identity_name'  => is_string($header['Name'] ?? null) ? $header['Name'] : '',
                     'version'        => is_string($version) && $version !== '' ? $version : null,
+                    'requires_toolkit' => is_string($requiresToolkit) && $requiresToolkit !== '' ? $requiresToolkit : null,
                     'color'          => (string) ($args['color'] ?? ($header['Color'] !== '' ? $header['Color'] : 'gray')),
                     'type'           => $type,
                     // The registering plugin is loaded, so its runtime is present.
@@ -196,7 +212,8 @@ final class Integrations
                     $thumbnail = apply_filters("jkd-toolkit/integrations/thumbnail/{$slug}", null);
                 }
 
-                $version = $args['version'] ?? null;
+                $version         = $args['version'] ?? null;
+                $requiresToolkit = $args['requires_toolkit'] ?? null;
 
                 $entries[] = [
                     'slug'           => $slug,
@@ -227,6 +244,7 @@ final class Integrations
                     'guidelines_url' => $args['guidelines_url'] ?? null,
                     'thumbnail'      => is_string($thumbnail) ? $thumbnail : null,
                     'version'        => is_string($version) && $version !== '' ? $version : null,
+                    'requires_toolkit' => is_string($requiresToolkit) && $requiresToolkit !== '' ? $requiresToolkit : null,
                     'install'        => ['source' => 'wp_org', 'plugin_slug' => $pluginSlug],
                 ];
 
