@@ -9,16 +9,20 @@ export interface ExportContentType {
   items: { id: number; title: string }[];
 }
 
-/** An installed wordpress.org-origin plugin (active or not) selectable as a demo requirement. */
+/** An installed plugin selectable as a demo requirement. */
 export interface ExportPlugin {
   slug: string;
   name: string;
+  /** 'external' plugins are not on wordpress.org - the importer cannot install them. */
+  source: 'wordpress.org' | 'external';
+  active: boolean;
 }
 
-/** A JkdToolkit integration (from JkdToolkit > Integrations) selectable as a requirement. */
+/** A registered integration (from Integrations) selectable as a requirement. */
 export interface ExportIntegration {
   slug: string;
   name: string;
+  active: boolean;
 }
 
 export interface ExportContent {
@@ -33,6 +37,8 @@ export interface ExportContent {
   has_theme_options: boolean;
   /** Whether the theme has stored Customizer settings. */
   has_customizer: boolean;
+  has_fonts: boolean;
+  font_count: number;
   /** Whether the site has navigation menus to ship. */
   has_menus: boolean;
   menu_count: number;
@@ -58,6 +64,7 @@ export interface BuildRequest {
   theme_options: boolean;
   /** Ship the theme's Customizer settings container. */
   customizer: boolean;
+  fonts: boolean;
   /** Ship every navigation menu and its items (a menu is only meaningful whole). */
   menus: boolean;
   /** Ship block-theme templates, template parts, global styles and synced patterns. */
@@ -73,6 +80,8 @@ export interface BuildResult {
   type: string;
   json: string;
   counts: { posts: number; media: number };
+  /** Requirement slugs that no longer matched a plugin/integration on this site and were left out. */
+  dropped: string[];
 }
 
 /** Trigger a client-side download of a generated pack string. */

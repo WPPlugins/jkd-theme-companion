@@ -45,8 +45,13 @@ final class FontsCli
      * [--subsets=<list>]
      * : Comma-separated subsets, e.g. `latin,cyrillic`.
      *
+     * [--variable]
+     * : Load the family's variable file instead of a static face per weight.
+     * Ignored for families with no variable axes.
+     *
      * ## EXAMPLES
      *     wp jkd-toolkit fonts add inter --variants=400,700 --subsets=latin
+     *     wp jkd-toolkit fonts add bricolage-grotesque --variable
      *
      * @when after_wp_load
      *
@@ -64,6 +69,7 @@ final class FontsCli
             $slug,
             $this->csv($assoc['variants'] ?? ''),
             $this->csv($assoc['subsets'] ?? ''),
+            isset($assoc['variable']),
         );
 
         WP_CLI::line((string) wp_json_encode(['font' => $font->toArray()]));

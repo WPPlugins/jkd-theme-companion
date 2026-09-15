@@ -30,6 +30,9 @@ class FontUsageTracker
     public function register(): void
     {
         add_action('jkd-toolkit/theme_options/after_save', [$this, 'rebuildIndex']);
+        // Any other store with a font picker (a Custom Field on one post) reports
+        // its value under its own key, without this module knowing its schema.
+        add_action('jkd-toolkit/fonts/track_usage', [$this, 'trackValue'], 10, 2);
     }
 
     /**
@@ -42,6 +45,16 @@ class FontUsageTracker
         foreach ($values as $controlId => $value) {
             $this->processControl($controlId, $value);
         }
+    }
+
+    /**
+     * Record the fonts one arbitrary value uses under an arbitrary usage key, for
+     * callers outside Theme Options (e.g. Custom Fields). An empty value removes
+     * the key from the usage map.
+     */
+    public function trackValue(string $usageKey, mixed $value): void
+    {
+        $this->storage->setControlFonts($usageKey, $this->extractSlugs($value));
     }
 
     /**
@@ -65,50 +78,39 @@ class FontUsageTracker
             return;
         }
 
-        $slugs = $this->extractSlugs($value, $control->type);
-        $this->storage->setControlFonts($controlId, $slugs);
+        $this->storage->setControlFonts($controlId, $this->extractSlugs($value));
     }
 
     /**
-     * Extract font slugs from a control value.
+     * Extract font slugs from a font_picker or typography value.
      *
-     * font_picker: value is FontSelection array > 1 slug
-     * typography:  value may contain a nested FontSelection in 'family' key
+     * The `family` key is either a family name or a nested FontSelection array.
+     * A responsive value has no top-level `family`; it is one such value per
+     * breakpoint, so every leg is read.
      *
-     * @param mixed  $value
+     * @param mixed $value
      * @return list<string>
      */
-    private function extractSlugs($value, string $type): array
+    private function extractSlugs($value): array
     {
         if (!is_array($value)) {
             return [];
         }
 
-        if ($type === 'font_picker') {
-            $family = $value['family'] ?? '';
-            if (is_string($family) && $family !== '') {
-                return [$this->familyToSlug($family)];
-            }
-            return [];
-        }
+        $legs = array_key_exists('family', $value) ? [$value] : array_filter($value, 'is_array');
 
-        if ($type === 'typography') {
-            // The family key can be a plain string OR a FontSelection array.
-            $family = $value['family'] ?? null;
+        $slugs = [];
+        foreach ($legs as $leg) {
+            $family = $leg['family'] ?? null;
             if (is_array($family)) {
-                $name = $family['family'] ?? '';
-                if (is_string($name) && $name !== '') {
-                    return [$this->familyToSlug($name)];
-                }
-                return [];
+                $family = $family['family'] ?? null;
             }
-            if (is_string($family) && $family !== '') {
-                return [$this->familyToSlug($family)];
+            if (is_string($family) && trim($family) !== '') {
+                $slugs[] = $this->familyToSlug($family);
             }
-            return [];
         }
 
-        return [];
+        return array_values(array_unique($slugs));
     }
 
     /**

@@ -1,8 +1,8 @@
 import { r as reactExports, j as jsxRuntimeExports } from "./vendor-react-9iCZ7wKF.js";
-import { b as apiFetchData, _ as __, k as jkdToast, a as apiFetch, B as Button, d as cn, P as PageHeader, C as Card, c as CardContent, S as Skeleton } from "./module-upgrade-CK5Ji2DW.js";
+import { b as apiFetchData, _ as __, k as jkdToast, a as apiFetch, B as Button, d as cn, P as PageHeader, C as Card, c as CardContent, S as Skeleton } from "./module-upgrade-kZ-a_LP-.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
-import { A as Alert } from "./module-dashboard-BUZA7qLH.js";
-import { o as TriangleAlert, f as Trash2, L as LoaderCircle, V as RefreshCw, aV as CircleAlert, aI as Check } from "./vendor-icons-BRWJphsu.js";
+import { A as Alert } from "./module-dashboard-D7NPZ9cZ.js";
+import { o as TriangleAlert, f as Trash2, L as LoaderCircle, V as RefreshCw, a3 as Paintbrush, aU as CircleAlert, aI as Check } from "./vendor-icons-BzS4arop.js";
 import { l as Root, m as Root$1, n as Root$2, o as Thumb } from "./vendor-radix-Cejv9OeI.js";
 function useSettings() {
   var _a;
@@ -62,7 +62,7 @@ function ResetDataBlock() {
     if (ok) reset.mutate();
   };
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "destructive", icon: TriangleAlert, children: __("This erases everything the toolkit has saved and reloads the page. You cannot undo it, so only use it right before you remove the theme or its companion plugin.", "jkd-toolkit") }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "destructive", icon: TriangleAlert, children: __("Erases everything the toolkit saved, then reloads. This cannot be undone.", "jkd-toolkit") }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "ml-1 space-y-1 text-sm text-muted-foreground", children: getWipes().map((w) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "flex items-start gap-2", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "mt-0.5 size-3.5 shrink-0 text-destructive opacity-70", "aria-hidden": true }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: w })
@@ -82,21 +82,50 @@ function InvalidateCaches() {
       message: e instanceof Error ? e.message : __("Could not refresh the data.", "jkd-toolkit")
     })
   });
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 gap-4 border-t border-border pt-5 sm:grid-cols-2 sm:gap-12", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] sm:gap-8", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-medium leading-snug text-foreground", children: __("Refresh downloaded data", "jkd-toolkit") }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1.5 text-sm leading-relaxed text-muted-foreground", children: __("Delete the demos, news, and product info stored on your site and download fresh copies now. Safe to do anytime.", "jkd-toolkit") })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1.5 text-sm leading-relaxed text-muted-foreground", children: __("Deletes the stored demos, news and product info, then downloads them again.", "jkd-toolkit") })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
       Button,
       {
         type: "button",
-        variant: "secondary",
+        variant: "primary",
         onClick: () => invalidate.mutate(),
         disabled: invalidate.isPending,
         children: [
           invalidate.isPending ? /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "size-4 animate-spin", "aria-hidden": true }) : /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, { className: "size-4", "aria-hidden": true }),
           invalidate.isPending ? __("Refreshing...", "jkd-toolkit") : __("Refresh now", "jkd-toolkit")
+        ]
+      }
+    ) })
+  ] });
+}
+function RegenerateCss() {
+  const regenerate = useMutation({
+    mutationFn: () => apiFetch("css/regenerate", { method: "POST" }),
+    onSuccess: () => jkdToast({ type: "success", message: __("Styles rebuilt.", "jkd-toolkit") }),
+    onError: (e) => jkdToast({
+      type: "error",
+      message: e instanceof Error ? e.message : __("Could not rebuild the styles.", "jkd-toolkit")
+    })
+  });
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-4 grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] sm:gap-8", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-medium leading-snug text-foreground", children: __("Rebuild styles", "jkd-toolkit") }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1.5 text-sm leading-relaxed text-muted-foreground", children: __("Builds your site styles again from the current options, colors, fonts and style kit. Use it when the site still shows the old look after a change.", "jkd-toolkit") })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      Button,
+      {
+        type: "button",
+        variant: "primary",
+        onClick: () => regenerate.mutate(),
+        disabled: regenerate.isPending,
+        children: [
+          regenerate.isPending ? /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "size-4 animate-spin", "aria-hidden": true }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Paintbrush, { className: "size-4", "aria-hidden": true }),
+          regenerate.isPending ? __("Rebuilding...", "jkd-toolkit") : __("Rebuild now", "jkd-toolkit")
         ]
       }
     ) })
@@ -167,7 +196,7 @@ function ErrorState({
     }
   );
 }
-function Input({ className, type, invalid, "aria-invalid": ariaInvalid, ...props }) {
+function Input({ className, type = "text", invalid, "aria-invalid": ariaInvalid, ...props }) {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(
     "input",
     {
@@ -288,9 +317,9 @@ function PreferencesPage() {
       !loading && error && /* @__PURE__ */ jsxRuntimeExports.jsx(ErrorState, { message: error, onRetry: refetch }),
       !loading && !error && form && /* @__PURE__ */ jsxRuntimeExports.jsx(Card, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-8", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-1", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-5", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-base font-semibold leading-none text-foreground", children: __("Advanced", "jkd-toolkit") }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1.5 text-sm text-muted-foreground", children: __("Fine-tune how your site stores data and cleans up after itself.", "jkd-toolkit") })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1.5 text-sm text-muted-foreground", children: __("How the toolkit stores data and cleans up after itself.", "jkd-toolkit") })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("form", { onSubmit: handleSubmit, children: schema.map((field) => /* @__PURE__ */ jsxRuntimeExports.jsx(
             FieldRow,
@@ -302,6 +331,7 @@ function PreferencesPage() {
             field.id
           )) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(InvalidateCaches, {}),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(RegenerateCss, {}),
           saveError && /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "error", className: "mt-4", children: saveError })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Separator, {}),
@@ -314,7 +344,7 @@ function PreferencesPage() {
   ] });
 }
 function FieldRow({ field, value, onChange }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 gap-4 border-t border-border py-5 first:border-t-0 sm:grid-cols-2 sm:gap-12", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 gap-4 border-t border-border py-4 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] sm:gap-8", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Label, { htmlFor: field.id, className: "block leading-snug", children: field.label ?? field.id }),
       field.description && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1.5 text-sm leading-relaxed text-muted-foreground", children: field.description })

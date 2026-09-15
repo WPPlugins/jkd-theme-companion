@@ -1,13 +1,29 @@
 import { j as jsxRuntimeExports, r as reactExports, L as Link, e as useNavigate } from "./vendor-react-9iCZ7wKF.js";
-import { _ as __, d as cn, e as cva, u as useAppStore, i as isCompanionActive, g as getExtensions, b as apiFetchData, f as useCompanionInstall, s as sprintf, p as proName, B as Button, r as resolveIcon, h as _x, C as Card, c as CardContent, j as _n, R as RailToggle } from "./module-upgrade-CK5Ji2DW.js";
-import { X, aJ as Lock, j as ChevronDown, aR as Circle, az as BookOpen, aK as GraduationCap, r as LifeBuoy, aL as MessagesSquare, ar as History, aa as Globe, aS as Users, q as Star, aT as Bug, ax as ExternalLink, L as LoaderCircle, o as TriangleAlert, C as Crown, a as PackagePlus, aF as KeyRound, aj as Image, A as ArrowRight, a1 as SlidersHorizontal, u as ShieldAlert, s as ShieldCheck } from "./vendor-icons-BRWJphsu.js";
+import { _ as __, d as cn, e as cva, u as useAppStore, i as isCompanionActive, g as getExtensions, b as apiFetchData, f as useCompanionInstall, s as sprintf, p as proName, B as Button, r as resolveIcon, h as _x, C as Card, c as CardContent, j as _n, R as RailToggle } from "./module-upgrade-kZ-a_LP-.js";
+import { X, aJ as Lock, j as ChevronDown, aR as Circle, az as BookOpen, aK as GraduationCap, r as LifeBuoy, aL as MessagesSquare, ar as History, aa as Globe, aS as Users, q as Star, aT as Bug, ax as ExternalLink, L as LoaderCircle, o as TriangleAlert, C as Crown, a as PackagePlus, aF as KeyRound, aj as Image, A as ArrowRight, a1 as SlidersHorizontal, u as ShieldAlert, s as ShieldCheck } from "./vendor-icons-BzS4arop.js";
 import { S as Slot } from "./vendor-radix-Cejv9OeI.js";
 import { a as useQuery } from "./vendor-query-DsGSVkxp.js";
 const alertVariants = cva(
-  // A `link` button inside an alert inherits the alert's tone instead of the
-  // brand blue: a blue link on an orange panel reads as a piece of another UI
-  // that landed there.
-  "group/alert jkd-slab relative grid w-full gap-0.5 rounded-lg px-3.5 py-3 text-left text-sm [&_[data-slot=button][data-variant=link]]:text-inherit has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:self-start *:[svg]:text-current *:[svg:not([class*='size-'])]:size-5",
+  // A link inside an alert - a `link` button or a plain anchor - inherits the
+  // alert's tone instead of the brand accent: an indigo link on an orange panel
+  // reads as a piece of another UI that landed there. Underline carries the
+  // affordance instead of colour - and it is ALWAYS on, for a `link` button and
+  // a plain anchor alike, so two links in the same alert never read as two
+  // different kinds of thing.
+  //
+  // With an icon the alert is a two-column grid, so EVERY direct child sits in
+  // column 2 and the icon alone holds column 1. Without that rule anything other
+  // than the title/description - a link button, a bare <p> - fell into the icon
+  // column on its own row and hung off the left edge of the text.
+  // A neutral button inside an alert (`secondary` / `outline` - the ones chosen
+  // for "not the main action", not for a colour) takes the alert's own tone from
+  // the `--alert-soft-*` vars each variant sets: fill one step denser than the
+  // panel, the panel's edge, the panel's title step. A white button on an orange
+  // panel reads as a control from another screen that landed there. `primary`,
+  // `destructive` and the explicit `*-soft` variants are deliberate choices and
+  // are left alone. On the untinted `default` alert the vars are unset and the
+  // fallbacks reproduce the ordinary secondary button exactly.
+  "group/alert jkd-slab relative grid w-full gap-0.5 rounded-lg px-3.5 py-3 text-left text-sm [&_[data-slot=button][data-variant=secondary]]:bg-[var(--alert-soft-fill,var(--color-background))] [&_[data-slot=button][data-variant=secondary]]:text-[var(--alert-soft-text,var(--color-secondary-foreground))] [&_[data-slot=button][data-variant=secondary]]:[--slab-edge:var(--alert-soft-edge,var(--edge))] [&_[data-slot=button][data-variant=outline]]:bg-[var(--alert-soft-fill,var(--color-background))] [&_[data-slot=button][data-variant=outline]]:text-[var(--alert-soft-text,var(--color-foreground))] [&_[data-slot=button][data-variant=outline]]:[--slab-edge:var(--alert-soft-edge,var(--edge))] [&_[data-slot=button][data-variant=link]]:text-inherit [&_[data-slot=button][data-variant=link]]:underline [&_[data-slot=button][data-variant=link]]:underline-offset-3 [&_[data-slot=button][data-variant=link]]:hover:decoration-2 [&_a:not([data-slot=button])]:text-inherit [&_a:not([data-slot=button])]:underline [&_a:not([data-slot=button])]:underline-offset-3 [&_a:not([data-slot=button])]:hover:decoration-2 has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 has-[>svg]:*:col-start-2 *:[svg]:col-start-1 *:[svg]:row-start-1 *:[svg]:self-start *:[svg]:text-current *:[svg:not([class*='size-'])]:size-5",
   {
     variants: {
       // Every alert carries the slab - a border plus a hard bottom edge - and one
@@ -28,13 +44,13 @@ const alertVariants = cva(
       // one flat block while still reading as one surface.
       variant: {
         default: "bg-card text-card-foreground",
-        destructive: "bg-[var(--alert-error-fill)] text-[var(--alert-error-text)] [--slab-edge:var(--edge-alert-error)] *:[svg]:text-[var(--alert-error-icon)] *:data-[slot=alert-title]:text-[var(--alert-error-title)] *:data-[slot=alert-description]:text-[var(--alert-error-text)]",
-        success: "bg-[var(--alert-success-fill)] text-[var(--alert-success-text)] [--slab-edge:var(--edge-alert-success)] *:[svg]:text-[var(--alert-success-icon)] *:data-[slot=alert-title]:text-[var(--alert-success-title)] *:data-[slot=alert-description]:text-[var(--alert-success-text)]",
-        warning: "bg-[var(--alert-warning-fill)] text-[var(--alert-warning-text)] [--slab-edge:var(--edge-alert-warning)] *:[svg]:text-[var(--alert-warning-icon)] *:data-[slot=alert-title]:text-[var(--alert-warning-title)] *:data-[slot=alert-description]:text-[var(--alert-warning-text)]",
-        info: "bg-[var(--alert-info-fill)] text-[var(--alert-info-text)] [--slab-edge:var(--edge-alert-info)] *:[svg]:text-[var(--alert-info-icon)] *:data-[slot=alert-title]:text-[var(--alert-info-title)] *:data-[slot=alert-description]:text-[var(--alert-info-text)]",
-        brand: "bg-[var(--alert-brand-fill)] text-[var(--alert-brand-text)] [--slab-edge:var(--edge-alert-brand)] *:[svg]:text-[var(--alert-brand-icon)] *:data-[slot=alert-title]:text-[var(--alert-brand-title)] *:data-[slot=alert-description]:text-[var(--alert-brand-text)]",
-        error: "bg-[var(--alert-error-fill)] text-[var(--alert-error-text)] [--slab-edge:var(--edge-alert-error)] *:[svg]:text-[var(--alert-error-icon)] *:data-[slot=alert-title]:text-[var(--alert-error-title)] *:data-[slot=alert-description]:text-[var(--alert-error-text)]",
-        neutral: "bg-muted text-foreground [--slab-edge:var(--edge-alert-neutral)] *:[svg]:text-muted-foreground"
+        destructive: "bg-[var(--alert-error-fill)] text-[var(--alert-error-text)] [--slab-edge:var(--edge-alert-error)] *:[svg]:text-[var(--alert-error-icon)] *:data-[slot=alert-title]:text-[var(--alert-error-title)] *:data-[slot=alert-description]:text-[var(--alert-error-text)] [--alert-soft-fill:var(--btn-danger-soft-fill)] [--alert-soft-edge:var(--edge-alert-error)] [--alert-soft-text:var(--alert-error-title)]",
+        success: "bg-[var(--alert-success-fill)] text-[var(--alert-success-text)] [--slab-edge:var(--edge-alert-success)] *:[svg]:text-[var(--alert-success-icon)] *:data-[slot=alert-title]:text-[var(--alert-success-title)] *:data-[slot=alert-description]:text-[var(--alert-success-text)] [--alert-soft-fill:var(--btn-success-soft-fill)] [--alert-soft-edge:var(--edge-alert-success)] [--alert-soft-text:var(--alert-success-title)]",
+        warning: "bg-[var(--alert-warning-fill)] text-[var(--alert-warning-text)] [--slab-edge:var(--edge-alert-warning)] *:[svg]:text-[var(--alert-warning-icon)] *:data-[slot=alert-title]:text-[var(--alert-warning-title)] *:data-[slot=alert-description]:text-[var(--alert-warning-text)] [--alert-soft-fill:var(--btn-warning-soft-fill)] [--alert-soft-edge:var(--edge-alert-warning)] [--alert-soft-text:var(--alert-warning-title)]",
+        info: "bg-[var(--alert-info-fill)] text-[var(--alert-info-text)] [--slab-edge:var(--edge-alert-info)] *:[svg]:text-[var(--alert-info-icon)] *:data-[slot=alert-title]:text-[var(--alert-info-title)] *:data-[slot=alert-description]:text-[var(--alert-info-text)] [--alert-soft-fill:var(--btn-info-soft-fill)] [--alert-soft-edge:var(--edge-alert-info)] [--alert-soft-text:var(--alert-info-title)]",
+        brand: "bg-[var(--alert-brand-fill)] text-[var(--alert-brand-text)] [--slab-edge:var(--edge-alert-brand)] *:[svg]:text-[var(--alert-brand-icon)] *:data-[slot=alert-title]:text-[var(--alert-brand-title)] *:data-[slot=alert-description]:text-[var(--alert-brand-text)] [--alert-soft-fill:var(--alert-brand-fill)] [--alert-soft-edge:var(--edge-alert-brand)] [--alert-soft-text:var(--alert-brand-title)]",
+        error: "bg-[var(--alert-error-fill)] text-[var(--alert-error-text)] [--slab-edge:var(--edge-alert-error)] *:[svg]:text-[var(--alert-error-icon)] *:data-[slot=alert-title]:text-[var(--alert-error-title)] *:data-[slot=alert-description]:text-[var(--alert-error-text)] [--alert-soft-fill:var(--btn-danger-soft-fill)] [--alert-soft-edge:var(--edge-alert-error)] [--alert-soft-text:var(--alert-error-title)]",
+        neutral: "bg-muted text-foreground [--slab-edge:var(--edge-alert-neutral)] [--alert-soft-edge:var(--edge-alert-neutral)] *:[svg]:text-muted-foreground"
       }
     },
     defaultVariants: {
@@ -81,7 +97,7 @@ function AlertTitle({ className, ...props }) {
     {
       "data-slot": "alert-title",
       className: cn(
-        "font-medium group-has-[>svg]/alert:col-start-2 [&_a:not([data-slot=button])]:underline [&_a:not([data-slot=button])]:underline-offset-3 [&_a:not([data-slot=button])]:hover:text-foreground",
+        "font-medium group-has-[>svg]/alert:col-start-2",
         className
       ),
       ...props
@@ -97,7 +113,7 @@ function AlertDescription({
     {
       "data-slot": "alert-description",
       className: cn(
-        "text-sm text-balance text-muted-foreground group-has-[>svg]/alert:col-start-2 md:text-pretty [&_a:not([data-slot=button])]:underline [&_a:not([data-slot=button])]:underline-offset-3 [&_a:not([data-slot=button])]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+        "text-sm text-balance text-muted-foreground group-has-[>svg]/alert:col-start-2 md:text-pretty [&_p:not(:last-child)]:mb-4",
         className
       ),
       ...props
@@ -479,7 +495,7 @@ function CompanionAlert() {
           variant: "link",
           onClick: run,
           disabled: busy,
-          className: "h-auto p-0 align-baseline text-sm font-medium text-current underline underline-offset-2 hover:no-underline",
+          className: "h-auto p-0 align-baseline text-sm font-medium text-current underline underline-offset-2 hover:decoration-2",
           children: label
         }
       ),
@@ -520,7 +536,7 @@ function LiteAlert() {
   if (!freemium) {
     return null;
   }
-  const linkClass = "h-auto p-0 align-baseline text-sm font-medium text-current underline underline-offset-2 hover:no-underline";
+  const linkClass = "h-auto p-0 align-baseline text-sm font-medium text-current underline underline-offset-2 hover:decoration-2";
   if (installError && !liteActive) {
     const fallbackUrl = (lite == null ? void 0 : lite.fallback_url) || "";
     const message = installError === "activate_failed" ? __(
@@ -733,9 +749,27 @@ function ProChip({ className }) {
   ] });
 }
 const GRID_SIZE = 15;
+function useGridColumns(ref) {
+  const [cols, setCols] = reactExports.useState(1);
+  reactExports.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const read = () => {
+      const tracks = getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length;
+      setCols(tracks > 0 ? tracks : 1);
+    };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return cols;
+}
 function QuickActionsCard() {
   var _a;
   const navigate = useNavigate();
+  const gridRef = reactExports.useRef(null);
+  const cols = useGridColumns(gridRef);
   const availableModules = useAppStore((s) => s.availableModules);
   const customizerPages = useAppStore((s) => s.customizerPages);
   const { lockHref } = useProLock();
@@ -868,9 +902,17 @@ function QuickActionsCard() {
     ) }, t.id);
   };
   if (cells.length === 0) return null;
+  const visible = cols > 1 && cells.length > cols ? cells.slice(0, Math.floor(cells.length / cols) * cols) : cells;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "mt-auto space-y-3", "aria-label": __("Quick actions", "jkd-toolkit"), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-base font-medium leading-snug text-foreground", children: __("Quick actions", "jkd-toolkit") }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "m-0 grid list-none grid-cols-2 gap-3 p-0 @sm/page:grid-cols-3 @2xl/page:grid-cols-4 @4xl/page:grid-cols-5", children: cells.map(({ tile, locked }) => renderTile(tile, locked)) })
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "ul",
+      {
+        ref: gridRef,
+        className: "m-0 grid list-none grid-cols-2 gap-3 p-0 @sm/page:grid-cols-3 @2xl/page:grid-cols-4 @4xl/page:grid-cols-5",
+        children: visible.map(({ tile, locked }) => renderTile(tile, locked))
+      }
+    )
   ] });
 }
 function LicenseGraceCard() {

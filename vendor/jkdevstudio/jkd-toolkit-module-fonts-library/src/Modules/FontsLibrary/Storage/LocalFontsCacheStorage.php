@@ -7,8 +7,8 @@ namespace JkdToolkit\Modules\FontsLibrary\Storage;
 /**
  * Filesystem wrapper for the local fonts cache manifest.
  *
- * Stores `manifest.json` inside the cache directory (typically
- * `wp-content/uploads/<theme-slug>/fonts/`). Each family entry tracks the
+ * Stores `manifest.json` inside the cache directory
+ * (`wp-content/uploads/<theme-slug>/fonts/cache/`). Each family entry tracks the
  * rewritten CSS file path, the woff2 file paths, and the fetch timestamp -
  * all relative to the cache directory.
  *
@@ -16,6 +16,13 @@ namespace JkdToolkit\Modules\FontsLibrary\Storage;
  */
 final class LocalFontsCacheStorage
 {
+    /**
+     * Uploads sub-directory of the cache. It must be its OWN folder: flush()
+     * removes the whole directory, and uploaded font files live one level up in
+     * `fonts/<family-slug>/`.
+     */
+    public const SUBDIR = 'fonts/cache';
+
     public function __construct(private readonly string $cacheDir)
     {
     }

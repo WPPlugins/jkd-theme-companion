@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Check, Copy, Stethoscope, Server, Info, Layers } from 'lucide-react';
+import { Stethoscope, Server, Info, Layers } from 'lucide-react';
 import { __, sprintf } from '@wordpress/i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
 import { jkdToast } from '@/lib/toast';
-import { copyToClipboard } from '@/lib/clipboard';
+import { CopyButton } from '@/components/ui/copy-button';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/appStore';
 import { useInfo, type InfoBlock, type InfoRow, type InfoRowStatus } from './useInfo';
@@ -114,7 +114,6 @@ export default function InfoPage() {
   const { data, loading, error, refetch } = useInfo();
   const { availableModules } = useAppStore();
   const themeBaseName = useAppStore((s) => s.themeBaseName);
-  const [copied, setCopied] = useState(false);
 
   // Diagnostics is Pro-only - the CTA appears solely when the module is present.
   const hasDiagnostics = availableModules.diagnostics === true;
@@ -144,17 +143,6 @@ export default function InfoPage() {
   const proLabel = themeBaseName
     ? sprintf(/* translators: %s: theme name */ __('%s Pro', 'jkd-toolkit'), themeBaseName)
     : __('Pro Plugin', 'jkd-toolkit');
-
-  const handleCopy = async () => {
-    if (!data) return;
-    if (await copyToClipboard(buildReport(data.blocks))) {
-      setCopied(true);
-      jkdToast({ type: 'success', message: __('System info copied to clipboard.', 'jkd-toolkit') });
-      window.setTimeout(() => setCopied(false), 2000);
-    } else {
-      jkdToast({ type: 'error', message: __('Could not copy to clipboard.', 'jkd-toolkit') });
-    }
-  };
 
   return (
     <TooltipProvider delayDuration={100}>
@@ -224,10 +212,19 @@ export default function InfoPage() {
 
               {/* Actions live with the Environment data they act on. */}
               <div className="flex flex-wrap items-center gap-2">
-                <Button variant="primary" onClick={handleCopy}>
-                  {copied ? <Check className="text-emerald-600" /> : <Copy />}
-                  {copied ? __('Copied', 'jkd-toolkit') : __('Copy system info', 'jkd-toolkit')}
-                </Button>
+                <CopyButton
+                  value={() => buildReport(data!.blocks)}
+                  label={__('Copy system info', 'jkd-toolkit')}
+                  size="icon"
+                  onCopied={(ok) =>
+                    jkdToast({
+                      type: ok ? 'success' : 'error',
+                      message: ok
+                        ? __('System info copied.', 'jkd-toolkit')
+                        : __('Could not copy to clipboard.', 'jkd-toolkit'),
+                    })
+                  }
+                />
                 {hasDiagnostics && (
                   <Button asChild variant="secondary">
                     <Link to="/tools?tab=diagnostics">

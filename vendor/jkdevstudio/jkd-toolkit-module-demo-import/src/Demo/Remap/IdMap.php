@@ -44,6 +44,9 @@ final class IdMap
     /** @var array<string, int> user_login => target user id */
     private array $users = [];
 
+    /** @var array<string, string> source URL prefix => target URL prefix (uploads base, home). */
+    private array $prefixes = [];
+
     public function set(string $namespace, int $sourceId, int $targetId): void
     {
         if (!in_array($namespace, self::NAMESPACES, true)) {
@@ -96,6 +99,28 @@ final class IdMap
         return $urls;
     }
 
+    /**
+     * Record that everything under a source URL prefix lives under a target prefix:
+     * the uploads base (media the pack did not ship) and the home URL (links).
+     *
+     * Kept apart from {@see setUrl()} because a prefix matches only on a path
+     * boundary - `https://demo.test/verba` must not swallow `/verba-dark`.
+     */
+    public function setPrefix(string $sourcePrefix, string $targetPrefix): void
+    {
+        $sourcePrefix = rtrim($sourcePrefix, '/');
+        $targetPrefix = rtrim($targetPrefix, '/');
+        if ($sourcePrefix !== '' && $targetPrefix !== '' && $sourcePrefix !== $targetPrefix) {
+            $this->prefixes[$sourcePrefix] = $targetPrefix;
+        }
+    }
+
+    /** @return array<string, string> source prefix => target prefix */
+    public function prefixes(): array
+    {
+        return $this->prefixes;
+    }
+
     public function setUser(string $login, int $targetId): void
     {
         if ($login !== '' && $targetId > 0) {
@@ -128,6 +153,9 @@ final class IdMap
         foreach ((array) ($state['users'] ?? []) as $login => $id) {
             $map->setUser((string) $login, (int) $id);
         }
+        foreach ((array) ($state['prefixes'] ?? []) as $source => $target) {
+            $map->setPrefix((string) $source, (string) $target);
+        }
 
         return $map;
     }
@@ -135,6 +163,6 @@ final class IdMap
     /** @return array<string,mixed> */
     public function toArray(): array
     {
-        return $this->ids + ['urls' => $this->urls, 'users' => $this->users];
+        return $this->ids + ['urls' => $this->urls, 'users' => $this->users, 'prefixes' => $this->prefixes];
     }
 }

@@ -41,8 +41,8 @@ export interface CatalogEntry {
    * brand art).
    */
   required_plugins?: Array<string | { slug: string; name?: string; logo?: string }>;
-  /** JkdToolkit integrations the demo expects, by slug. */
-  required_integrations?: string[];
+  /** Integrations the demo expects, by slug or as {slug, name}. */
+  required_integrations?: Array<string | { slug: string; name?: string }>;
 }
 
 export type DemoCatalog = Record<CatalogType, CatalogEntry[]>;

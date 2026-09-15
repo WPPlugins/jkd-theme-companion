@@ -29,7 +29,7 @@ interface ToggleRowProps {
 
 function ToggleRow({ id, label, description, checked, disabled, onCheckedChange }: ToggleRowProps) {
   return (
-    <div className="grid grid-cols-1 gap-4 border-t border-border py-5 first:border-t-0 sm:grid-cols-2 sm:gap-12">
+    <div className="grid grid-cols-1 gap-4 border-t border-border py-5 first:border-t-0 first:pt-0 sm:grid-cols-2 sm:gap-12">
       <div>
         <Label htmlFor={id} className="block leading-snug">
           {label}

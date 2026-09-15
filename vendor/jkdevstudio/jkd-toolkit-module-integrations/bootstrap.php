@@ -63,6 +63,16 @@ add_action(
             $container->make(\JkdToolkit\Services\PublicCatalogClient::class),
         ))->register();
 
+        // Demo import reads and installs a pack's required integrations through
+        // these two filters, so it never depends on this module being present.
+        add_filter('jkd-toolkit/demo_import/integrations', static function () use ($container): array {
+            return $container->make(\JkdToolkit\Modules\Integrations\IntegrationsModule::class)->demoRequirementRows();
+        });
+        add_filter('jkd-toolkit/demo_import/ensure_integration', static function ($result, $slug, $mayInstall = true) use ($container) {
+            return $container->make(\JkdToolkit\Modules\Integrations\IntegrationsModule::class)
+                ->ensureActive((string) $slug, (bool) $mayInstall);
+        }, 10, 3);
+
         // A manual refresh (either the base or the Pro route) must drop the
         // 6h-cached PUBLIC catalogue too - otherwise an integration deleted on
         // the Hub keeps showing (as a gated public entry) until that TTL lapses.
@@ -115,13 +125,13 @@ add_action(
                 ]);
 
                 // Every WRITE path carries the tier check as well. The registry
-                // is already empty on the marketplace tier, so these cannot
-                // resolve a slug anyway - the guard is what makes the refusal
-                // say WHY instead of "unknown integration".
+                // The guard is per ROW: a marketplace key keeps the integrations
+                // Hub marked for it, and only a withheld (`gated`) slug is
+                // refused - by name, not as "unknown integration".
                 register_rest_route($ns, '/integrations/(?P<slug>[a-z0-9_-]+)/toggle', [
                     'methods'             => 'POST',
                     'callback'            => [$controller, 'toggle'],
-                    'permission_callback' => [$controller, 'checkNotMarketplaceTier'],
+                    'permission_callback' => [$controller, 'checkRowIncluded'],
                     'args'                => [
                         'slug'    => $slugArg,
                         'enabled' => ['required' => true, 'type' => 'boolean'],
@@ -136,7 +146,7 @@ add_action(
                     register_rest_route($ns, '/integrations/(?P<slug>[a-z0-9_-]+)/install', [
                         'methods'             => 'POST',
                         'callback'            => [$controller, 'install'],
-                        'permission_callback' => [$controller, 'checkNotMarketplaceTier'],
+                        'permission_callback' => [$controller, 'checkRowIncluded'],
                         'args'                => ['slug' => $slugArg],
                     ]);
 
@@ -150,7 +160,7 @@ add_action(
                     register_rest_route($ns, '/integrations/(?P<slug>[a-z0-9_-]+)/remove', [
                         'methods'             => 'POST',
                         'callback'            => [$controller, 'remove'],
-                        'permission_callback' => [$controller, 'checkNotMarketplaceTier'],
+                        'permission_callback' => [$controller, 'checkRowIncluded'],
                         'args'                => ['slug' => $slugArg],
                     ]);
 

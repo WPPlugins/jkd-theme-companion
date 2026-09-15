@@ -70,7 +70,6 @@ src/Demo/
   DemoTypeRegistry.php           # active content types (core: demos; add-ons add the rest)
   DemoImportService.php          # SHARED services: catalogue + settings + job (progress/cancel/rollback)
   PublicDemoCatalog.php          # no-auth Hub catalogue preview (free demos installable)
-  DemoFontInstaller.php          # installs a demo's fonts after a run (Fonts Library present only)
   MediaImporter.php              # sideload one attachment; preserves the source upload month
   PreflightService.php           # stateless readiness vs a resolved PACK (plugins + quota/mime/size)
   Remap/
@@ -116,8 +115,12 @@ exporter produces (`content[]` / `media[]` / `settings{}`):
   meta (`_menu_item_object_id` / parent) through `id_map`, so menus follow the
   chosen target - the nested-reference guarantee.
 - `processBatch($slug,$type,$step,$selection)` is the React-driven step machine
-  **`init -> terms -> media -> content -> rewrite -> settings -> done`**. The ORDER
+  **`init -> requirements -> terms -> media -> content -> rewrite -> settings -> done`**. The ORDER
   is load-bearing:
+  - **requirements first** - the pack's plugins and integrations are installed and
+    activated by the server (see `docs/modules/demo-import.md` "Requirements are an
+    import STEP"), because their post types and taxonomies must exist before terms
+    and posts arrive. A PAGE pack carries none (`scopePack`: content + media only).
   - **terms first** - a post's category, a taxonomy menu item and `default_category`
     all resolve through `id_map.terms`. Terms are a first-class top-level `terms[]`
     block in schema 2, carrying their source id, parent, description and meta;
@@ -131,9 +134,13 @@ exporter produces (`content[]` / `media[]` / `settings{}`):
   - **rewrite** - `post_parent`, `_thumbnail_id`, menu-item bindings (post_type AND
     taxonomy), attachment parents, and the content remap (block attrs, `wp-image-N`,
     gallery shortcodes, media URLs). It also fires
-    `jkd-toolkit/demo_import/remap_post_attachments` ($newId, $mediaMap, $entry) per
-    post - a tier-agnostic seam the Pro Custom Fields module uses to rewrite
-    attachment ids inside CF media meta; no-op when nothing listens (Lite).
+    `jkd-toolkit/demo_import/remap_meta` ($objectType, $objectId, $maps, $entry) per
+    post (and per TERM once the content pass ends) - a tier-agnostic seam the Pro
+    Custom Fields module uses to rewrite the ids inside CF meta; no-op when nothing
+    listens (Lite). Alongside it: `rewriteBuilderMeta()` (page-builder documents -
+    `_elementor_data` by default), `rewriteIdMeta()` (declared bare-id meta keys,
+    e.g. Yoast's primary term) and `ID_OPTIONS` (`elementor_active_kit`). Every one
+    matches by NAME, never by the shape of the value.
   Every heavy step is cursor-batched AND yields on a TIME budget (~20s, filterable
   via `jkd-toolkit/demo_import/time_budget`); the job is saved **per item**, so a PHP
   fatal can never leave content in the database that the ledger has not seen.
@@ -185,8 +192,17 @@ can ever reach.
 Theme hooks: `jkd-toolkit/demo_import/before_init`, `.../after_terms`,
 `.../after_media`, `.../after_posts`, `.../after_rewrite`, `.../after_config`,
 `.../complete`, `.../rollback`, plus the tier-agnostic seam
-`.../remap_post_attachments`. Filters: `.../hub_catalog`, `.../resolve_pack`,
-`.../time_budget`, `.../max_attachment_bytes`.
+`.../remap_meta` ($objectType, $objectId, $maps, $entry - posts AND terms).
+**`jkd-toolkit/demo_import/complete` ($job) is the documented "after import"
+seam** a theme hangs work on; it fires once, from the SPA and the CLI alike, and
+`$job['status']` is `complete` OR `complete_with_warnings`.
+Filters: `.../hub_catalog`, `.../resolve_pack`,
+`.../time_budget`, `.../max_attachment_bytes`, and the remap seams
+`.../block_refs` (a block's id-bearing attr paths, answered by Pro Blocks) and
+`.../remap_values` ($values, 'theme_options'|'customizer', IdRemapper - answered by
+Theme Options and the Customizer). URL remapping needs no seam: every string in every
+surface goes through `IdRemapper::remapUrls()` (see docs/modules/demo-import.md "The URL
+engine").
 
 ## REST endpoints (`DemoImportRestController`) — all `checkNonce`
 
@@ -195,6 +211,9 @@ Theme hooks: `jkd-toolkit/demo_import/before_init`, `.../after_terms`,
 `GET /demo/preflight?slug=&type=` (resolves the PACK - requirements live in it, not
 in config), `POST /demo/rollback`, `POST /demo/pack/analyze` (modal groups +
 preflight), `POST /demo/pack/conflicts` (pre-import collision scan),
+WP-CLI: `wp jkd-toolkit demo export|import|requirements|status|rollback` (`src/Cli/DemoCli.php`)
+- same services as the SPA; `import` registers a synthetic `cli-pack` catalogue
+entry + `resolve_pack` path for the run. REST:
 `POST /demo/pack/import` (the step machine), `GET /demo/export/content`,
 `POST /demo/export/build`.
 
@@ -243,11 +262,13 @@ The JSON envelope:
     "stylesheet": "verba"   // the SOURCE theme; wp_theme terms are rewritten to the TARGET
   },
   "settings": { /* whitelist: show_on_front, page_on_front, ... or {} */ },
-  // Two SEPARATE requirement blocks. A plugin carries a `source` (always
-  // "wordpress.org" - custom plugins are never selectable); an integration does
-  // not, so the import side never confuses the two. Both default to [].
+  // Two SEPARATE requirement blocks, both [] by default and both [] in a PAGE pack.
+  // A plugin's `source` is "wordpress.org" (installed on import) or "external" (a
+  // premium plugin the user installs). An integration carries where ITS plugin comes
+  // from and what it depends on, so a site that has never heard of it can install it.
   "required_plugins":      [ { "slug": "woocommerce", "name": "WooCommerce", "source": "wordpress.org" } ],
-  "required_integrations": [ { "slug": "wpml", "name": "WPML" } ],
+  "required_integrations": [ { "slug": "jkd-faq", "name": "FAQ", "type": "external", "source": "hub",
+                               "plugin_slug": "jkd-faq", "requires": [ { "slug": "woocommerce", "name": "WooCommerce", "wporg": true } ] } ],
   // Terms are FIRST-CLASS in v2: they carry their SOURCE id (without which
   // id_map.terms cannot exist), plus parent, description and meta. Ancestors are
   // pulled in automatically - shipping "Reviews" without "News" would rebuild the
@@ -262,6 +283,11 @@ The JSON envelope:
                  "featured_media", "meta",
                  "terms",             // list<int> - SOURCE term ids into terms[]
                  "comments" } ],
+  // What the SOURCE site calls each post type. The selection screen runs before the
+  // plugin that registers `faq` is installed, so the local lookup finds nothing and
+  // the group used to be labelled "Faq" - the slug, title-cased. Read AFTER a local
+  // lookup: once the plugin is there, the site's own (translated) label wins.
+  "post_type_labels": { "faq": "FAQ", "jkdca_guest": "Guest Authors" },
   "media":   [ { "id", "url",
                  "file",              // _wp_attached_file - the authority for the upload MONTH
                  "filesize",          // preflight needs it to warn about a multisite quota
@@ -308,12 +334,13 @@ Widgets are RENUMBERED onto free `widget_block` slots so existing widgets are ne
 clobbered; Theme Options / Customizer merge into their own containers in `<slug>_settings`.
 
 **Requirements (Export builder).** `getExportableContent()` also returns
-`plugins` (INSTALLED wordpress.org plugins, active or inactive - present in the
-`update_plugins` transient's `response`/`no_update`; custom plugins excluded) and `integrations`
-(from the `jkd-toolkit/integrations/register` filter), each `{slug,name}`. The SPA
-renders them as one "Required plugins" accordion (two labelled checkbox lists);
-`build()` re-validates the selected slugs against the live sets before writing
-the two envelope blocks.
+`plugins` (every installed plugin except those behind a registered integration,
+`{slug, name, source, active}` - `source` is `wordpress.org` only for a row whose
+update-transient id is `w.org/plugins/<slug>`, else `external`) and `integrations`
+(`{slug, name, active}`, from the `jkd-toolkit/demo_import/integrations` filter the
+Integrations module answers - ONE row per slug, already collapsed). `build()`
+re-validates the selected slugs against the live sets and returns the ones it left
+out as `dropped`, so a pack never silently requires less than the author picked.
 
 **Secrets never travel in a pack (the other hard rule).** `password` Theme Options
 controls store a `SecretService` ciphertext bound to the SOURCE site's key. It

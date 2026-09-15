@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { ExternalLink, Download, CheckCircle2, Lock, Crown, Clock } from 'lucide-react';
+import { ExternalLink, Download, CheckCircle2, Lock, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useEnvatoLimit } from '@/components/access/useEnvatoLimit';
@@ -83,6 +83,13 @@ export function DemoCard({
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
             <h3 className="min-w-0 truncate text-lg font-semibold text-foreground">{entry.name}</h3>
+            {entry.lock_reason === 'pending' && (
+              // The package has no file uploaded yet, so it is missing for
+              // everyone - a note beside the name, not a dead button.
+              <span className="shrink-0 text-sm text-muted-foreground">
+                {__('(coming soon)', 'jkd-toolkit')}
+              </span>
+            )}
             {(deps.length > 0 || integrations.length > 0) && (
               <div className="flex shrink-0 items-center gap-1">
                 {shownDeps.length > 0 && <PluginLogoRow plugins={shownDeps} size="sm" />}
@@ -111,20 +118,10 @@ export function DemoCard({
       </div>
 
       <div className="flex items-center gap-1">
-        {entry.lock_reason === 'pending' ? (
-          // Not a licence problem at all: the package has no file uploaded yet,
-          // so it is missing for everyone. Saying "Pro" or "upgrade" here would
-          // sell something that does not exist.
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled
-            title={__('This design is not ready to install yet.', 'jkd-toolkit')}
-          >
-            <Clock size={15} aria-hidden />
-            {__('Coming soon', 'jkd-toolkit')}
-          </Button>
-        ) : entry.locked ? (
+        {/* `pending` has no package yet, so there is nothing to install and no
+            upsell to make - the note beside the name says it, and only Live
+            demo remains. */}
+        {entry.lock_reason === 'pending' ? null : entry.locked ? (
           // Not a Pro padlock: the license is valid and this design is simply
           // newer than the version it covers. So the card offers the way to get
           // it rather than a dead disabled button - a locked design is the best

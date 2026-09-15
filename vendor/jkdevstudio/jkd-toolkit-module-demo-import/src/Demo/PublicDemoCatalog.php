@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace JkdToolkit\Demo;
 
 use JkdToolkit\Config\ConfigManager;
+use JkdToolkit\Services\PublicHubReader;
 use JkdToolkit\Services\ThumbnailCache;
 use JkdToolkit\Services\UploadsPaths;
 
@@ -21,20 +22,22 @@ use JkdToolkit\Services\UploadsPaths;
  * demos are installable with no license, premium ones are locked until the Pro
  * authorized layer (module-demo-import-hub) overlays a signed download.
  *
- * `source_id` is REQUIRED by the endpoint when no token is sent; without it (or
- * on any failure - the Hub is optional) an empty list is returned, cached
- * briefly, so the gallery degrades to an empty state.
+ * `source_id` is REQUIRED by the endpoint when no token is sent; without it an
+ * empty list is returned. A failed fetch keeps the last good catalogue (or an
+ * empty one) through {@see PublicHubReader} - the Hub is optional.
  *
  * Signed Hub thumbnail URLs are downloaded into uploads/<theme-slug>/demos as the
  * catalogue is cached, so the gallery serves its own (non-expiring) URLs.
  */
-final class PublicDemoCatalog
+final class PublicDemoCatalog extends PublicHubReader
 {
     private const ENDPOINT  = '/api/v1/customer/demo-data';
     private const TTL       = 21600; // 6h
     private const TRANSIENT = 'jkd_toolkit_public_demos';
     private const TYPES     = ['demos', 'pages'];
     private const ASSETS    = 'jkd_toolkit_public_demos_assets';
+    /** How long a downloaded pack file is reused before it is fetched again. */
+    private const PACK_MAX_AGE = 12 * HOUR_IN_SECONDS;
 
     private ?ThumbnailCache $thumbnails = null;
 
@@ -55,41 +58,33 @@ final class PublicDemoCatalog
     /** @return array<string, list<array<string, mixed>>> */
     private function all(): array
     {
-        $cached = get_transient(self::TRANSIENT);
-        if (is_array($cached)) {
-            return $cached;
+        $empty    = array_fill_keys(self::TYPES, []);
+        $sourceId = (string) $this->config->get('source_id', '');
+        if ($sourceId === '') {
+            return $empty;
         }
 
-        $data = $this->fetch();
-        set_transient(self::TRANSIENT, $data, self::TTL);
-        return $data;
+        return $this->cachedGet(
+            $this->endpointUrl($sourceId),
+            self::TRANSIENT,
+            self::TTL,
+            fn(array $decoded): array => $this->mapCatalogue($decoded),
+            $empty,
+        );
     }
 
-    /** @return array<string, list<array<string, mixed>>> */
-    private function fetch(): array
+    private function endpointUrl(string $sourceId): string
     {
-        $empty = array_fill_keys(self::TYPES, []);
+        return ConfigManager::HUB_URL . self::ENDPOINT . '?source_id=' . rawurlencode($sourceId);
+    }
 
-        $sourceId = (string) $this->config->get('source_id', '');
-        if ($sourceId === '' || !function_exists('wp_remote_get')) {
-            return $empty;
-        }
-
-        $response = wp_remote_get(
-            ConfigManager::HUB_URL . self::ENDPOINT . '?source_id=' . rawurlencode($sourceId),
-            ['timeout' => 8, 'headers' => ['Accept' => 'application/json']],
-        );
-
-        if (is_wp_error($response) || (int) wp_remote_retrieve_response_code($response) !== 200) {
-            return $empty;
-        }
-
-        $decoded = json_decode((string) wp_remote_retrieve_body($response), true);
-        if (!is_array($decoded)) {
-            return $empty;
-        }
-
-        $out = $empty;
+    /**
+     * @param  array<string, mixed> $decoded
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function mapCatalogue(array $decoded): array
+    {
+        $out = array_fill_keys(self::TYPES, []);
         foreach (self::TYPES as $type) {
             $list = isset($decoded[$type]) && is_array($decoded[$type]) ? $decoded[$type] : [];
             $mapped = [];
@@ -167,19 +162,11 @@ final class PublicDemoCatalog
     private function freshDownloadUrl(string $type, string $slug): ?string
     {
         $sourceId = (string) $this->config->get('source_id', '');
-        if ($sourceId === '' || !function_exists('wp_remote_get')) {
+        if ($sourceId === '') {
             return null;
         }
 
-        $response = wp_remote_get(
-            ConfigManager::HUB_URL . self::ENDPOINT . '?source_id=' . rawurlencode($sourceId),
-            ['timeout' => 8, 'headers' => ['Accept' => 'application/json']],
-        );
-        if (is_wp_error($response) || (int) wp_remote_retrieve_response_code($response) !== 200) {
-            return null;
-        }
-
-        $decoded = json_decode((string) wp_remote_retrieve_body($response), true);
+        $decoded = $this->fetchJson($this->endpointUrl($sourceId));
         $list    = is_array($decoded) && isset($decoded[$type]) && is_array($decoded[$type]) ? $decoded[$type] : [];
         foreach ($list as $entry) {
             if (is_array($entry) && sanitize_key((string) ($entry['id'] ?? '')) === $slug) {
@@ -198,21 +185,32 @@ final class PublicDemoCatalog
      */
     public function freshPackPath(string $type, string $slug): ?string
     {
+        $path = rtrim(get_temp_dir(), '/\\') . '/jkd-toolkit-demo-' . md5($type . ':' . $slug) . '.json';
+
+        // A pack is several MB. Re-importing, rolling back and importing again -
+        // which is exactly what setting a site up looks like - pulled the whole
+        // file every time. Half a day is the compromise: long enough that a
+        // session of imports downloads once, short enough that a demo republished
+        // in the morning is picked up the same day.
+        if (is_readable($path) && (time() - (int) @filemtime($path)) < self::PACK_MAX_AGE) {
+            return $path;
+        }
+
         $url = $this->freshDownloadUrl($type, $slug);
         if ($url === null || !function_exists('wp_remote_get')) {
-            return null;
+            // A stale copy still beats no import at all.
+            return is_readable($path) ? $path : null;
         }
 
         $response = wp_remote_get($url, ['timeout' => 30]);
         if (is_wp_error($response) || (int) wp_remote_retrieve_response_code($response) !== 200) {
-            return null;
+            return is_readable($path) ? $path : null;
         }
         $body = (string) wp_remote_retrieve_body($response);
         if ($body === '') {
-            return null;
+            return is_readable($path) ? $path : null;
         }
 
-        $path = rtrim(get_temp_dir(), '/\\') . '/jkd-toolkit-demo-' . md5($type . ':' . $slug) . '.json';
         return file_put_contents($path, $body) !== false ? $path : null;
     }
 

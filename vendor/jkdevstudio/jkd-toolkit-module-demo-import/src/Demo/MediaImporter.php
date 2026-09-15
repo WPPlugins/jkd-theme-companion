@@ -67,6 +67,23 @@ class MediaImporter
             return new \WP_Error('jkd_bad_filename', 'The media URL carries no usable filename.');
         }
 
+        $isSvg = SvgSupport::isSvg($name);
+        if ($isSvg && !SvgSupport::enabled()) {
+            return new \WP_Error('jkd_svg_disabled', 'SVG import is turned off on this site.');
+        }
+
+        // download_url() goes through wp_safe_remote_get(), which refuses any host
+        // resolving to a private or loopback address (the `http_request_host_is_external`
+        // filter is the only way past it). Its own answer is "A valid URL was not
+        // provided", which sends the reader looking for a malformed URL that is in
+        // fact perfectly well formed - the host is the problem, not the URL.
+        if (function_exists('wp_http_validate_url') && wp_http_validate_url($url) === false) {
+            return new \WP_Error(
+                'jkd_url_blocked',
+                sprintf('This site will not fetch %s - WordPress blocks requests to local addresses.', $url)
+            );
+        }
+
         $tmp = download_url($url);
 
         if (is_wp_error($tmp)) {
@@ -79,6 +96,19 @@ class MediaImporter
             return $error;
         }
 
+        // WordPress refuses SVG, and the pack's logo is usually one. Sanitize it,
+        // let it through for this one call, and take the permission straight back.
+        $size = ['width' => 0, 'height' => 0];
+        if ($isSvg) {
+            $processed = SvgSupport::process($tmp);
+            if (is_wp_error($processed)) {
+                wp_delete_file($tmp);
+                return $processed;
+            }
+            $size = $processed;
+            SvgSupport::allow();
+        }
+
         $attachmentId = media_handle_sideload(
             ['name' => $name, 'tmp_name' => $tmp],
             0,
@@ -86,9 +116,17 @@ class MediaImporter
             self::postData($url, $item),
         );
 
+        if ($isSvg) {
+            SvgSupport::revoke();
+        }
+
         if (is_wp_error($attachmentId)) {
             wp_delete_file($tmp);
             return $attachmentId;
+        }
+
+        if ($isSvg) {
+            SvgSupport::storeDimensions((int) $attachmentId, $size);
         }
 
         return (int) $attachmentId;

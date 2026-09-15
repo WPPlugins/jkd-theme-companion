@@ -3,7 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { Check } from 'lucide-react';
 import { useSettings, type PreferenceField, type SettingsValues } from './useSettings';
 import { ResetDataBlock } from './DangerZone';
-import { InvalidateCaches } from './CacheTools';
+import { InvalidateCaches, RegenerateCss } from './CacheTools';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -103,12 +103,12 @@ export default function PreferencesPage() {
             <CardContent className="space-y-8">
               {/* Block 1 - Advanced: registered settings + the cache action. */}
               <section>
-                <div className="mb-1">
+                <div className="mb-5">
                   <h3 className="text-base font-semibold leading-none text-foreground">
                     {__('Advanced', 'jkd-toolkit')}
                   </h3>
                   <p className="mt-1.5 text-sm text-muted-foreground">
-                    {__('Fine-tune how your site stores data and cleans up after itself.', 'jkd-toolkit')}
+                    {__('How the toolkit stores data and cleans up after itself.', 'jkd-toolkit')}
                   </p>
                 </div>
 
@@ -126,6 +126,8 @@ export default function PreferencesPage() {
                 </form>
 
                 <InvalidateCaches />
+
+                <RegenerateCss />
 
                 {saveError && (
                   <Alert variant="error" className="mt-4">
@@ -159,7 +161,7 @@ interface FieldRowProps {
 
 function FieldRow({ field, value, onChange }: FieldRowProps) {
   return (
-    <div className="grid grid-cols-1 gap-4 border-t border-border py-5 first:border-t-0 sm:grid-cols-2 sm:gap-12">
+    <div className="grid grid-cols-1 gap-4 border-t border-border py-4 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] sm:gap-8">
       <div>
         <Label htmlFor={field.id} className="block leading-snug">
           {field.label ?? field.id}

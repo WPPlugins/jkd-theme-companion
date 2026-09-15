@@ -25,7 +25,9 @@ use JkdToolkit\Modules\ThemeOptions\ChoiceGate;
  * (default OFF), only on the frontend, and every value is coerced+sanitized to
  * its control's type. It must never be enabled on a production content site.
  *
- * Scope (locked): facade reads only (no CSS/cache), and only controls whose whole
+ * Scope: the read facades plus the Theme Options / Customizer CSS generators (the
+ * emitted tokens have to agree with what the reader returns, condition gates
+ * included - see docs/modules/preferences.md), and only controls whose whole
  * value one URL parameter can carry - a scalar, or a choice list written
  * comma-separated (`...[share_placement]=sticky,footer`). Composite, responsive
  * and unknown control types are ignored - the facade returns its normal
@@ -107,6 +109,26 @@ final class DemoOverride
         }
 
         return self::$active = self::toggleEnabled();
+    }
+
+    /**
+     * Whether this request carries at least one override for a system bucket.
+     *
+     * Lets a caller that resolves MANY controls at once (the CSS generators) skip
+     * its persistent cache only when an override is actually in play, instead of
+     * disabling the cache for every request on a demo site.
+     */
+    public static function has(string $system): bool
+    {
+        if (!self::isActive()) {
+            return false;
+        }
+
+        if (self::$params === null) {
+            self::$params = self::parseParams();
+        }
+
+        return !empty(self::$params[$system]);
     }
 
     /**

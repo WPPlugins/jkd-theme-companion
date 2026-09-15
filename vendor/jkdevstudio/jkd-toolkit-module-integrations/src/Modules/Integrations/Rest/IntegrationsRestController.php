@@ -46,6 +46,33 @@ class IntegrationsRestController extends AbstractRestController
         parent::__construct($licenseGate);
     }
 
+    /**
+     * Is the requested integration part of this licence?
+     *
+     * Not a tier check - the rule is per ROW and lives in
+     * {@see IntegrationsRegistrar::isWithheld()}. Refusing the whole Envato tier
+     * would deny the rows the studio deliberately included; letting a withheld
+     * one through would put a raw upstream 403 in front of the user.
+     */
+    public function checkRowIncluded(WP_REST_Request $request): bool|\WP_Error
+    {
+        $nonceOk = $this->checkNonce($request);
+        if ($nonceOk !== true) {
+            return $nonceOk;
+        }
+
+        $slug = (string) $request->get_param('slug');
+        if ($slug !== '' && $this->registrar->isWithheld($slug)) {
+            return new \WP_Error(
+                'envato_license_limit',
+                'This integration is not included with an Envato license. Upgrade your license, or buy one directly from us, to use it.',
+                ['status' => 403],
+            );
+        }
+
+        return true;
+    }
+
     public function list(WP_REST_Request $request): WP_REST_Response
     {
         return $this->successResponse([

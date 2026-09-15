@@ -27,6 +27,13 @@ export interface PackSelection {
   widgets: boolean;
   theme_options: boolean;
   customizer: boolean;
+  fonts: boolean;
+  // Install and activate the pack's required plugins/integrations. Always true -
+  // there is no UI to turn it off, it just documents the `init` payload.
+  requirements: boolean;
+  // Move the site's existing widgets to Inactive Widgets before the demo's areas
+  // are applied (demos only).
+  clear_widgets?: boolean;
 }
 
 /** How to resolve content whose slug already exists on the site. */
@@ -39,6 +46,15 @@ export interface PackConflict {
   title: string;
   slug: string;
   existing_id: number;
+}
+
+/** One requirement (plugin or integration) and what the `requirements` step did with it. */
+export interface RequirementResult {
+  kind: 'plugin' | 'integration';
+  slug: string;
+  name: string;
+  status: 'active' | 'activated' | 'failed';
+  error: string | null;
 }
 
 interface StepResult {
@@ -54,6 +70,38 @@ interface StepResult {
   errors?: Array<string | { url?: string; message?: string }>;
   warning_count?: number;
   error_overflow?: number;
+  // Accumulates as the `requirements` step processes each plugin/integration -
+  // present on every step's response once `requirements` has run.
+  requirements?: RequirementResult[];
+}
+
+/** A required plugin's readiness on this site, and what the import will do about it. */
+export interface PreflightPlugin {
+  slug: string;
+  name: string;
+  source: 'wordpress.org' | 'external';
+  required: boolean;
+  status: 'active' | 'inactive' | 'not_installed';
+  installable: boolean;
+  action: 'none' | 'install' | 'manual';
+}
+
+/** A required integration's readiness on this site, and what the import will do about it. */
+export interface PreflightIntegration {
+  slug: string;
+  name: string;
+  status:
+    | 'active'
+    | 'inactive'
+    | 'installed'
+    | 'available'
+    | 'dependency_missing'
+    | 'dependency_inactive'
+    | 'gated'
+    | 'toolkit_outdated'
+    | 'unavailable'
+    | 'unknown';
+  action: 'none' | 'install' | 'manual';
 }
 
 /**
@@ -65,13 +113,8 @@ interface StepResult {
 export interface PackPreflight {
   ready: boolean;
   missing: number;
-  plugins: Array<{
-    slug: string;
-    name: string;
-    required: boolean;
-    status: 'active' | 'inactive' | 'not_installed';
-    installable: boolean;
-  }>;
+  plugins: PreflightPlugin[];
+  integrations: PreflightIntegration[];
   environment: Array<{ id: string; level: 'error' | 'warning'; message: string }>;
 }
 
@@ -79,6 +122,7 @@ export type PackPhase =
   | 'idle'
   | 'downloading'
   | 'analyzing'
+  | 'requirements'
   | 'ready'
   | 'checking'
   | 'conflicts'
@@ -121,17 +165,21 @@ const DEV_MOCK_CONFLICTS: PackConflict[] = [
 // Ordered steps and the percent the bar reaches once each completes. The gaps
 // are weighted by typical cost (content + media dominate).
 //
-// The order is load-bearing. Terms come first because a post's category, a taxonomy
-// menu item and `default_category` all resolve through the term map. MEDIA then runs
-// BEFORE content: an attachment depends on nothing (its URL is absolute), while
-// content refers to attachments - so importing media first dissolves the dependency
-// cycle outright, and a quota or mime failure surfaces before a single post is
-// written rather than after, with content already full of dangling ids.
-const STEP_SEQUENCE = ['init', 'terms', 'media', 'content', 'rewrite', 'settings', 'done'] as const;
+// The order is load-bearing. Requirements run first: the pack's plugins and
+// integrations have to be active before their post types and taxonomies show up
+// in the terms/content steps. Terms come next because a post's category, a
+// taxonomy menu item and `default_category` all resolve through the term map.
+// MEDIA then runs BEFORE content: an attachment depends on nothing (its URL is
+// absolute), while content refers to attachments - so importing media first
+// dissolves the dependency cycle outright, and a quota or mime failure surfaces
+// before a single post is written rather than after, with content already full
+// of dangling ids.
+const STEP_SEQUENCE = ['init', 'requirements', 'terms', 'media', 'content', 'rewrite', 'settings', 'done'] as const;
 const STEP_END_PERCENT: Record<string, number> = {
-  init: 6,
-  terms: 12,
-  media: 50,
+  init: 4,
+  requirements: 10,
+  terms: 16,
+  media: 52,
   content: 80,
   rewrite: 90,
   settings: 97,
@@ -139,6 +187,7 @@ const STEP_END_PERCENT: Record<string, number> = {
 };
 const MOCK_STEP_LOG: Record<string, string> = {
   init: 'Preparing import...',
+  requirements: 'Setting up required plugins...',
   terms: 'Importing categories and tags...',
   media: 'Importing media...',
   content: 'Importing content...',
@@ -154,12 +203,57 @@ const MOCK_STEP_LOG: Record<string, string> = {
  * meaningful work stages.
  */
 export const PACK_DISPLAY_STEPS: Array<{ key: string; label: string }> = [
-  { key: 'terms', label: 'Importing categories and tags' },
-  { key: 'media', label: 'Importing media' },
-  { key: 'content', label: 'Importing content' },
-  { key: 'rewrite', label: 'Finalizing links and images' },
-  { key: 'settings', label: 'Applying site settings' },
+  { key: 'terms', label: __('Importing categories and tags', 'jkd-toolkit') },
+  { key: 'media', label: __('Importing media', 'jkd-toolkit') },
+  { key: 'content', label: __('Importing content', 'jkd-toolkit') },
+  { key: 'rewrite', label: __('Finalizing links and images', 'jkd-toolkit') },
+  { key: 'settings', label: __('Applying site settings', 'jkd-toolkit') },
 ];
+
+/**
+ * The checklist for ONE selection. A run that carries no media never reaches
+ * "Importing media", and a checklist that lists it anyway leaves a row that
+ * never ticks - the user reads that as a stall. The settings step covers
+ * several separately-chosen blocks, so it contributes one row per block that
+ * was actually selected; they share the step and therefore tick together.
+ *
+ * `requirementCount` is the number of plugins/integrations the requirements
+ * step will actually install (preflight `action === 'install'`) - a demo with
+ * none never reaches that step, so listing it would leave a row that never ticks.
+ */
+export function displaySteps(
+  selection: PackSelection | null,
+  requirementCount = 0
+): Array<{ key: string; label: string }> {
+  if (!selection) return PACK_DISPLAY_STEPS;
+
+  const steps: Array<{ key: string; label: string }> = [];
+
+  if (selection.requirements && requirementCount > 0) {
+    steps.push({ key: 'requirements', label: __('Installing required plugins', 'jkd-toolkit') });
+  }
+
+  steps.push({ key: 'terms', label: __('Importing categories and tags', 'jkd-toolkit') });
+
+  if (selection.media) steps.push({ key: 'media', label: __('Importing media', 'jkd-toolkit') });
+  if (selection.content.length > 0) {
+    steps.push({ key: 'content', label: __('Importing content', 'jkd-toolkit') });
+  }
+  if (selection.media || selection.content.length > 0) {
+    steps.push({ key: 'rewrite', label: __('Finalizing links and images', 'jkd-toolkit') });
+  }
+  if (selection.settings) steps.push({ key: 'settings', label: __('Applying site settings', 'jkd-toolkit') });
+  if (selection.widgets) steps.push({ key: 'settings', label: __('Placing widget areas', 'jkd-toolkit') });
+  if (selection.theme_options) {
+    steps.push({ key: 'settings', label: __('Applying theme options', 'jkd-toolkit') });
+  }
+  if (selection.customizer) {
+    steps.push({ key: 'settings', label: __('Applying customizer settings', 'jkd-toolkit') });
+  }
+  if (selection.fonts) steps.push({ key: 'settings', label: __('Adding the demo fonts', 'jkd-toolkit') });
+
+  return steps;
+}
 
 /** Index of a step within the full machine sequence (for done/active math). */
 export function stepIndex(step: string): number {
@@ -200,6 +294,10 @@ export function useDemoPack() {
   // True once analyze fell back to the mock - the import + conflict scan are then
   // simulated instead of hitting the (absent) real pack endpoints.
   const [mock, setMock] = useState(false);
+  // The latest known state of the requirements step's rows, as reported by the
+  // job. Kept even after a later step runs, so the success screen can still
+  // name what failed to install.
+  const [requirements, setRequirements] = useState<RequirementResult[]>([]);
 
   const reset = useCallback(() => {
     setPhase('idle');
@@ -213,6 +311,7 @@ export function useDemoPack() {
     setPreflight(null);
     setConflicts([]);
     setMock(false);
+    setRequirements([]);
   }, []);
 
   const analyze = useCallback(async (slug: string, type: string, requiresDownload = false) => {
@@ -250,8 +349,11 @@ export function useDemoPack() {
       });
       setGroups(res.data.groups ?? []);
       setSite(res.data.site ?? { name: '', url: '' });
-      setPreflight(res.data.preflight ?? null);
-      setPhase('ready');
+      const pf = res.data.preflight ?? null;
+      setPreflight(pf);
+      // A pack that needs Elementor imports Elementor templates into a site that
+      // renders none of them. So an unmet requirement is a step, not a footnote.
+      setPhase(pf && pf.missing > 0 ? 'requirements' : 'ready');
     } catch (e) {
       // Design fallback: a missing pack file shouldn't block UI work. Show a rich
       // mock selection set instead of the error screen on a dev install OR for the
@@ -326,12 +428,19 @@ export function useDemoPack() {
             });
 
             data = res.data;
+            // The job carries the requirements rows on every step's response once
+            // the `requirements` step has run, so the latest one is always current.
+            if (data.requirements) setRequirements(data.requirements);
             if (data.status === 'failed') {
               const first = data.errors?.[0];
               const msg =
                 typeof first === 'string' ? first : first?.message || data.log || __('Import failed.', 'jkd-toolkit');
               setErrorMessage(msg);
               setPhase('error');
+              // A refused start usually means another run holds the lock; the
+              // gallery's running-import notice only knows once it re-reads the
+              // job row.
+              queryClient.invalidateQueries({ queryKey: ['demo-job'] });
               return;
             }
 
@@ -415,6 +524,9 @@ export function useDemoPack() {
     [runImport]
   );
 
+  /** Leave the requirements step for the selection screen. */
+  const continueToSelection = useCallback(() => setPhase('ready'), []);
+
   /** Back out of the conflict prompt to the selection screen. */
   const cancelConflicts = useCallback(() => {
     setConflicts([]);
@@ -432,7 +544,11 @@ export function useDemoPack() {
     issueSummary,
     preflight,
     conflicts,
+    // What the requirements step could not set up on its own, so the success
+    // screen can tell the user what still needs doing.
+    failedRequirements: requirements.filter((r) => r.status === 'failed'),
     analyze,
+    continueToSelection,
     beginImport,
     resolveConflicts,
     cancelConflicts,

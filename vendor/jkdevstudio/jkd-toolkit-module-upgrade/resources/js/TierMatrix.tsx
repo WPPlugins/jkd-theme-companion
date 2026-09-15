@@ -47,7 +47,7 @@ function LiteCta({ state, installUrl }: { state: 'active' | 'installed' | 'missi
   return (
     <a
       href={installUrl}
-      className="text-sm font-medium text-primary underline underline-offset-2 hover:no-underline"
+      className="text-sm font-medium text-primary underline underline-offset-2 hover:decoration-2"
     >
       {state === 'installed' ? __('Activate JKD Theme Companion', 'jkd-toolkit') : __('Install JKD Theme Companion', 'jkd-toolkit')}
     </a>

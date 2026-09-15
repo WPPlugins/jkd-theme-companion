@@ -48,20 +48,30 @@ return [
         'bug_report'    => 'https://hub.jkdevstudio.com/support',
 
         // Per-page Knowledge Base articles (page-key => url), surfaced as the
-        // PageHeader hint link. Kept in the BASE overlay so they resolve in every
+        // PageHeader hint link. Each URL carries the article's OWN category -
+        // they are not all under one bucket, and a stale category only survives
+        // on Hub's 301, which is a redirect we do not own.
+        //
+        // FIVE OF THESE MOVED TO `jkd-toolkit` (2026-09-06). Hub's Knowledge Base
+        // used to file by genre - a framework screen landed under Configuration,
+        // Integration or Upgrade Guide depending on what the article was ABOUT -
+        // so the pages that annotate this plugin's own screens were scattered
+        // across four buckets. They are one surface and they are one category
+        // now. The article slugs did not change; only the segment in front. Kept in the BASE overlay so they resolve in every
         // edition - base, JKD Theme Companion, and Pro alike (the per-module pages they
         // annotate, e.g. Integrations / AI / Fonts, exist in Lite + Pro).
-        'kb_license'         => 'https://hub.jkdevstudio.com/knowledge-base/general/activating-your-theme-license',
-        'kb_tools'           => 'https://hub.jkdevstudio.com/knowledge-base/general/exporting-and-importing-your-theme-settings',
-        'kb_version_control' => 'https://hub.jkdevstudio.com/knowledge-base/general/updating-your-theme-and-rolling-back-a-version',
-        'kb_integrations'    => 'https://hub.jkdevstudio.com/knowledge-base/general/installing-and-managing-plugin-integrations',
-        'kb_ai'              => 'https://hub.jkdevstudio.com/knowledge-base/general/setting-up-the-ai-assistant',
-        'kb_fonts_library'   => 'https://hub.jkdevstudio.com/knowledge-base/general/adding-fonts-to-your-site',
-        'kb_demo_import'     => 'https://hub.jkdevstudio.com/knowledge-base/general/importing-a-demo-site',
+        'kb_license'         => 'https://hub.jkdevstudio.com/knowledge-base/licensing/activating-your-theme-license',
+        'kb_tools'           => 'https://hub.jkdevstudio.com/knowledge-base/jkd-toolkit/exporting-and-importing-your-theme-settings',
+        'kb_version_control' => 'https://hub.jkdevstudio.com/knowledge-base/jkd-toolkit/updating-your-theme-and-rolling-back-a-version',
+        'kb_integrations'    => 'https://hub.jkdevstudio.com/knowledge-base/jkd-toolkit/installing-and-managing-plugin-integrations',
+        'kb_ai'              => 'https://hub.jkdevstudio.com/knowledge-base/jkd-toolkit/setting-up-the-ai-assistant',
+        'kb_fonts_library'   => 'https://hub.jkdevstudio.com/knowledge-base/jkd-toolkit/adding-fonts-to-your-site',
+        'kb_demo_import'     => 'https://hub.jkdevstudio.com/knowledge-base/setup-guide/importing-a-demo-site',
         // What an Envato licence does and does not include, and how to move to a
         // direct one. Linked under the Upgrade button on every Envato-limited
-        // screen, so it is the article that has to exist before this ships.
-        'kb_envato_limits'   => 'https://hub.jkdevstudio.com/knowledge-base/general/what-an-envato-license-covers',
+        // screen, so it is the article that has to be PUBLISHED before this
+        // ships - it exists on Hub as a draft, which is a public 404.
+        'kb_envato_limits'   => 'https://hub.jkdevstudio.com/knowledge-base/licensing/what-an-envato-license-covers',
 
         // Where an Envato customer goes to upgrade their licence or buy a direct
         // one. Framework-owned like the Hub URL: `{source_id}` is substituted

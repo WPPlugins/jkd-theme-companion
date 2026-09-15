@@ -1,13 +1,13 @@
 import { r as reactExports, j as jsxRuntimeExports, L as Link, u as useParams, N as Navigate } from "./vendor-react-9iCZ7wKF.js";
-import { s as sprintf, _ as __, a as apiFetch, E as EmptyState, x as TooltipProvider, C as Card, c as CardContent, d as cn, j as _n, T as Tooltip, m as TooltipTrigger, B as Button, n as TooltipContent, k as jkdToast, S as Skeleton, u as useAppStore, e as cva, P as PageHeader, h as _x, F as FeatureGate } from "./module-upgrade-CK5Ji2DW.js";
-import { L as LicenseGate } from "./module-tools-rhz3hIHB.js";
+import { s as sprintf, _ as __, a as apiFetch, E as EmptyState, x as TooltipProvider, C as Card, c as CardContent, d as cn, j as _n, T as Tooltip, m as TooltipTrigger, B as Button, n as TooltipContent, k as jkdToast, S as Skeleton, u as useAppStore, e as cva, P as PageHeader, h as _x, F as FeatureGate } from "./module-upgrade-kZ-a_LP-.js";
+import { L as LicenseGate } from "./module-tools-DaGioANs.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-DsGSVkxp.js";
-import { B as Badge, c as ProChip, u as useProLock } from "./module-dashboard-BUZA7qLH.js";
-import { E as ErrorState, I as Input, L as Label, i as inputBaseClass, S as Switch } from "./module-preferences-CqbcneI0.js";
-import { O as OverlayModal } from "./module-announcements-Dme9XlZS.js";
-import { g as SquarePen, f as Trash2, ak as Type, X, m as Search, aJ as Lock, V as RefreshCw, aI as Check, b2 as FileType, Z as Upload, b3 as Monitor, C as Crown, D as Download, a as PackagePlus, b4 as EyeOff, a9 as Eye, ax as ExternalLink } from "./vendor-icons-BRWJphsu.js";
-import { S as Select, i as SelectTrigger, j as SelectValue, k as SelectContent, l as SelectItem, U as UploadZone } from "./module-demo-import-CzqmfsG4.js";
-import { R as RequirementsAlert } from "./module-integrations-BHthdUeB.js";
+import { B as Badge, c as ProChip, u as useProLock } from "./module-dashboard-D7NPZ9cZ.js";
+import { E as ErrorState, L as Label, S as Switch, I as Input, i as inputBaseClass } from "./module-preferences-C_g7g-WF.js";
+import { O as OverlayModal } from "./module-announcements-EivTyx1a.js";
+import { g as SquarePen, f as Trash2, ak as Type, X, m as Search, aJ as Lock, V as RefreshCw, aI as Check, b1 as FileType, Z as Upload, b2 as Monitor, C as Crown, D as Download, a as PackagePlus, b3 as EyeOff, a9 as Eye, ax as ExternalLink } from "./vendor-icons-BzS4arop.js";
+import { S as Select, i as SelectTrigger, j as SelectValue, k as SelectContent, l as SelectItem, U as UploadZone } from "./module-demo-import-dHYHDj4a.js";
+import { R as RequirementsAlert } from "./module-integrations-C3twFw5r.js";
 import "./vendor-radix-Cejv9OeI.js";
 import "./vendor-style-utils-BlsH02dj.js";
 import "./vendor-state-DvapXkaK.js";
@@ -63,7 +63,11 @@ function useUpdateLibraryEntry() {
   return useMutation({
     mutationFn: (payload) => apiFetch(`fonts/library/${payload.slug}`, {
       method: "PATCH",
-      body: JSON.stringify({ variants: payload.variants, subsets: payload.subsets })
+      body: JSON.stringify({
+        variants: payload.variants,
+        subsets: payload.subsets,
+        variable: payload.variable
+      })
     }),
     onSuccess: (_data, variables) => {
       qc.setQueryData(
@@ -71,7 +75,12 @@ function useUpdateLibraryEntry() {
         (old) => old ? {
           ...old,
           items: old.items.map(
-            (it) => it.slug === variables.slug ? { ...it, selected_variants: variables.variants, selected_subsets: variables.subsets } : it
+            (it) => it.slug === variables.slug ? {
+              ...it,
+              selected_variants: variables.variants,
+              selected_subsets: variables.subsets,
+              variable: variables.variable
+            } : it
           )
         } : old
       );
@@ -142,6 +151,31 @@ function useRefreshCatalog() {
     }
   });
 }
+const requested = /* @__PURE__ */ new Set();
+function useFontPreview(fonts) {
+  const key = fonts.map((f) => `${f.source}:${f.family}`).join("|");
+  reactExports.useEffect(() => {
+    const fresh = fonts.filter((f) => f.family !== "" && !requested.has(`${f.source}:${f.family}`));
+    fresh.forEach((f) => requested.add(`${f.source}:${f.family}`));
+    const google = fresh.filter((f) => f.source === "google").map((f) => f.family);
+    if (google.length > 0) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "https://fonts.googleapis.com/css2?" + google.map((f) => `family=${encodeURIComponent(f).replace(/%20/g, "+")}`).join("&") + "&display=swap";
+      document.head.appendChild(link);
+    }
+    const faces = fresh.filter((f) => f.source === "custom").flatMap(
+      (f) => (f.variants ?? []).filter((v) => v.file_url).map(
+        (v) => `@font-face{font-family:'${f.family}';src:url('${v.file_url}');font-weight:${v.weight};font-style:${v.style};font-display:swap;}`
+      )
+    );
+    if (faces.length > 0) {
+      const style = document.createElement("style");
+      style.textContent = faces.join("\n");
+      document.head.appendChild(style);
+    }
+  }, [key]);
+}
 function sourceBadgeClass(source) {
   switch (source) {
     case "google":
@@ -154,6 +188,15 @@ function sourceBadgeClass(source) {
     default:
       return "bg-secondary text-secondary-foreground [--slab-edge:var(--edge)]";
   }
+}
+const AXIS_LABELS = {
+  wght: "weight",
+  wdth: "width",
+  opsz: "optical size",
+  slnt: "slant"
+};
+function axisSummary(axes) {
+  return Object.entries(axes).map(([tag, [min, max]]) => `${AXIS_LABELS[tag] ?? tag} ${min}-${max}`).join(", ");
 }
 function variantLabel(v) {
   return v.style === "italic" ? `${v.weight} Italic` : String(v.weight);
@@ -188,6 +231,8 @@ function EditModal({ item, saving, onClose, onSave }) {
   const [selectedSubsets, setSelectedSubsets] = reactExports.useState(
     item.selected_subsets.length ? item.selected_subsets : item.subsets
   );
+  const [variable, setVariable] = reactExports.useState(item.variable);
+  const axes = axisSummary(item.axes ?? {});
   const toggleIn = (list, v) => list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
   const noneSelected = selectedVariants.length === 0;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -222,6 +267,21 @@ function EditModal({ item, saving, onClose, onSave }) {
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: __("Choose which variants and subsets load on your site for this family.", "jkd-toolkit") }),
+          axes !== "" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-4 rounded-lg border border-border bg-muted/40 px-3.5 py-3", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0 flex-1", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Label, { htmlFor: "jkd-font-variable", className: "block leading-snug", children: __("Variable font", "jkd-toolkit") }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 text-xs leading-relaxed text-muted-foreground", children: __("Loads one file that covers the ranges below, instead of a separate file per weight.", "jkd-toolkit") }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 text-xs leading-relaxed text-muted-foreground", children: sprintf(__("Ranges: %s.", "jkd-toolkit"), axes) })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              Switch,
+              {
+                id: "jkd-font-variable",
+                checked: variable,
+                onCheckedChange: setVariable
+              }
+            )
+          ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mb-2 text-sm font-medium text-foreground", children: sprintf(__("Variants (%1$d/%2$d)", "jkd-toolkit"), selectedVariants.length, item.variants.length) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-1.5", children: item.variants.map((v) => {
@@ -258,7 +318,7 @@ function EditModal({ item, saving, onClose, onSave }) {
             {
               variant: "primary",
               size: "sm",
-              onClick: () => onSave(selectedVariants, selectedSubsets),
+              onClick: () => onSave(selectedVariants, selectedSubsets, variable),
               loading: saving,
               loadingText: __("Saving", "jkd-toolkit"),
               disabled: noneSelected,
@@ -288,6 +348,7 @@ function FontsLibraryPage() {
   const update = useUpdateLibraryEntry();
   const [editItem, setEditItem] = reactExports.useState(null);
   const [exitingSlugs, setExitingSlugs] = reactExports.useState(() => /* @__PURE__ */ new Set());
+  useFontPreview((data == null ? void 0 : data.items) ?? []);
   if (isLoading) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(LibraryRowSkeleton, {}),
@@ -347,10 +408,10 @@ function FontsLibraryPage() {
       }
     });
   };
-  const handleSave = (variants, subsets) => {
+  const handleSave = (variants, subsets, variable) => {
     if (!editItem) return;
     update.mutate(
-      { slug: editItem.slug, variants, subsets },
+      { slug: editItem.slug, variants, subsets, variable },
       {
         onSuccess: () => {
           jkdToast({ type: "success", message: sprintf(__("Changes saved for %s.", "jkd-toolkit"), editItem.family) });
@@ -573,6 +634,7 @@ function FontsCatalogPage() {
   const items = (data == null ? void 0 : data.items) ?? [];
   const total = (data == null ? void 0 : data.total) ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+  useFontPreview(items);
   const handleAdd = (item) => {
     setPendingSlug(item.slug);
     add.mutate(
@@ -1528,7 +1590,7 @@ function useFlushFontsCache() {
   });
 }
 function ToggleRow({ id, label, description, checked, disabled, onCheckedChange }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 gap-4 border-t border-border py-5 first:border-t-0 sm:grid-cols-2 sm:gap-12", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 gap-4 border-t border-border py-5 first:border-t-0 first:pt-0 sm:grid-cols-2 sm:gap-12", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Label, { htmlFor: id, className: "block leading-snug", children: label }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1.5 text-sm leading-relaxed text-muted-foreground", children: description })

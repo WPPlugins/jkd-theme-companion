@@ -131,30 +131,28 @@ add_action(
                 $container->has(\JkdToolkit\Services\LogService::class)
                     ? $container->make(\JkdToolkit\Services\LogService::class)
                     : null,
+                // The requirements step installs through it.
+                $container->make(\JkdToolkit\Demo\RequirementInstaller::class),
             )
         );
 
-        // After a demo import, ensure the demo's configured fonts
-        // (`fonts_library.default_font` / `demo_fonts`) are in the library.
-        // Bound + hooked only when the Fonts Library module is present.
-        if ($container->has(\JkdToolkit\Modules\FontsLibrary\FontLibraryService::class)) {
-            $container->singleton(
-                \JkdToolkit\Demo\DemoFontInstaller::class,
-                static fn() => new \JkdToolkit\Demo\DemoFontInstaller(
-                    $container->make(\JkdToolkit\Modules\FontsLibrary\FontLibraryService::class),
-                    $container->make(\JkdToolkit\Config\ConfigManager::class),
-                )
-            );
-
-            add_action(
-                'jkd-toolkit/demo_import/after_config',
-                static function () use ($container): void {
-                    $container->make(\JkdToolkit\Demo\DemoFontInstaller::class)->install();
-                }
-            );
-        }
+        // The plugins nearly every demo is built on (Elementor, WooCommerce) get
+        // their declarations from the toolkit, not from every theme.
+        \JkdToolkit\Demo\Compat\PluginCompat::register();
 
         // ----- REST endpoints owned by this module ----------
+
+        // Install + activate the wordpress.org plugins a pack requires. Shared by
+        // the import's requirements step and the CLI, so neither carries its own
+        // upgrader dance.
+        $container->singleton(
+            \JkdToolkit\Demo\RequirementInstaller::class,
+            static fn() => new \JkdToolkit\Demo\RequirementInstaller(
+                $container->has(\JkdToolkit\Modules\PluginInstaller\PluginInstaller::class)
+                    ? $container->make(\JkdToolkit\Modules\PluginInstaller\PluginInstaller::class)
+                    : null,
+            )
+        );
 
         $container->singleton(
             \JkdToolkit\Demo\Rest\DemoImportRestController::class,
@@ -263,6 +261,24 @@ add_action(
                     'callback'            => [$controller, 'exportBuild'],
                     'permission_callback' => [$controller, 'checkNonce'],
                 ]);
+            }
+        );
+
+        // WP-CLI: wp jkd-toolkit demo export|import - the unattended path in and
+        // out of a site, over the SAME services the SPA drives, so a CLI pack and
+        // a modal pack are the same artifact.
+        $container->make(\JkdToolkit\Cli\CliRegistry::class)->add(
+            static function () use ($container): void {
+                \WP_CLI::add_command(
+                    'jkd-toolkit demo',
+                    new \JkdToolkit\Cli\DemoCli(
+                        $container->make(\JkdToolkit\Demo\Export\ExportService::class),
+                        $container->make(\JkdToolkit\Demo\Pack\PackImportService::class),
+                        $container->make(\JkdToolkit\Demo\DemoImportService::class),
+                        $container->make(\JkdToolkit\Demo\RequirementInstaller::class),
+                        $container->make(\JkdToolkit\Demo\PreflightService::class),
+                    )
+                );
             }
         );
     },

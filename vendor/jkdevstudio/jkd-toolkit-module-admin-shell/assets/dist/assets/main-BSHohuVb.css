@@ -125,6 +125,8 @@
 
 .col-span-2{grid-column:span 2/span 2!important}
 
+.col-start-1{grid-column-start:1!important}
+
 .col-start-2{grid-column-start:2!important}
 
 .row-span-2{grid-row:span 2/span 2!important}
@@ -356,6 +358,8 @@
 
 .h-64{height:calc(var(--spacing) * 64)!important}
 
+.h-\[1\.625em\]{height:1.625em!important}
+
 .h-\[22px\]{height:22px!important}
 
 .h-\[26px\]{height:26px!important}
@@ -382,11 +386,15 @@
 
 .max-h-56{max-height:calc(var(--spacing) * 56)!important}
 
-.max-h-72{max-height:calc(var(--spacing) * 72)!important}
+.max-h-64{max-height:calc(var(--spacing) * 64)!important}
 
 .max-h-\[60vh\]{max-height:60vh!important}
 
+.max-h-\[68vh\]{max-height:68vh!important}
+
 .max-h-\[80vh\]{max-height:80vh!important}
+
+.max-h-\[88vh\]{max-height:88vh!important}
 
 .max-h-\[280px\]{max-height:280px!important}
 
@@ -499,8 +507,6 @@
 .max-w-2xl{max-width:var(--container-2xl)!important}
 
 .max-w-3xl{max-width:var(--container-3xl)!important}
-
-.max-w-\[16rem\]{max-width:16rem!important}
 
 .max-w-\[85vw\]{max-width:85vw!important}
 
@@ -1161,6 +1167,8 @@
 
 .py-3{padding-block:calc(var(--spacing) * 3)!important}
 
+.py-3\.5{padding-block:calc(var(--spacing) * 3.5)!important}
+
 .py-4{padding-block:calc(var(--spacing) * 4)!important}
 
 .py-5{padding-block:calc(var(--spacing) * 5)!important}
@@ -1689,6 +1697,38 @@
 
 .\!running{animation-play-state:running!important}
 
+.\[--alert-soft-edge\:var\(--edge-alert-brand\)\]{--alert-soft-edge:var(--edge-alert-brand)!important}
+
+.\[--alert-soft-edge\:var\(--edge-alert-error\)\]{--alert-soft-edge:var(--edge-alert-error)!important}
+
+.\[--alert-soft-edge\:var\(--edge-alert-info\)\]{--alert-soft-edge:var(--edge-alert-info)!important}
+
+.\[--alert-soft-edge\:var\(--edge-alert-neutral\)\]{--alert-soft-edge:var(--edge-alert-neutral)!important}
+
+.\[--alert-soft-edge\:var\(--edge-alert-success\)\]{--alert-soft-edge:var(--edge-alert-success)!important}
+
+.\[--alert-soft-edge\:var\(--edge-alert-warning\)\]{--alert-soft-edge:var(--edge-alert-warning)!important}
+
+.\[--alert-soft-fill\:var\(--alert-brand-fill\)\]{--alert-soft-fill:var(--alert-brand-fill)!important}
+
+.\[--alert-soft-fill\:var\(--btn-danger-soft-fill\)\]{--alert-soft-fill:var(--btn-danger-soft-fill)!important}
+
+.\[--alert-soft-fill\:var\(--btn-info-soft-fill\)\]{--alert-soft-fill:var(--btn-info-soft-fill)!important}
+
+.\[--alert-soft-fill\:var\(--btn-success-soft-fill\)\]{--alert-soft-fill:var(--btn-success-soft-fill)!important}
+
+.\[--alert-soft-fill\:var\(--btn-warning-soft-fill\)\]{--alert-soft-fill:var(--btn-warning-soft-fill)!important}
+
+.\[--alert-soft-text\:var\(--alert-brand-title\)\]{--alert-soft-text:var(--alert-brand-title)!important}
+
+.\[--alert-soft-text\:var\(--alert-error-title\)\]{--alert-soft-text:var(--alert-error-title)!important}
+
+.\[--alert-soft-text\:var\(--alert-info-title\)\]{--alert-soft-text:var(--alert-info-title)!important}
+
+.\[--alert-soft-text\:var\(--alert-success-title\)\]{--alert-soft-text:var(--alert-success-title)!important}
+
+.\[--alert-soft-text\:var\(--alert-warning-title\)\]{--alert-soft-text:var(--alert-warning-title)!important}
+
 .\[--slab-depth\:1px\]{--slab-depth:1px!important}
 
 .\[--slab-depth\:2px\]{--slab-depth:2px!important}
@@ -1733,9 +1773,15 @@
 
 .\[--slab-edge\:…\]{--slab-edge:…!important}
 
+.block-1{block-size:calc(var(--spacing) * 1)!important}
+
+.block-2{block-size:calc(var(--spacing) * 2)!important}
+
 .block-3{block-size:calc(var(--spacing) * 3)!important}
 
 .block-4{block-size:calc(var(--spacing) * 4)!important}
+
+.block-9{block-size:calc(var(--spacing) * 9)!important}
 
 .fade-in{--tw-enter-opacity:0!important}
 
@@ -1889,7 +1935,7 @@
 
 [dir="rtl"] .after\:left-0:after{right:calc(var(--spacing) * 0)!important}
 
-.after\:h-14:after{content:var(--tw-content);height:calc(var(--spacing) * 14)!important}
+.after\:h-12:after{content:var(--tw-content);height:calc(var(--spacing) * 12)!important}
 
 .after\:h-\[2px\]:after{content:var(--tw-content);height:2px!important}
 
@@ -2036,6 +2082,8 @@
 
 .hover\:underline:hover{text-decoration-line:underline!important}
 
+.hover\:decoration-2:hover{text-decoration-thickness:2px!important}
+
 .hover\:opacity-100:hover{opacity:1!important}
 
 .hover\:shadow:hover{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a)!important;box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)!important}
@@ -2164,10 +2212,6 @@
 
 [dir="rtl"] .has-data-\[icon\=inline-end\]\:pr-3:has([data-icon=inline-end]){padding-left:calc(var(--spacing) * 3)!important}
 
-[dir="ltr"] .has-data-\[icon\=inline-end\]\:pr-4:has([data-icon=inline-end]){padding-right:calc(var(--spacing) * 4)!important}
-
-[dir="rtl"] .has-data-\[icon\=inline-end\]\:pr-4:has([data-icon=inline-end]){padding-left:calc(var(--spacing) * 4)!important}
-
 [dir="ltr"] .has-data-\[icon\=inline-start\]\:pl-1\.5:has([data-icon=inline-start]){padding-left:calc(var(--spacing) * 1.5)!important}
 
 [dir="rtl"] .has-data-\[icon\=inline-start\]\:pl-1\.5:has([data-icon=inline-start]){padding-right:calc(var(--spacing) * 1.5)!important}
@@ -2179,10 +2223,6 @@
 [dir="ltr"] .has-data-\[icon\=inline-start\]\:pl-3:has([data-icon=inline-start]){padding-left:calc(var(--spacing) * 3)!important}
 
 [dir="rtl"] .has-data-\[icon\=inline-start\]\:pl-3:has([data-icon=inline-start]){padding-right:calc(var(--spacing) * 3)!important}
-
-[dir="ltr"] .has-data-\[icon\=inline-start\]\:pl-4:has([data-icon=inline-start]){padding-left:calc(var(--spacing) * 4)!important}
-
-[dir="rtl"] .has-data-\[icon\=inline-start\]\:pl-4:has([data-icon=inline-start]){padding-right:calc(var(--spacing) * 4)!important}
 
 .has-data-\[slot\=alert-action\]\:relative:has([data-slot=alert-action]){position:relative!important}
 
@@ -2230,7 +2270,11 @@
 
 .has-\[\>svg\]\:gap-x-2:has(>svg){column-gap:calc(var(--spacing) * 2)!important}
 
+:is(.has-\[\>svg\]\:\*\:col-start-2:has(>svg)>*){grid-column-start:2!important}
+
 .aria-expanded\:bg-muted[aria-expanded=true]{background-color:hsl(var(--muted))!important}
+
+.aria-expanded\:bg-transparent[aria-expanded=true]{background-color:#0000!important}
 
 .aria-expanded\:text-foreground[aria-expanded=true]{color:hsl(var(--foreground))!important}
 
@@ -2456,7 +2500,7 @@
 
 .sm\:max-w-3xl{max-width:var(--container-3xl)!important}
 
-.sm\:max-w-\[850px\]{max-width:850px!important}
+.sm\:max-w-\[1100px\]{max-width:1100px!important}
 
 .sm\:max-w-md{max-width:var(--container-md)!important}
 
@@ -2467,6 +2511,8 @@
 .sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 
 .sm\:grid-cols-\[3fr_2fr\]{grid-template-columns:3fr 2fr!important}
+
+.sm\:grid-cols-\[minmax\(0\,1\.35fr\)_minmax\(0\,1fr\)\]{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important}
 
 .sm\:flex-row{flex-direction:row!important}
 
@@ -2483,6 +2529,8 @@
 .sm\:gap-4{gap:calc(var(--spacing) * 4)!important}
 
 .sm\:gap-6{gap:calc(var(--spacing) * 6)!important}
+
+.sm\:gap-8{gap:calc(var(--spacing) * 8)!important}
 
 .sm\:gap-12{gap:calc(var(--spacing) * 12)!important}
 
@@ -2607,14 +2655,37 @@
 
 .\[\&_\[data-slot\=button\]\[data-variant\=link\]\]\:text-inherit [data-slot=button][data-variant=link]{color:inherit!important}
 
+.\[\&_\[data-slot\=button\]\[data-variant\=link\]\]\:underline [data-slot=button][data-variant=link]{text-decoration-line:underline!important}
+
+.\[\&_\[data-slot\=button\]\[data-variant\=link\]\]\:underline-offset-3 [data-slot=button][data-variant=link]{text-underline-offset:3px!important}
+
+@media (hover:hover){
+.\[\&_\[data-slot\=button\]\[data-variant\=link\]\]\:hover\:decoration-2 [data-slot=button][data-variant=link]:hover{text-decoration-thickness:2px!important}}
+
+.\[\&_\[data-slot\=button\]\[data-variant\=outline\]\]\:bg-\[var\(--alert-soft-fill\,var\(--color-background\)\)\] [data-slot=button][data-variant=outline]{background-color:var(--alert-soft-fill,var(--color-background))!important}
+
+.\[\&_\[data-slot\=button\]\[data-variant\=outline\]\]\:text-\[var\(--alert-soft-text\,var\(--color-foreground\)\)\] [data-slot=button][data-variant=outline]{color:var(--alert-soft-text,var(--color-foreground))!important}
+
+.\[\&_\[data-slot\=button\]\[data-variant\=outline\]\]\:\[--slab-edge\:var\(--alert-soft-edge\,var\(--edge\)\)\] [data-slot=button][data-variant=outline]{--slab-edge:var(--alert-soft-edge,var(--edge))!important}
+
+.\[\&_\[data-slot\=button\]\[data-variant\=secondary\]\]\:bg-\[var\(--alert-soft-fill\,var\(--color-background\)\)\] [data-slot=button][data-variant=secondary]{background-color:var(--alert-soft-fill,var(--color-background))!important}
+
+.\[\&_\[data-slot\=button\]\[data-variant\=secondary\]\]\:text-\[var\(--alert-soft-text\,var\(--color-secondary-foreground\)\)\] [data-slot=button][data-variant=secondary]{color:var(--alert-soft-text,var(--color-secondary-foreground))!important}
+
+.\[\&_\[data-slot\=button\]\[data-variant\=secondary\]\]\:\[--slab-edge\:var\(--alert-soft-edge\,var\(--edge\)\)\] [data-slot=button][data-variant=secondary]{--slab-edge:var(--alert-soft-edge,var(--edge))!important}
+
 .\[\&_\[data-slot\=dialog-close\]\]\:top-\[7px\] [data-slot=dialog-close]{top:7px!important}
 
-.\[\&_a\]\:underline a,.\[\&_a\:not\(\[data-slot\=button\]\)\]\:underline a:not([data-slot=button]){text-decoration-line:underline!important}
+.\[\&_a\]\:underline a{text-decoration-line:underline!important}
+
+.\[\&_a\:not\(\[data-slot\=button\]\)\]\:text-inherit a:not([data-slot=button]){color:inherit!important}
+
+.\[\&_a\:not\(\[data-slot\=button\]\)\]\:underline a:not([data-slot=button]){text-decoration-line:underline!important}
 
 .\[\&_a\:not\(\[data-slot\=button\]\)\]\:underline-offset-3 a:not([data-slot=button]){text-underline-offset:3px!important}
 
 @media (hover:hover){
-.\[\&_a\:not\(\[data-slot\=button\]\)\]\:hover\:text-foreground a:not([data-slot=button]):hover{color:hsl(var(--foreground))!important}}
+.\[\&_a\:not\(\[data-slot\=button\]\)\]\:hover\:decoration-2 a:not([data-slot=button]):hover{text-decoration-thickness:2px!important}}
 
 .\[\&_img\]\:h-3\.5 img{height:calc(var(--spacing) * 3.5)!important}
 
@@ -2637,6 +2708,14 @@
 .\[\&_svg\]\:w-4 svg{width:calc(var(--spacing) * 4)!important}
 
 .\[\&_svg\]\:shrink-0 svg{flex-shrink:0!important}
+
+.\[\&_svg\]\:text-\[var\(--alert-error-icon\)\] svg{color:var(--alert-error-icon)!important}
+
+.\[\&_svg\]\:text-\[var\(--alert-info-icon\)\] svg{color:var(--alert-info-icon)!important}
+
+.\[\&_svg\]\:text-\[var\(--alert-success-icon\)\] svg{color:var(--alert-success-icon)!important}
+
+.\[\&_svg\]\:text-\[var\(--alert-warning-icon\)\] svg{color:var(--alert-warning-icon)!important}
 
 .\[\&_svg\:not\(\[class\*\=\'size-\'\]\)\]\:size-3 svg:not([class*=size-]){width:calc(var(--spacing) * 3)!important;height:calc(var(--spacing) * 3)!important}
 
@@ -2678,6 +2757,10 @@
 :is(.\*\:\[span\]\:last\:items-center>*):is(span):last-child{align-items:center!important}
 
 :is(.\*\:\[span\]\:last\:gap-2>*):is(span):last-child{gap:calc(var(--spacing) * 2)!important}
+
+:is(.\*\:\[svg\]\:col-start-1>*):is(svg){grid-column-start:1!important}
+
+:is(.\*\:\[svg\]\:row-start-1>*):is(svg){grid-row-start:1!important}
 
 :is(.\*\:\[svg\]\:self-start>*):is(svg){align-self:flex-start!important}
 
@@ -2934,13 +3017,13 @@ button:where(#jkd-toolkit-app,#jkd-toolkit-app *):where(:not(.wp-editor-wrap,.wp
 
 #jkd-toolkit-app ::-webkit-scrollbar-thumb:hover{background:#9ca3af}
 
-#jkd-toolkit-app .jkd-prose{color:hsl(var(--foreground));font-size:.9375rem;line-height:1.65}
+#jkd-toolkit-app .jkd-prose{color:hsl(var(--foreground));font-size:.875rem;line-height:1.6}
 
 #jkd-toolkit-app .jkd-prose>:first-child{margin-top:0}
 
 #jkd-toolkit-app .jkd-prose>:last-child{margin-bottom:0}
 
-#jkd-toolkit-app .jkd-prose p,#jkd-toolkit-app .jkd-prose ul,#jkd-toolkit-app .jkd-prose ol,#jkd-toolkit-app .jkd-prose blockquote,#jkd-toolkit-app .jkd-prose pre,#jkd-toolkit-app .jkd-prose table{margin:0 0 .75em}
+#jkd-toolkit-app .jkd-prose p,#jkd-toolkit-app .jkd-prose ul,#jkd-toolkit-app .jkd-prose ol,#jkd-toolkit-app .jkd-prose blockquote,#jkd-toolkit-app .jkd-prose pre,#jkd-toolkit-app .jkd-prose table{margin:0 0 .7em}
 
 #jkd-toolkit-app .jkd-prose ul{list-style:outside}
 
@@ -2960,15 +3043,11 @@ button:where(#jkd-toolkit-app,#jkd-toolkit-app *):where(:not(.wp-editor-wrap,.wp
 
 #jkd-toolkit-app .jkd-prose ul ul,#jkd-toolkit-app .jkd-prose ul ol,#jkd-toolkit-app .jkd-prose ol ul,#jkd-toolkit-app .jkd-prose ol ol{margin:.2em 0}
 
-#jkd-toolkit-app .jkd-prose h1,#jkd-toolkit-app .jkd-prose h2,#jkd-toolkit-app .jkd-prose h3,#jkd-toolkit-app .jkd-prose h4,#jkd-toolkit-app .jkd-prose h5,#jkd-toolkit-app .jkd-prose h6{color:hsl(var(--foreground));margin:1.25em 0 .5em;font-weight:600;line-height:1.3}
+#jkd-toolkit-app .jkd-prose h1,#jkd-toolkit-app .jkd-prose h2,#jkd-toolkit-app .jkd-prose h3,#jkd-toolkit-app .jkd-prose h4,#jkd-toolkit-app .jkd-prose h5,#jkd-toolkit-app .jkd-prose h6{color:hsl(var(--foreground));margin:1.15em 0 .45em;font-weight:600;line-height:1.3}
 
-#jkd-toolkit-app .jkd-prose h1{font-size:1.25rem}
+#jkd-toolkit-app .jkd-prose h1,#jkd-toolkit-app .jkd-prose h2{font-size:1rem}
 
-#jkd-toolkit-app .jkd-prose h2{font-size:1.125rem}
-
-#jkd-toolkit-app .jkd-prose h3{font-size:1rem}
-
-#jkd-toolkit-app .jkd-prose h4,#jkd-toolkit-app .jkd-prose h5,#jkd-toolkit-app .jkd-prose h6{font-size:.9375rem}
+#jkd-toolkit-app .jkd-prose h3,#jkd-toolkit-app .jkd-prose h4,#jkd-toolkit-app .jkd-prose h5,#jkd-toolkit-app .jkd-prose h6{font-size:.875rem}
 
 #jkd-toolkit-app .jkd-prose strong,#jkd-toolkit-app .jkd-prose b{font-weight:600}
 

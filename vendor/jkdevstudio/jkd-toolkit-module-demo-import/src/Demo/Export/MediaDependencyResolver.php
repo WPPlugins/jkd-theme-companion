@@ -14,8 +14,17 @@ namespace JkdToolkit\Demo\Export;
  *   - attachments embedded in the content (classic `wp-image-N`, block `"id":N`
  *     for image / cover / gallery / media-text blocks, and `[gallery ids="..."]`)
  *   - attachments uploaded to the post (children with `post_parent` = the post)
+ *   - attachment ids sitting in the post's META - a custom field's image, a
+ *     gallery, a repeater row. Without this an export in `used` mode shipped a
+ *     demo whose custom-field images were simply absent, and the import then had
+ *     nothing to remap them to.
+ *   - upload URLs anywhere in either (a cover background, a builder image, a
+ *     Customizer logo stored as a URL), sized or `-scaled` files included.
  *
- * Only IDs that resolve to a real, existing `attachment` post survive.
+ * Only IDs that resolve to a real, existing `attachment` post survive - which is
+ * also what makes the loose scan safe: a numeric value that is not an attachment
+ * id fails that check and is dropped. A number that happens to BE one ships an
+ * extra file, which costs bytes and breaks nothing.
  */
 final class MediaDependencyResolver
 {
@@ -38,9 +47,8 @@ final class MediaDependencyResolver
                 $found[$thumb] = true;
             }
 
-            $content = (string) get_post_field('post_content', $postId);
-            foreach ($this->attachmentIdsFromContent($content) as $cid) {
-                $found[$cid] = true;
+            foreach ($this->idsFromMeta([get_post_field('post_content', $postId), (array) get_post_meta($postId)]) as $id) {
+                $found[$id] = true;
             }
 
             $children = get_children([
@@ -65,6 +73,84 @@ final class MediaDependencyResolver
     }
 
     /**
+     * Candidate attachment ids anywhere in a value: post content, a meta map, a
+     * settings store.
+     *
+     * Values arrive as WordPress stores them - a scalar, a serialized array, a JSON
+     * string from the Custom Fields adapters, block markup - so every shape is
+     * walked and every integer-looking leaf is offered. Block attributes are just
+     * JSON inside the markup, which is how `mediaId`, a gallery's `ids` and a
+     * custom block's image field are found without naming any of them.
+     *
+     * @return list<int>
+     */
+    public function idsFromMeta(mixed $value): array
+    {
+        $out = [];
+        $this->collect($value, $out);
+
+        return array_values(array_unique(array_filter($out, static fn(int $id): bool => $id > 0)));
+    }
+
+    /** @param list<int> $out */
+    private function collect(mixed $value, array &$out, int $depth = 0): void
+    {
+        if ($depth > 32) {
+            return;
+        }
+        if (is_array($value) || is_object($value)) {
+            foreach ((array) $value as $inner) {
+                $this->collect($inner, $out, $depth + 1);
+            }
+            return;
+        }
+        if (is_int($value) || (is_string($value) && ctype_digit($value))) {
+            $out[] = (int) $value;
+            return;
+        }
+        if (!is_string($value) || $value === '') {
+            return;
+        }
+
+        $trimmed = trim($value);
+        if ($trimmed !== '' && ($trimmed[0] === '[' || $trimmed[0] === '{')) {
+            $decoded = json_decode($trimmed, true);
+            if (is_array($decoded)) {
+                $this->collect($decoded, $out, $depth + 1);
+                return;
+            }
+        }
+        if (is_serialized($trimmed)) {
+            $decoded = @unserialize($trimmed, ['allowed_classes' => false]);
+            if (is_array($decoded)) {
+                $this->collect($decoded, $out, $depth + 1);
+                return;
+            }
+        }
+
+        array_push($out, ...$this->attachmentIdsFromContent($value));
+    }
+
+    /**
+     * Attachment ids among a set of candidates - the meta-only entry point for
+     * objects that are not posts (a term's cover image).
+     *
+     * @param  array<string,mixed> $meta
+     * @return list<int>
+     */
+    public function resolveFromMeta(array $meta): array
+    {
+        $out = [];
+        foreach ($this->idsFromMeta($meta) as $id) {
+            if (get_post_type($id) === 'attachment') {
+                $out[] = $id;
+            }
+        }
+
+        return array_values(array_unique($out));
+    }
+
+    /**
      * Parse attachment IDs out of post content - classic editor image classes,
      * Gutenberg block `id` attributes, and the legacy gallery shortcode.
      *
@@ -78,21 +164,18 @@ final class MediaDependencyResolver
 
         $ids = [];
 
+        foreach (parse_blocks($content) as $block) {
+            $this->collectBlockAttrs($block, $ids);
+        }
+
         if (preg_match_all('/wp-image-(\d+)/', $content, $m)) {
             foreach ($m[1] as $n) {
                 $ids[] = (int) $n;
             }
         }
 
-        // Block attributes: {"id":123} on image / cover / gallery / media-text.
-        if (preg_match_all('/"id"\s*:\s*(\d+)/', $content, $m)) {
-            foreach ($m[1] as $n) {
-                $ids[] = (int) $n;
-            }
-        }
-
-        // [gallery ids="1, 2, 3"]
-        if (preg_match_all('/\[gallery[^\]]*ids="([0-9,\s]+)"/', $content, $m)) {
+        // [gallery ids="1, 2, 3"], [playlist ids=...]
+        if (preg_match_all('/\[(?:gallery|playlist)[^\]]*\b(?:ids|include)="([0-9,\s]+)"/', $content, $m)) {
             foreach ($m[1] as $list) {
                 foreach (preg_split('/[\s,]+/', $list) ?: [] as $n) {
                     if ($n !== '') {
@@ -102,6 +185,62 @@ final class MediaDependencyResolver
             }
         }
 
+        foreach ($this->idsFromUploadUrls($content) as $id) {
+            $ids[] = $id;
+        }
+
         return array_values(array_filter(array_unique($ids), static fn(int $n): bool => $n > 0));
+    }
+
+    /**
+     * @param array<string,mixed> $block
+     * @param list<int>           $ids
+     */
+    private function collectBlockAttrs(array $block, array &$ids): void
+    {
+        $attrs = [];
+        $this->collect($block['attrs'] ?? [], $attrs);
+        array_push($ids, ...$attrs);
+
+        foreach ((array) ($block['innerBlocks'] ?? []) as $inner) {
+            $this->collectBlockAttrs((array) $inner, $ids);
+        }
+    }
+
+    /**
+     * Attachments named by URL: the file itself, one of its generated sizes
+     * (`hero-1024x683.jpg`) or the original behind a `-scaled` copy.
+     *
+     * @return list<int>
+     */
+    private function idsFromUploadUrls(string $text): array
+    {
+        $base = (string) (wp_upload_dir()['baseurl'] ?? '');
+        if ($base === '' || !str_contains($text, (string) wp_parse_url($base, PHP_URL_HOST))) {
+            return [];
+        }
+
+        $text = str_replace('\\/', '/', $text);
+        $path = preg_quote((string) preg_replace('#^https?:#', '', $base), '#');
+        if (!preg_match_all('#(?:https?:)?' . $path . '/[^\s"\'<>()]+?\.[a-z0-9]{2,5}(?=[\s"\'<>()?]|$)#i', $text, $m)) {
+            return [];
+        }
+
+        $ids = [];
+        foreach (array_unique($m[0]) as $url) {
+            $url  = str_starts_with($url, '//') ? 'https:' . $url : $url;
+            $bare = (string) preg_replace('#(?:-\d+x\d+|-scaled)(\.[a-z0-9]+)$#i', '$1', $url);
+            // A size of a big image is named from the ORIGINAL, while the attachment
+            // itself is the `-scaled` copy: hero-1024x683.jpg belongs to hero-scaled.jpg.
+            foreach (array_unique([$url, $bare, (string) preg_replace('#(\.[a-z0-9]+)$#i', '-scaled$1', $bare)]) as $candidate) {
+                $id = attachment_url_to_postid($candidate);
+                if ($id > 0) {
+                    $ids[] = $id;
+                    break;
+                }
+            }
+        }
+
+        return $ids;
     }
 }

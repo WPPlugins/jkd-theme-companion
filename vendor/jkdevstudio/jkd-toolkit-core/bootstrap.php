@@ -49,6 +49,10 @@ add_action('wp_enqueue_scripts', [\JkdToolkit\Frontend\SettingsBridge::class, 'f
 // the very case where the owning module is gone.
 \JkdToolkit\Services\CronReaper::register();
 
+// Hub outage guard: one rule on the WP HTTP API for every request to the Hub.
+// See HubCircuitBreaker.
+\JkdToolkit\Services\HubCircuitBreaker::register();
+
 // Uninstall registry. Each package's bootstrap.php pushes its cleanup callback
 // into UninstallRegistry; Bootstrap::uninstall() fires this action and invokes
 // every registered callback. This file owns the core cleanup:

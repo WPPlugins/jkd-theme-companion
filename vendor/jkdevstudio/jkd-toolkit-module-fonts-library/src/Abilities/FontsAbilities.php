@@ -31,7 +31,7 @@ final class FontsAbilities
 
         wp_register_ability('jkd-toolkit/fonts-add', [
             'label'               => __('Add a font', 'jkd-toolkit'),
-            'description'         => __('Installs a font family into the library by slug, with optional variants and subsets.', 'jkd-toolkit'),
+            'description'         => __('Installs a font family into the library by slug. Variants, subsets and the variable file are optional.', 'jkd-toolkit'),
             'category'            => 'jkd-toolkit',
             'input_schema'        => [
                 'type'                 => 'object',
@@ -39,6 +39,7 @@ final class FontsAbilities
                     'slug'     => ['type' => 'string'],
                     'variants' => ['type' => 'array', 'items' => ['type' => 'string']],
                     'subsets'  => ['type' => 'array', 'items' => ['type' => 'string']],
+                    'variable' => ['type' => 'boolean'],
                 ],
                 'required'             => ['slug'],
                 'additionalProperties' => false,
@@ -76,7 +77,7 @@ final class FontsAbilities
         $variants = array_values(array_map('strval', (array) ($input['variants'] ?? [])));
         $subsets  = array_values(array_map('strval', (array) ($input['subsets'] ?? [])));
 
-        return ['font' => $this->service->add($slug, $variants, $subsets)->toArray()];
+        return ['font' => $this->service->add($slug, $variants, $subsets, !empty($input['variable']))->toArray()];
     }
 
     /**

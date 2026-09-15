@@ -17,7 +17,7 @@ namespace JkdToolkit\Demo;
  *
  * ## What it checks now
  *
- * Requirements come from the PACK (`required_plugins`), which is the only place they
+ * Requirements come from the PACK (`required_plugins`, `required_integrations`), which is the only place they
  * actually live. On top of that it checks the things that make an import fail
  * halfway through and report success anyway:
  *
@@ -26,11 +26,12 @@ namespace JkdToolkit\Demo;
  *     gets a green "Import complete" on a demo with 200 missing images. Better to say
  *     "this demo needs 84 MB and you have 20 MB" before writing anything.
  *   - **Allowed mime types.** A multisite network's `upload_filetypes` is stricter
- *     than single-site and excludes SVG by default. Same swallow-and-continue path.
+ *     than single-site. Same swallow-and-continue path.
  *   - **Max upload size.** Multisite adds `fileupload_maxk` (default 1500 KB), so a
  *     2 MB hero image fails on a stock network.
  *
- * Purely informational: it never installs, activates or writes anything.
+ * Purely informational: it never installs, activates or writes anything. The
+ * import's `requirements` step does that, following each row's `action`.
  */
 final class PreflightService
 {
@@ -38,17 +39,22 @@ final class PreflightService
      * @param array<string,mixed> $pack A resolved pack (schema 2).
      * @return array{
      *   ready: bool,
-     *   plugins: list<array{slug:string,name:string,required:bool,status:string,installable:bool}>,
+     *   plugins: list<array{slug:string,name:string,source:string,required:bool,status:string,installable:bool,action:string}>,
+     *   integrations: list<array{slug:string,name:string,status:string,action:string}>,
      *   missing: int,
      *   environment: list<array{id:string,level:string,message:string}>
      * }
      */
     public function check(array $pack): array
     {
-        $plugins = $this->checkPlugins($pack);
-        $missing = count(array_filter(
+        $plugins      = $this->checkPlugins($pack);
+        $integrations = $this->checkIntegrations($pack);
+        $missing      = count(array_filter(
             $plugins,
             static fn(array $p): bool => $p['required'] && $p['status'] !== 'active'
+        )) + count(array_filter(
+            $integrations,
+            static fn(array $i): bool => $i['status'] !== 'active'
         ));
 
         $environment = array_merge(
@@ -61,8 +67,9 @@ final class PreflightService
 
         return [
             'ready'       => $missing === 0 && $blocked === [],
-            'plugins'     => $plugins,
-            'missing'     => $missing,
+            'plugins'      => $plugins,
+            'integrations' => $integrations,
+            'missing'      => $missing,
             'environment' => array_values($environment),
         ];
     }
@@ -104,12 +111,24 @@ final class PreflightService
                 default => 'inactive',
             };
 
+            $fromDirectory = $row['source'] !== 'external';
+
             $plugins[] = [
                 'slug'        => $row['slug'],
                 'name'        => $row['name'],
+                'source'      => $row['source'],
                 'required'    => $row['required'],
                 'status'      => $status,
-                'installable' => $canInstall && $status === 'not_installed',
+                'installable' => $canInstall && $fromDirectory && $status === 'not_installed',
+                // What the import's requirements step will do with it: nothing, bring
+                // it up on its own, or leave it to the user (a premium plugin, or a
+                // network where only a Super Admin may install).
+                'action'      => match (true) {
+                    $status === 'active'          => 'none',
+                    $status === 'inactive'        => 'install',
+                    $fromDirectory && $canInstall => 'install',
+                    default                       => 'manual',
+                },
             ];
         }
 
@@ -117,14 +136,56 @@ final class PreflightService
     }
 
     /**
+     * The pack's required integrations with their state on this site, read through
+     * the Integrations module when it is present (this module must not depend on
+     * it). An integration this site does not know is left to the user.
+     *
+     * @param  array<string,mixed> $pack
+     * @return list<array{slug:string,name:string,status:string,action:string}>
+     */
+    private function checkIntegrations(array $pack): array
+    {
+        $required = (array) ($pack['required_integrations'] ?? []);
+        if ($required === []) {
+            return [];
+        }
+
+        $known = function_exists('apply_filters') ? apply_filters('jkd-toolkit/demo_import/integrations', []) : [];
+        $known = is_array($known) ? $known : [];
+
+        $rows = [];
+        foreach ($required as $entry) {
+            $row = $this->normalizeEntry($entry);
+            if ($row === null) {
+                continue;
+            }
+
+            $status = is_array($known[$row['slug']] ?? null) ? (string) ($known[$row['slug']]['state'] ?? 'unknown') : 'unknown';
+
+            $rows[$row['slug']] = [
+                'slug'   => $row['slug'],
+                'name'   => $row['name'],
+                'status' => $status,
+                'action' => match ($status) {
+                    'active'                               => 'none',
+                    'unknown', 'gated', 'toolkit_outdated' => 'manual',
+                    default                                => 'install',
+                },
+            ];
+        }
+
+        return array_values($rows);
+    }
+
+    /**
      * @param  mixed $entry
-     * @return array{slug:string,name:string,required:bool}|null
+     * @return array{slug:string,name:string,required:bool,source:string}|null
      */
     private function normalizeEntry(mixed $entry): ?array
     {
         if (is_string($entry)) {
             $slug = trim($entry);
-            return $slug === '' ? null : ['slug' => $slug, 'name' => $slug, 'required' => true];
+            return $slug === '' ? null : ['slug' => $slug, 'name' => $slug, 'required' => true, 'source' => 'wordpress.org'];
         }
 
         if (is_array($entry)) {
@@ -137,6 +198,7 @@ final class PreflightService
                 'slug'     => $slug,
                 'name'     => (string) ($entry['name'] ?? $slug),
                 'required' => array_key_exists('required', $entry) ? (bool) $entry['required'] : true,
+                'source'   => ($entry['source'] ?? '') === 'external' ? 'external' : 'wordpress.org',
             ];
         }
 
@@ -209,8 +271,9 @@ final class PreflightService
     /**
      * Will the network let these file types through?
      *
-     * A multisite network's allowlist excludes SVG by default, and the importer's
-     * per-item error handling means every blocked file is skipped in silence.
+     * A multisite network's allowlist is narrower than single-site, and the
+     * importer's per-item error handling means every blocked file is skipped in
+     * silence.
      *
      * @param  array<string,mixed> $pack
      * @return list<array{id:string,level:string,message:string}>
@@ -224,6 +287,12 @@ final class PreflightService
         $allowed = array_values((array) get_allowed_mime_types());
         if ($allowed === []) {
             return [];
+        }
+
+        // The importer allows SVG through itself, for the length of one sideload
+        // (see SvgSupport), so the site's own allowlist does not decide this one.
+        if (SvgSupport::enabled()) {
+            $allowed[] = 'image/svg+xml';
         }
 
         $blocked = [];

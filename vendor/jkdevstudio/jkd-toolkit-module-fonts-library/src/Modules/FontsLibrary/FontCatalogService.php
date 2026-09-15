@@ -22,6 +22,9 @@ use JkdToolkit\Modules\FontsLibrary\Storage\FontCatalogCache;
  */
 class FontCatalogService
 {
+    /** How long a failed provider fetch is remembered before it is tried again. */
+    private const RETRY_AFTER = 900;
+
     /** @var array<string, string> */
     private array $errors = [];
 
@@ -129,6 +132,12 @@ class FontCatalogService
             return $families;
         } catch (ProviderException $e) {
             $this->errors[$slug] = $e->getMessage();
+            // Remember the failure briefly. The Library asks once per stored family,
+            // on the front end too, so an unreachable provider would otherwise cost
+            // its full timeout that many times on every page view.
+            if ($cacheable) {
+                $this->cache->set($slug, [], self::RETRY_AFTER);
+            }
             return [];
         }
     }

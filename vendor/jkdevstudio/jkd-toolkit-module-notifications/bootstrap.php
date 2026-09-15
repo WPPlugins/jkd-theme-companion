@@ -81,6 +81,23 @@ add_action(
             )
         );
 
+        // Native WP menu bubble: the unread count on the toolkit's top-level
+        // menu item, so a new notification is visible from anywhere in wp-admin
+        // and not only once the SPA is open. Counted per user (read state is
+        // user meta) and only for someone who can actually open the page.
+        add_filter(
+            'jkd-toolkit/admin/menu_bubble_count',
+            static function (int $count) use ($container): int {
+                if (!is_user_logged_in() || !current_user_can('manage_options')) {
+                    return $count;
+                }
+
+                return $count + $container
+                    ->make(\JkdToolkit\Services\NotificationsService::class)
+                    ->unreadCount(get_current_user_id());
+            }
+        );
+
         $container->make(\JkdToolkit\Api\RestRouteRegistry::class)->add(
             static function (string $ns) use ($container): void {
                 $ctrl = $container->make(\JkdToolkit\Services\Rest\NotificationsRestController::class);

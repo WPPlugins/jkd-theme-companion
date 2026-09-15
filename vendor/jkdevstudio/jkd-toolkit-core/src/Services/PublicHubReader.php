@@ -9,7 +9,7 @@ namespace JkdToolkit\Services;
  * (announcements, changelog, demo/integration catalogs).
  *
  * Each of those readers used to re-implement the identical pattern: guard
- * wp_remote_get, GET the URL (8s timeout, Accept JSON), treat is_wp_error or a
+ * wp_remote_get, GET the URL (short timeout, Accept JSON), treat is_wp_error or a
  * non-200 status as failure, json_decode, and on ANY error fall back to the last
  * good transient (never overwrite good data with an error). Centralizing it here
  * means the timeout, headers, status check, decode guard and cache-fallback rule
@@ -22,15 +22,28 @@ namespace JkdToolkit\Services;
 abstract class PublicHubReader
 {
     /** Request timeout for every public Hub GET (seconds). */
-    protected const HTTP_TIMEOUT = 8;
+    protected const HTTP_TIMEOUT = 5;
+
+    /** After a failed fetch, how long the kept value is served before asking again. */
+    private const RETRY_AFTER = 15 * MINUTE_IN_SECONDS;
+
+    /** How long a value outlives its TTL, so a Hub outage serves the last good copy. */
+    private const STALE_FOR = WEEK_IN_SECONDS;
 
     /**
      * Cached no-auth GET with last-good fallback.
      *
-     * Reads the transient first (unless $force), otherwise fetches the URL,
-     * normalizes the decoded body, caches it, and returns it. On any
-     * transport/non-200/decode failure the last cached value is returned, or
-     * $default when there is no cache.
+     * The transient holds `{value, fresh_until}` and lives STALE_FOR past its TTL.
+     * A fresh value is returned as is (unless $force). Otherwise the URL is fetched,
+     * normalized, cached and returned. On any transport/non-200/decode failure the
+     * last good value is returned - or $default when there never was one - and
+     * stored as fresh for RETRY_AFTER.
+     *
+     * Both halves of that failure rule matter. A plain TTL transient is already
+     * gone when the fetch fails, so there was nothing left to fall back on. And
+     * without the retry window a failure was never remembered: this runs on the
+     * registry build of EVERY request, so a Hub that answered 404 or hung was asked
+     * again on each page load, several times per load.
      *
      * @param string                              $url       Fully-built absolute Hub URL.
      * @param string                              $cacheKey  Transient key.
@@ -48,22 +61,32 @@ abstract class PublicHubReader
         mixed $default = [],
         bool $force = false,
     ): mixed {
-        if (!$force) {
-            $cached = get_transient($cacheKey);
-            if ($cached !== false) {
-                return $cached;
-            }
+        $entry = get_transient($cacheKey);
+        $known = is_array($entry) && array_key_exists('value', $entry) && isset($entry['fresh_until']);
+
+        if (!$force && $known && (int) $entry['fresh_until'] > time()) {
+            return $entry['value'];
         }
 
         $decoded = $this->fetchJson($url);
         if ($decoded === null) {
-            $cached = get_transient($cacheKey);
-            return $cached !== false ? $cached : $default;
+            $value = $known ? $entry['value'] : $default;
+            $this->store($cacheKey, $value, self::RETRY_AFTER);
+            return $value;
         }
 
         $value = $normalize($decoded);
-        set_transient($cacheKey, $value, $ttl);
+        $this->store($cacheKey, $value, $ttl);
         return $value;
+    }
+
+    private function store(string $cacheKey, mixed $value, int $freshFor): void
+    {
+        set_transient(
+            $cacheKey,
+            ['value' => $value, 'fresh_until' => time() + $freshFor],
+            $freshFor + self::STALE_FOR,
+        );
     }
 
     /**
@@ -72,7 +95,7 @@ abstract class PublicHubReader
      *
      * @return array<string, mixed>|null
      */
-    private function fetchJson(string $url): ?array
+    protected function fetchJson(string $url): ?array
     {
         if (!function_exists('wp_remote_get')) {
             return null;

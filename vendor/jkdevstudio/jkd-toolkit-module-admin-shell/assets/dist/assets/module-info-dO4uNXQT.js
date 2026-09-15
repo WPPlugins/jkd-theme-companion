@@ -1,14 +1,10 @@
 import { r as reactExports, j as jsxRuntimeExports, L as Link } from "./vendor-react-9iCZ7wKF.js";
-import { b as apiFetchData, _ as __, w as apiFetchRaw, C as Card, o as CardHeader, q as CardTitle, c as CardContent, S as Skeleton, k as jkdToast, s as sprintf, B as Button, d as cn, u as useAppStore, x as TooltipProvider, P as PageHeader, T as Tooltip, m as TooltipTrigger, n as TooltipContent } from "./module-upgrade-CK5Ji2DW.js";
-import { B as Badge } from "./module-dashboard-BUZA7qLH.js";
-import { E as ErrorState } from "./module-preferences-CqbcneI0.js";
+import { _ as __, B as Button, d as cn, T as Tooltip, m as TooltipTrigger, n as TooltipContent, b as apiFetchData, w as apiFetchRaw, C as Card, o as CardHeader, q as CardTitle, c as CardContent, S as Skeleton, k as jkdToast, s as sprintf, u as useAppStore, x as TooltipProvider, P as PageHeader } from "./module-upgrade-kZ-a_LP-.js";
+import { B as Badge } from "./module-dashboard-D7NPZ9cZ.js";
+import { E as ErrorState } from "./module-preferences-C_g7g-WF.js";
+import { aI as Check, e as Copy, aD as ScrollText, a9 as Eye, D as Download, au as Layers, b0 as Server, aA as Stethoscope, I as Info } from "./vendor-icons-BzS4arop.js";
 import { a as useQuery } from "./vendor-query-DsGSVkxp.js";
-import { D as Dialog, d as DialogTrigger, e as DialogContent, f as DialogHeader, g as DialogTitle, h as DialogDescription } from "./module-demo-import-CzqmfsG4.js";
-import { aD as ScrollText, a9 as Eye, D as Download, au as Layers, b1 as Server, aI as Check, e as Copy, aA as Stethoscope, I as Info } from "./vendor-icons-BRWJphsu.js";
-import "./vendor-radix-Cejv9OeI.js";
-import "./vendor-style-utils-BlsH02dj.js";
-import "./vendor-state-DvapXkaK.js";
-import "./module-integrations-BHthdUeB.js";
+import { D as Dialog, d as DialogTrigger, e as DialogContent, f as DialogHeader, g as DialogTitle, h as DialogDescription } from "./module-demo-import-dHYHDj4a.js";
 async function copyToClipboard(text) {
   var _a;
   try {
@@ -32,6 +28,51 @@ async function copyToClipboard(text) {
   } catch {
     return false;
   }
+}
+function CopyButton({
+  value,
+  label,
+  onCopied,
+  withLabel = false,
+  variant = "secondary",
+  size = withLabel ? "default" : "icon-sm",
+  className,
+  ...props
+}) {
+  const [copied, setCopied] = reactExports.useState(false);
+  const timer = reactExports.useRef(void 0);
+  reactExports.useEffect(() => () => window.clearTimeout(timer.current), []);
+  const text = label ?? __("Copy", "jkd-toolkit");
+  const copy = async () => {
+    const ok = await copyToClipboard(typeof value === "function" ? value() : value);
+    if (ok) {
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 1500);
+    }
+    onCopied == null ? void 0 : onCopied(ok);
+  };
+  const button = /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    Button,
+    {
+      type: "button",
+      variant,
+      size,
+      onClick: copy,
+      "aria-label": text,
+      className: cn("shrink-0", className),
+      ...props,
+      children: [
+        copied ? /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { className: "text-emerald-600", "aria-hidden": true }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Copy, { "aria-hidden": true }),
+        withLabel && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: copied ? __("Copied", "jkd-toolkit") : text })
+      ]
+    }
+  );
+  if (withLabel) return button;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(Tooltip, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(TooltipTrigger, { asChild: true, children: button }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(TooltipContent, { children: copied ? __("Copied", "jkd-toolkit") : text })
+  ] });
 }
 function useInfo() {
   const { data, isFetching, error, refetch } = useQuery({
@@ -323,7 +364,6 @@ function InfoPage() {
   const { data, loading, error, refetch } = useInfo();
   const { availableModules } = useAppStore();
   const themeBaseName = useAppStore((s) => s.themeBaseName);
-  const [copied, setCopied] = reactExports.useState(false);
   const hasDiagnostics = availableModules.diagnostics === true;
   const hasLicenseModule = availableModules.license === true;
   const liteActive = availableModules.lite_bridge === true;
@@ -339,16 +379,6 @@ function InfoPage() {
     __("%s Pro", "jkd-toolkit"),
     themeBaseName
   ) : __("Pro Plugin", "jkd-toolkit");
-  const handleCopy = async () => {
-    if (!data) return;
-    if (await copyToClipboard(buildReport(data.blocks))) {
-      setCopied(true);
-      jkdToast({ type: "success", message: __("System info copied to clipboard.", "jkd-toolkit") });
-      window.setTimeout(() => setCopied(false), 2e3);
-    } else {
-      jkdToast({ type: "error", message: __("Could not copy to clipboard.", "jkd-toolkit") });
-    }
-  };
   return /* @__PURE__ */ jsxRuntimeExports.jsx(TooltipProvider, { delayDuration: 100, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "@container/page space-y-6", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       PageHeader,
@@ -387,10 +417,18 @@ function InfoPage() {
             block.rows.map((row, idx) => /* @__PURE__ */ jsxRuntimeExports.jsx(Row, { row }, `${block.id}-${idx}`))
           ] }, block.id)),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { variant: "primary", onClick: handleCopy, children: [
-              copied ? /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { className: "text-emerald-600" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Copy, {}),
-              copied ? __("Copied", "jkd-toolkit") : __("Copy system info", "jkd-toolkit")
-            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              CopyButton,
+              {
+                value: () => buildReport(data.blocks),
+                label: __("Copy system info", "jkd-toolkit"),
+                size: "icon",
+                onCopied: (ok) => jkdToast({
+                  type: ok ? "success" : "error",
+                  message: ok ? __("System info copied.", "jkd-toolkit") : __("Could not copy to clipboard.", "jkd-toolkit")
+                })
+              }
+            ),
             hasDiagnostics && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "secondary", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Link, { to: "/tools?tab=diagnostics", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(Stethoscope, {}),
               __("Run diagnostics", "jkd-toolkit")
@@ -401,6 +439,11 @@ function InfoPage() {
     ] })
   ] }) });
 }
+const InfoPage$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  __proto__: null,
+  default: InfoPage
+}, Symbol.toStringTag, { value: "Module" }));
 export {
-  InfoPage as default
+  CopyButton as C,
+  InfoPage$1 as I
 };

@@ -297,6 +297,7 @@ class DemoImportRestController extends AbstractRestController
         $widgets      = !empty($params['widgets']);
         $themeOptions = !empty($params['theme_options']);
         $customizer   = !empty($params['customizer']);
+        $fonts        = !empty($params['fonts']);
         // Menus and templates are whole-block opt-ins: nobody hand-picks individual
         // menu items or template parts, and a half-exported menu is not a menu.
         $menus     = !empty($params['menus']);
@@ -312,7 +313,7 @@ class DemoImportRestController extends AbstractRestController
         // A pack needs at least one thing to ship - content OR a standalone block.
         // This lets you export just the Theme Options, or just the site templates.
         $hasContent = array_filter($postIds, static fn(int $id): bool => $id > 0) !== [];
-        if (!$hasContent && !$widgets && !$themeOptions && !$customizer && !$menus && !$templates) {
+        if (!$hasContent && !$widgets && !$themeOptions && !$customizer && !$menus && !$templates && !$fonts) {
             return $this->errorResponse(new HubApiError(
                 code: 'no_selection',
                 message: 'Select at least one item or data block to export.',
@@ -324,7 +325,7 @@ class DemoImportRestController extends AbstractRestController
             return $this->successResponse(
                 $this->export->build(
                     $type, $postIds, $media, $settings, $reqPlugins, $reqIntegrations,
-                    $widgets, $themeOptions, $customizer, $menus, $templates,
+                    $widgets, $themeOptions, $customizer, $menus, $templates, $fonts,
                 )
             );
         } catch (\RuntimeException $e) {

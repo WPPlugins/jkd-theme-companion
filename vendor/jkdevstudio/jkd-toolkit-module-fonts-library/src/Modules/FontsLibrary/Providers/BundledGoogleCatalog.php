@@ -22,7 +22,18 @@ use JkdToolkit\Modules\FontsLibrary\DTO\FontVariant;
  */
 final class BundledGoogleCatalog
 {
-    public function __construct(private readonly string $path) {}
+    private readonly string $axesPath;
+
+    /**
+     * @param string|null $axesPath Variable-axis ranges keyed by family slug; defaults to
+     *                              google-fonts-axes.json next to the catalog. The catalog
+     *                              itself carries no axes, so without this file a variable
+     *                              family is indistinguishable from a static one.
+     */
+    public function __construct(private readonly string $path, ?string $axesPath = null)
+    {
+        $this->axesPath = $axesPath ?? dirname($path) . '/google-fonts-axes.json';
+    }
 
     /** @return list<FontFamily> */
     public function families(): array
@@ -36,7 +47,8 @@ final class BundledGoogleCatalog
             return [];
         }
 
-        $families = [];
+        $axesBySlug = $this->axes();
+        $families   = [];
         foreach ($decoded as $item) {
             if (!is_array($item) || !isset($item['family'])) {
                 continue;
@@ -48,16 +60,33 @@ final class BundledGoogleCatalog
                 $variants[] = new FontVariant(weight: $weight, style: $style, fileUrl: '');
             }
 
+            $name       = (string) $item['family'];
             $families[] = new FontFamily(
-                family:   (string) $item['family'],
+                family:   $name,
                 source:   'google',
                 category: (string) ($item['category'] ?? ''),
                 variants: $variants,
                 subsets:  array_values(array_map('strval', (array) ($item['subsets'] ?? []))),
+                axes:     $axesBySlug[FontFamily::slugify($name)] ?? [],
             );
         }
 
         return $families;
+    }
+
+    /**
+     * Variable-axis ranges keyed by family slug. Missing / invalid file degrades
+     * to no axes, which just means no family offers the variable file.
+     *
+     * @return array<string, array<string, array{0:float|int,1:float|int}>>
+     */
+    private function axes(): array
+    {
+        if (!is_file($this->axesPath) || !is_readable($this->axesPath)) {
+            return [];
+        }
+        $decoded = json_decode((string) file_get_contents($this->axesPath), true);
+        return is_array($decoded) ? $decoded : [];
     }
 
     /**

@@ -52,7 +52,7 @@ export function ResetDataBlock() {
   return (
     <div className="space-y-4">
       <Alert variant="destructive" icon={AlertTriangle}>
-        {__('This erases everything the toolkit has saved and reloads the page. You cannot undo it, so only use it right before you remove the theme or its companion plugin.', 'jkd-toolkit')}
+        {__('Erases everything the toolkit saved, then reloads. This cannot be undone.', 'jkd-toolkit')}
       </Alert>
 
       <ul className="ml-1 space-y-1 text-sm text-muted-foreground">

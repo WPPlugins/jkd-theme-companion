@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Megaphone, X, ExternalLink, RefreshCw, CalendarDays, ChevronDown } from 'lucide-react';
+import { Megaphone, X, ExternalLink, RefreshCw, ChevronDown } from 'lucide-react';
 import { __ } from '@wordpress/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,15 @@ import type { Announcement, AnnouncementTag } from '../useAnnouncements';
  * arrive already shaped by `useAnnouncements`; an empty feed renders an empty
  * state, not an error. The list scrolls inside a content-fitted box capped at
  * 80% of the viewport height.
+ *
+ * ## One type scale
+ *
+ * The panel has exactly two text sizes: 16px semibold for a title (the panel's
+ * own and each item's), 14px for everything else - body copy, the tag, the date,
+ * both links. `.jkd-prose` is set to the same 14px, so an announcement body
+ * joins the panel instead of arriving from a different design. Nothing here is
+ * 12px: a caption-sized date under 15px prose was the jump that made every item
+ * read as three fragments rather than one.
  */
 
 // Resolve tag labels LAZILY (at render), never at module scope. A module-level
@@ -44,6 +53,9 @@ const TAG_VARIANT: Record<AnnouncementTag, 'brand' | 'info' | 'secondary' | 'suc
 /** Beyond this many characters of actual text, an item opens collapsed. */
 const LONG_BODY = 1000;
 
+/** A text link, not a pressable surface - used for both actions on an item. */
+const LINK_ACTION = 'h-auto gap-1 px-0 py-0 font-medium';
+
 /**
  * One announcement body.
  *
@@ -68,15 +80,20 @@ function AnnouncementBody({ html }: { html: string }) {
     <>
       <div
         className={cn(
-          'jkd-prose mt-3',
+          'jkd-prose mt-2',
           collapsed &&
-            'relative max-h-72 overflow-hidden after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-14 after:bg-gradient-to-t after:from-white after:to-transparent'
+            'relative max-h-64 overflow-hidden after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-12 after:bg-gradient-to-t after:from-white after:to-transparent'
         )}
         // Body is sanitized server-side by Hub before storage.
         dangerouslySetInnerHTML={{ __html: html }}
       />
       {long && (
-        <Button variant="secondary" size="xs" className="mt-2.5" onClick={() => setExpanded((v) => !v)}>
+        <Button
+          variant="link"
+          size="sm"
+          className={cn(LINK_ACTION, 'mt-2')}
+          onClick={() => setExpanded((v) => !v)}
+        >
           {expanded ? __('Show less', 'jkd-toolkit') : __('Read more', 'jkd-toolkit')}
           <ChevronDown size={14} aria-hidden className={expanded ? 'rotate-180' : undefined} />
         </Button>
@@ -114,9 +131,9 @@ export function WhatsNewPanel({
       align="center"
       panelClassName="flex max-h-[80vh] max-w-lg flex-col"
     >
-      <div className="flex flex-shrink-0 items-center gap-2.5 border-b border-border px-5 py-3">
+      <div className="flex flex-shrink-0 items-center gap-2.5 border-b border-border px-5 py-3.5">
         <Megaphone size={18} aria-hidden />
-        <h2 className="text-base font-medium leading-none text-foreground">{__("What's New", 'jkd-toolkit')}</h2>
+        <h2 className="text-base font-semibold leading-none text-foreground">{__("What's New", 'jkd-toolkit')}</h2>
         {onRefresh && (
           <button
             type="button"
@@ -156,32 +173,33 @@ export function WhatsNewPanel({
           <ul className="m-0 list-none divide-y divide-border p-0">
             {items.map((item) => (
               <li key={item.id} className="px-5 py-4">
-                {item.tag && (
-                  <Badge variant={TAG_VARIANT[item.tag]} size="sm" className="mb-2">
-                    {tagLabel(item.tag)}
-                  </Badge>
-                )}
-                <h3 className="text-lg font-semibold leading-snug text-foreground">
+                {/* Tag and date share one line above the title. They are the same
+                    kind of thing - where this item came from and when - and split
+                    across the top and bottom of the item they read as two
+                    unrelated strips of small print. */}
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  {item.tag && (
+                    <Badge variant={TAG_VARIANT[item.tag]} size="lg">
+                      {tagLabel(item.tag)}
+                    </Badge>
+                  )}
+                  <time dateTime={item.date}>{formatDate(item.date)}</time>
+                </div>
+
+                <h3 className="mt-2 text-base font-semibold leading-snug text-foreground">
                   {item.title}
                 </h3>
+
                 {item.body && <AnnouncementBody html={item.body} />}
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 text-xs text-foreground">
-                    <CalendarDays size={12} aria-hidden />
-                    {formatDate(item.date)}
-                  </span>
-                  {item.url && (
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                    >
+
+                {item.url && (
+                  <Button asChild variant="link" size="sm" className={cn(LINK_ACTION, 'mt-3')}>
+                    <a href={item.url} target="_blank" rel="noopener noreferrer">
                       {__('Read the full post', 'jkd-toolkit')}
-                      <ExternalLink size={12} aria-hidden />
+                      <ExternalLink size={14} aria-hidden />
                     </a>
-                  )}
-                </div>
+                  </Button>
+                )}
               </li>
             ))}
           </ul>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { __ } from '@wordpress/i18n';
-import { Loader2, Check, ServerCog, Copy, ChevronRight, KeyRound, Lock, Info, Trash2 } from 'lucide-react';
+import { Loader2, Check, ServerCog, ChevronRight, KeyRound, Trash2, TriangleAlert } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,10 +10,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert } from '@/components/ui/alert';
+import { CopyButton } from '@/components/ui/copy-button';
 import {
   Accordion, AccordionItem, AccordionTrigger, AccordionContent,
 } from '@/components/ui/accordion';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { jkdToast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { useProLock } from '@/components/access/useProLock';
@@ -45,9 +45,17 @@ const DOMAIN_LABELS: Record<McpToolDomain, string> = {
 };
 
 const WARNING_LABELS: Record<McpToolWarning, string> = {
-  deletes: __('An assistant can delete things with this. Off until you turn it on.', 'jkd-toolkit'),
-  installs: __('This installs plugin code from outside your site. Off until you turn it on.', 'jkd-toolkit'),
-  overwrites: __('This replaces your current settings with whatever it is given. Off until you turn it on.', 'jkd-toolkit'),
+  deletes: __('deletes things', 'jkd-toolkit'),
+  installs: __('installs plugin code', 'jkd-toolkit'),
+  overwrites: __('overwrites your settings', 'jkd-toolkit'),
+};
+
+/** One short line per group - what it covers, not a roll call of every tool. */
+const DOMAIN_DESCRIPTIONS: Record<McpToolDomain, string> = {
+  design: __('Theme options, customizer, fonts, style kits and block settings.', 'jkd-toolkit'),
+  setup: __('Integrations and child themes.', 'jkd-toolkit'),
+  maintenance: __('Updates, backups, diagnostics and caches.', 'jkd-toolkit'),
+  info: __('License, changelog, announcements and notifications.', 'jkd-toolkit'),
 };
 
 /**
@@ -60,21 +68,76 @@ function groupToolsByDomain(tools: McpTool[]): Array<[McpToolDomain, McpTool[]]>
     .sort((a, b) => Number(a[1].every((t) => t.locked)) - Number(b[1].every((t) => t.locked)));
 }
 
-/** Red warning marker beside a tool name; the reason lives in the tooltip. */
-function ToolWarning({ warn }: { warn: McpToolWarning }) {
+/**
+ * One notice under the whole list instead of a tooltip beside every switch:
+ * names the actions that stay off until someone deliberately turns them on.
+ */
+function RiskNotice({ tools }: { tools: McpTool[] }) {
+  const risky = tools.filter((t) => t.warn && !t.locked);
+  if (risky.length === 0) return null;
+
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          className="shrink-0 rounded-full text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-          aria-label={WARNING_LABELS[warn]}
-        >
-          <Info size={14} aria-hidden />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent className="max-w-[16rem]">{WARNING_LABELS[warn]}</TooltipContent>
-    </Tooltip>
+    <Alert variant="warning" icon={TriangleAlert}>
+      <p>
+        {__('These stay off until you turn them on, even with Change enabled:', 'jkd-toolkit')}{' '}
+        {risky.map((t, i) => (
+          <span key={t.id}>
+            {i > 0 && ', '}
+            {t.label} ({WARNING_LABELS[t.warn!]})
+          </span>
+        ))}
+      </p>
+    </Alert>
+  );
+}
+
+/** Coarse permission buckets. `action` tools change things, so they ride with write. */
+const OP_BUCKETS = ['read', 'write'] as const;
+type OpBucket = (typeof OP_BUCKETS)[number];
+
+const BUCKET_LABELS: Record<OpBucket, string> = {
+  read: __('Read', 'jkd-toolkit'),
+  write: __('Change', 'jkd-toolkit'),
+};
+
+function bucketOf(tool: McpTool): OpBucket {
+  return tool.op === 'read' ? 'read' : 'write';
+}
+
+/**
+ * One switch for every tool in a group that shares an operation kind. Off means
+ * off for all of them; on turns the whole bucket on, warnings included - which
+ * is exactly the deliberate yes those tools were waiting for.
+ */
+function BucketToggle({
+  bucket,
+  tools,
+  values,
+  onChange,
+  disabled,
+}: {
+  bucket: OpBucket;
+  tools: McpTool[];
+  values: Record<string, boolean>;
+  onChange: (next: Record<string, boolean>) => void;
+  disabled: boolean;
+}) {
+  const usable = tools.filter((t) => !t.locked && t.registered);
+  const on = usable.filter((t) => values[t.id] ?? t.enabled);
+  const allOn = usable.length > 0 && on.length === usable.length;
+
+  if (tools.length === 0) return null;
+
+  return (
+    <div className="flex w-20 flex-col items-center gap-1.5">
+      <span className="text-sm font-medium text-muted-foreground">{BUCKET_LABELS[bucket]}</span>
+      <Switch
+        checked={allOn}
+        onCheckedChange={(c) => onChange(Object.fromEntries(usable.map((t) => [t.id, c])))}
+        disabled={disabled || usable.length === 0}
+        aria-label={`${BUCKET_LABELS[bucket]} - ${tools.length}`}
+      />
+    </div>
   );
 }
 
@@ -100,7 +163,7 @@ function parseIps(text: string): string[] {
 /** Small numbered badge for the connect-your-client steps. */
 function StepNumber({ n }: { n: number }) {
   return (
-    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-2xs font-semibold text-muted-foreground">
+    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
       {n}
     </span>
   );
@@ -179,11 +242,6 @@ export function McpCard() {
       onError: (e) => jkdToast({ type: 'error', message: (e as Error).message }),
     });
 
-  const copyUrl = () => {
-    navigator.clipboard?.writeText(status.server_url);
-    jkdToast({ type: 'success', message: __('Server URL copied.', 'jkd-toolkit') });
-  };
-
   // mcpServers config block for the user's AI client. The remote bridge
   // (@automattic/mcp-wordpress-remote) connects to our endpoint with the
   // current user's login + an Application Password they create.
@@ -210,11 +268,6 @@ export function McpCard() {
     null,
     2,
   );
-
-  const copyConfig = () => {
-    navigator.clipboard?.writeText(mcpConfigJson);
-    jkdToast({ type: 'success', message: __('Config copied.', 'jkd-toolkit') });
-  };
 
   // Common AI-client config locations (quick reference).
   const clientPaths: Array<{ name: string; path: string }> = [
@@ -260,7 +313,7 @@ export function McpCard() {
           />
         </div>
 
-        {/* Server URL - a read-only input field + a secondary Copy action. */}
+        {/* Server URL - a read-only field plus the icon-only copy control. */}
         {status.server_url && (
           <div className="flex items-center gap-2">
             <Input
@@ -270,10 +323,11 @@ export function McpCard() {
               onFocus={(e) => e.currentTarget.select()}
               className="flex-1 font-mono"
             />
-            <Button type="button" variant="secondary" onClick={copyUrl}>
-              <Copy className="size-3.5" aria-hidden />
-              {__('Copy', 'jkd-toolkit')}
-            </Button>
+            <CopyButton
+              value={status.server_url}
+              label={__('Copy server URL', 'jkd-toolkit')}
+              size="icon"
+            />
           </div>
         )}
 
@@ -283,7 +337,9 @@ export function McpCard() {
           </p>
         )}
 
-        {/* Per-tool allowlist - collapsed by default behind a disclosure toggle. */}
+        {/* Access by group - two switches per group (read / change) instead of a
+            toggle per tool. The tool SET is unchanged; only the controls are
+            coarser, because thirty-two switches is a list nobody reads. */}
         <div className="space-y-3">
           <button
             type="button"
@@ -298,63 +354,44 @@ export function McpCard() {
             />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-sm font-medium text-foreground">
-                {__('Tools AI can use', 'jkd-toolkit')}
+                {__('What AI can do here', 'jkd-toolkit')}
                 <span className="ml-1.5 font-normal text-muted-foreground">({status.tools.length})</span>
               </span>
               <span className="text-sm text-muted-foreground">
-                {__('Everything an AI assistant can do here. Switch off whatever you want left alone; the ones marked in red are already off.', 'jkd-toolkit')}
+                {__('Reading is safe. Changing is not - keep it off where you want the last word.', 'jkd-toolkit')}
               </span>
             </span>
           </button>
           {toolsOpen && (
             <div className="overflow-hidden rounded-lg border border-border">
-              {/* One bordered container for the whole list. The only separation
-                  inside it is the group band, which carries meaning; the rows
-                  under it are plain. */}
               {groupToolsByDomain(status.tools).map(([domain, groupTools], gi) => (
-                <div key={domain}>
-                  <div
-                    className={cn(
-                      'bg-muted/40 px-3 py-2 text-2xs font-semibold uppercase tracking-wide text-muted-foreground',
-                      gi > 0 && 'border-t border-border',
-                    )}
-                  >
-                    {DOMAIN_LABELS[domain]}
-                  </div>
-                  {/* No rule between rows. A line under all thirty of them turned
-                      the list into a dense table and buried the group bands,
-                      which are the separation that actually means something. */}
-                  <div className="py-1">
-                    {groupTools.map((t) => (
-                      <div key={t.id} className="flex items-center justify-between gap-3 px-3 py-2">
-                        <div className="flex min-w-0 flex-col gap-0.5">
-                          <span className="flex items-center gap-1.5">
-                            {/* Pro-only tools are padlocked + badged when
-                                unlicensed; their toggle is disabled and they are
-                                never exposed server-side. */}
-                            {t.locked && <Lock size={12} className="shrink-0 text-muted-foreground" aria-hidden />}
-                            <span className="truncate text-sm text-foreground">{t.label}</span>
-                            {t.warn && !t.locked && <ToolWarning warn={t.warn} />}
-                            {t.locked && <ProChip />}
-                          </span>
-                          <code className="max-w-full truncate text-2xs text-muted-foreground">{t.id}</code>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          {!t.locked && !t.registered && <Badge variant="secondary" size="sm">{__('Not available', 'jkd-toolkit')}</Badge>}
-                          <Switch
-                            checked={t.locked ? false : (tools[t.id] ?? t.enabled)}
-                            onCheckedChange={(c) => setTools((prev) => ({ ...prev, [t.id]: c }))}
-                            disabled={t.locked || !t.registered || !enabled || !!preview}
-                            aria-label={t.label}
-                          />
-                        </div>
-                      </div>
-                    ))}
+                <div key={domain} className={cn('px-3 py-3', gi > 0 && 'border-t border-border')}>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <span className="flex items-center gap-1.5">
+                        <span className="text-sm font-medium text-foreground">{DOMAIN_LABELS[domain]}</span>
+                        {groupTools.every((t) => t.locked) && <ProChip />}
+                      </span>
+                      <p className="text-sm text-muted-foreground">{DOMAIN_DESCRIPTIONS[domain]}</p>
+                    </div>
+                    <div className="flex shrink-0 items-start gap-5">
+                      {OP_BUCKETS.map((bucket) => (
+                        <BucketToggle
+                          key={bucket}
+                          bucket={bucket}
+                          tools={groupTools.filter((t) => bucketOf(t) === bucket)}
+                          values={tools}
+                          onChange={(next) => setTools((prev) => ({ ...prev, ...next }))}
+                          disabled={!enabled || !!preview}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
           )}
+          {toolsOpen && <RiskNotice tools={status.tools} />}
         </div>
 
         {/* Activity - what assistants actually did, newest first. Collapsed by
@@ -394,16 +431,16 @@ export function McpCard() {
                   {status.audit.map((e, i) => (
                     <div key={`${e.time}-${e.tool}-${i}`} className="flex items-center justify-between gap-3 px-3 py-2">
                       <div className="flex min-w-0 flex-col gap-0.5">
-                        <code className="truncate text-2xs text-foreground">{e.tool}</code>
-                        <span className="truncate text-2xs text-muted-foreground">
+                        <code className="truncate text-xs text-foreground">{e.tool}</code>
+                        <span className="truncate text-sm text-muted-foreground">
                           {e.user}
                           {e.detail ? ` - ${e.detail}` : ''}
                         </span>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
-                        <span className="text-2xs text-muted-foreground">{formatTime(e.time)}</span>
+                        <span className="text-sm text-muted-foreground">{formatTime(e.time)}</span>
                         <Badge
-                          variant={e.status === 'success' ? 'secondary' : e.status === 'blocked' ? 'brand' : 'destructive'}
+                          variant={e.status === 'success' ? 'success' : 'error'}
                           size="sm"
                         >
                           {AUDIT_STATUS_LABELS[e.status]}
@@ -495,7 +532,7 @@ export function McpCard() {
                 {clientPaths.map((c) => (
                   <li key={c.name} className="text-sm text-muted-foreground">
                     <span className="text-foreground">{c.name}</span>{' '}
-                    <code className="text-2xs">{c.path}</code>
+                    <code className="text-xs">{c.path}</code>
                   </li>
                 ))}
               </ul>
@@ -506,17 +543,12 @@ export function McpCard() {
                 {__('This works with assistants that run on your own computer. Ones that live in a browser and only ask for a link cannot reach your site.', 'jkd-toolkit')}
               </p>
               <div className="relative">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={copyConfig}
+                <CopyButton
+                  value={mcpConfigJson}
+                  label={__('Copy config', 'jkd-toolkit')}
                   className="absolute right-2 top-2 z-10"
-                >
-                  <Copy className="size-3.5" aria-hidden />
-                  {__('Copy', 'jkd-toolkit')}
-                </Button>
-                <pre className="overflow-x-auto rounded-lg border border-border bg-muted/50 p-3 pr-20 font-mono text-2xs leading-relaxed text-foreground">
+                />
+                <pre className="overflow-x-auto rounded-lg border border-border bg-muted/50 p-3 pr-20 font-mono text-xs leading-relaxed text-foreground">
 {mcpConfigJson}
                 </pre>
               </div>

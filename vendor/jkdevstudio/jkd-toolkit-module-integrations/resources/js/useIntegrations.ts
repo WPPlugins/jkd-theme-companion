@@ -55,6 +55,13 @@ export interface Integration {
   latest_version?: string | null;
   /** Pro-only public-catalog integration (no free download). */
   gated?: boolean;
+  /**
+   * Listed, but not part of THIS licence - Hub's per-row answer for a
+   * marketplace key. Not the same question as `gated`, which is only about where
+   * the download comes from; every catalogue row reads `gated` before the Hub
+   * has said anything, so entitlement has to be its own flag.
+   */
+  withheld?: boolean;
   /** Plugin file a free public-catalog integration installed (for remove). */
   plugin_file?: string | null;
   /** Signed FREE zip URL from the public catalog (informational). */

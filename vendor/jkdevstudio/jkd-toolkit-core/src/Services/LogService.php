@@ -23,6 +23,9 @@ final class LogService implements LoggerInterface
      */
     private const MAX_SIZE = 52428800; // 50MB
 
+    /** An identical record (level, message, context) is written at most once in this window. */
+    private const REPEAT_WINDOW = HOUR_IN_SECONDS;
+
     /** Cached record counts, keyed by the file's own size + mtime. */
     private const COUNT_KEY = 'jkd_toolkit_log_counts';
 
@@ -37,16 +40,24 @@ final class LogService implements LoggerInterface
      */
     private function resolvePaths(): void
     {
-        if ($this->logFile !== null) {
-            return;
+        if ($this->logFile === null) {
+            $dir = UploadsPaths::dir('logs');
+            if ($dir === '') {
+                $baseDir = defined('WP_CONTENT_DIR') ? WP_CONTENT_DIR : dirname(ABSPATH) . '/wp-content';
+                $dir     = $baseDir . '/uploads/' . UploadsPaths::base() . '/logs';
+            }
+            $this->logDir  = rtrim($dir, '/') . '/';
+            $this->logFile = $this->logDir . 'JkdToolkit.log';
         }
-        $dir = UploadsPaths::dir('logs');
-        if ($dir === '') {
-            $baseDir = defined('WP_CONTENT_DIR') ? WP_CONTENT_DIR : dirname(ABSPATH) . '/wp-content';
-            $dir     = $baseDir . '/uploads/' . UploadsPaths::base() . '/logs';
-        }
-        $this->logDir  = rtrim($dir, '/') . '/';
-        $this->logFile = $this->logDir . 'JkdToolkit.log';
+
+        // Below PHP 8.3, an append does NOT invalidate the cached stat() for the
+        // file it just grew - and this service writes and then reads the same file
+        // within one request. `maybeRotate()` stats before every write, so the last
+        // cached size is the size BEFORE the last line went in: `tail()` seeks from
+        // it and silently drops that line, and `summary()` builds its count-cache
+        // key from it and answers with stale tallies. Every public method routes
+        // through here, so this is the one place the cache has to be dropped.
+        clearstatcache(true, $this->logFile);
     }
 
     /**
@@ -58,13 +69,23 @@ final class LogService implements LoggerInterface
      */
     public function log(string $level, string $message, array $context = []): void
     {
+        $contextJson = $context ? ' | ' . json_encode($context) : '';
+
+        // A record raised on a path that runs every request - the integrations
+        // registry builds on `init` - wrote the same lines on every page view:
+        // 99k copies of one warning in a week, burying everything else in the file.
+        $seen = 'jkd_toolkit_log_seen_' . md5($level . $message . $contextJson);
+        if (get_transient($seen) !== false) {
+            return;
+        }
+        set_transient($seen, 1, self::REPEAT_WINDOW);
+
         $this->resolvePaths();
         $this->ensureDir();
         $this->maybeRotate();
 
-        $timestamp   = gmdate('Y-m-d H:i:s');
-        $contextJson = $context ? ' | ' . json_encode($context) : '';
-        $line        = "[{$timestamp}] [{$level}] {$message}{$contextJson}" . PHP_EOL;
+        $timestamp = gmdate('Y-m-d H:i:s');
+        $line      = "[{$timestamp}] [{$level}] {$message}{$contextJson}" . PHP_EOL;
 
         @file_put_contents($this->logFile, $line, FILE_APPEND | LOCK_EX);
     }

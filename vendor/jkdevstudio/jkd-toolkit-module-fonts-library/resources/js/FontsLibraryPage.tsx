@@ -8,7 +8,7 @@ import {
   useRemoveFromLibrary,
   useUpdateLibraryEntry,
 } from './useFonts';
-import type { FontLibraryItem, FontVariantItem } from './useFonts';
+import type { FontAxes, FontLibraryItem, FontVariantItem } from './useFonts';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -16,14 +16,32 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { OverlayModal } from '@/components/ui/overlay-modal';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { useFontPreview } from '@/lib/useFontPreview';
 import { sourceBadgeClass } from './sourceBadge';
 import { cn } from '@/lib/utils';
+
+// Axis tags as the words a theme user knows. An unlisted tag falls back to its
+// own tag - a family carrying one is rare, and inventing a name would be worse.
+const AXIS_LABELS: Record<string, string> = {
+  wght: 'weight',
+  wdth: 'width',
+  opsz: 'optical size',
+  slnt: 'slant',
+};
+
+function axisSummary(axes: FontAxes): string {
+  return Object.entries(axes)
+    .map(([tag, [min, max]]) => `${AXIS_LABELS[tag] ?? tag} ${min}-${max}`)
+    .join(', ');
+}
 
 function variantLabel(v: FontVariantItem): string {
   return v.style === 'italic' ? `${v.weight} Italic` : String(v.weight);
@@ -70,7 +88,7 @@ interface EditModalProps {
   item: FontLibraryItem;
   saving: boolean;
   onClose: () => void;
-  onSave: (variants: string[], subsets: string[]) => void;
+  onSave: (variants: string[], subsets: string[], variable: boolean) => void;
 }
 
 function EditModal({ item, saving, onClose, onSave }: EditModalProps) {
@@ -84,6 +102,8 @@ function EditModal({ item, saving, onClose, onSave }: EditModalProps) {
   const [selectedSubsets, setSelectedSubsets] = useState<string[]>(
     item.selected_subsets.length ? item.selected_subsets : item.subsets,
   );
+  const [variable, setVariable] = useState(item.variable);
+  const axes = axisSummary(item.axes ?? {});
 
   const toggleIn = (list: string[], v: string) =>
     list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -121,6 +141,27 @@ function EditModal({ item, saving, onClose, onSave }: EditModalProps) {
         <p className="text-xs text-muted-foreground">
           {__('Choose which variants and subsets load on your site for this family.', 'jkd-toolkit')}
         </p>
+
+        {axes !== '' && (
+          <div className="flex items-start gap-4 rounded-lg border border-border bg-muted/40 px-3.5 py-3">
+            <div className="min-w-0 flex-1">
+              <Label htmlFor="jkd-font-variable" className="block leading-snug">
+                {__('Variable font', 'jkd-toolkit')}
+              </Label>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                {__('Loads one file that covers the ranges below, instead of a separate file per weight.', 'jkd-toolkit')}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                {sprintf(__('Ranges: %s.', 'jkd-toolkit'), axes)}
+              </p>
+            </div>
+            <Switch
+              id="jkd-font-variable"
+              checked={variable}
+              onCheckedChange={setVariable}
+            />
+          </div>
+        )}
 
         <div>
           <p className="mb-2 text-sm font-medium text-foreground">
@@ -174,7 +215,7 @@ function EditModal({ item, saving, onClose, onSave }: EditModalProps) {
         <Button
           variant="primary"
           size="sm"
-          onClick={() => onSave(selectedVariants, selectedSubsets)}
+          onClick={() => onSave(selectedVariants, selectedSubsets, variable)}
           loading={saving}
           loadingText={__('Saving', 'jkd-toolkit')}
           disabled={noneSelected}
@@ -213,6 +254,8 @@ export default function FontsLibraryPage() {
   // Slugs currently playing their exit animation (optimistic removal). The row
   // stays mounted until the animation finishes / the server confirms.
   const [exitingSlugs, setExitingSlugs] = useState<Set<string>>(() => new Set());
+
+  useFontPreview(data?.items ?? []);
 
   if (isLoading) {
     return (
@@ -284,10 +327,10 @@ export default function FontsLibraryPage() {
     });
   };
 
-  const handleSave = (variants: string[], subsets: string[]) => {
+  const handleSave = (variants: string[], subsets: string[], variable: boolean) => {
     if (!editItem) return;
     update.mutate(
-      { slug: editItem.slug, variants, subsets },
+      { slug: editItem.slug, variants, subsets, variable },
       {
         onSuccess: () => {
           jkdToast({ type: 'success', message: sprintf(__('Changes saved for %s.', 'jkd-toolkit'), editItem.family) });

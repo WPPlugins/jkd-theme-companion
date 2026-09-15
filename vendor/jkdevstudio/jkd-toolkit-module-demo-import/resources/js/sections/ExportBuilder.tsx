@@ -4,6 +4,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { ChevronRight, Download, Loader2, Sparkles, Images, Ban, Info } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -21,6 +22,7 @@ import { ErrorState } from '@/components/ui/error-state';
 import { EmptyState } from '@/components/ui/empty-state';
 import { cn } from '@/lib/utils';
 import { jkdToast } from '@/lib/toast';
+import { slugToLabel } from '../PluginLogo';
 import {
   useDemoExport,
   type MediaMode,
@@ -204,9 +206,14 @@ function RequirementsGroup({
                     className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1 hover:bg-muted/60"
                   >
                     <Checkbox checked={isSelected} onCheckedChange={() => onTogglePlugin(p.slug)} />
-                    <span className={cn('truncate text-sm', isSelected ? 'font-medium text-foreground' : 'text-foreground/70')}>
+                    <span className={cn('min-w-0 flex-1 truncate text-sm', isSelected ? 'font-medium text-foreground' : 'text-foreground/70')}>
                       {p.name}
                     </span>
+                    {p.source === 'external' && (
+                      <Badge variant="secondary" size="sm" className="shrink-0">
+                        {__('Manual install', 'jkd-toolkit')}
+                      </Badge>
+                    )}
                   </label>
                 );
               })}
@@ -261,6 +268,7 @@ export function ExportBuilder() {
   const [includeCustomizer, setIncludeCustomizer] = useState(false);
   const [includeMenus, setIncludeMenus] = useState(false);
   const [includeTemplates, setIncludeTemplates] = useState(false);
+  const [includeFonts, setIncludeFonts] = useState(false);
   const [reqPlugins, setReqPlugins] = useState<Set<string>>(new Set());
   const [reqIntegrations, setReqIntegrations] = useState<Set<string>>(new Set());
 
@@ -273,6 +281,20 @@ export function ExportBuilder() {
   const handlePackTypeChange = (value: string) => {
     setPackType(value);
     setSelected(new Set()); // selection rules differ per pack type - start clean
+
+    // A Page pack carries only content and media - clear every global option so
+    // switching back doesn't quietly resurface a stale choice.
+    if (value === 'page') {
+      setIncludeSettings(false);
+      setIncludeWidgets(false);
+      setIncludeThemeOptions(false);
+      setIncludeCustomizer(false);
+      setIncludeMenus(false);
+      setIncludeTemplates(false);
+      setIncludeFonts(false);
+      setReqPlugins(new Set());
+      setReqIntegrations(new Set());
+    }
   };
 
   const visibleTypes = useMemo(() => {
@@ -332,11 +354,12 @@ export function ExportBuilder() {
         customizer: includeCustomizer,
         menus: includeMenus,
         templates: includeTemplates,
+        fonts: includeFonts,
         required_plugins: [...reqPlugins],
         required_integrations: [...reqIntegrations],
       },
       {
-        onSuccess: (result) =>
+        onSuccess: (result) => {
           jkdToast({
             type: 'success',
             message: sprintf(
@@ -345,7 +368,18 @@ export function ExportBuilder() {
               result.counts.posts,
               result.counts.media
             ),
-          }),
+          });
+          // A requirement can vanish between picking it and building the pack (a
+          // plugin gets deactivated, an integration turned off) - say which ones
+          // were left out rather than silently shipping a shorter list.
+          if (result.dropped.length > 0) {
+            jkdToast({
+              type: 'warning',
+              title: __('Some plugins were left out of the pack', 'jkd-toolkit'),
+              message: result.dropped.map(slugToLabel).join(', '),
+            });
+          }
+        },
         onError: (err) =>
           jkdToast({
             type: 'error',
@@ -489,8 +523,9 @@ export function ExportBuilder() {
           </p>
         </div>
 
-        {/* Settings */}
-        {data.has_settings && (
+        {/* Settings - a Page pack carries only content and media, so this and
+            every block below it are hidden (and never sent) for that pack type. */}
+        {!singleSelect && data.has_settings && (
           <label className="flex cursor-pointer items-start gap-2.5">
             <Checkbox
               checked={includeSettings}
@@ -510,11 +545,13 @@ export function ExportBuilder() {
 
         {/* Site data - standalone blocks, each independently selectable. They can
             ship with or without content (export just Theme Options, for example). */}
-        {(data.has_widgets ||
-          data.has_theme_options ||
-          data.has_customizer ||
-          data.has_menus ||
-          data.has_templates) && (
+        {!singleSelect &&
+          (data.has_widgets ||
+            data.has_theme_options ||
+            data.has_customizer ||
+            data.has_fonts ||
+            data.has_menus ||
+            data.has_templates) && (
           <div className="space-y-2">
             <Label>{__('Site data', 'jkd-toolkit')}</Label>
             {data.has_widgets && (
@@ -550,6 +587,26 @@ export function ExportBuilder() {
                   </span>
                   <span className="block text-xs text-muted-foreground">
                     {__("The theme's functional options (separate from the Customizer).", 'jkd-toolkit')}
+                  </span>
+                </span>
+              </label>
+            )}
+            {data.has_fonts && (
+              <label className="flex cursor-pointer items-start gap-2.5">
+                <Checkbox
+                  checked={includeFonts}
+                  onCheckedChange={(c) => setIncludeFonts(c === true)}
+                  className="mt-0.5"
+                />
+                <span className="space-y-0.5">
+                  <span className="block text-sm font-medium text-foreground">
+                    {__('Whole font library', 'jkd-toolkit')}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    {__(
+                      'Fonts picked in the settings are always included. Tick this to add every other font in the library too.',
+                      'jkd-toolkit'
+                    )}
                   </span>
                 </span>
               </label>
@@ -630,8 +687,9 @@ export function ExportBuilder() {
         )}
 
         {/* Required plugins + integrations - recorded in the pack so the import
-            preflight knows what the demo depends on. */}
-        {(data.plugins.length > 0 || data.integrations.length > 0) && (
+            preflight knows what the demo depends on. A Page pack never carries
+            requirements. */}
+        {!singleSelect && (data.plugins.length > 0 || data.integrations.length > 0) && (
           <div className="space-y-2">
             <Label>{__('Requirements', 'jkd-toolkit')}</Label>
             <RequirementsGroup
@@ -651,7 +709,7 @@ export function ExportBuilder() {
           className="w-full"
           onClick={onBuild}
           disabled={
-            (selected.size === 0 && !includeWidgets && !includeThemeOptions && !includeCustomizer) ||
+            (selected.size === 0 && !includeWidgets && !includeThemeOptions && !includeCustomizer && !includeFonts) ||
             buildMutation.isPending
           }
         >

@@ -1,8 +1,8 @@
 var _a, _b;
 import { j as jsxRuntimeExports, R as React, c as ReactDOM, r as reactExports, u as useParams, L as Link, d as useLocation, N as Navigate, e as useNavigate } from "./vendor-react-9iCZ7wKF.js";
 import { u as useMutation, _ as __vitePreload, a as useQuery } from "./vendor-query-DsGSVkxp.js";
-import { L as LoaderCircle, P as PackageX, D as Download, a as PackagePlus, A as ArrowRight, C as Crown, T as TextAlignJustify, b as TextAlignEnd, c as TextAlignCenter, d as TextAlignStart, S as Save, e as Copy, f as Trash2, g as SquarePen, M as Minus, h as Plus, i as ChevronRight, j as ChevronDown, X, k as Archive, l as Menu, m as Search, n as CircleX, o as TriangleAlert, I as Info, p as CircleCheckBig, q as Star, H as Heart, r as LifeBuoy, s as ShieldCheck, t as ShieldX, u as ShieldAlert, v as CalendarClock, w as Clock, x as Calendar, y as MapPin, z as Phone, R as Rss, B as Twitch, E as Dribbble, G as Github, F as Linkedin, Y as Youtube, J as Twitter, K as Instagram, N as Facebook, O as Bot, Q as Settings2, U as ArrowDownUp, V as RefreshCw, W as GitCompareArrows, Z as Upload, _ as LayoutGrid, $ as Library, a0 as Box, a1 as SlidersHorizontal, a2 as SlidersVertical, a3 as Paintbrush, a4 as WandSparkles, a5 as Share2, a6 as Mail, a7 as ShoppingCart, a8 as Megaphone, a9 as Eye, aa as Globe, ab as Folder, ac as Tag, ad as Newspaper, ae as FileText, af as Navigation, ag as PanelBottom, ah as PanelTop, ai as PanelsTopLeft, aj as Image, ak as Type, al as Sparkles, am as Brush, an as Palette, ao as Map, ap as ShoppingBag, aq as Rocket, ar as History, as as RotateCcw, at as Bell, au as Layers, av as ArrowLeftRight, aw as Puzzle, ax as ExternalLink, ay as MessageCircle, az as BookOpen, aA as Stethoscope, aB as Wrench, aC as Plug, aD as ScrollText, aE as CircleArrowDown, aF as KeyRound, aG as LayoutDashboard, aH as Settings, aI as Check, aJ as Lock, aK as GraduationCap, aL as MessagesSquare, aM as Ellipsis, aN as ArrowLeft, aO as PanelRight, aP as House } from "./vendor-icons-BRWJphsu.js";
-import { B as Badge } from "./module-dashboard-BUZA7qLH.js";
+import { L as LoaderCircle, P as PackageX, D as Download, a as PackagePlus, A as ArrowRight, C as Crown, T as TextAlignJustify, b as TextAlignEnd, c as TextAlignCenter, d as TextAlignStart, S as Save, e as Copy, f as Trash2, g as SquarePen, M as Minus, h as Plus, i as ChevronRight, j as ChevronDown, X, k as Archive, l as Menu, m as Search, n as CircleX, o as TriangleAlert, I as Info, p as CircleCheckBig, q as Star, H as Heart, r as LifeBuoy, s as ShieldCheck, t as ShieldX, u as ShieldAlert, v as CalendarClock, w as Clock, x as Calendar, y as MapPin, z as Phone, R as Rss, B as Twitch, E as Dribbble, G as Github, F as Linkedin, Y as Youtube, J as Twitter, K as Instagram, N as Facebook, O as Bot, Q as Settings2, U as ArrowDownUp, V as RefreshCw, W as GitCompareArrows, Z as Upload, _ as LayoutGrid, $ as Library, a0 as Box, a1 as SlidersHorizontal, a2 as SlidersVertical, a3 as Paintbrush, a4 as WandSparkles, a5 as Share2, a6 as Mail, a7 as ShoppingCart, a8 as Megaphone, a9 as Eye, aa as Globe, ab as Folder, ac as Tag, ad as Newspaper, ae as FileText, af as Navigation, ag as PanelBottom, ah as PanelTop, ai as PanelsTopLeft, aj as Image, ak as Type, al as Sparkles, am as Brush, an as Palette, ao as Map, ap as ShoppingBag, aq as Rocket, ar as History, as as RotateCcw, at as Bell, au as Layers, av as ArrowLeftRight, aw as Puzzle, ax as ExternalLink, ay as MessageCircle, az as BookOpen, aA as Stethoscope, aB as Wrench, aC as Plug, aD as ScrollText, aE as CircleArrowDown, aF as KeyRound, aG as LayoutDashboard, aH as Settings, aI as Check, aJ as Lock, aK as GraduationCap, aL as MessagesSquare, aM as Ellipsis, aN as ArrowLeft, aO as PanelRight, aP as House } from "./vendor-icons-BzS4arop.js";
+import { B as Badge } from "./module-dashboard-D7NPZ9cZ.js";
 import { S as Slot, R as Root3, T as Trigger, P as Portal, C as Content2, A as Arrow2, a as Provider, b as Root2, I as Item2, c as Indicator, d as Root2$1, e as Item, H as Header, f as Trigger2, g as Content2$1, h as Root2$2, i as Trigger$1, j as Portal$1, k as Content2$2 } from "./vendor-radix-Cejv9OeI.js";
 import { c as clsx, t as twMerge } from "./vendor-style-utils-BlsH02dj.js";
 import { c as create } from "./vendor-state-DvapXkaK.js";
@@ -236,13 +236,13 @@ const buttonVariants = cva(
         link: "transition-colors text-primary underline-offset-4 hover:underline"
       },
       size: {
-        // Canonical 4-size scale: XS 28 / SM 32 / MD 36 / LG 40 (px).
-        // `default` is an alias of `md` so existing callers keep 36px.
+        // Canonical 3-size scale: XS 28 / SM 32 / MD 36 (px). `default` is an
+        // alias of `md`. There is deliberately NO size above 36: with the slab's
+        // 3px edge under it a 40px button read as a block, not a control.
         default: "h-9 gap-2 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         xs: "h-7 gap-1 rounded-lg px-2.5 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         sm: "h-8 gap-1.5 rounded-lg px-3 text-sm has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3.5",
         md: "h-9 gap-2 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        lg: "h-10 gap-2 px-6 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
         // 35px - the height reset.css enforces on every input / select. Use it
         // for a button standing IN a row of controls (a toolbar's Refresh next
         // to a search field and a filter), where `md`'s 36px reads as a taller
@@ -252,8 +252,7 @@ const buttonVariants = cva(
         // edge under a 28px square reads as a slab, not a control.
         icon: "size-9 [--slab-depth:2px]",
         "icon-xs": "size-6 rounded-lg [--slab-depth:2px] [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8 rounded-lg [--slab-depth:2px]",
-        "icon-lg": "size-10 [--slab-depth:2px]"
+        "icon-sm": "size-8 rounded-lg [--slab-depth:2px]"
       }
     },
     defaultVariants: {
@@ -304,13 +303,19 @@ function Button({
       className: cn$1(buttonVariants({ variant, size, className })),
       disabled: disabled || loading,
       ...props,
-      children: loading ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "invisible inline-flex items-center gap-2", children: content }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "absolute inset-0 inline-flex items-center justify-center gap-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "animate-spin", "data-icon": "inline-start", "aria-hidden": "true" }),
-          loadingText
+      children: loading ? (
+        // Both states stack in ONE grid cell, so the button is as wide as the
+        // WIDER of them and the variant's own padding still applies. An
+        // absolutely positioned overlay used to sit edge to edge, which pushed a
+        // long loading label ("Writing...") flush against the button's sides.
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "grid items-center", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "invisible col-start-1 row-start-1 inline-flex items-center justify-center gap-2", children: content }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "col-start-1 row-start-1 inline-flex items-center justify-center gap-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "animate-spin", "data-icon": "inline-start", "aria-hidden": "true" }),
+            loadingText
+          ] })
         ] })
-      ] }) : content
+      ) : content
     }
   );
 }
@@ -2652,14 +2657,14 @@ function UpgradePage() {
           }
         )
       ] }),
-      plan === "pro" ? upgradeUrl ? /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, size: "lg", className: "w-full", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: upgradeUrl, target: "_blank", rel: "noopener noreferrer", children: [
+      plan === "pro" ? upgradeUrl ? /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, className: "w-full", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: upgradeUrl, target: "_blank", rel: "noopener noreferrer", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { className: "size-4", "aria-hidden": true }),
         cta.label || __("Upgrade to Pro", "jkd-toolkit"),
         cta.price ? ` - ${cta.price}` : ""
-      ] }) }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { size: "lg", className: "w-full", disabled: true, children: [
+      ] }) }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { className: "w-full", disabled: true, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { className: "size-4", "aria-hidden": true }),
         cta.label || __("Upgrade to Pro", "jkd-toolkit")
-      ] }) : plan === "lite" ? lite.state === "active" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { size: "lg", className: "w-full", variant: "secondary", disabled: true, children: __("JKD Theme Companion is active", "jkd-toolkit") }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, size: "lg", className: "w-full", variant: "secondary", children: /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: lite.installUrl, children: lite.state === "installed" ? __("Activate JKD Theme Companion", "jkd-toolkit") : __("Install JKD Theme Companion", "jkd-toolkit") }) }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { size: "lg", className: "w-full", disabled: true, children: __("Select a plan to continue", "jkd-toolkit") }),
+      ] }) : plan === "lite" ? lite.state === "active" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { className: "w-full", variant: "secondary", disabled: true, children: __("JKD Theme Companion is active", "jkd-toolkit") }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, className: "w-full", variant: "secondary", children: /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: lite.installUrl, children: lite.state === "installed" ? __("Activate JKD Theme Companion", "jkd-toolkit") : __("Install JKD Theme Companion", "jkd-toolkit") }) }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { className: "w-full", disabled: true, children: __("Select a plan to continue", "jkd-toolkit") }),
       faq && faq.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "-mx-6 space-y-3 border-t border-border px-6 pt-6", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-center text-lg font-semibold text-foreground", children: __("Frequently asked questions", "jkd-toolkit") }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Accordion, { type: "single", collapsible: true, className: "w-full", children: faq.map((item, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs(AccordionItem, { value: `faq-${i}`, children: [
@@ -3197,7 +3202,7 @@ function LiteCta({ state, installUrl }) {
     "a",
     {
       href: installUrl,
-      className: "text-sm font-medium text-primary underline underline-offset-2 hover:no-underline",
+      className: "text-sm font-medium text-primary underline underline-offset-2 hover:decoration-2",
       children: state === "installed" ? __("Activate JKD Theme Companion", "jkd-toolkit") : __("Install JKD Theme Companion", "jkd-toolkit")
     }
   );

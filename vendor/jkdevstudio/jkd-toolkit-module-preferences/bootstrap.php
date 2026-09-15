@@ -38,9 +38,9 @@ add_action(
             )
         );
 
-        // Cache invalidation controller - capability-gated, not license-gated.
-        // It fires the `jkd-toolkit/caches/invalidate` action; each cache owner
-        // clears its own store off that hook.
+        // The two manual refresh passes - capability-gated, not license-gated.
+        // They fire `jkd-toolkit/caches/invalidate` and `jkd-toolkit/css/regenerate`;
+        // each owner clears its own store off the hook it cares about.
         $container->singleton(
             \JkdToolkit\Api\Rest\CachesRestController::class,
             static fn() => new \JkdToolkit\Api\Rest\CachesRestController(),
@@ -90,6 +90,14 @@ add_action(
                     'callback'            => [$caches, 'invalidate'],
                     'permission_callback' => [$caches, 'checkNonce'],
                 ]);
+
+                // Rebuild the generated front-end CSS. Local pass, own lock and
+                // throttle - a broken layout must not wait on a Hub round trip.
+                register_rest_route($ns, '/css/regenerate', [
+                    'methods'             => 'POST',
+                    'callback'            => [$caches, 'regenerateCss'],
+                    'permission_callback' => [$caches, 'checkNonce'],
+                ]);
             }
         );
 
@@ -107,20 +115,20 @@ add_action(
                 'type'        => 'integer',
                 'group'       => 'Advanced',
                 'label'       => __('Cache duration', 'jkd-toolkit'),
-                'description' => __('How long to keep downloaded data (like demos and news) before checking for newer versions. A lower number means fresher data with a bit more loading.', 'jkd-toolkit'),
+                'description' => __('How long demos, news and product info are kept before a fresh check.', 'jkd-toolkit'),
                 'default'     => 12,   // hours
                 'min'         => 6,
                 'max'         => 24,
                 'step'        => 1,
                 'unit'        => __('hours', 'jkd-toolkit'),
-                'help'        => __('12 hours by default. You can set anywhere from 6 to 24.', 'jkd-toolkit'),
+                'help'        => __('6 to 24 hours. Default is 12.', 'jkd-toolkit'),
             ];
             $schema[] = [
                 'id'          => 'cleanup_on_uninstall',
                 'type'        => 'bool',
                 'group'       => 'Advanced',
                 'label'       => __('Remove everything when uninstalling', 'jkd-toolkit'),
-                'description' => __('When you delete the theme or plugin, also remove your saved settings. Leave this off if you might reinstall later and want to keep them.', 'jkd-toolkit'),
+                'description' => __('Deletes your saved settings when the theme or plugin is removed.', 'jkd-toolkit'),
                 'default'     => false,
             ];
             // Demo-only, reflected-input switch. When ON (frontend only), the theme
@@ -132,7 +140,7 @@ add_action(
                 'type'        => 'bool',
                 'group'       => 'Advanced',
                 'label'       => __('Demo preview links', 'jkd-toolkit'),
-                'description' => __('Show different theme settings straight from a link, without changing what is saved. Handy for demo sites. Keep it off on a live site.', 'jkd-toolkit'),
+                'description' => __('Preview other settings from a link without saving them. For demo sites.', 'jkd-toolkit'),
                 'default'     => false,
             ];
             return $schema;

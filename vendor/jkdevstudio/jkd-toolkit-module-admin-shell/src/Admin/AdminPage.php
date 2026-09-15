@@ -82,9 +82,22 @@ class AdminPage
         // driven by ConfigManager::displayName().
         $label = $this->config->displayName();
 
+        // Unread count as WP's own menu bubble - the same markup Comments and
+        // Updates use, so it inherits the admin colour scheme and the collapsed
+        // -menu placement for free. Whoever answers the filter owns the number
+        // (module-notifications does); with no answer the label is untouched,
+        // which is what a build without an inbox should show.
+        $unread = (int) apply_filters('jkd-toolkit/admin/menu_bubble_count', 0);
+        $menuLabel = $unread > 0
+            ? $label . sprintf(
+                ' <span class="update-plugins count-%1$d"><span class="plugin-count">%1$d</span></span>',
+                $unread
+            )
+            : $label;
+
         add_menu_page(
             $label,
-            $label,
+            $menuLabel,
             'manage_options',
             'jkd-toolkit',
             [$this, 'renderPage'],

@@ -111,6 +111,25 @@ class IntegrationsRegistrar
         $this->integrations = [];
     }
 
+    /**
+     * Is this integration listed but NOT part of the current licence?
+     *
+     * Hub marks per ROW which integrations a marketplace key may download; the Pro
+     * catalogue overlay stores that answer as `withheld` on the descriptor. THE
+     * one place that rule lives - every write path (toggle / install / remove /
+     * update) and the activation guard read it from here.
+     *
+     * It reads `withheld`, NOT `gated`. `gated` means "no free download, this
+     * installs through the Pro layer", and the public baseline stamps it on every
+     * catalogue row before the Hub has said a word - so an install whose catalogue
+     * had not synced yet answered "your licence covers none of these", which is
+     * both false and the opposite of how every other tier check here fails.
+     */
+    public function isWithheld(string $slug): bool
+    {
+        return \JkdToolkit\License::isMarketplaceTier() && (bool) $this->get($slug)?->withheld;
+    }
+
     public function get(string $slug): ?IntegrationDescriptor
     {
         return $this->integrations[$slug] ?? null;
@@ -151,6 +170,9 @@ class IntegrationsRegistrar
         // `install` descriptor (the base layer installs from the URL, and the
         // installed state is tracked by the stored plugin file).
         $gated       = !empty($entry['gated']);
+        // Set ONLY by the Pro Hub overlay, from Hub's per-row answer. See
+        // IntegrationDescriptor::$withheld for why it is not `gated`.
+        $withheld    = !empty($entry['withheld']);
         $downloadUrl = null;
         if (isset($entry['download_url']) && is_string($entry['download_url']) && $entry['download_url'] !== '') {
             $downloadUrl = function_exists('esc_url_raw') ? esc_url_raw($entry['download_url']) : $entry['download_url'];
@@ -209,6 +231,7 @@ class IntegrationsRegistrar
             version: $version,
             declarationFile: $declarationFile,
             requiresToolkit: $requiresToolkit,
+            withheld: $withheld,
         );
     }
 

@@ -60,6 +60,15 @@ final class IntegrationDescriptor
         // older one breaks the site - the same problem a plugin's `Requires at
         // least` exists to prevent.
         public readonly ?string $requiresToolkit = null,
+        // Listed, but NOT part of THIS licence - Hub's per-row answer for a
+        // marketplace key. Deliberately separate from `gated`, which means
+        // something else entirely: "no free download here, it installs through
+        // the Pro layer". The public baseline marks every catalogue row `gated`
+        // before the Hub has said anything, so reading entitlement off it made a
+        // catalogue that had not synced yet look like a licence that covers
+        // nothing. Only the Hub overlay ever sets this one, so an absent
+        // catalogue withholds nothing.
+        public readonly bool $withheld = false,
     ) {}
 
     /**

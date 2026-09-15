@@ -17,7 +17,7 @@ use JkdToolkit\Modules\FontsLibrary\Storage\LocalFontsCacheStorage;
  * rewrites the `src: url(...)` lines to local copies, and registers the result
  * in a manifest keyed by family slug.
  *
- * The cache directory layout (under wp-content/uploads/<theme-slug>/fonts/):
+ * The cache directory layout (under wp-content/uploads/<theme-slug>/fonts/cache/):
  *   <family-slug>/
  *     <family-slug>.css                  # rewritten CSS pointing at local woff2 files
  *     <subset>-<weight>-<style>.woff2    # one file per @font-face block
@@ -144,11 +144,14 @@ final class LocalFontsCacheService
         $subsets  = array_values($subsets);
         $existing = $this->storage->getFamilyEntry($familySlug);
 
-        // Already done for THIS subset selection. `complete` is checked too: a
-        // partially cached family must not short-circuit the next attempt, or the
-        // remaining faces would never arrive.
+        // Already done for THIS request. The URL is part of the identity, not just
+        // the subsets: turning a family's variable file on rewrites the CSS2 axis
+        // spec while the subsets stay the same, and a subsets-only check would keep
+        // serving the static faces cached before the switch. An entry from before
+        // the URL was recorded has no `url`, so it rebuilds once.
         if ($existing !== null
             && ($existing['subsets'] ?? null) === $subsets
+            && ($existing['url'] ?? null) === $remoteCssUrl
             && ($existing['complete'] ?? true) === true
         ) {
             $done = count($existing['files'] ?? []);
@@ -222,6 +225,7 @@ final class LocalFontsCacheService
             'css'        => $cssRelPath,
             'files'      => $files,
             'subsets'    => $subsets,
+            'url'        => $remoteCssUrl,
             'complete'   => $complete,
             'total'      => $total,
             'fetched_at' => time(),
@@ -252,7 +256,9 @@ final class LocalFontsCacheService
     private function readSourceCss(string $familyDir, string $remoteCssUrl, array $subsets, ?array $existing): ?string
     {
         $sourcePath  = $familyDir . '/source.css';
-        $sameRequest = $existing !== null && ($existing['subsets'] ?? null) === $subsets;
+        $sameRequest = $existing !== null
+            && ($existing['subsets'] ?? null) === $subsets
+            && ($existing['url'] ?? null) === $remoteCssUrl;
 
         if ($sameRequest && is_file($sourcePath)) {
             $cached = file_get_contents($sourcePath);

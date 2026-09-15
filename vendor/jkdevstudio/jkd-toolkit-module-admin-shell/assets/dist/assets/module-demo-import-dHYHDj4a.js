@@ -1,10 +1,10 @@
 import { j as jsxRuntimeExports, r as reactExports, f as useSearchParams, L as Link, u as useParams } from "./vendor-react-9iCZ7wKF.js";
-import { a as apiFetch, d as cn, T as Tooltip, m as TooltipTrigger, n as TooltipContent, _ as __, B as Button, u as useAppStore, S as Skeleton, s as sprintf, j as _n, k as jkdToast, P as PageHeader, E as EmptyState, b as apiFetchData, C as Card, o as CardHeader, q as CardTitle, t as CardDescription, c as CardContent } from "./module-upgrade-CK5Ji2DW.js";
-import { u as useEnvatoLimit, E as EnvatoLimitNotice, R as RequirementsAlert } from "./module-integrations-BHthdUeB.js";
+import { a as apiFetch, d as cn, T as Tooltip, m as TooltipTrigger, n as TooltipContent, _ as __, B as Button, u as useAppStore, S as Skeleton, s as sprintf, j as _n, k as jkdToast, P as PageHeader, E as EmptyState, b as apiFetchData, C as Card, o as CardHeader, q as CardTitle, t as CardDescription, c as CardContent } from "./module-upgrade-kZ-a_LP-.js";
+import { u as useEnvatoLimit, E as EnvatoLimitNotice, R as RequirementsAlert } from "./module-integrations-C3twFw5r.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-DsGSVkxp.js";
-import { E as ErrorState, L as Label, a as Separator, I as Input } from "./module-preferences-CqbcneI0.js";
-import { B as Badge, P as Progress, A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-BUZA7qLH.js";
-import { aC as Plug, aY as CircleCheck, w as Clock, C as Crown, aJ as Lock, D as Download, ax as ExternalLink, X, aI as Check, L as LoaderCircle, o as TriangleAlert, aR as Circle, i as ChevronRight, V as RefreshCw, j as ChevronDown, aZ as ChevronUp, I as Info, a_ as Images, al as Sparkles, a$ as Ban, Z as Upload, b0 as CloudUpload, n as CircleX } from "./vendor-icons-BRWJphsu.js";
+import { E as ErrorState, L as Label, a as Separator, I as Input } from "./module-preferences-C_g7g-WF.js";
+import { B as Badge, P as Progress, A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-D7NPZ9cZ.js";
+import { aC as Plug, aX as CircleCheck, C as Crown, aJ as Lock, D as Download, ax as ExternalLink, X, aI as Check, L as LoaderCircle, o as TriangleAlert, aR as Circle, i as ChevronRight, V as RefreshCw, j as ChevronDown, aY as ChevronUp, I as Info, aZ as Images, al as Sparkles, a_ as Ban, Z as Upload, a$ as CloudUpload, n as CircleX } from "./vendor-icons-BzS4arop.js";
 import { p as Root, q as Trigger, r as Content, s as Close, t as Title, D as Description, u as Portal, O as Overlay, v as Checkbox$1, w as CheckboxIndicator, x as Root2, L as List, y as Trigger$1, z as Content$1, B as Root2$1, E as Item2, F as Root2$2, G as Trigger$2, J as Icon, V as Value, K as Portal$1, M as Content2, N as Viewport, Q as Item, U as ItemIndicator, W as ItemText, X as ScrollUpButton, Y as ScrollDownButton } from "./vendor-radix-Cejv9OeI.js";
 const EMPTY_CATALOG = { demos: [], pages: [] };
 function useDemoCatalog() {
@@ -14,6 +14,9 @@ function useDemoCatalog() {
   });
 }
 function normalizePlugin(entry) {
+  return typeof entry === "string" ? { slug: entry } : entry;
+}
+function normalizeIntegration(entry) {
   return typeof entry === "string" ? { slug: entry } : entry;
 }
 function slugToLabel(slug) {
@@ -48,12 +51,13 @@ function PluginLogo({
   ] });
 }
 function IntegrationLogo({
-  slug,
+  integration,
   className,
   size = "md"
 }) {
-  const label = labelFor({ slug });
-  const initial = (slug.trim().charAt(0) || "?").toUpperCase();
+  const i = normalizeIntegration(integration);
+  const label = labelFor(i);
+  const initial = (i.slug.trim().charAt(0) || "?").toUpperCase();
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(Tooltip, { disableHoverableContent: true, children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
       "span",
@@ -75,7 +79,10 @@ function IntegrationLogoRow({
   size = "md"
 }) {
   if (!integrations.length) return null;
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cn("flex flex-wrap items-center", size === "sm" ? "gap-1" : "gap-1.5", className), children: integrations.map((slug) => /* @__PURE__ */ jsxRuntimeExports.jsx(IntegrationLogo, { slug, size }, slug)) });
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cn("flex flex-wrap items-center", size === "sm" ? "gap-1" : "gap-1.5", className), children: integrations.map((integration) => {
+    const i = normalizeIntegration(integration);
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(IntegrationLogo, { integration: i, size }, i.slug);
+  }) });
 }
 function PluginLogoRow({
   plugins,
@@ -132,6 +139,9 @@ function DemoCard({
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex min-w-0 items-center gap-2", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "min-w-0 truncate text-lg font-semibold text-foreground", children: entry.name }),
+          entry.lock_reason === "pending" && // The package has no file uploaded yet, so it is missing for
+          // everyone - a note beside the name, not a dead button.
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "shrink-0 text-sm text-muted-foreground", children: __("(coming soon)", "jkd-toolkit") }),
           (deps.length > 0 || integrations.length > 0) && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex shrink-0 items-center gap-1", children: [
             shownDeps.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(PluginLogoRow, { plugins: shownDeps, size: "sm" }),
             shownIntegrations.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(IntegrationLogoRow, { integrations: shownIntegrations, size: "sm" }),
@@ -150,24 +160,7 @@ function DemoCard({
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1", children: [
-      entry.lock_reason === "pending" ? (
-        // Not a licence problem at all: the package has no file uploaded yet,
-        // so it is missing for everyone. Saying "Pro" or "upgrade" here would
-        // sell something that does not exist.
-        /* @__PURE__ */ jsxRuntimeExports.jsxs(
-          Button,
-          {
-            variant: "secondary",
-            size: "sm",
-            disabled: true,
-            title: __("This design is not ready to install yet.", "jkd-toolkit"),
-            children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Clock, { size: 15, "aria-hidden": true }),
-              __("Coming soon", "jkd-toolkit")
-            ]
-          }
-        )
-      ) : entry.locked ? (
+      entry.lock_reason === "pending" ? null : entry.locked ? (
         // Not a Pro padlock: the license is valid and this design is simply
         // newer than the version it covers. So the card offers the way to get
         // it rather than a dead disabled button - a locked design is the best
@@ -388,11 +381,12 @@ const DEV_MOCK_CONFLICTS = [
   { post_type: "post", label: "Posts", title: "Hello World", slug: "hello-world", existing_id: 1 },
   { post_type: "post", label: "Posts", title: "Sample Story", slug: "sample-story", existing_id: 14 }
 ];
-const STEP_SEQUENCE = ["init", "terms", "media", "content", "rewrite", "settings", "done"];
+const STEP_SEQUENCE = ["init", "requirements", "terms", "media", "content", "rewrite", "settings", "done"];
 const STEP_END_PERCENT = {
-  init: 6,
-  terms: 12,
-  media: 50,
+  init: 4,
+  requirements: 10,
+  terms: 16,
+  media: 52,
   content: 80,
   rewrite: 90,
   settings: 97,
@@ -400,6 +394,7 @@ const STEP_END_PERCENT = {
 };
 const MOCK_STEP_LOG = {
   init: "Preparing import...",
+  requirements: "Setting up required plugins...",
   terms: "Importing categories and tags...",
   media: "Importing media...",
   content: "Importing content...",
@@ -408,12 +403,37 @@ const MOCK_STEP_LOG = {
   done: "Import complete."
 };
 const PACK_DISPLAY_STEPS = [
-  { key: "terms", label: "Importing categories and tags" },
-  { key: "media", label: "Importing media" },
-  { key: "content", label: "Importing content" },
-  { key: "rewrite", label: "Finalizing links and images" },
-  { key: "settings", label: "Applying site settings" }
+  { key: "terms", label: __("Importing categories and tags", "jkd-toolkit") },
+  { key: "media", label: __("Importing media", "jkd-toolkit") },
+  { key: "content", label: __("Importing content", "jkd-toolkit") },
+  { key: "rewrite", label: __("Finalizing links and images", "jkd-toolkit") },
+  { key: "settings", label: __("Applying site settings", "jkd-toolkit") }
 ];
+function displaySteps(selection, requirementCount = 0) {
+  if (!selection) return PACK_DISPLAY_STEPS;
+  const steps = [];
+  if (selection.requirements && requirementCount > 0) {
+    steps.push({ key: "requirements", label: __("Installing required plugins", "jkd-toolkit") });
+  }
+  steps.push({ key: "terms", label: __("Importing categories and tags", "jkd-toolkit") });
+  if (selection.media) steps.push({ key: "media", label: __("Importing media", "jkd-toolkit") });
+  if (selection.content.length > 0) {
+    steps.push({ key: "content", label: __("Importing content", "jkd-toolkit") });
+  }
+  if (selection.media || selection.content.length > 0) {
+    steps.push({ key: "rewrite", label: __("Finalizing links and images", "jkd-toolkit") });
+  }
+  if (selection.settings) steps.push({ key: "settings", label: __("Applying site settings", "jkd-toolkit") });
+  if (selection.widgets) steps.push({ key: "settings", label: __("Placing widget areas", "jkd-toolkit") });
+  if (selection.theme_options) {
+    steps.push({ key: "settings", label: __("Applying theme options", "jkd-toolkit") });
+  }
+  if (selection.customizer) {
+    steps.push({ key: "settings", label: __("Applying customizer settings", "jkd-toolkit") });
+  }
+  if (selection.fonts) steps.push({ key: "settings", label: __("Adding the demo fonts", "jkd-toolkit") });
+  return steps;
+}
 function stepIndex(step) {
   return STEP_SEQUENCE.indexOf(step);
 }
@@ -431,6 +451,7 @@ function useDemoPack() {
   const [preflight, setPreflight] = reactExports.useState(null);
   const [conflicts, setConflicts] = reactExports.useState([]);
   const [mock, setMock] = reactExports.useState(false);
+  const [requirements, setRequirements] = reactExports.useState([]);
   const reset = reactExports.useCallback(() => {
     setPhase("idle");
     setGroups([]);
@@ -443,6 +464,7 @@ function useDemoPack() {
     setPreflight(null);
     setConflicts([]);
     setMock(false);
+    setRequirements([]);
   }, []);
   const analyze = reactExports.useCallback(async (slug, type, requiresDownload = false) => {
     var _a, _b;
@@ -472,8 +494,9 @@ function useDemoPack() {
       });
       setGroups(res.data.groups ?? []);
       setSite(res.data.site ?? { name: "", url: "" });
-      setPreflight(res.data.preflight ?? null);
-      setPhase("ready");
+      const pf = res.data.preflight ?? null;
+      setPreflight(pf);
+      setPhase(pf && pf.missing > 0 ? "requirements" : "ready");
     } catch (e) {
       if (((_b = window.__JKD_TOOLKIT__) == null ? void 0 : _b.is_dev) || slug === "magazine") {
         console.warn("[jkd-toolkit] demo pack analyze failed - using mock groups", e);
@@ -528,11 +551,13 @@ function useDemoPack() {
               })
             });
             data = res.data;
+            if (data.requirements) setRequirements(data.requirements);
             if (data.status === "failed") {
               const first = (_a = data.errors) == null ? void 0 : _a[0];
               const msg = typeof first === "string" ? first : (first == null ? void 0 : first.message) || data.log || __("Import failed.", "jkd-toolkit");
               setErrorMessage(msg);
               setPhase("error");
+              queryClient.invalidateQueries({ queryKey: ["demo-job"] });
               return;
             }
             setPercent(
@@ -592,6 +617,7 @@ function useDemoPack() {
     },
     [runImport]
   );
+  const continueToSelection = reactExports.useCallback(() => setPhase("ready"), []);
   const cancelConflicts = reactExports.useCallback(() => {
     setConflicts([]);
     setPhase("ready");
@@ -607,12 +633,69 @@ function useDemoPack() {
     issueSummary,
     preflight,
     conflicts,
+    // What the requirements step could not set up on its own, so the success
+    // screen can tell the user what still needs doing.
+    failedRequirements: requirements.filter((r) => r.status === "failed"),
     analyze,
+    continueToSelection,
     beginImport,
     resolveConflicts,
     cancelConflicts,
     reset
   };
+}
+function pluginManualReason(plugin) {
+  return plugin.source === "external" ? __("Install it yourself.", "jkd-toolkit") : __("Ask a network admin to install it.", "jkd-toolkit");
+}
+function integrationManualReason(status) {
+  switch (status) {
+    case "gated":
+      return __("Needs the Pro plugin and a license.", "jkd-toolkit");
+    case "toolkit_outdated":
+      return __("Needs a toolkit update.", "jkd-toolkit");
+    case "unknown":
+      return __("Not available on this site.", "jkd-toolkit");
+    default:
+      return __("Turn it on yourself.", "jkd-toolkit");
+  }
+}
+function ActionBadge({ action, reason }) {
+  if (action === "none") {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Badge, { variant: "success", size: "sm", children: __("Ready", "jkd-toolkit") });
+  }
+  if (action === "install") {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Badge, { variant: "info", size: "sm", children: __("Installs automatically", "jkd-toolkit") });
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Badge, { variant: "warning", size: "sm", children: reason });
+}
+function RequirementsPane({
+  preflight,
+  plugins,
+  onContinue
+}) {
+  const pluginRows = (preflight == null ? void 0 : preflight.plugins) ?? [];
+  const integrationRows = (preflight == null ? void 0 : preflight.integrations) ?? [];
+  const known = new Map(plugins.map((p) => [normalizePlugin(p).slug, normalizePlugin(p)]));
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 flex-col gap-4", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: __("The import will set these up first.", "jkd-toolkit") }),
+    pluginRows.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-medium text-foreground", children: __("Plugins", "jkd-toolkit") }),
+      pluginRows.map((p) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-sm", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(PluginLogo, { plugin: known.get(p.slug) ?? { slug: p.slug, name: p.name }, size: "sm" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "min-w-0 flex-1 truncate text-foreground", children: p.name }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(ActionBadge, { action: p.action, reason: pluginManualReason(p) })
+      ] }, p.slug))
+    ] }),
+    integrationRows.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-medium text-foreground", children: __("Integrations", "jkd-toolkit") }),
+      integrationRows.map((i) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-sm", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(IntegrationLogo, { integration: i, size: "sm" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "min-w-0 flex-1 truncate text-foreground", children: i.name || slugToLabel(i.slug) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(ActionBadge, { action: i.action, reason: integrationManualReason(i.status) })
+      ] }, i.slug))
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { variant: "primary", className: "mt-auto w-full", onClick: onContinue, children: __("Continue", "jkd-toolkit") })
+  ] });
 }
 function buildSelection(groups, checked) {
   return {
@@ -621,7 +704,9 @@ function buildSelection(groups, checked) {
     settings: checked.has("settings"),
     widgets: checked.has("widgets"),
     theme_options: checked.has("theme_options"),
-    customizer: checked.has("customizer")
+    customizer: checked.has("customizer"),
+    fonts: checked.has("fonts"),
+    requirements: true
   };
 }
 function PreviewPane({ entry }) {
@@ -655,21 +740,29 @@ function DemoImportModal({
     issueSummary,
     preflight,
     conflicts,
+    failedRequirements,
     analyze,
+    continueToSelection,
     beginImport,
     resolveConflicts,
     cancelConflicts,
     reset
   } = useDemoPack();
   const [checked, setChecked] = reactExports.useState(/* @__PURE__ */ new Set());
+  const [clearWidgets, setClearWidgets] = reactExports.useState(true);
+  const canClearWidgets = type === "demos";
+  const requirementCount = ((preflight == null ? void 0 : preflight.plugins) ?? []).filter((p) => p.action === "install").length + ((preflight == null ? void 0 : preflight.integrations) ?? []).filter((i) => i.action === "install").length;
   reactExports.useEffect(() => {
     if (entry) analyze(entry.slug, type, Boolean(entry.requires_download));
   }, [entry == null ? void 0 : entry.slug]);
   reactExports.useEffect(() => {
     setChecked(new Set(groups.map((g) => g.id)));
   }, [groups]);
-  const selection = reactExports.useMemo(() => buildSelection(groups, checked), [groups, checked]);
-  const nothingSelected = selection.content.length === 0 && !selection.media && !selection.settings && !selection.widgets && !selection.theme_options && !selection.customizer;
+  const selection = reactExports.useMemo(
+    () => ({ ...buildSelection(groups, checked), clear_widgets: canClearWidgets && clearWidgets }),
+    [groups, checked, canClearWidgets, clearWidgets]
+  );
+  const nothingSelected = selection.content.length === 0 && !selection.media && !selection.settings && !selection.widgets && !selection.theme_options && !selection.customizer && !selection.fonts;
   const handleOpenChange = (open) => {
     if (!open) {
       onClose();
@@ -689,82 +782,106 @@ function DemoImportModal({
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Dialog, { open: entry !== null, onOpenChange: handleOpenChange, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
     DialogContent,
     {
-      className: isDone ? "sm:max-w-md" : "w-[95vw] sm:max-w-[850px]",
+      className: isDone ? "sm:max-w-md" : "max-h-[88vh] w-[95vw] sm:max-w-[1100px]",
       showCloseButton: phase !== "importing",
       children: entry && (isDone ? /* @__PURE__ */ jsxRuntimeExports.jsx(
         SuccessState,
         {
           homeUrl,
           issueSummary,
+          failedRequirements,
           onClose: () => handleOpenChange(false)
         }
-      ) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid gap-8 sm:grid-cols-[3fr_2fr] sm:gap-12", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(PreviewPane, { entry }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(DialogTitle, { className: "text-[22px] font-semibold leading-tight text-foreground", children: entry.name }),
-            entry.subtitle ? /* @__PURE__ */ jsxRuntimeExports.jsx(DialogDescription, { className: "mt-1 text-sm text-muted-foreground", children: entry.subtitle }) : /* @__PURE__ */ jsxRuntimeExports.jsx(DialogDescription, { className: "sr-only", children: entry.name })
-          ] }),
-          phase === "downloading" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 flex-col justify-center gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "inline-flex items-center gap-2 text-sm font-medium text-foreground", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 15, className: "animate-spin", "aria-hidden": true }),
-              __("Downloading demo...", "jkd-toolkit")
+      ) : (
+        // The options column scrolls on its own. A demo with fifteen groups
+        // and two preflight warnings otherwise stretched the modal - and with
+        // it the preview column, which then showed the thumbnail floating in
+        // a column twice its height.
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid gap-8 sm:grid-cols-[3fr_2fr] sm:gap-12", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(PreviewPane, { entry }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex max-h-[68vh] flex-col gap-4 overflow-y-auto pr-1", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(DialogTitle, { className: "text-[22px] font-semibold leading-tight text-foreground", children: entry.name }),
+              entry.subtitle ? /* @__PURE__ */ jsxRuntimeExports.jsx(DialogDescription, { className: "mt-1 text-sm text-muted-foreground", children: entry.subtitle }) : /* @__PURE__ */ jsxRuntimeExports.jsx(DialogDescription, { className: "sr-only", children: entry.name })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: __("Fetching the demo package - this only takes a moment.", "jkd-toolkit") })
-          ] }),
-          phase === "analyzing" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-5 w-2/3" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-5 w-1/2" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-5 w-3/5" })
-          ] }),
-          phase === "error" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 flex-col items-start gap-2 text-sm", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "inline-flex items-center gap-2 font-medium text-destructive", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(TriangleAlert, { size: 16, "aria-hidden": true }),
-              __("Something went wrong", "jkd-toolkit")
+            phase === "downloading" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 flex-col justify-center gap-2", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "inline-flex items-center gap-2 text-sm font-medium text-foreground", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 15, className: "animate-spin", "aria-hidden": true }),
+                __("Downloading demo...", "jkd-toolkit")
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: __("Fetching the demo package - this only takes a moment.", "jkd-toolkit") })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-muted-foreground", children: errorMessage }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              Button,
+            phase === "analyzing" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-5 w-2/3" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-5 w-1/2" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-5 w-3/5" })
+            ] }),
+            phase === "error" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 flex-col items-center justify-center gap-3 text-center", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(TriangleAlert, { size: 40, className: "text-destructive", "aria-hidden": true }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-lg font-semibold text-foreground", children: __("Something went wrong", "jkd-toolkit") }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: errorMessage })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                Button,
+                {
+                  variant: "primary",
+                  onClick: () => entry && analyze(entry.slug, type, Boolean(entry.requires_download)),
+                  children: __("Try again", "jkd-toolkit")
+                }
+              )
+            ] }),
+            phase === "checking" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 flex-col justify-center gap-2", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "inline-flex items-center gap-2 text-sm font-medium text-foreground", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 15, className: "animate-spin", "aria-hidden": true }),
+                __("Checking for existing content...", "jkd-toolkit")
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: __("Looking for posts and pages that already exist on your site.", "jkd-toolkit") })
+            ] }),
+            phase === "importing" && /* @__PURE__ */ jsxRuntimeExports.jsx(
+              ImportProgress,
               {
-                variant: "outline",
-                size: "sm",
-                onClick: () => entry && analyze(entry.slug, type, Boolean(entry.requires_download)),
-                children: __("Try again", "jkd-toolkit")
+                percent,
+                step,
+                log,
+                steps: displaySteps(selection, requirementCount)
+              }
+            ),
+            phase === "conflicts" && /* @__PURE__ */ jsxRuntimeExports.jsx(
+              ConflictPrompt,
+              {
+                conflicts,
+                onOverwrite: () => entry && resolveConflicts(entry.slug, type, selection, "overwrite"),
+                onDuplicate: () => entry && resolveConflicts(entry.slug, type, selection, "duplicate"),
+                onCancel: cancelConflicts
+              }
+            ),
+            phase === "requirements" && /* @__PURE__ */ jsxRuntimeExports.jsx(
+              RequirementsPane,
+              {
+                preflight,
+                plugins: entry.required_plugins ?? [],
+                onContinue: continueToSelection
+              }
+            ),
+            phase === "ready" && /* @__PURE__ */ jsxRuntimeExports.jsx(
+              ReadyPane,
+              {
+                entry,
+                selectable,
+                groups,
+                checked,
+                toggle,
+                nothingSelected,
+                preflight,
+                clearWidgets: canClearWidgets ? clearWidgets : null,
+                onClearWidgetsChange: setClearWidgets,
+                onStart: startImport
               }
             )
-          ] }),
-          phase === "checking" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 flex-col justify-center gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "inline-flex items-center gap-2 text-sm font-medium text-foreground", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 15, className: "animate-spin", "aria-hidden": true }),
-              __("Checking for existing content...", "jkd-toolkit")
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: __("Looking for posts and pages that already exist on your site.", "jkd-toolkit") })
-          ] }),
-          phase === "importing" && /* @__PURE__ */ jsxRuntimeExports.jsx(ImportProgress, { percent, step, log }),
-          phase === "conflicts" && /* @__PURE__ */ jsxRuntimeExports.jsx(
-            ConflictPrompt,
-            {
-              conflicts,
-              onOverwrite: () => entry && resolveConflicts(entry.slug, type, selection, "overwrite"),
-              onDuplicate: () => entry && resolveConflicts(entry.slug, type, selection, "duplicate"),
-              onCancel: cancelConflicts
-            }
-          ),
-          phase === "ready" && /* @__PURE__ */ jsxRuntimeExports.jsx(
-            ReadyPane,
-            {
-              entry,
-              selectable,
-              groups,
-              checked,
-              toggle,
-              nothingSelected,
-              preflight,
-              onStart: startImport
-            }
-          )
+          ] })
         ] })
-      ] }))
+      ))
     }
   ) });
 }
@@ -776,10 +893,12 @@ function ReadyPane({
   toggle,
   nothingSelected,
   preflight,
+  clearWidgets,
+  onClearWidgetsChange,
   onStart
 }) {
   const plugins = entry.required_plugins ?? [];
-  const integrations = entry.required_integrations ?? [];
+  const integrations = preflight && preflight.integrations.length > 0 ? preflight.integrations.map((i) => ({ slug: i.slug, name: i.name })) : entry.required_integrations ?? [];
   const blockers = ((preflight == null ? void 0 : preflight.environment) ?? []).filter((e) => e.level === "error");
   const cautions = ((preflight == null ? void 0 : preflight.environment) ?? []).filter((e) => e.level === "warning");
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 flex-col gap-4", children: [
@@ -794,21 +913,57 @@ function ReadyPane({
       /* @__PURE__ */ jsxRuntimeExports.jsx(AlertTitle, { children: __("Some files will be skipped", "jkd-toolkit") }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(AlertDescription, { children: issue.message })
     ] }, issue.id)),
-    selectable ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2.5", children: [
-      groups.map((g) => /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "flex cursor-pointer items-center gap-2.5 text-sm", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Checkbox, { checked: checked.has(g.id), onCheckedChange: () => toggle(g.id) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-foreground", children: g.label }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-muted-foreground", children: [
-          "(",
-          g.count,
-          ")"
+    selectable ? groups.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: __("This pack has no importable content.", "jkd-toolkit") }) : (
+      // Collapsed by default: a demo is normally imported whole, and fifteen
+      // checkboxes are fifteen decisions nobody asked for. The count is what
+      // is currently selected, so unticking a row is visible while closed.
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          CounterDisclosure,
+          {
+            label: __("Import everything", "jkd-toolkit"),
+            count: groups.reduce((n, g) => checked.has(g.id) ? n + g.count : n, 0),
+            children: groups.map((g) => /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "flex cursor-pointer items-center gap-2.5 text-sm", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Checkbox, { checked: checked.has(g.id), onCheckedChange: () => toggle(g.id) }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-foreground", children: g.label }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-muted-foreground", children: [
+                "(",
+                g.count,
+                ")"
+              ] })
+            ] }, g.id))
+          }
+        ),
+        groups.some((g) => !checked.has(g.id)) && /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "warning", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(TriangleAlert, {}),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(AlertTitle, { children: __("Some parts are left out", "jkd-toolkit") }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(AlertDescription, { children: __(
+            "The demo is built as one piece. What you skip can leave missing images, empty menus or links that go nowhere.",
+            "jkd-toolkit"
+          ) })
         ] })
-      ] }, g.id)),
-      groups.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: __("This pack has no importable content.", "jkd-toolkit") })
-    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "space-y-1.5 text-sm text-muted-foreground", children: groups.map((g) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "flex items-center justify-between", children: [
+      ] })
+    ) : /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "space-y-1.5 text-sm text-muted-foreground", children: groups.map((g) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "flex items-center justify-between", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: g.label }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tabular-nums", children: g.count })
     ] }, g.id)) }),
+    clearWidgets !== null && /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "flex cursor-pointer items-start gap-2.5 text-sm", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        Checkbox,
+        {
+          className: "mt-0.5",
+          checked: clearWidgets,
+          onCheckedChange: (value) => onClearWidgetsChange(value === true)
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "flex flex-col gap-0.5", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-foreground", children: __("Clear widget areas first", "jkd-toolkit") }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground", children: __(
+          "Widgets already on the site move to Inactive Widgets, so only the demo widgets show.",
+          "jkd-toolkit"
+        ) })
+      ] })
+    ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(RequirementsList, { plugins, integrations }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(
       Button,
@@ -825,7 +980,7 @@ function ReadyPane({
     )
   ] });
 }
-function RequirementCounter({
+function CounterDisclosure({
   label,
   count,
   defaultOpen = false,
@@ -839,7 +994,7 @@ function RequirementCounter({
         type: "button",
         variant: "ghost",
         size: "sm",
-        className: "h-auto gap-1.5 px-0 font-normal hover:bg-transparent",
+        className: "h-auto gap-1.5 px-0 font-normal hover:bg-transparent aria-expanded:bg-transparent",
         "aria-expanded": open,
         onClick: () => setOpen((o) => !o),
         children: [
@@ -869,20 +1024,28 @@ function RequirementsList({
 }) {
   if (plugins.length === 0 && integrations.length === 0) return null;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
-    plugins.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(RequirementCounter, { label: __("Required Plugins", "jkd-toolkit"), count: plugins.length, children: plugins.map((plugin) => {
+    plugins.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(CounterDisclosure, { label: __("Required Plugins", "jkd-toolkit"), count: plugins.length, children: plugins.map((plugin) => {
       const p = normalizePlugin(plugin);
       return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-sm text-foreground", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(PluginLogo, { plugin: p, size: "sm" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: p.name || slugToLabel(p.slug) })
       ] }, p.slug);
     }) }),
-    integrations.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(RequirementCounter, { label: __("Required Integrations", "jkd-toolkit"), count: integrations.length, children: integrations.map((slug) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-sm text-foreground", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(IntegrationLogo, { slug, size: "sm" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: slugToLabel(slug) })
-    ] }, slug)) })
+    integrations.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(CounterDisclosure, { label: __("Required Integrations", "jkd-toolkit"), count: integrations.length, children: integrations.map((integration) => {
+      const i = normalizeIntegration(integration);
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-sm text-foreground", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(IntegrationLogo, { integration: i, size: "sm" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: i.name || slugToLabel(i.slug) })
+      ] }, i.slug);
+    }) })
   ] });
 }
-function ImportProgress({ percent, step, log }) {
+function ImportProgress({
+  percent,
+  step,
+  log,
+  steps = PACK_DISPLAY_STEPS
+}) {
   const current = stepIndex(step);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 flex-col justify-center gap-4", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between text-sm", children: [
@@ -893,7 +1056,7 @@ function ImportProgress({ percent, step, log }) {
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Progress, { value: percent }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "space-y-2.5", children: PACK_DISPLAY_STEPS.map((s) => {
+    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "space-y-2.5", children: steps.map((s, i) => {
       const idx = stepIndex(s.key);
       const done = current > idx;
       const active = current === idx;
@@ -910,7 +1073,7 @@ function ImportProgress({ percent, step, log }) {
             children: s.label
           }
         )
-      ] }, s.key);
+      ] }, `${s.key}:${i}`);
     }) }),
     log && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "sr-only", children: log })
   ] });
@@ -922,6 +1085,15 @@ function ConflictPrompt({
   onCancel
 }) {
   const total = conflicts.length;
+  const SAMPLE = 3;
+  const byType = reactExports.useMemo(() => {
+    const map = /* @__PURE__ */ new Map();
+    for (const c of conflicts) {
+      const label = c.label || c.post_type;
+      map.set(label, [...map.get(label) ?? [], c.title || c.slug]);
+    }
+    return [...map.entries()];
+  }, [conflicts]);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 flex-col gap-4", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "warning", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(TriangleAlert, {}),
@@ -930,11 +1102,26 @@ function ConflictPrompt({
         _n("%d item already exists", "%d items already exist", total, "jkd-toolkit"),
         total
       ) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(AlertDescription, { children: __(
-        "Some content in this demo matches content already on your site. Choose how to handle it before importing.",
-        "jkd-toolkit"
-      ) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(AlertDescription, { children: __("Choose what happens to these before importing.", "jkd-toolkit") })
     ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "space-y-2 text-sm", children: byType.map(([label, titles]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-baseline gap-2", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-foreground", children: label }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-muted-foreground", children: [
+          "(",
+          titles.length,
+          ")"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "truncate text-muted-foreground", children: [
+        titles.slice(0, SAMPLE).join(", "),
+        titles.length > SAMPLE && sprintf(
+          /* translators: %d: number of further items not listed by name */
+          __(" and %d more", "jkd-toolkit"),
+          titles.length - SAMPLE
+        )
+      ] })
+    ] }, label)) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-auto flex flex-wrap items-center justify-between gap-2", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(
         Button,
@@ -956,6 +1143,7 @@ function ConflictPrompt({
 function SuccessState({
   homeUrl,
   issueSummary,
+  failedRequirements,
   onClose
 }) {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center gap-4 py-4 text-center", children: [
@@ -964,6 +1152,14 @@ function SuccessState({
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-lg font-semibold text-foreground", children: issueSummary ? __("Demo installed, with some gaps", "jkd-toolkit") : `${__("Congratulations! Demo installed", "jkd-toolkit")} 🎉` }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: issueSummary ?? __("The content has been imported into your site.", "jkd-toolkit") })
+    ] }),
+    failedRequirements.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "warning", className: "w-full", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(TriangleAlert, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(AlertTitle, { children: __("Some plugins could not be set up", "jkd-toolkit") }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(AlertDescription, { children: /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "space-y-1", children: failedRequirements.map((r) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium", children: r.name }),
+        r.error ? `: ${r.error}` : ""
+      ] }, `${r.kind}:${r.slug}`)) }) })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-center gap-2 pt-1", children: [
       homeUrl && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { variant: "primary", asChild: true, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: homeUrl, target: "_blank", rel: "noopener noreferrer", children: [
@@ -974,6 +1170,44 @@ function SuccessState({
     ] })
   ] });
 }
+function useRunningImport() {
+  var _a;
+  const query = useQuery({
+    queryKey: ["demo-job"],
+    queryFn: () => apiFetch("demo/progress").then((r) => r.data ?? {}),
+    refetchInterval: (q) => {
+      var _a2;
+      return ((_a2 = q.state.data) == null ? void 0 : _a2.status) === "running" ? 2500 : false;
+    }
+  });
+  return { job: query.data ?? null, isRunning: ((_a = query.data) == null ? void 0 : _a.status) === "running" };
+}
+function jobPercent(job) {
+  const bands = {
+    init: [0, 6],
+    terms: [6, 12],
+    media: [12, 50],
+    content: [50, 80],
+    rewrite: [80, 90],
+    settings: [90, 97],
+    done: [100, 100]
+  };
+  const [start, end] = bands[(job == null ? void 0 : job.step) ?? ""] ?? [0, 0];
+  const total = (job == null ? void 0 : job.total) ?? 0;
+  const done = (job == null ? void 0 : job.processed) ?? 0;
+  return total > 0 && done < total ? Math.round(start + (end - start) * (done / total)) : end;
+}
+function RunningImportModal({
+  job,
+  open,
+  onClose
+}) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Dialog, { open, onOpenChange: (o) => !o && onClose(), children: /* @__PURE__ */ jsxRuntimeExports.jsxs(DialogContent, { className: "sm:max-w-md", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(DialogTitle, { className: "text-[22px] font-semibold leading-tight text-foreground", children: __("Import in progress", "jkd-toolkit") }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(DialogDescription, { className: "sr-only", children: __("The current status of the running import.", "jkd-toolkit") }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(ImportProgress, { percent: jobPercent(job), step: (job == null ? void 0 : job.step) ?? "", log: (job == null ? void 0 : job.log) ?? "" })
+  ] }) });
+}
 const ALL = "__all__";
 function typeConfig(type) {
   switch (type) {
@@ -983,6 +1217,9 @@ function typeConfig(type) {
     default:
       return { installLabel: __("Install", "jkd-toolkit"), selectable: true };
   }
+}
+function entryCategories(entry) {
+  return (entry.category ?? "").split(",").map((c) => c.trim()).filter(Boolean);
 }
 function FilterBar({
   categories,
@@ -1029,23 +1266,20 @@ function CatalogGallery({ type, title, subtitle, emptyMessage }) {
   });
   const [activeCategory, setActiveCategory] = reactExports.useState(ALL);
   const [modalEntry, setModalEntry] = reactExports.useState(null);
+  const { job, isRunning } = useRunningImport();
+  const [watching, setWatching] = reactExports.useState(false);
   const { installLabel, selectable } = typeConfig(type);
   const categories = reactExports.useMemo(() => {
-    var _a;
     const counts = /* @__PURE__ */ new Map();
     for (const e of entries) {
-      const c = (_a = e.category) == null ? void 0 : _a.trim();
-      if (c) counts.set(c, (counts.get(c) ?? 0) + 1);
+      for (const c of entryCategories(e)) counts.set(c, (counts.get(c) ?? 0) + 1);
     }
     const list = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([label, count]) => ({ id: label, label, count }));
     return [{ id: ALL, label: __("All", "jkd-toolkit"), count: entries.length }, ...list];
   }, [entries]);
   const lockedCount = reactExports.useMemo(() => entries.filter((e) => e.locked).length, [entries]);
   const visible = reactExports.useMemo(() => {
-    const filtered = activeCategory === ALL ? entries : entries.filter((e) => {
-      var _a;
-      return ((_a = e.category) == null ? void 0 : _a.trim()) === activeCategory;
-    });
+    const filtered = activeCategory === ALL ? entries : entries.filter((e) => entryCategories(e).includes(activeCategory));
     return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
   }, [entries, activeCategory]);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "@container/page space-y-6", children: [
@@ -1070,6 +1304,14 @@ function CatalogGallery({ type, title, subtitle, emptyMessage }) {
         ) : void 0
       }
     ),
+    isRunning && /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "warning", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "animate-spin" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(AlertTitle, { children: __("Import in progress", "jkd-toolkit") }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(AlertDescription, { className: "flex flex-wrap items-center gap-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: __("Wait for it to finish before starting another one.", "jkd-toolkit") }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { variant: "secondary", size: "sm", onClick: () => setWatching(true), children: __("Show progress", "jkd-toolkit") })
+      ] })
+    ] }),
     lockedCount > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(EnvatoLimitNotice, { title: __("Some designs are not included with an Envato license", "jkd-toolkit"), children: __(
       "Your Envato license covers the designs that shipped with the version on the marketplace. Anything published since needs a license bought directly from us.",
       "jkd-toolkit"
@@ -1101,6 +1343,7 @@ function CatalogGallery({ type, title, subtitle, emptyMessage }) {
         entry.slug
       )) })
     ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(RunningImportModal, { job, open: watching && isRunning, onClose: () => setWatching(false) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       DemoImportModal,
       {
@@ -1675,7 +1918,8 @@ function RequirementsGroup({
               className: "flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1 hover:bg-muted/60",
               children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx(Checkbox, { checked: isSelected, onCheckedChange: () => onTogglePlugin(p.slug) }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: cn("truncate text-sm", isSelected ? "font-medium text-foreground" : "text-foreground/70"), children: p.name })
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: cn("min-w-0 flex-1 truncate text-sm", isSelected ? "font-medium text-foreground" : "text-foreground/70"), children: p.name }),
+                p.source === "external" && /* @__PURE__ */ jsxRuntimeExports.jsx(Badge, { variant: "secondary", size: "sm", className: "shrink-0", children: __("Manual install", "jkd-toolkit") })
               ]
             },
             p.slug
@@ -1714,6 +1958,7 @@ function ExportBuilder() {
   const [includeCustomizer, setIncludeCustomizer] = reactExports.useState(false);
   const [includeMenus, setIncludeMenus] = reactExports.useState(false);
   const [includeTemplates, setIncludeTemplates] = reactExports.useState(false);
+  const [includeFonts, setIncludeFonts] = reactExports.useState(false);
   const [reqPlugins, setReqPlugins] = reactExports.useState(/* @__PURE__ */ new Set());
   const [reqIntegrations, setReqIntegrations] = reactExports.useState(/* @__PURE__ */ new Set());
   const data = contentQuery.data;
@@ -1721,6 +1966,17 @@ function ExportBuilder() {
   const handlePackTypeChange = (value) => {
     setPackType(value);
     setSelected(/* @__PURE__ */ new Set());
+    if (value === "page") {
+      setIncludeSettings(false);
+      setIncludeWidgets(false);
+      setIncludeThemeOptions(false);
+      setIncludeCustomizer(false);
+      setIncludeMenus(false);
+      setIncludeTemplates(false);
+      setIncludeFonts(false);
+      setReqPlugins(/* @__PURE__ */ new Set());
+      setReqIntegrations(/* @__PURE__ */ new Set());
+    }
   };
   const visibleTypes = reactExports.useMemo(() => {
     const types = (data == null ? void 0 : data.types) ?? [];
@@ -1768,19 +2024,29 @@ function ExportBuilder() {
         customizer: includeCustomizer,
         menus: includeMenus,
         templates: includeTemplates,
+        fonts: includeFonts,
         required_plugins: [...reqPlugins],
         required_integrations: [...reqIntegrations]
       },
       {
-        onSuccess: (result) => jkdToast({
-          type: "success",
-          message: sprintf(
-            /* translators: 1: post count, 2: media count */
-            __("Pack built: %1$d items, %2$d media files.", "jkd-toolkit"),
-            result.counts.posts,
-            result.counts.media
-          )
-        }),
+        onSuccess: (result) => {
+          jkdToast({
+            type: "success",
+            message: sprintf(
+              /* translators: 1: post count, 2: media count */
+              __("Pack built: %1$d items, %2$d media files.", "jkd-toolkit"),
+              result.counts.posts,
+              result.counts.media
+            )
+          });
+          if (result.dropped.length > 0) {
+            jkdToast({
+              type: "warning",
+              title: __("Some plugins were left out of the pack", "jkd-toolkit"),
+              message: result.dropped.map(slugToLabel).join(", ")
+            });
+          }
+        },
         onError: (err) => jkdToast({
           type: "error",
           message: err instanceof Error ? err.message : __("Export failed.", "jkd-toolkit")
@@ -1881,7 +2147,7 @@ function ExportBuilder() {
           data.media_total
         ) : __("No media is included in the pack.", "jkd-toolkit") })
       ] }),
-      data.has_settings && /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "flex cursor-pointer items-start gap-2.5", children: [
+      !singleSelect && data.has_settings && /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "flex cursor-pointer items-start gap-2.5", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(
           Checkbox,
           {
@@ -1895,7 +2161,7 @@ function ExportBuilder() {
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block text-xs text-muted-foreground", children: __("Reading / front-page settings only. Site identity, URLs, and permalinks are never exported.", "jkd-toolkit") })
         ] })
       ] }),
-      (data.has_widgets || data.has_theme_options || data.has_customizer || data.has_menus || data.has_templates) && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
+      !singleSelect && (data.has_widgets || data.has_theme_options || data.has_customizer || data.has_fonts || data.has_menus || data.has_templates) && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Label, { children: __("Site data", "jkd-toolkit") }),
         data.has_widgets && /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "flex cursor-pointer items-start gap-2.5", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -1926,6 +2192,23 @@ function ExportBuilder() {
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "space-y-0.5", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block text-sm font-medium text-foreground", children: __("Theme Options", "jkd-toolkit") }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block text-xs text-muted-foreground", children: __("The theme's functional options (separate from the Customizer).", "jkd-toolkit") })
+          ] })
+        ] }),
+        data.has_fonts && /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "flex cursor-pointer items-start gap-2.5", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            Checkbox,
+            {
+              checked: includeFonts,
+              onCheckedChange: (c) => setIncludeFonts(c === true),
+              className: "mt-0.5"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "space-y-0.5", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block text-sm font-medium text-foreground", children: __("Whole font library", "jkd-toolkit") }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "block text-xs text-muted-foreground", children: __(
+              "Fonts picked in the settings are always included. Tick this to add every other font in the library too.",
+              "jkd-toolkit"
+            ) })
           ] })
         ] }),
         data.has_customizer && /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "flex cursor-pointer items-start gap-2.5", children: [
@@ -1992,7 +2275,7 @@ function ExportBuilder() {
           ] })
         ] })
       ] }),
-      (data.plugins.length > 0 || data.integrations.length > 0) && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
+      !singleSelect && (data.plugins.length > 0 || data.integrations.length > 0) && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Label, { children: __("Requirements", "jkd-toolkit") }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(
           RequirementsGroup,
@@ -2012,7 +2295,7 @@ function ExportBuilder() {
           variant: "primary",
           className: "w-full",
           onClick: onBuild,
-          disabled: selected.size === 0 && !includeWidgets && !includeThemeOptions && !includeCustomizer || buildMutation.isPending,
+          disabled: selected.size === 0 && !includeWidgets && !includeThemeOptions && !includeCustomizer && !includeFonts || buildMutation.isPending,
           children: [
             buildMutation.isPending ? /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 16, className: "animate-spin" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 16 }),
             __("Build & download", "jkd-toolkit")
@@ -2134,7 +2417,7 @@ function SettingRow({
   description,
   children
 }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 gap-4 border-t border-border py-5 first:border-t-0 sm:grid-cols-2 sm:gap-12", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 gap-4 border-t border-border py-5 first:border-t-0 first:pt-0 sm:grid-cols-2 sm:gap-12", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Label, { htmlFor, className: "block leading-snug", children: label }),
       description && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1.5 text-sm leading-relaxed text-muted-foreground", children: description })

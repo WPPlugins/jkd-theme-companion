@@ -39,9 +39,10 @@ export default function IntegrationsPage() {
   } = useIntegrations();
   const kbUrl = useAppStore((s) => s.knowledgeBase).integrations;
   const hint = kbUrl ? { url: kbUrl } : undefined;
-  // An Envato licence does not cover integrations. The registry is empty in that
-  // case anyway (the backend drops every descriptor), so without this the page
-  // would show a bare "nothing here" and read as a broken install.
+  // An Envato licence covers SOME integrations - the ones Hub marks for it. The
+  // grid renders either way; the full-screen limit notice is kept only for the
+  // case where nothing on this product is included, which would otherwise read
+  // as a broken install.
   const { restricted: envatoLimited } = useEnvatoLimit();
   // The Hub integration layer (Pro) owns the catalogue + the Refresh control.
   const hasHubLayer = useAppStore((s) => s.availableModules.integrations_hub === true);
@@ -51,27 +52,6 @@ export default function IntegrationsPage() {
   // whole grid.
   const [installingSlug, setInstallingSlug] = useState<string | null>(null);
   const [activatingSlug, setActivatingSlug] = useState<string | null>(null);
-
-  // Checked before the loading branch: the backend serves an empty registry to
-  // an Envato licence, so waiting for that request only delays the same answer.
-  if (envatoLimited) {
-    return (
-      <div className="@container/page space-y-6">
-        <PageHeader
-          title={__('Integrations', 'jkd-toolkit')}
-          description={__('Plugins your theme works with. Turn on the ones you want.', 'jkd-toolkit')}
-          hint={hint}
-        />
-        <EnvatoLimitScreen
-          title={__( 'Integrations are not included with an Envato license', 'jkd-toolkit' )}
-          description={__(
-            'Your Envato license covers the theme itself. Installing and managing plugin integrations from here comes with a license bought directly from us.',
-            'jkd-toolkit'
-          )}
-        />
-      </div>
-    );
-  }
 
   if (isLoading) {
     return (
@@ -97,6 +77,12 @@ export default function IntegrationsPage() {
   }
 
   const list = integrations ?? [];
+  // Every row withheld on a marketplace licence: the grid would be a wall of
+  // padlocks saying nothing, so say it once instead. Reads `withheld` (Hub's
+  // per-row entitlement answer) and never `gated`, which every catalogue row
+  // carries before the Hub has said anything - on that flag an install whose
+  // catalogue had not synced yet was told its licence covers nothing.
+  const allWithheld = envatoLimited && list.length > 0 && list.every((i) => i.withheld);
 
   return (
     <div className="@container/page space-y-6">
@@ -118,7 +104,15 @@ export default function IntegrationsPage() {
           the host falls short - but only when there are integrations to install. */}
       {list.length > 0 && <RequirementsAlert feature="integrations" />}
 
-      {list.length === 0 ? (
+      {allWithheld ? (
+        <EnvatoLimitScreen
+          title={__( 'These integrations are not included with an Envato license', 'jkd-toolkit' )}
+          description={__(
+            'Your Envato license covers the theme itself. The integrations for it come with a license bought directly from us.',
+            'jkd-toolkit'
+          )}
+        />
+      ) : list.length === 0 ? (
         <EmptyState description={__('Your theme has not added any integrations yet.', 'jkd-toolkit')} />
       ) : (
         <div className="grid grid-cols-1 @md/page:grid-cols-2 @2xl/page:grid-cols-3 @4xl/page:grid-cols-4 gap-4">

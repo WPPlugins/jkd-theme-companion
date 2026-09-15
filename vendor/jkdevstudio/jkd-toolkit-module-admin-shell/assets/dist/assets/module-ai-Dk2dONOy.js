@@ -1,15 +1,16 @@
 import { a as useQuery, b as useQueryClient, u as useMutation, _ as __vitePreload } from "./vendor-query-DsGSVkxp.js";
 import { j as jsxRuntimeExports, f as useSearchParams, r as reactExports } from "./vendor-react-9iCZ7wKF.js";
-import { d as cn, b as apiFetchData, _ as __, C as Card, c as CardContent, S as Skeleton, o as CardHeader, q as CardTitle, t as CardDescription, B as Button, A as Accordion, y as AccordionItem, z as AccordionTrigger, D as AccordionContent, k as jkdToast, T as Tooltip, m as TooltipTrigger, n as TooltipContent, u as useAppStore, P as PageHeader, F as FeatureGate } from "./module-upgrade-CK5Ji2DW.js";
-import { u as useTabParam, T as Tabs, a as TabsList, b as TabsTrigger, c as TabsContent } from "./module-demo-import-CzqmfsG4.js";
-import { L as LicenseGate } from "./module-tools-rhz3hIHB.js";
-import { u as useProLock, A as Alert, c as ProChip, B as Badge } from "./module-dashboard-BUZA7qLH.js";
-import { L as Label, S as Switch, I as Input } from "./module-preferences-CqbcneI0.js";
-import { e as Copy, i as ChevronRight, aJ as Lock, L as LoaderCircle, f as Trash2, aI as Check, aF as KeyRound, b5 as ServerCog, I as Info } from "./vendor-icons-BRWJphsu.js";
+import { d as cn, b as apiFetchData, _ as __, C as Card, c as CardContent, S as Skeleton, o as CardHeader, q as CardTitle, t as CardDescription, B as Button, A as Accordion, y as AccordionItem, z as AccordionTrigger, D as AccordionContent, k as jkdToast, u as useAppStore, P as PageHeader, F as FeatureGate } from "./module-upgrade-kZ-a_LP-.js";
+import { u as useTabParam, T as Tabs, a as TabsList, b as TabsTrigger, c as TabsContent } from "./module-demo-import-dHYHDj4a.js";
+import { L as LicenseGate } from "./module-tools-DaGioANs.js";
+import { u as useProLock, A as Alert, c as ProChip, B as Badge } from "./module-dashboard-D7NPZ9cZ.js";
+import { L as Label, S as Switch, I as Input } from "./module-preferences-C_g7g-WF.js";
+import { C as CopyButton } from "./module-info-dO4uNXQT.js";
+import { i as ChevronRight, L as LoaderCircle, f as Trash2, aI as Check, aF as KeyRound, b4 as ServerCog, o as TriangleAlert, aJ as Lock } from "./vendor-icons-BzS4arop.js";
 import "./vendor-radix-Cejv9OeI.js";
 import "./vendor-style-utils-BlsH02dj.js";
 import "./vendor-state-DvapXkaK.js";
-import "./module-integrations-BHthdUeB.js";
+import "./module-integrations-C3twFw5r.js";
 function Textarea({ className, invalid, "aria-invalid": ariaInvalid, ...props }) {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(
     "textarea",
@@ -131,25 +132,64 @@ const DOMAIN_LABELS = {
   info: __("Site info", "jkd-toolkit")
 };
 const WARNING_LABELS = {
-  deletes: __("An assistant can delete things with this. Off until you turn it on.", "jkd-toolkit"),
-  installs: __("This installs plugin code from outside your site. Off until you turn it on.", "jkd-toolkit"),
-  overwrites: __("This replaces your current settings with whatever it is given. Off until you turn it on.", "jkd-toolkit")
+  deletes: __("deletes things", "jkd-toolkit"),
+  installs: __("installs plugin code", "jkd-toolkit"),
+  overwrites: __("overwrites your settings", "jkd-toolkit")
+};
+const DOMAIN_DESCRIPTIONS = {
+  design: __("Theme options, customizer, fonts, style kits and block settings.", "jkd-toolkit"),
+  setup: __("Integrations and child themes.", "jkd-toolkit"),
+  maintenance: __("Updates, backups, diagnostics and caches.", "jkd-toolkit"),
+  info: __("License, changelog, announcements and notifications.", "jkd-toolkit")
 };
 function groupToolsByDomain(tools) {
   return DOMAIN_ORDER.map((d) => [d, tools.filter((t) => t.domain === d)]).filter(([, list]) => list.length > 0).sort((a, b) => Number(a[1].every((t) => t.locked)) - Number(b[1].every((t) => t.locked)));
 }
-function ToolWarning({ warn }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(Tooltip, { children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "button",
+function RiskNotice({ tools }) {
+  const risky = tools.filter((t) => t.warn && !t.locked);
+  if (risky.length === 0) return null;
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "warning", icon: TriangleAlert, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+    __("These stay off until you turn them on, even with Change enabled:", "jkd-toolkit"),
+    " ",
+    risky.map((t, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+      i > 0 && ", ",
+      t.label,
+      " (",
+      WARNING_LABELS[t.warn],
+      ")"
+    ] }, t.id))
+  ] }) });
+}
+const OP_BUCKETS = ["read", "write"];
+const BUCKET_LABELS = {
+  read: __("Read", "jkd-toolkit"),
+  write: __("Change", "jkd-toolkit")
+};
+function bucketOf(tool) {
+  return tool.op === "read" ? "read" : "write";
+}
+function BucketToggle({
+  bucket,
+  tools,
+  values,
+  onChange,
+  disabled
+}) {
+  const usable = tools.filter((t) => !t.locked && t.registered);
+  const on = usable.filter((t) => values[t.id] ?? t.enabled);
+  const allOn = usable.length > 0 && on.length === usable.length;
+  if (tools.length === 0) return null;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex w-20 flex-col items-center gap-1.5", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm font-medium text-muted-foreground", children: BUCKET_LABELS[bucket] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Switch,
       {
-        type: "button",
-        className: "shrink-0 rounded-full text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-        "aria-label": WARNING_LABELS[warn],
-        children: /* @__PURE__ */ jsxRuntimeExports.jsx(Info, { size: 14, "aria-hidden": true })
+        checked: allOn,
+        onCheckedChange: (c) => onChange(Object.fromEntries(usable.map((t) => [t.id, c]))),
+        disabled: disabled || usable.length === 0,
+        "aria-label": `${BUCKET_LABELS[bucket]} - ${tools.length}`
       }
-    ) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(TooltipContent, { className: "max-w-[16rem]", children: WARNING_LABELS[warn] })
+    )
   ] });
 }
 const AUDIT_STATUS_LABELS = {
@@ -165,7 +205,7 @@ function parseIps(text) {
   return text.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
 }
 function StepNumber({ n }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-2xs font-semibold text-muted-foreground", children: n });
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground", children: n });
 }
 function McpCard() {
   var _a;
@@ -215,11 +255,6 @@ function McpCard() {
     }),
     onError: (e) => jkdToast({ type: "error", message: e.message })
   });
-  const copyUrl = () => {
-    var _a2;
-    (_a2 = navigator.clipboard) == null ? void 0 : _a2.writeText(status.server_url);
-    jkdToast({ type: "success", message: __("Server URL copied.", "jkd-toolkit") });
-  };
   const mcpServerKey = (((_a = window.__JKD_TOOLKIT__) == null ? void 0 : _a.theme_base_name) || "jkd-toolkit").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-+|-+$)/g, "") || "jkd-toolkit";
   const mcpConfigJson = JSON.stringify(
     {
@@ -238,11 +273,6 @@ function McpCard() {
     null,
     2
   );
-  const copyConfig = () => {
-    var _a2;
-    (_a2 = navigator.clipboard) == null ? void 0 : _a2.writeText(mcpConfigJson);
-    jkdToast({ type: "success", message: __("Config copied.", "jkd-toolkit") });
-  };
   const clientPaths = [
     { name: __("Claude Code", "jkd-toolkit"), path: ".mcp.json" },
     { name: __("Claude Desktop", "jkd-toolkit"), path: "claude_desktop_config.json" },
@@ -282,10 +312,14 @@ function McpCard() {
             className: "flex-1 font-mono"
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { type: "button", variant: "secondary", onClick: copyUrl, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Copy, { className: "size-3.5", "aria-hidden": true }),
-          __("Copy", "jkd-toolkit")
-        ] })
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          CopyButton,
+          {
+            value: status.server_url,
+            label: __("Copy server URL", "jkd-toolkit"),
+            size: "icon"
+          }
+        )
       ] }),
       status.adapter_source === "plugin" && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "-mt-3 text-sm text-muted-foreground", children: __("Served by the active WP MCP Adapter plugin.", "jkd-toolkit") }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-3", children: [
@@ -307,53 +341,39 @@ function McpCard() {
               ),
               /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "flex min-w-0 flex-1 flex-col gap-0.5", children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-sm font-medium text-foreground", children: [
-                  __("Tools AI can use", "jkd-toolkit"),
+                  __("What AI can do here", "jkd-toolkit"),
                   /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ml-1.5 font-normal text-muted-foreground", children: [
                     "(",
                     status.tools.length,
                     ")"
                   ] })
                 ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-muted-foreground", children: __("Everything an AI assistant can do here. Switch off whatever you want left alone; the ones marked in red are already off.", "jkd-toolkit") })
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-muted-foreground", children: __("Reading is safe. Changing is not - keep it off where you want the last word.", "jkd-toolkit") })
               ] })
             ]
           }
         ),
-        toolsOpen && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "overflow-hidden rounded-lg border border-border", children: groupToolsByDomain(status.tools).map(([domain, groupTools], gi) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "div",
-            {
-              className: cn(
-                "bg-muted/40 px-3 py-2 text-2xs font-semibold uppercase tracking-wide text-muted-foreground",
-                gi > 0 && "border-t border-border"
-              ),
-              children: DOMAIN_LABELS[domain]
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "py-1", children: groupTools.map((t) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-3 px-3 py-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex min-w-0 flex-col gap-0.5", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "flex items-center gap-1.5", children: [
-                t.locked && /* @__PURE__ */ jsxRuntimeExports.jsx(Lock, { size: 12, className: "shrink-0 text-muted-foreground", "aria-hidden": true }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "truncate text-sm text-foreground", children: t.label }),
-                t.warn && !t.locked && /* @__PURE__ */ jsxRuntimeExports.jsx(ToolWarning, { warn: t.warn }),
-                t.locked && /* @__PURE__ */ jsxRuntimeExports.jsx(ProChip, {})
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("code", { className: "max-w-full truncate text-2xs text-muted-foreground", children: t.id })
+        toolsOpen && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "overflow-hidden rounded-lg border border-border", children: groupToolsByDomain(status.tools).map(([domain, groupTools], gi) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cn("px-3 py-3", gi > 0 && "border-t border-border"), children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between gap-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex min-w-0 flex-col gap-1", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "flex items-center gap-1.5", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm font-medium text-foreground", children: DOMAIN_LABELS[domain] }),
+              groupTools.every((t) => t.locked) && /* @__PURE__ */ jsxRuntimeExports.jsx(ProChip, {})
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex shrink-0 items-center gap-2", children: [
-              !t.locked && !t.registered && /* @__PURE__ */ jsxRuntimeExports.jsx(Badge, { variant: "secondary", size: "sm", children: __("Not available", "jkd-toolkit") }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                Switch,
-                {
-                  checked: t.locked ? false : tools[t.id] ?? t.enabled,
-                  onCheckedChange: (c) => setTools((prev) => ({ ...prev, [t.id]: c })),
-                  disabled: t.locked || !t.registered || !enabled || !!preview,
-                  "aria-label": t.label
-                }
-              )
-            ] })
-          ] }, t.id)) })
-        ] }, domain)) })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: DOMAIN_DESCRIPTIONS[domain] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex shrink-0 items-start gap-5", children: OP_BUCKETS.map((bucket) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+            BucketToggle,
+            {
+              bucket,
+              tools: groupTools.filter((t) => bucketOf(t) === bucket),
+              values: tools,
+              onChange: (next) => setTools((prev) => ({ ...prev, ...next })),
+              disabled: !enabled || !!preview
+            },
+            bucket
+          )) })
+        ] }) }, domain)) }),
+        toolsOpen && /* @__PURE__ */ jsxRuntimeExports.jsx(RiskNotice, { tools: status.tools })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-3", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -389,18 +409,18 @@ function McpCard() {
         auditOpen && (status.audit.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "rounded-lg border border-border px-3 py-4 text-sm text-muted-foreground", children: __("Nothing so far. Anything an assistant does will show up here.", "jkd-toolkit") }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "overflow-hidden rounded-lg border border-border py-1", children: status.audit.map((e, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-3 px-3 py-2", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex min-w-0 flex-col gap-0.5", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("code", { className: "truncate text-2xs text-foreground", children: e.tool }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "truncate text-2xs text-muted-foreground", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("code", { className: "truncate text-xs text-foreground", children: e.tool }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "truncate text-sm text-muted-foreground", children: [
                 e.user,
                 e.detail ? ` - ${e.detail}` : ""
               ] })
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex shrink-0 items-center gap-2", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xs text-muted-foreground", children: formatTime(e.time) }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-muted-foreground", children: formatTime(e.time) }),
               /* @__PURE__ */ jsxRuntimeExports.jsx(
                 Badge,
                 {
-                  variant: e.status === "success" ? "secondary" : e.status === "blocked" ? "brand" : "destructive",
+                  variant: e.status === "success" ? "success" : "error",
                   size: "sm",
                   children: AUDIT_STATUS_LABELS[e.status]
                 }
@@ -464,25 +484,19 @@ function McpCard() {
               /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "flex flex-wrap gap-x-4 gap-y-1", children: clientPaths.map((c) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "text-sm text-muted-foreground", children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-foreground", children: c.name }),
                 " ",
-                /* @__PURE__ */ jsxRuntimeExports.jsx("code", { className: "text-2xs", children: c.path })
+                /* @__PURE__ */ jsxRuntimeExports.jsx("code", { className: "text-xs", children: c.path })
               ] }, c.name)) }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: __("This works with assistants that run on your own computer. Ones that live in a browser and only ask for a link cannot reach your site.", "jkd-toolkit") }),
               /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                  Button,
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  CopyButton,
                   {
-                    type: "button",
-                    variant: "secondary",
-                    size: "sm",
-                    onClick: copyConfig,
-                    className: "absolute right-2 top-2 z-10",
-                    children: [
-                      /* @__PURE__ */ jsxRuntimeExports.jsx(Copy, { className: "size-3.5", "aria-hidden": true }),
-                      __("Copy", "jkd-toolkit")
-                    ]
+                    value: mcpConfigJson,
+                    label: __("Copy config", "jkd-toolkit"),
+                    className: "absolute right-2 top-2 z-10"
                   }
                 ),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("pre", { className: "overflow-x-auto rounded-lg border border-border bg-muted/50 p-3 pr-20 font-mono text-2xs leading-relaxed text-foreground", children: mcpConfigJson })
+                /* @__PURE__ */ jsxRuntimeExports.jsx("pre", { className: "overflow-x-auto rounded-lg border border-border bg-muted/50 p-3 pr-20 font-mono text-xs leading-relaxed text-foreground", children: mcpConfigJson })
               ] })
             ] })
           ] }),

@@ -38,6 +38,66 @@ class CssOutputGenerator
      */
     public const DEFAULT_TOKEN_HANDLE = 'jkd-toolkit-theme-options';
 
+    /**
+     * Selector the block editor rewrites `:root` / `html` / `body` to inside the
+     * canvas ({@see transformStyles() in @wordpress/block-editor}).
+     */
+    public const EDITOR_CANVAS_SELECTOR = '.editor-styles-wrapper';
+
+    /**
+     * Re-target root-scoped tokens so they also land on the editor canvas, at a
+     * weight the theme's own stylesheet cannot undercut.
+     *
+     * Two separate things decide this, and both have bitten:
+     *
+     * 1. WHICH ELEMENT. A theme's compiled stylesheet reaches the canvas through
+     *    add_editor_style() / `block_editor_settings_all`, and the editor rewrites
+     *    its `:root` fallbacks to EDITOR_CANVAS_SELECTOR. That element is a
+     *    descendant of the canvas `<html>`, so for custom properties it is the
+     *    NEARER definition and wins over a `:root` rule outright - no specificity
+     *    and no source order can reach it. Our tokens have to land on the SAME
+     *    element. `:root` stays in the list for the Site Editor and any
+     *    non-iframed canvas.
+     * 2. WHICH RULE, once both are on that element. Here the toolkit has no
+     *    position to trade on: on the front end `enqueueCss()` runs at
+     *    `wp_enqueue_scripts`:999 and is deliberately after the theme sheet, but
+     *    the editor decides insertion order itself and puts the theme's styles
+     *    AFTER our inline block. At equal specificity the theme's `:root` then
+     *    won every token back - a kit accent resolved to the theme default in the
+     *    canvas while the front end was correct. Specificity is the only lever we
+     *    own here, so each selector is doubled: (0,2,0) beats the (0,1,0) the
+     *    editor's own rewrite produces, whatever order they land in.
+     *
+     * A `:root` inside a SELECTOR LIST counts. The generator writes a control's
+     * declared `selector` verbatim, so a token perfectly normally arrives as
+     * `:root, [data-color-scheme="dark"] .inverted, .has-black-color` - and while
+     * this only matched a lone `:root`, that whole rule silently never reached the
+     * canvas at all. Other selectors in the list are left alone: those elements
+     * either exist in the canvas already or do not exist there at all, and neither
+     * case wants the wrapper bolted on.
+     */
+    public static function forEditorCanvas(string $css): string
+    {
+        // A rule header: optional indent, the selector list, ` {` at end of line.
+        // `@media ... {` matches too and simply carries no `:root` to retarget.
+        return (string) preg_replace_callback(
+            '/^([ \t]*)([^{}\r\n]+?) \{$/m',
+            static function (array $matches): string {
+                [$whole, $indent, $selector] = $matches;
+
+                // `(?![\w-])` rather than `\b`, so `:root-scoped` is not a match.
+                $weighted = preg_replace('/(?<![\w-]):root(?![\w-])/', ':root:root', $selector, -1, $hits);
+                if ($hits === 0) {
+                    return $whole;
+                }
+
+                return $indent . $weighted . ',' . "\n"
+                    . $indent . self::EDITOR_CANVAS_SELECTOR . self::EDITOR_CANVAS_SELECTOR . ' {';
+            },
+            $css,
+        );
+    }
+
     private EmitterRegistry $registry;
 
     private ConditionEvaluator $conditions;

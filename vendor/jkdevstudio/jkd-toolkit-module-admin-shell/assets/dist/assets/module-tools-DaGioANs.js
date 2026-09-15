@@ -1,9 +1,9 @@
 import { u as useMutation, _ as __vitePreload } from "./vendor-query-DsGSVkxp.js";
 import { j as jsxRuntimeExports, r as reactExports } from "./vendor-react-9iCZ7wKF.js";
-import { b as apiFetchData, _ as __, u as useAppStore, C as Card, o as CardHeader, q as CardTitle, t as CardDescription, c as CardContent, s as sprintf, p as proName, h as _x, B as Button, k as jkdToast, j as _n, v as CardFooter, P as PageHeader, d as cn, S as Skeleton, F as FeatureGate } from "./module-upgrade-CK5Ji2DW.js";
-import { C as Checkbox, U as UploadZone, u as useTabParam, T as Tabs, a as TabsList, b as TabsTrigger, c as TabsContent } from "./module-demo-import-CzqmfsG4.js";
-import { u as useProLock, c as ProChip, A as Alert } from "./module-dashboard-BUZA7qLH.js";
-import { D as Download, aJ as Lock, L as LoaderCircle, aI as Check, aV as CircleAlert, Z as Upload, b0 as CloudUpload } from "./vendor-icons-BRWJphsu.js";
+import { b as apiFetchData, _ as __, u as useAppStore, C as Card, o as CardHeader, q as CardTitle, t as CardDescription, c as CardContent, s as sprintf, p as proName, h as _x, B as Button, k as jkdToast, j as _n, v as CardFooter, P as PageHeader, d as cn, S as Skeleton, F as FeatureGate } from "./module-upgrade-kZ-a_LP-.js";
+import { C as Checkbox, U as UploadZone, u as useTabParam, T as Tabs, a as TabsList, b as TabsTrigger, c as TabsContent } from "./module-demo-import-dHYHDj4a.js";
+import { u as useProLock, c as ProChip, A as Alert } from "./module-dashboard-D7NPZ9cZ.js";
+import { D as Download, aJ as Lock, L as LoaderCircle, aI as Check, aU as CircleAlert, Z as Upload, a$ as CloudUpload } from "./vendor-icons-BzS4arop.js";
 function LicenseGate({
   feature,
   children

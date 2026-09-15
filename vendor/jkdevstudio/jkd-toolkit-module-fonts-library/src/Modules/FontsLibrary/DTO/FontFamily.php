@@ -14,8 +14,10 @@ final class FontFamily
     public readonly string $slug;
 
     /**
-     * @param list<FontVariant> $variants
-     * @param list<string>      $subsets
+     * @param list<FontVariant>                        $variants
+     * @param list<string>                             $subsets
+     * @param array<string, array{0:float|int,1:float|int}> $axes Variable axis ranges, tag => [min, max].
+     * @param bool $variable Load the family's variable file instead of one static face per weight.
      */
     public function __construct(
         public readonly string $family,
@@ -23,6 +25,8 @@ final class FontFamily
         public readonly string $category,
         public readonly array $variants,
         public readonly array $subsets,
+        public readonly array $axes = [],
+        public readonly bool $variable = false,
     ) {
         if (!in_array($source, self::VALID_SOURCES, true)) {
             throw new \InvalidArgumentException(esc_html("Invalid font source: {$source}"));
@@ -30,7 +34,8 @@ final class FontFamily
         $this->slug = self::slugify($family);
     }
 
-    private static function slugify(string $name): string
+    /** The slug a family name resolves to - public so a provider can key side data by it. */
+    public static function slugify(string $name): string
     {
         $name = strtolower($name);
         $name = preg_replace('/[^a-z0-9]+/', '-', $name) ?? '';
@@ -47,6 +52,8 @@ final class FontFamily
             'category' => $this->category,
             'subsets'  => $this->subsets,
             'variants' => array_map(fn(FontVariant $v) => $v->toArray(), $this->variants),
+            'axes'     => $this->axes,
+            'variable' => $this->variable,
         ];
     }
 
@@ -63,6 +70,8 @@ final class FontFamily
             category: (string) ($data['category'] ?? ''),
             variants: $variants,
             subsets:  $data['subsets'] ?? [],
+            axes:     is_array($data['axes'] ?? null) ? $data['axes'] : [],
+            variable: !empty($data['variable']),
         );
     }
 }

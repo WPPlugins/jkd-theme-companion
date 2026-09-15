@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Loader2 } from 'lucide-react';
 import { __ } from '@wordpress/i18n';
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,9 @@ import { useDemoCatalog } from '../useDemoCatalog';
 import type { CatalogType, CatalogEntry } from '../useDemoCatalog';
 import { DemoCard } from '../DemoCard';
 import { DemoImportModal } from '../DemoImportModal';
+import { RunningImportModal } from '../RunningImportModal';
+import { useRunningImport } from '../useRunningImport';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface CatalogGalleryProps {
   type: CatalogType;
@@ -36,6 +39,14 @@ function typeConfig(type: CatalogType): { installLabel: string; selectable: bool
     default:
       return { installLabel: __('Install', 'jkd-toolkit'), selectable: true };
   }
+}
+
+/** The categories one entry names: its `category` string, split on commas. */
+function entryCategories(entry: CatalogEntry): string[] {
+  return (entry.category ?? '')
+    .split(',')
+    .map((c) => c.trim())
+    .filter(Boolean);
 }
 
 /** The category filter bar - bare buttons, no track: an outer panel behind a
@@ -104,15 +115,20 @@ export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogG
 
   const [activeCategory, setActiveCategory] = useState<string>(ALL);
   const [modalEntry, setModalEntry] = useState<CatalogEntry | null>(null);
+  // An import already under way - possibly started in another tab, or before a
+  // reload. Without this the only sign of it was the next Install failing with
+  // "Another import is already in progress".
+  const { job, isRunning } = useRunningImport();
+  const [watching, setWatching] = useState(false);
 
   const { installLabel, selectable } = typeConfig(type);
 
-  // Category chips: All + each distinct category, with counts.
+  // Category chips: All + each distinct category, with counts. An entry can sit in
+  // several ("Magazine, Blog"), so it counts toward each one it names.
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
     for (const e of entries) {
-      const c = e.category?.trim();
-      if (c) counts.set(c, (counts.get(c) ?? 0) + 1);
+      for (const c of entryCategories(e)) counts.set(c, (counts.get(c) ?? 0) + 1);
     }
     const list = [...counts.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))
@@ -127,7 +143,7 @@ export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogG
 
   const visible = useMemo(() => {
     const filtered =
-      activeCategory === ALL ? entries : entries.filter((e) => e.category?.trim() === activeCategory);
+      activeCategory === ALL ? entries : entries.filter((e) => entryCategories(e).includes(activeCategory));
     return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
   }, [entries, activeCategory]);
 
@@ -151,6 +167,19 @@ export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogG
           ) : undefined
         }
       />
+
+      {isRunning && (
+        <Alert variant="warning">
+          <Loader2 className="animate-spin" />
+          <AlertTitle>{__('Import in progress', 'jkd-toolkit')}</AlertTitle>
+          <AlertDescription className="flex flex-wrap items-center gap-3">
+            <span>{__('Wait for it to finish before starting another one.', 'jkd-toolkit')}</span>
+            <Button variant="secondary" size="sm" onClick={() => setWatching(true)}>
+              {__('Show progress', 'jkd-toolkit')}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
 
       {lockedCount > 0 && (
         <EnvatoLimitNotice title={__('Some designs are not included with an Envato license', 'jkd-toolkit')}>
@@ -201,6 +230,8 @@ export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogG
           </div>
         </>
       )}
+
+      <RunningImportModal job={job} open={watching && isRunning} onClose={() => setWatching(false)} />
 
       <DemoImportModal
         entry={modalEntry}

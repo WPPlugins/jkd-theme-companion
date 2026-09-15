@@ -83,6 +83,8 @@ class FontLibraryService
                     'subsets'           => [],
                     'selected_variants' => $selectedVariants,
                     'selected_subsets'  => $selectedSubsets,
+                    'axes'              => [],
+                    'variable'          => !empty($entry['variable']),
                     'available'         => false,
                 ];
                 continue;
@@ -97,6 +99,11 @@ class FontLibraryService
                 'subsets'           => $family->subsets,
                 'selected_variants' => $selectedVariants,
                 'selected_subsets'  => $selectedSubsets,
+                // The axis ranges the family can be loaded at, and whether the
+                // admin asked for the variable file. An empty `axes` means the
+                // family has no variable file to offer.
+                'axes'              => $family->axes,
+                'variable'          => !empty($entry['variable']),
                 'available'         => true,
             ];
         }
@@ -127,6 +134,8 @@ class FontLibraryService
                 'subsets'           => $family->subsets,
                 'selected_variants' => [],
                 'selected_subsets'  => [],
+                'axes'              => $family->axes,
+                'variable'          => false,
                 'available'         => true,
             ];
         }
@@ -148,15 +157,16 @@ class FontLibraryService
      * Rebuild a catalog family limited to the entry's stored variant/subset
      * selection. An empty/missing selection keeps the full catalog set.
      *
-     * @param array{variants?: list<string>, subsets?: list<string>} $entry
+     * @param array{variants?: list<string>, subsets?: list<string>, variable?: bool} $entry
      */
     private function restrictToSelection(FontFamily $family, array $entry): FontFamily
     {
         $selectedVariants = is_array($entry['variants'] ?? null) ? $entry['variants'] : [];
         $selectedSubsets  = is_array($entry['subsets'] ?? null) ? $entry['subsets'] : [];
+        $variable         = !empty($entry['variable']) && $family->axes !== [];
 
         if ($selectedVariants === [] && $selectedSubsets === []) {
-            return $family;
+            return $variable ? self::withVariable($family) : $family;
         }
 
         $variants = $selectedVariants === []
@@ -183,6 +193,22 @@ class FontLibraryService
             category: $family->category,
             variants: $variants,
             subsets:  $subsets,
+            axes:     $family->axes,
+            variable: $variable,
+        );
+    }
+
+    /** The same family, flagged to load its variable file. */
+    private static function withVariable(FontFamily $family): FontFamily
+    {
+        return new FontFamily(
+            family:   $family->family,
+            source:   $family->source,
+            category: $family->category,
+            variants: $family->variants,
+            subsets:  $family->subsets,
+            axes:     $family->axes,
+            variable: true,
         );
     }
 
@@ -191,9 +217,10 @@ class FontLibraryService
      *
      * @param list<string> $variants
      * @param list<string> $subsets
+     * @param bool $variable Load the family's variable file; ignored when it has no axes.
      * @throws \InvalidArgumentException if family not found in catalog
      */
-    public function add(string $slug, array $variants = [], array $subsets = []): FontFamily
+    public function add(string $slug, array $variants = [], array $subsets = [], bool $variable = false): FontFamily
     {
         $family = $this->findInCatalog($slug);
 
@@ -216,6 +243,7 @@ class FontLibraryService
             'source'   => $family->source,
             'variants' => $filteredVariants,
             'subsets'  => $filteredSubsets,
+            'variable' => $variable && $family->axes !== [],
         ];
 
         $this->storage->add($slug, $entry);
@@ -236,8 +264,9 @@ class FontLibraryService
      *
      * @param list<string> $variants
      * @param list<string> $subsets
+     * @param bool|null $variable Null keeps the stored choice; ignored when the family has no axes.
      */
-    public function update(string $slug, array $variants, array $subsets): void
+    public function update(string $slug, array $variants, array $subsets, ?bool $variable = null): void
     {
         $entry = $this->storage->get($slug);
         if ($entry === null) {
@@ -253,6 +282,9 @@ class FontLibraryService
 
         $entry['variants'] = $variants;
         $entry['subsets']  = $subsets;
+        if ($variable !== null) {
+            $entry['variable'] = $variable && $family !== null && $family->axes !== [];
+        }
         $this->storage->update($slug, $entry);
     }
 

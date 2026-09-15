@@ -74,10 +74,20 @@ final class IdRemapper
         'core/query'              => [
             ['path' => 'query.parents.*', 'ns' => IdMap::POSTS],
             ['path' => 'query.exclude.*', 'ns' => IdMap::POSTS],
+            // Before WP 7.0: {taxonomy: [ids]}. From 7.0: {include|exclude: {taxonomy: [ids]}}.
             ['path' => 'query.taxQuery.*.*', 'ns' => IdMap::TERMS],
+            ['path' => 'query.taxQuery.include.*.*', 'ns' => IdMap::TERMS],
+            ['path' => 'query.taxQuery.exclude.*.*', 'ns' => IdMap::TERMS],
         ],
         'core/latest-posts'       => [['path' => 'categories.*.id', 'ns' => IdMap::TERMS]],
+        'core/page-list'          => [['path' => 'parentPageID', 'ns' => IdMap::POSTS]],
+        // Not an id, but the same failure: a template part scoped to the SOURCE theme
+        // renders nothing under any other one.
+        'core/template-part'      => [['path' => 'theme', 'ns' => self::STYLESHEET]],
     ];
+
+    /** Pseudo-namespace: the attribute holds a theme stylesheet, rewritten to the running one. */
+    private const STYLESHEET = 'stylesheet';
 
     /** `kind` attribute value => id namespace. */
     private const KINDS = [
@@ -91,10 +101,26 @@ final class IdRemapper
      */
     private const KIND_COMPANIONS = ['kind', 'type'];
 
+    /** @var array<string, list<array<string,string>>> */
+    private readonly array $blockRefs;
+
+    /** @var array{pattern:string, media:array<string,string>, prefixes:array<string,string>}|null */
+    private ?array $urlIndex = null;
+
+    /**
+     * @param array<string, list<array<string,string>>> $extraBlockRefs Declared refs for
+     *        blocks the toolkit does not know itself (theme and plugin blocks), in the
+     *        {@see BLOCK_REFS} shape - collected from `jkd-toolkit/demo_import/block_refs`.
+     * @param string $stylesheet The running theme, for `core/template-part` scoping.
+     */
     public function __construct(
         private readonly IdMap $map,
         private readonly RemapWarnings $warnings,
-    ) {}
+        array $extraBlockRefs = [],
+        private readonly string $stylesheet = '',
+    ) {
+        $this->blockRefs = array_merge(self::BLOCK_REFS, $extraBlockRefs);
+    }
 
     /**
      * Rewrite every declared reference inside a post_content body.
@@ -123,18 +149,273 @@ final class IdRemapper
     }
 
     /**
-     * Replace every source media URL with the address the file actually got.
+     * Point every URL into the SOURCE site at where it lives here, in one pass.
      *
-     * Longest source first - see {@see IdMap::urls()}.
+     * A URL is found by its source host and read up to its natural end (a quote,
+     * a space, a bracket), in every form content stores it:
+     *   - plain, protocol-relative and `www.` (`https://`, `//`);
+     *   - JSON-escaped `https:\/\/` (block attrs, builder documents in content) and
+     *     escaped twice (JSON inside a JSON string);
+     *   - URL-encoded `https%3A%2F%2F` (share links, dynamic-tag settings).
+     * Each match is decoded, resolved, and written back in the SAME form.
+     *
+     * Resolution, most specific first: the exact file a sideloaded attachment got;
+     * else the uploads base; else the home URL - both on a path boundary, so
+     * `/verba` never swallows `/verba-dark`, and a host must END where it matched,
+     * so `demo.test` never rewrites `demo.test.evil.com`. A home link that picks a
+     * post by id (`?page_id=`, `?p=`, `?attachment_id=`) has that id translated too.
+     *
+     * One pass is load-bearing: a sequential replace re-scans its own output, and on
+     * a network where the target lives under the source (`/site3` on the same host)
+     * that produced `/sites/3/sites/3/`.
      */
     public function remapUrls(string $text): string
     {
-        $urls = $this->map->urls();
-        if ($urls === [] || $text === '') {
+        if ($text === '') {
             return $text;
         }
 
-        return str_replace(array_keys($urls), array_values($urls), $text);
+        $index = $this->urlIndex();
+        if ($index['pattern'] === '') {
+            return $text;
+        }
+
+        $result = preg_replace_callback(
+            $index['pattern'],
+            fn(array $m): string => $this->rewriteUrlMatch($m, $index),
+            $text,
+        );
+
+        return is_string($result) ? $result : $text;
+    }
+
+    /**
+     * @return array{pattern:string, media:array<string,string>, prefixes:array<string,string>}
+     */
+    private function urlIndex(): array
+    {
+        if ($this->urlIndex !== null) {
+            return $this->urlIndex;
+        }
+
+        $hosts    = [];
+        $media    = [];
+        $prefixes = [];
+
+        foreach ($this->map->urls() as $source => $target) {
+            $key = self::canonical($source);
+            if ($key !== null) {
+                $media[$key['key']]         = $target;
+                $hosts[$key['host']]        = true;
+            }
+        }
+        foreach ($this->map->prefixes() as $source => $target) {
+            $key = self::canonical($source);
+            if ($key !== null) {
+                $prefixes[$key['key']] = $target;
+                $hosts[$key['host']]   = true;
+            }
+        }
+        uksort($prefixes, static fn(string $a, string $b): int => strlen($b) <=> strlen($a));
+
+        if ($hosts === []) {
+            return $this->urlIndex = ['pattern' => '', 'media' => [], 'prefixes' => []];
+        }
+
+        $host = '(?:www\\.)?(?:' . implode('|', array_map(
+            static fn(string $h): string => preg_quote($h, '#'),
+            array_keys($hosts),
+        )) . ')';
+
+        // A host ends at a path, query, quote, space, bracket or backslash - never at a
+        // letter, digit, dot or dash, which would make it a different host. `\x5C` is a
+        // backslash: JSON writes a slash as `\/`, and escapes that escape again
+        // (`\\/` or `\\\/`) when the JSON sits inside another JSON string.
+        $pattern = '#'
+            . '(?<double>(?:https?:)?\x5C{2,3}/\x5C{2,3}/' . $host . '(?![\w.-])(?:\x5C{2,3}/|[^\s"\'<>()\x5C])*)'
+            . '|(?<escaped>(?:https?:)?\x5C/\x5C/' . $host . '(?![\w.-])(?:\x5C/|[^\s"\'<>()\x5C])*)'
+            . '|(?<encoded>https?%3A%2F%2F' . $host . '(?![\w.-])(?:[\w.~+-]|%[0-9A-Fa-f]{2})*)'
+            . '|(?<plain>(?:https?:)?//' . $host . '(?![\w.-])[^\s"\'<>()\x5C]*)'
+            . '#i';
+
+        return $this->urlIndex = ['pattern' => $pattern, 'media' => $media, 'prefixes' => $prefixes];
+    }
+
+    /**
+     * Scheme-less, `www.`-less key with a lowercased host: every form of one URL
+     * reduces to the same key.
+     *
+     * @return array{key:string, host:string}|null
+     */
+    private static function canonical(string $url): ?array
+    {
+        if (preg_match('~^(?:[a-z][a-z0-9+.-]*:)?//(?:www\.)?([^/?#]+)(.*)$~i', $url, $m) !== 1) {
+            return null;
+        }
+        $host = strtolower($m[1]);
+
+        return ['key' => '//' . $host . $m[2], 'host' => $host];
+    }
+
+    /**
+     * @param array<int|string,string>                                                  $m
+     * @param array{pattern:string, media:array<string,string>, prefixes:array<string,string>} $index
+     */
+    private function rewriteUrlMatch(array $m, array $index): string
+    {
+        $original = $m[0];
+        $form     = match (true) {
+            ($m['double'] ?? '') !== ''  => 'double',
+            ($m['escaped'] ?? '') !== '' => 'escaped',
+            ($m['encoded'] ?? '') !== '' => 'encoded',
+            default                      => 'plain',
+        };
+
+        // The escape run a double-escaped URL used (`\\/` or `\\\/`), so it goes back
+        // the same way.
+        $run = preg_match('~\x5C{3}/~', $original) === 1 ? '\\\\\\/' : '\\\\/';
+
+        $url = match ($form) {
+            'double'  => str_replace($run, '/', $original),
+            'escaped' => str_replace('\\/', '/', $original),
+            'encoded' => rawurldecode($original),
+            default   => $original,
+        };
+
+        $canonical = self::canonical($url);
+        if ($canonical === null) {
+            return $original;
+        }
+
+        $target = $this->resolveUrl($canonical['key'], $index);
+        if ($target === null) {
+            return $original;
+        }
+
+        // A protocol-relative source stays protocol-relative.
+        if (!preg_match('~^https?:~i', $url)) {
+            $target = preg_replace('~^https?:~i', '', $target) ?? $target;
+        }
+
+        return match ($form) {
+            'double'  => str_replace('/', $run, $target),
+            'escaped' => str_replace('/', '\\/', $target),
+            'encoded' => rawurlencode($target),
+            default   => $target,
+        };
+    }
+
+    /**
+     * @param array{pattern:string, media:array<string,string>, prefixes:array<string,string>} $index
+     */
+    private function resolveUrl(string $key, array $index): ?string
+    {
+        $cut    = strcspn($key, '?#');
+        $base   = substr($key, 0, $cut);
+        $suffix = substr($key, $cut);
+
+        if (isset($index['media'][$base])) {
+            return $index['media'][$base] . $this->remapQueryUrls($suffix);
+        }
+
+        foreach ($index['prefixes'] as $prefix => $target) {
+            if (!str_starts_with($key, $prefix)) {
+                continue;
+            }
+            $rest = substr($key, strlen($prefix));
+            if ($rest !== '' && !in_array($rest[0], ['/', '?', '#'], true)) {
+                continue;
+            }
+
+            return $target . $this->remapQueryUrls($this->remapIdQuery($rest));
+        }
+
+        return null;
+    }
+
+    /**
+     * A URL read to its natural end swallows any URL inside its query - the demo's
+     * own address in `wp-login.php?redirect_to=http%3A%2F%2Fdemo.test%2F` - so the
+     * query gets a pass of its own.
+     */
+    private function remapQueryUrls(string $rest): string
+    {
+        $cut = strcspn($rest, '?');
+
+        return $cut === strlen($rest) ? $rest : substr($rest, 0, $cut + 1) . $this->remapUrls(substr($rest, $cut + 1));
+    }
+
+    /**
+     * `?page_id=12`, `?p=12`, `?attachment_id=5` on the site root: the id is the
+     * link. An unmapped one is removed, so the link lands on the home page rather
+     * than on whatever post holds that number here.
+     */
+    private function remapIdQuery(string $rest): string
+    {
+        $cut   = strcspn($rest, '?');
+        $path  = substr($rest, 0, $cut);
+        $query = substr($rest, $cut);
+        if ($query === '' || !in_array($path, ['', '/', '/index.php'], true)) {
+            return $rest;
+        }
+
+        $fragment = '';
+        if (($hash = strpos($query, '#')) !== false) {
+            $fragment = substr($query, $hash);
+            $query    = substr($query, 0, $hash);
+        }
+
+        $params = [];
+        $changed = false;
+        foreach (explode('&', ltrim($query, '?')) as $pair) {
+            [$name, $value] = array_pad(explode('=', $pair, 2), 2, null);
+            $namespace = match ($name) {
+                'page_id', 'p'  => IdMap::POSTS,
+                'attachment_id' => IdMap::ATTACHMENTS,
+                default         => null,
+            };
+            if ($namespace !== null && is_string($value) && ctype_digit($value)) {
+                $changed = true;
+                $target  = $this->id((int) $value, $namespace, 'link:' . $name);
+                if ($target === null) {
+                    continue;
+                }
+                $pair = $name . '=' . $target;
+            }
+            $params[] = $pair;
+        }
+
+        if (!$changed) {
+            return $rest;
+        }
+
+        return $path . ($params === [] ? '' : '?' . implode('&', $params)) . $fragment;
+    }
+
+    /**
+     * Whether a URL points at a file or path of the SOURCE site (a shipped
+     * attachment, or anything under its uploads base).
+     */
+    public function pointsIntoSource(string $url): bool
+    {
+        $canonical = self::canonical($url);
+        if ($canonical === null) {
+            return false;
+        }
+
+        $index = $this->urlIndex();
+        $base  = substr($canonical['key'], 0, strcspn($canonical['key'], '?#'));
+        if (isset($index['media'][$base])) {
+            return true;
+        }
+        foreach (array_keys($this->map->prefixes()) as $prefix) {
+            $key = self::canonical($prefix);
+            if ($key !== null && str_contains($key['key'], '/uploads') && str_starts_with($base, $key['key'] . '/')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -180,7 +461,7 @@ final class IdRemapper
             $pattern,
             function (array $m) use ($surface): string {
                 $name = $this->qualifyBlockName($m[1]);
-                $specs = self::BLOCK_REFS[$name] ?? null;
+                $specs = $this->blockRefs[$name] ?? null;
                 if ($specs === null) {
                     return $m[0];
                 }
@@ -202,8 +483,8 @@ final class IdRemapper
 
                 // An emptied attrs array must serialize as `{}`, not `[]` - the block
                 // parser expects a JSON object and would choke on a list.
-                $encoded = $attrs === [] ? '{}' : wp_json_encode($attrs);
-                if (!is_string($encoded)) {
+                $encoded = $attrs === [] ? '{}' : self::encodeBlockAttributes($attrs);
+                if ($encoded === null) {
                     return $m[0];
                 }
 
@@ -213,6 +494,28 @@ final class IdRemapper
         );
 
         return is_string($result) ? $result : $html;
+    }
+
+    /**
+     * Encode attrs the way the block editor does (`serialize_block_attributes()`):
+     * slashes and non-ASCII kept as they are, and `--`, `<`, `>`, `&`, `"` escaped so
+     * the JSON can never close the comment it sits in. Plain `wp_json_encode()` wrote
+     * `https:\/\/`, which the URL pass after it no longer recognised.
+     *
+     * @param array<string,mixed> $attrs
+     */
+    private static function encodeBlockAttributes(array $attrs): ?string
+    {
+        if (function_exists('serialize_block_attributes')) {
+            return serialize_block_attributes($attrs);
+        }
+
+        $encoded = json_encode($attrs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if (!is_string($encoded)) {
+            return null;
+        }
+
+        return str_replace(['--', '<', '>', '&', '\\"'], ['\\u002d\\u002d', '\\u003c', '\\u003e', '\\u0026', '\\u0022'], $encoded);
     }
 
     /** `image` is shorthand for `core/image` in the serialized form. */
@@ -231,6 +534,16 @@ final class IdRemapper
     private function applySpec(array &$attrs, array $spec, string $surface): bool
     {
         $namespace = $spec['ns'];
+
+        if ($namespace === self::STYLESHEET) {
+            $path = $spec['path'];
+            if ($this->stylesheet === '' || !isset($attrs[$path]) || $attrs[$path] === $this->stylesheet) {
+                return false;
+            }
+            $attrs[$path] = $this->stylesheet;
+
+            return true;
+        }
 
         if ($namespace === 'kind') {
             $kind      = (string) ($attrs[$spec['kind_path'] ?? 'kind'] ?? '');
@@ -280,8 +593,12 @@ final class IdRemapper
                 $changed = false;
                 $kept    = [];
                 foreach ($node as $key => $value) {
-                    $target = $this->leaf($value, $namespace, $surface, $changed);
-                    if ($target !== null) {
+                    $isId   = false;
+                    $target = $this->leaf($value, $namespace, $surface, $isId);
+                    $changed = $changed || $isId;
+                    if (!$isId) {
+                        $kept[$key] = $value;
+                    } elseif ($target !== null) {
                         $kept[$key] = $target;
                     }
                 }
@@ -349,7 +666,12 @@ final class IdRemapper
      * Remap a single leaf value. Sets $changed when it touched anything, so the
      * caller can tell "dropped to null" apart from "was never an id".
      */
-    private function leaf(mixed $value, string $namespace, string $surface, bool &$changed): ?int
+    /**
+     * The target for one id leaf, in the type it was stored as: a picker attribute
+     * declared as `string` that comes back an int fails WordPress's attribute type
+     * check and renders its default, which empties a correctly remapped field.
+     */
+    private function leaf(mixed $value, string $namespace, string $surface, bool &$changed): int|string|null
     {
         if (!is_int($value) && !(is_string($value) && ctype_digit($value))) {
             return null;
@@ -361,8 +683,9 @@ final class IdRemapper
         }
 
         $changed = true;
+        $target  = $this->id($sourceId, $namespace, $surface);
 
-        return $this->id($sourceId, $namespace, $surface);
+        return $target !== null && is_string($value) ? (string) $target : $target;
     }
 
     // -------------------------------------------------------------------------
@@ -379,8 +702,60 @@ final class IdRemapper
     private function remapInnerHtml(string $html, string $surface): string
     {
         $html = $this->remapImageClass($html, $surface);
+        $html = $this->remapImageDataIds($html, $surface);
+        $html = $this->remapCaptionShortcode($html, $surface);
 
         return $this->remapGalleryShortcode($html, $surface);
+    }
+
+    /**
+     * `data-id` / `data-attachment-id` on an `<img>` - the gallery v1 markup the
+     * editor rebuilds a gallery from. Only on images, and only numeric: builders use
+     * `data-id` for their own hex element ids.
+     */
+    private function remapImageDataIds(string $html, string $surface): string
+    {
+        if (!str_contains($html, 'data-id=') && !str_contains($html, 'data-attachment-id=')) {
+            return $html;
+        }
+
+        $result = preg_replace_callback(
+            '/<img\b[^>]*>/i',
+            function (array $img) use ($surface): string {
+                return (string) preg_replace_callback(
+                    '/\bdata-(id|attachment-id)=(["\'])(\d+)\2/',
+                    function (array $m) use ($surface): string {
+                        $target = $this->id((int) $m[3], IdMap::ATTACHMENTS, $surface);
+
+                        return $target === null ? '' : 'data-' . $m[1] . '=' . $m[2] . $target . $m[2];
+                    },
+                    $img[0],
+                );
+            },
+            $html,
+        );
+
+        return is_string($result) ? $result : $html;
+    }
+
+    /** `[caption id="attachment_12"]` - the id WordPress resolves the caption's image by. */
+    private function remapCaptionShortcode(string $html, string $surface): string
+    {
+        if (!str_contains($html, '[caption')) {
+            return $html;
+        }
+
+        $result = preg_replace_callback(
+            '/(\[caption\b[^\]]*\bid=(["\']))attachment_(\d+)\2/',
+            function (array $m) use ($surface): string {
+                $target = $this->id((int) $m[3], IdMap::ATTACHMENTS, $surface);
+
+                return $target === null ? $m[1] . $m[2] : $m[1] . 'attachment_' . $target . $m[2];
+            },
+            $html,
+        );
+
+        return is_string($result) ? $result : $html;
     }
 
     private function remapImageClass(string $html, string $surface): string
@@ -406,23 +781,31 @@ final class IdRemapper
 
     private function remapGalleryShortcode(string $html, string $surface): string
     {
-        if (!str_contains($html, '[gallery')) {
+        if (!str_contains($html, '[gallery') && !str_contains($html, '[playlist')) {
             return $html;
         }
 
+        // Every attachment-id list a media shortcode takes: `ids`, and the `include` /
+        // `exclude` filters that pick from the attached images.
         $result = preg_replace_callback(
-            '/\[gallery\b([^\]]*)\bids=(["\'])([\d,\s]*)\2/',
-            function (array $m) use ($surface): string {
-                $ids = [];
-                foreach (explode(',', $m[3]) as $raw) {
-                    $sourceId = (int) trim($raw);
-                    $target   = $sourceId > 0 ? $this->id($sourceId, IdMap::ATTACHMENTS, $surface) : null;
-                    if ($target !== null) {
-                        $ids[] = $target;
-                    }
-                }
+            '/\[(gallery|playlist)\b[^\]]*\]/',
+            function (array $tag) use ($surface): string {
+                return (string) preg_replace_callback(
+                    '/\b(ids|include|exclude)=(["\'])([\d,\s]*)\2/',
+                    function (array $m) use ($surface): string {
+                        $ids = [];
+                        foreach (explode(',', $m[3]) as $raw) {
+                            $sourceId = (int) trim($raw);
+                            $target   = $sourceId > 0 ? $this->id($sourceId, IdMap::ATTACHMENTS, $surface) : null;
+                            if ($target !== null) {
+                                $ids[] = $target;
+                            }
+                        }
 
-                return '[gallery' . $m[1] . 'ids=' . $m[2] . implode(',', $ids) . $m[2];
+                        return $m[1] . '=' . $m[2] . implode(',', $ids) . $m[2];
+                    },
+                    $tag[0],
+                );
             },
             $html,
         );

@@ -26,19 +26,24 @@ import type { CatalogEntry, CatalogType } from './useDemoCatalog';
 import {
   useDemoPack,
   PACK_DISPLAY_STEPS,
+  displaySteps,
   stepIndex,
   type PackGroup,
   type PackConflict,
   type PackSelection,
   type PackPreflight,
+  type RequirementResult,
 } from './useDemoPack';
 import {
   PluginLogo,
   IntegrationLogo,
   normalizePlugin,
+  normalizeIntegration,
   slugToLabel,
   type DependentPlugin,
+  type RequiredIntegration,
 } from './PluginLogo';
+import { RequirementsPane } from './RequirementsPane';
 import placeholderImage from './assets/placeholder.svg';
 
 function buildSelection(groups: PackGroup[], checked: Set<string>): PackSelection {
@@ -51,6 +56,8 @@ function buildSelection(groups: PackGroup[], checked: Set<string>): PackSelectio
     widgets: checked.has('widgets'),
     theme_options: checked.has('theme_options'),
     customizer: checked.has('customizer'),
+    fonts: checked.has('fonts'),
+    requirements: true,
   };
 }
 
@@ -103,13 +110,26 @@ export function DemoImportModal({
     issueSummary,
     preflight,
     conflicts,
+    failedRequirements,
     analyze,
+    continueToSelection,
     beginImport,
     resolveConflicts,
     cancelConflicts,
     reset,
   } = useDemoPack();
   const [checked, setChecked] = useState<Set<string>>(new Set());
+  // A new WordPress site ships Search, Recent Posts and Archives in its widget
+  // areas, and a demo area that is empty by design would show them. On by default
+  // for demos; a page import never touches widgets.
+  const [clearWidgets, setClearWidgets] = useState(true);
+  const canClearWidgets = type === 'demos';
+
+  // How many requirements the import will actually install on its own - drives
+  // whether the progress checklist shows a "Installing required plugins" row.
+  const requirementCount =
+    (preflight?.plugins ?? []).filter((p) => p.action === 'install').length +
+    (preflight?.integrations ?? []).filter((i) => i.action === 'install').length;
 
   // Analyze (download first for Hub demos) whenever a new entry opens the modal.
   useEffect(() => {
@@ -122,14 +142,18 @@ export function DemoImportModal({
     setChecked(new Set(groups.map((g) => g.id)));
   }, [groups]);
 
-  const selection = useMemo(() => buildSelection(groups, checked), [groups, checked]);
+  const selection = useMemo(
+    () => ({ ...buildSelection(groups, checked), clear_widgets: canClearWidgets && clearWidgets }),
+    [groups, checked, canClearWidgets, clearWidgets]
+  );
   const nothingSelected =
     selection.content.length === 0 &&
     !selection.media &&
     !selection.settings &&
     !selection.widgets &&
     !selection.theme_options &&
-    !selection.customizer;
+    !selection.customizer &&
+    !selection.fonts;
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
@@ -155,7 +179,7 @@ export function DemoImportModal({
   return (
     <Dialog open={entry !== null} onOpenChange={handleOpenChange}>
       <DialogContent
-        className={isDone ? 'sm:max-w-md' : 'w-[95vw] sm:max-w-[850px]'}
+        className={isDone ? 'sm:max-w-md' : 'max-h-[88vh] w-[95vw] sm:max-w-[1100px]'}
         showCloseButton={phase !== 'importing'}
       >
         {entry &&
@@ -163,13 +187,18 @@ export function DemoImportModal({
             <SuccessState
               homeUrl={homeUrl}
               issueSummary={issueSummary}
+              failedRequirements={failedRequirements}
               onClose={() => handleOpenChange(false)}
             />
           ) : (
+            // The options column scrolls on its own. A demo with fifteen groups
+            // and two preflight warnings otherwise stretched the modal - and with
+            // it the preview column, which then showed the thumbnail floating in
+            // a column twice its height.
             <div className="grid gap-8 sm:grid-cols-[3fr_2fr] sm:gap-12">
               <PreviewPane entry={entry} />
 
-              <div className="flex flex-col gap-4">
+              <div className="flex max-h-[68vh] flex-col gap-4 overflow-y-auto pr-1">
                 <div>
                   <DialogTitle className="text-[22px] font-semibold leading-tight text-foreground">
                     {entry.name}
@@ -204,15 +233,16 @@ export function DemoImportModal({
                 )}
 
                 {phase === 'error' && (
-                  <div className="flex flex-1 flex-col items-start gap-2 text-sm">
-                    <span className="inline-flex items-center gap-2 font-medium text-destructive">
-                      <AlertTriangle size={16} aria-hidden />
-                      {__('Something went wrong', 'jkd-toolkit')}
-                    </span>
-                    <p className="text-muted-foreground">{errorMessage}</p>
+                  <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+                    <AlertTriangle size={40} className="text-destructive" aria-hidden />
+                    <div className="space-y-1">
+                      <p className="text-lg font-semibold text-foreground">
+                        {__('Something went wrong', 'jkd-toolkit')}
+                      </p>
+                      <p className="text-sm text-muted-foreground">{errorMessage}</p>
+                    </div>
                     <Button
-                      variant="outline"
-                      size="sm"
+                      variant="primary"
                       onClick={() => entry && analyze(entry.slug, type, Boolean(entry.requires_download))}
                     >
                       {__('Try again', 'jkd-toolkit')}
@@ -232,7 +262,14 @@ export function DemoImportModal({
                   </div>
                 )}
 
-                {phase === 'importing' && <ImportProgress percent={percent} step={step} log={log} />}
+                {phase === 'importing' && (
+                  <ImportProgress
+                    percent={percent}
+                    step={step}
+                    log={log}
+                    steps={displaySteps(selection, requirementCount)}
+                  />
+                )}
 
                 {phase === 'conflicts' && (
                   <ConflictPrompt
@@ -247,6 +284,14 @@ export function DemoImportModal({
                   />
                 )}
 
+                {phase === 'requirements' && (
+                  <RequirementsPane
+                    preflight={preflight}
+                    plugins={entry.required_plugins ?? []}
+                    onContinue={continueToSelection}
+                  />
+                )}
+
                 {phase === 'ready' && (
                   <ReadyPane
                     entry={entry}
@@ -256,6 +301,8 @@ export function DemoImportModal({
                     toggle={toggle}
                     nothingSelected={nothingSelected}
                     preflight={preflight}
+                    clearWidgets={canClearWidgets ? clearWidgets : null}
+                    onClearWidgetsChange={setClearWidgets}
                     onStart={startImport}
                   />
                 )}
@@ -280,6 +327,8 @@ function ReadyPane({
   toggle,
   nothingSelected,
   preflight,
+  clearWidgets,
+  onClearWidgetsChange,
   onStart,
 }: {
   entry: CatalogEntry;
@@ -289,10 +338,19 @@ function ReadyPane({
   toggle: (id: string) => void;
   nothingSelected: boolean;
   preflight: PackPreflight | null;
+  /** null hides the option (page imports). */
+  clearWidgets: boolean | null;
+  onClearWidgetsChange: (value: boolean) => void;
   onStart: () => void;
 }) {
   const plugins = entry.required_plugins ?? [];
-  const integrations = entry.required_integrations ?? [];
+  // Preflight names every integration by slug (falling back to the slug itself),
+  // so it is the better source once it has run; the catalogue entry only covers
+  // the case where preflight has not (or found nothing to check).
+  const integrations =
+    preflight && preflight.integrations.length > 0
+      ? preflight.integrations.map((i) => ({ slug: i.slug, name: i.name }))
+      : entry.required_integrations ?? [];
 
   // Environment limits that would otherwise fail silently DURING the import - the
   // upload quota is hit, the network blocks a file type - leaving a green "complete"
@@ -325,20 +383,46 @@ function ReadyPane({
       ))}
 
       {selectable ? (
-        <div className="space-y-2.5">
-          {groups.map((g) => (
-            <label key={g.id} className="flex cursor-pointer items-center gap-2.5 text-sm">
-              <Checkbox checked={checked.has(g.id)} onCheckedChange={() => toggle(g.id)} />
-              <span className="text-foreground">{g.label}</span>
-              <span className="text-muted-foreground">({g.count})</span>
-            </label>
-          ))}
-          {groups.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              {__('This pack has no importable content.', 'jkd-toolkit')}
-            </p>
+        groups.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {__('This pack has no importable content.', 'jkd-toolkit')}
+          </p>
+        ) : (
+          // Collapsed by default: a demo is normally imported whole, and fifteen
+          // checkboxes are fifteen decisions nobody asked for. The count is what
+          // is currently selected, so unticking a row is visible while closed.
+          <>
+          <CounterDisclosure
+            label={__('Import everything', 'jkd-toolkit')}
+            count={groups.reduce((n, g) => (checked.has(g.id) ? n + g.count : n), 0)}
+          >
+            {groups.map((g) => (
+              <label key={g.id} className="flex cursor-pointer items-center gap-2.5 text-sm">
+                <Checkbox checked={checked.has(g.id)} onCheckedChange={() => toggle(g.id)} />
+                <span className="text-foreground">{g.label}</span>
+                <span className="text-muted-foreground">({g.count})</span>
+              </label>
+            ))}
+          </CounterDisclosure>
+
+          {/* A demo is one piece: its pages point at its images, its menus at its
+              pages. Leaving a part out is allowed, but the result is not the demo
+              in the preview - and that has to be said before the import, not
+              discovered afterwards. */}
+          {groups.some((g) => !checked.has(g.id)) && (
+            <Alert variant="warning">
+              <AlertTriangle />
+              <AlertTitle>{__('Some parts are left out', 'jkd-toolkit')}</AlertTitle>
+              <AlertDescription>
+                {__(
+                  'The demo is built as one piece. What you skip can leave missing images, empty menus or links that go nowhere.',
+                  'jkd-toolkit'
+                )}
+              </AlertDescription>
+            </Alert>
           )}
-        </div>
+          </>
+        )
       ) : (
         <ul className="space-y-1.5 text-sm text-muted-foreground">
           {groups.map((g) => (
@@ -348,6 +432,25 @@ function ReadyPane({
             </li>
           ))}
         </ul>
+      )}
+
+      {clearWidgets !== null && (
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+          <Checkbox
+            className="mt-0.5"
+            checked={clearWidgets}
+            onCheckedChange={(value) => onClearWidgetsChange(value === true)}
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-foreground">{__('Clear widget areas first', 'jkd-toolkit')}</span>
+            <span className="text-muted-foreground">
+              {__(
+                'Widgets already on the site move to Inactive Widgets, so only the demo widgets show.',
+                'jkd-toolkit'
+              )}
+            </span>
+          </span>
+        </label>
       )}
 
       <RequirementsList plugins={plugins} integrations={integrations} />
@@ -368,11 +471,11 @@ function ReadyPane({
 }
 
 /**
- * One expandable requirement counter: a chevron + label + a slightly-faded
- * "(N)" count. Clicking reveals the full list of logo + name rows. Used for both
- * Required Plugins and Required Integrations.
+ * One expandable counter row: a chevron + label + a slightly-faded "(N)" count,
+ * revealing its children when clicked. Used for the import selection and for
+ * Required Plugins / Required Integrations.
  */
-function RequirementCounter({
+function CounterDisclosure({
   label,
   count,
   defaultOpen = false,
@@ -390,7 +493,7 @@ function RequirementCounter({
         type="button"
         variant="ghost"
         size="sm"
-        className="h-auto gap-1.5 px-0 font-normal hover:bg-transparent"
+        className="h-auto gap-1.5 px-0 font-normal hover:bg-transparent aria-expanded:bg-transparent"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
@@ -417,14 +520,14 @@ function RequirementsList({
   integrations,
 }: {
   plugins: Array<string | DependentPlugin>;
-  integrations: string[];
+  integrations: Array<string | RequiredIntegration>;
 }) {
   if (plugins.length === 0 && integrations.length === 0) return null;
 
   return (
     <div className="space-y-1">
       {plugins.length > 0 && (
-        <RequirementCounter label={__('Required Plugins', 'jkd-toolkit')} count={plugins.length}>
+        <CounterDisclosure label={__('Required Plugins', 'jkd-toolkit')} count={plugins.length}>
           {plugins.map((plugin) => {
             const p = normalizePlugin(plugin);
             return (
@@ -434,18 +537,21 @@ function RequirementsList({
               </div>
             );
           })}
-        </RequirementCounter>
+        </CounterDisclosure>
       )}
 
       {integrations.length > 0 && (
-        <RequirementCounter label={__('Required Integrations', 'jkd-toolkit')} count={integrations.length}>
-          {integrations.map((slug) => (
-            <div key={slug} className="flex items-center gap-2 text-sm text-foreground">
-              <IntegrationLogo slug={slug} size="sm" />
-              <span>{slugToLabel(slug)}</span>
-            </div>
-          ))}
-        </RequirementCounter>
+        <CounterDisclosure label={__('Required Integrations', 'jkd-toolkit')} count={integrations.length}>
+          {integrations.map((integration) => {
+            const i = normalizeIntegration(integration);
+            return (
+              <div key={i.slug} className="flex items-center gap-2 text-sm text-foreground">
+                <IntegrationLogo integration={i} size="sm" />
+                <span>{i.name || slugToLabel(i.slug)}</span>
+              </div>
+            );
+          })}
+        </CounterDisclosure>
       )}
     </div>
   );
@@ -454,7 +560,17 @@ function RequirementsList({
 /**
  * Progress view: a percent bar over a pre-listed checklist of the import stages.
  */
-function ImportProgress({ percent, step, log }: { percent: number; step: string; log: string }) {
+export function ImportProgress({
+  percent,
+  step,
+  log,
+  steps = PACK_DISPLAY_STEPS,
+}: {
+  percent: number;
+  step: string;
+  log: string;
+  steps?: Array<{ key: string; label: string }>;
+}) {
   const current = stepIndex(step);
 
   return (
@@ -465,12 +581,12 @@ function ImportProgress({ percent, step, log }: { percent: number; step: string;
       </div>
       <Progress value={percent} />
       <ul className="space-y-2.5">
-        {PACK_DISPLAY_STEPS.map((s) => {
+        {steps.map((s, i) => {
           const idx = stepIndex(s.key);
           const done = current > idx;
           const active = current === idx;
           return (
-            <li key={s.key} className="flex items-center gap-2.5 text-sm">
+            <li key={`${s.key}:${i}`} className="flex items-center gap-2.5 text-sm">
               {done ? (
                 <CheckCircle2 size={16} className="shrink-0 text-emerald-600" aria-hidden />
               ) : active ? (
@@ -513,6 +629,18 @@ function ConflictPrompt({
 }) {
   const total = conflicts.length;
 
+  // Names shown per type before the rest becomes "and N more".
+  const SAMPLE = 3;
+
+  const byType = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const c of conflicts) {
+      const label = c.label || c.post_type;
+      map.set(label, [...(map.get(label) ?? []), c.title || c.slug]);
+    }
+    return [...map.entries()];
+  }, [conflicts]);
+
   return (
     <div className="flex flex-1 flex-col gap-4">
       <Alert variant="warning">
@@ -525,12 +653,33 @@ function ConflictPrompt({
           )}
         </AlertTitle>
         <AlertDescription>
-          {__(
-            'Some content in this demo matches content already on your site. Choose how to handle it before importing.',
-            'jkd-toolkit'
-          )}
+          {__('Choose what happens to these before importing.', 'jkd-toolkit')}
         </AlertDescription>
       </Alert>
+
+      {/* Which items - "1 item already exists" alone leaves the user picking
+          Overwrite blind. Grouped by type with a few names as examples, so a
+          demo that collides on 300 posts stays one readable line per type
+          instead of a 300-row scroller. */}
+      <ul className="space-y-2 text-sm">
+        {byType.map(([label, titles]) => (
+          <li key={label}>
+            <div className="flex items-baseline gap-2">
+              <span className="font-medium text-foreground">{label}</span>
+              <span className="text-muted-foreground">({titles.length})</span>
+            </div>
+            <p className="truncate text-muted-foreground">
+              {titles.slice(0, SAMPLE).join(', ')}
+              {titles.length > SAMPLE &&
+                sprintf(
+                  /* translators: %d: number of further items not listed by name */
+                  __(' and %d more', 'jkd-toolkit'),
+                  titles.length - SAMPLE
+                )}
+            </p>
+          </li>
+        ))}
+      </ul>
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
         <Button
@@ -565,10 +714,12 @@ function ConflictPrompt({
 function SuccessState({
   homeUrl,
   issueSummary,
+  failedRequirements,
   onClose,
 }: {
   homeUrl: string;
   issueSummary: string | null;
+  failedRequirements: RequirementResult[];
   onClose: () => void;
 }) {
   return (
@@ -589,6 +740,24 @@ function SuccessState({
           {issueSummary ?? __('The content has been imported into your site.', 'jkd-toolkit')}
         </p>
       </div>
+
+      {failedRequirements.length > 0 && (
+        <Alert variant="warning" className="w-full">
+          <AlertTriangle />
+          <AlertTitle>{__('Some plugins could not be set up', 'jkd-toolkit')}</AlertTitle>
+          <AlertDescription>
+            <ul className="space-y-1">
+              {failedRequirements.map((r) => (
+                <li key={`${r.kind}:${r.slug}`}>
+                  <span className="font-medium">{r.name}</span>
+                  {r.error ? `: ${r.error}` : ''}
+                </li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="flex items-center justify-center gap-2 pt-1">
         {homeUrl && (
           <Button variant="primary" asChild>

@@ -137,6 +137,10 @@ class ControlDefinition
      * the core three, so every consumer can iterate this one list instead of
      * branching on whether the extras were declared.
      *
+     * `desktop` is the base block and is always in the list, named or not - the
+     * same guarantee {@see Breakpoints::resolve()} makes, so a definition built by
+     * hand (a block field) cannot end up with overrides and no base to override.
+     *
      * @return list<string>
      */
     public function activeBreakpoints(): array
@@ -145,7 +149,9 @@ class ControlDefinition
             return [];
         }
 
-        return $this->breakpoints === [] ? Breakpoints::core() : Breakpoints::order($this->breakpoints);
+        return $this->breakpoints === []
+            ? Breakpoints::core()
+            : Breakpoints::order(array_merge([Breakpoints::DESKTOP], $this->breakpoints));
     }
 
     /**

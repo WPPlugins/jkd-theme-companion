@@ -22,6 +22,16 @@ export function normalizePlugin(entry: string | DependentPlugin): DependentPlugi
   return typeof entry === 'string' ? { slug: entry } : entry;
 }
 
+export interface RequiredIntegration {
+  slug: string;
+  name?: string;
+}
+
+/** Normalize the loose `required_integrations` shape (bare slug or object). */
+export function normalizeIntegration(entry: string | RequiredIntegration): RequiredIntegration {
+  return typeof entry === 'string' ? { slug: entry } : entry;
+}
+
 /** Turn a slug into a readable, Title Cased label. */
 export function slugToLabel(slug: string): string {
   return slug
@@ -31,7 +41,7 @@ export function slugToLabel(slug: string): string {
 }
 
 /** Turn a slug into a readable label when no explicit name is declared. */
-function labelFor({ slug, name }: DependentPlugin): string {
+function labelFor({ slug, name }: { slug: string; name?: string }): string {
   if (name) return name;
   return slugToLabel(slug);
 }
@@ -84,16 +94,17 @@ export function PluginLogo({
  * letter, sized to sit inline with the plugin logos. Hovering reveals the label.
  */
 export function IntegrationLogo({
-  slug,
+  integration,
   className,
   size = 'md',
 }: {
-  slug: string;
+  integration: string | RequiredIntegration;
   className?: string;
   size?: 'sm' | 'md';
 }) {
-  const label = labelFor({ slug });
-  const initial = (slug.trim().charAt(0) || '?').toUpperCase();
+  const i = normalizeIntegration(integration);
+  const label = labelFor(i);
+  const initial = (i.slug.trim().charAt(0) || '?').toUpperCase();
 
   return (
     <Tooltip disableHoverableContent>
@@ -119,16 +130,17 @@ export function IntegrationLogoRow({
   className,
   size = 'md',
 }: {
-  integrations: string[];
+  integrations: Array<string | RequiredIntegration>;
   className?: string;
   size?: 'sm' | 'md';
 }) {
   if (!integrations.length) return null;
   return (
     <div className={cn('flex flex-wrap items-center', size === 'sm' ? 'gap-1' : 'gap-1.5', className)}>
-      {integrations.map((slug) => (
-        <IntegrationLogo key={slug} slug={slug} size={size} />
-      ))}
+      {integrations.map((integration) => {
+        const i = normalizeIntegration(integration);
+        return <IntegrationLogo key={i.slug} integration={i} size={size} />;
+      })}
     </div>
   );
 }

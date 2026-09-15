@@ -45,6 +45,9 @@ class FontEnqueueService
     /** Cron hook that finishes a family the render path did not have time for. */
     public const CACHE_EVENT = 'jkd-toolkit/fonts/cache_family';
 
+    /** How long an incomplete inline download pass is not retried on page views. */
+    private const INLINE_PAUSE = 900;
+
     public function register(): void
     {
         add_action('wp_enqueue_scripts', [$this, 'enqueueFonts'], 5);
@@ -180,9 +183,18 @@ class FontEnqueueService
             // weights, and downloading them inline is how a page render ends up
             // past `fastcgi_read_timeout` holding a dead FPM worker. This pass
             // takes its few seconds and schedules the rest.
-            $progress = $this->cache->fetchAndStore($slug, $family->family, $remoteUrl, $family->subsets);
-            if (($progress['complete'] ?? true) !== true) {
-                $this->scheduleCacheCompletion($slug, $family->family, $remoteUrl, $family->subsets);
+            //
+            // An incomplete pass also pauses the inline attempt for a few minutes:
+            // when Google hangs, or the host blocks outbound requests, every page
+            // view would otherwise wait out the download timeout. The cron job
+            // keeps filling the family in meanwhile.
+            $paused = 'jkd_toolkit_fonts_inline_paused_' . $slug;
+            if (get_transient($paused) === false) {
+                $progress = $this->cache->fetchAndStore($slug, $family->family, $remoteUrl, $family->subsets);
+                if (($progress['complete'] ?? true) !== true) {
+                    set_transient($paused, 1, self::INLINE_PAUSE);
+                    $this->scheduleCacheCompletion($slug, $family->family, $remoteUrl, $family->subsets);
+                }
             }
 
             $localUrl = $this->cache->getLocalCssUrl($slug);
@@ -312,7 +324,62 @@ class FontEnqueueService
         if (empty($family->variants)) {
             return $name;
         }
+        if ($family->variable && $family->axes !== []) {
+            return $name . ':' . self::buildCss2VariableSpec($family);
+        }
         return $name . ':' . self::buildCss2AxisSpec($family->variants);
+    }
+
+    /**
+     * Build the CSS2 spec that asks for the family's VARIABLE file: every axis
+     * it declares, each at its full range (`opsz,wdth,wght@12..96,75..100,200..800`).
+     *
+     * Enumerated weights (`wght@400;700`) make Google answer with one static
+     * instance per weight - no `fvar` table, so `font-stretch` and
+     * `font-variation-settings` have no axis to move. A RANGE is what flips the
+     * response to the variable file, and every axis has to be in the spec: one
+     * left out comes back pinned at its default.
+     *
+     * The ranges come from catalog metadata and are never guessed - an out-of-range
+     * request is a 400, and families share one stylesheet URL, so a single bad
+     * range drops every font on the page.
+     *
+     * Axis tags sort by plain byte order, which is what Google's own metadata
+     * uses. `ital` leads as a tuple dimension (0/1), not a range, when the
+     * selection carries italics.
+     */
+    private static function buildCss2VariableSpec(FontFamily $family): string
+    {
+        $axes = $family->axes;
+        ksort($axes, SORT_STRING);
+
+        $tags   = array_keys($axes);
+        $ranges = [];
+        foreach ($axes as $range) {
+            $ranges[] = $range[0] . '..' . $range[1];
+        }
+
+        $hasItalic  = false;
+        $hasUpright = false;
+        foreach ($family->variants as $variant) {
+            if ($variant->style === 'italic') {
+                $hasItalic = true;
+            } else {
+                $hasUpright = true;
+            }
+        }
+
+        if (!$hasItalic) {
+            return implode(',', $tags) . '@' . implode(',', $ranges);
+        }
+
+        $legs = [];
+        if ($hasUpright) {
+            $legs[] = '0,' . implode(',', $ranges);
+        }
+        $legs[] = '1,' . implode(',', $ranges);
+
+        return 'ital,' . implode(',', $tags) . '@' . implode(';', $legs);
     }
 
     /**

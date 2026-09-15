@@ -21,6 +21,10 @@ export interface FontFamilyItem {
   variants: FontVariantItem[];
 }
 
+// Variable axis ranges the family can be loaded at, keyed by axis tag
+// ('wght', 'wdth', 'opsz', 'slnt'). Empty when the family has no variable file.
+export type FontAxes = Record<string, [number, number]>;
+
 export interface FontLibraryItem {
   family: string;
   slug: string;
@@ -32,6 +36,9 @@ export interface FontLibraryItem {
   // The admin's stored selection ([] means "all are active").
   selected_variants: string[];
   selected_subsets: string[];
+  axes: FontAxes;
+  // Load the one variable file instead of a static face per weight.
+  variable: boolean;
   available: boolean;
 }
 
@@ -121,10 +128,14 @@ export function useRemoveFromLibrary() {
 export function useUpdateLibraryEntry() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (payload: { slug: string; variants: string[]; subsets: string[] }) =>
+    mutationFn: (payload: { slug: string; variants: string[]; subsets: string[]; variable: boolean }) =>
       apiFetch<{ updated: boolean }>(`fonts/library/${payload.slug}`, {
         method: 'PATCH',
-        body: JSON.stringify({ variants: payload.variants, subsets: payload.subsets }),
+        body: JSON.stringify({
+          variants: payload.variants,
+          subsets: payload.subsets,
+          variable: payload.variable,
+        }),
       }),
     onSuccess: (_data, variables) => {
       // Write the saved selection straight into the cached list so re-opening the
@@ -143,7 +154,12 @@ export function useUpdateLibraryEntry() {
                 ...old,
                 items: old.items.map((it) =>
                   it.slug === variables.slug
-                    ? { ...it, selected_variants: variables.variants, selected_subsets: variables.subsets }
+                    ? {
+                        ...it,
+                        selected_variants: variables.variants,
+                        selected_subsets: variables.subsets,
+                        variable: variables.variable,
+                      }
                     : it,
                 ),
               }

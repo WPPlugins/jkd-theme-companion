@@ -27,6 +27,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProChip } from '@/components/access/ProChip';
+import { useFontPreview } from '@/lib/useFontPreview';
 import { sourceBadgeClass } from './sourceBadge';
 import { cn } from '@/lib/utils';
 
@@ -189,6 +190,8 @@ export default function FontsCatalogPage() {
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+
+  useFontPreview(items);
 
   const handleAdd = (item: FontFamilyItem) => {
     setPendingSlug(item.slug);

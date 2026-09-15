@@ -49,13 +49,12 @@ add_action(
         $container->singleton(
             \JkdToolkit\Modules\FontsLibrary\ProviderRegistry::class,
             // Provider availability is static, not config-driven. A missing slug
-            // defaults to enabled in ProviderRegistry, so only the off-by-default
-            // providers need listing; per-site user toggles live separately in
-            // FontProviderConfigStorage (the Providers admin page).
+            // defaults to enabled in ProviderRegistry. Typekit is not listed: its
+            // provider is only registered when the Pro package is present, and
+            // the catalog skips it until a kit id is saved (isConfigured()).
             static fn() => new \JkdToolkit\Modules\FontsLibrary\ProviderRegistry([
                 'system'  => true,
                 'google'  => true,
-                'typekit' => false,
                 'custom'  => true,
             ])
         );
@@ -130,7 +129,7 @@ add_action(
             \JkdToolkit\Modules\FontsLibrary\Storage\LocalFontsCacheStorage::class,
             static function () {
                 $uploads = wp_upload_dir();
-                $dir     = rtrim((string) ($uploads['basedir'] ?? sys_get_temp_dir()), '/') . '/' . \JkdToolkit\Services\UploadsPaths::subdir('fonts');
+                $dir     = rtrim((string) ($uploads['basedir'] ?? sys_get_temp_dir()), '/') . '/' . \JkdToolkit\Services\UploadsPaths::subdir(\JkdToolkit\Modules\FontsLibrary\Storage\LocalFontsCacheStorage::SUBDIR);
                 return new \JkdToolkit\Modules\FontsLibrary\Storage\LocalFontsCacheStorage($dir);
             }
         );
@@ -138,7 +137,7 @@ add_action(
             \JkdToolkit\Modules\FontsLibrary\LocalFontsCacheService::class,
             static function () use ($container) {
                 $uploads = wp_upload_dir();
-                $baseUrl = rtrim((string) ($uploads['baseurl'] ?? ''), '/') . '/' . \JkdToolkit\Services\UploadsPaths::subdir('fonts');
+                $baseUrl = rtrim((string) ($uploads['baseurl'] ?? ''), '/') . '/' . \JkdToolkit\Services\UploadsPaths::subdir(\JkdToolkit\Modules\FontsLibrary\Storage\LocalFontsCacheStorage::SUBDIR);
                 return new \JkdToolkit\Modules\FontsLibrary\LocalFontsCacheService(
                     $container->make(\JkdToolkit\Modules\FontsLibrary\Storage\LocalFontsCacheStorage::class),
                     static function (string $url): string|false {
@@ -155,6 +154,15 @@ add_action(
                 );
             }
         );
+        // The manual rebuild from Preferences > Advanced. This drops the LOCAL
+        // font cache - the generated @font-face CSS and the woff2 files it points
+        // at - so a family whose cached CSS went stale is re-fetched on the next
+        // front-end request. Uploaded families are NOT touched: those are the
+        // user's own files, not something the toolkit can regenerate.
+        add_action('jkd-toolkit/css/regenerate', static function () use ($container): void {
+            $container->make(\JkdToolkit\Modules\FontsLibrary\LocalFontsCacheService::class)->flush();
+        });
+
         $container->singleton(
             \JkdToolkit\Modules\FontsLibrary\FontEnqueueService::class,
             static function () use ($container) {
@@ -163,7 +171,7 @@ add_action(
                 return new \JkdToolkit\Modules\FontsLibrary\FontEnqueueService(
                     $container->make(\JkdToolkit\Modules\FontsLibrary\Storage\FontUsageStorage::class),
                     $container->make(\JkdToolkit\Modules\FontsLibrary\FontLibraryService::class),
-                    '', // Typekit kit id - sourced from runtime settings, not config
+                    (string) $container->make(\JkdToolkit\Modules\FontsLibrary\Storage\FontProviderConfigStorage::class)->get('typekit', 'project_id', ''),
                     $container->make(\JkdToolkit\Modules\FontsLibrary\LocalFontsCacheService::class),
                     static function () use ($optionStorage): array {
                         $settings = $optionStorage->get('fonts.local_cache', '', []);
@@ -212,6 +220,22 @@ add_action(
                 ];
                 return $sections;
             }
+        );
+
+        // Demo import hands over a pack's fonts; answer with the families that are
+        // now in this library.
+        add_filter(
+            'jkd-toolkit/demo_import/install_fonts',
+            static function ($installed, $fonts) use ($container): array {
+                return (new \JkdToolkit\Modules\FontsLibrary\DemoFontsInstaller(
+                    $container->make(\JkdToolkit\Modules\FontsLibrary\FontLibraryService::class),
+                    $container->make(\JkdToolkit\Modules\FontsLibrary\Storage\FontLibraryStorage::class),
+                    $container->make(\JkdToolkit\Modules\FontsLibrary\Storage\FontUploadStorage::class),
+                    $container->make(\JkdToolkit\Modules\FontsLibrary\FontCatalogService::class),
+                ))->install(is_array($installed) ? $installed : [], $fonts);
+            },
+            10,
+            2,
         );
 
         // ----- REST routes owned by this module -------------

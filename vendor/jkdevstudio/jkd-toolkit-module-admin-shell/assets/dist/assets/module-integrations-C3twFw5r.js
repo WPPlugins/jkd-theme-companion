@@ -1,9 +1,32 @@
 import { j as jsxRuntimeExports, r as reactExports } from "./vendor-react-9iCZ7wKF.js";
-import { k as jkdToast, _ as __, a as apiFetch, b as apiFetchData, C as Card, c as CardContent, s as sprintf, B as Button, l as resolveUpgradeUrl, d as cn, u as useAppStore, P as PageHeader, E as EmptyState, S as Skeleton } from "./module-upgrade-CK5Ji2DW.js";
-import { A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-BUZA7qLH.js";
-import { aW as WifiOff, u as ShieldAlert, aV as CircleAlert, I as Info, C as Crown, aF as KeyRound, L as LoaderCircle, aX as CircleArrowUp, ax as ExternalLink, V as RefreshCw } from "./vendor-icons-BRWJphsu.js";
-import { S as Switch, E as ErrorState } from "./module-preferences-CqbcneI0.js";
+import { u as useAppStore, k as jkdToast, _ as __, a as apiFetch, b as apiFetchData, C as Card, c as CardContent, d as cn, s as sprintf, B as Button, l as resolveUpgradeUrl, P as PageHeader, E as EmptyState, S as Skeleton } from "./module-upgrade-kZ-a_LP-.js";
+import { A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-D7NPZ9cZ.js";
+import { aV as WifiOff, u as ShieldAlert, aU as CircleAlert, I as Info, C as Crown, aF as KeyRound, L as LoaderCircle, aW as CircleArrowUp, ax as ExternalLink, V as RefreshCw } from "./vendor-icons-BzS4arop.js";
+import { S as Switch, E as ErrorState } from "./module-preferences-C_g7g-WF.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
+function useLicenseStatus() {
+  return {
+    data: null,
+    loading: false,
+    error: null,
+    refetch: () => {
+    }
+  };
+}
+function useEnvatoLimit() {
+  const { data } = useLicenseStatus();
+  const links = useAppStore((s) => s.links);
+  const kb = useAppStore((s) => s.knowledgeBase);
+  const tier = "";
+  const active = (data == null ? void 0 : data.status) === "grace_period";
+  return {
+    restricted: active,
+    tier,
+    updatesIncluded: true,
+    upgradeUrl: links.upgrade ?? null,
+    kbUrl: kb.envato_limits ?? null
+  };
+}
 function useIntegrations() {
   var _a;
   const queryClient = useQueryClient();
@@ -175,12 +198,13 @@ function IntegrationCard({
   const isThisUpdating = Boolean(isUpdating) && updatingSlug === integration.slug;
   const marketing = !!((_a = window.__JKD_TOOLKIT__) == null ? void 0 : _a.upgradeCta);
   const removable = isExternal && !!integration.plugin_file;
+  useEnvatoLimit();
   const proPluginActive = ((_c = (_b = window.__JKD_TOOLKIT__) == null ? void 0 : _b.pro_plugin) == null ? void 0 : _c.state) === "active";
   const { data: progress } = useInstallProgress(integration.slug, isThisInstalling);
   const unmetDeps = integration.dependencies.filter((dep) => dep.status !== "active");
   const needsTheme = unmetDeps.some((dep) => dep.type === "theme");
   const needsPlugin = unmetDeps.some((dep) => dep.type === "plugin");
-  const dependencyMessage = needsTheme && needsPlugin ? __("Activate the required theme and install the required plugins to enable this integration.", "jkd-toolkit") : needsTheme ? __("This integration requires a different active theme.", "jkd-toolkit") : __("Install the required plugins to enable this integration.", "jkd-toolkit");
+  const dependencyMessage = needsTheme ? needsPlugin ? __("Activate the required theme and install the required plugins to enable this integration.", "jkd-toolkit") : __("This integration requires a different active theme.", "jkd-toolkit") : null;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     Card,
     {
@@ -234,13 +258,25 @@ function IntegrationCard({
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-auto flex flex-col gap-3", children: [
             integration.dependencies.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-normal text-muted-foreground", children: __("Requires:", "jkd-toolkit") }),
-              integration.dependencies.map((dep, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-medium text-foreground", children: [
-                dep.name,
-                idx < integration.dependencies.length - 1 ? "," : ""
-              ] }, `${dep.type}-${dep.slug}`))
+              integration.dependencies.map((dep, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "span",
+                {
+                  className: cn(
+                    "font-medium",
+                    // An unmet dependency is marked right here rather than
+                    // restated in a notice under the row.
+                    dep.status === "active" ? "text-foreground" : "text-[var(--alert-warning-text)]"
+                  ),
+                  children: [
+                    dep.name,
+                    idx < integration.dependencies.length - 1 ? "," : ""
+                  ]
+                },
+                `${dep.type}-${dep.slug}`
+              ))
             ] }),
             integration.invalid && /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "error", icon: ShieldAlert, children: __("This plugin is not a verified integration.", "jkd-toolkit") }),
-            (integration.state === "dependency_missing" || integration.state === "dependency_inactive") && /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "warning", icon: CircleAlert, children: dependencyMessage }),
+            dependencyMessage && (integration.state === "dependency_missing" || integration.state === "dependency_inactive") && /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "warning", icon: CircleAlert, children: dependencyMessage }),
             integration.state === "unavailable" && !isExternal && /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "info", icon: Info, children: __("Install the required plugins to enable this integration.", "jkd-toolkit") }),
             integration.state === "unavailable" && isExternal && integration.offline && /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "info", icon: Info, children: __("This integration is registered locally and not available on the Hub. Install and activate its plugin to enable it.", "jkd-toolkit") }),
             integration.state === "toolkit_outdated" && /* @__PURE__ */ jsxRuntimeExports.jsx(Alert, { variant: "warning", icon: CircleAlert, children: sprintf(
@@ -270,23 +306,20 @@ function IntegrationCard({
                 ] }) : __("Install", "jkd-toolkit")
               }
             ),
-            isExternal && integration.state === "installed" && /* @__PURE__ */ jsxRuntimeExports.jsx(
-              Button,
-              {
-                type: "button",
-                variant: "primary",
-                size: "sm",
-                className: "self-start",
-                disabled: isThisActivating,
-                onClick: () => onActivate(integration.slug, integration.companion_file ?? void 0).then(
-                  () => window.location.reload()
-                ),
-                children: isThisActivating ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 14, className: "animate-spin" }),
-                  __("Activating...", "jkd-toolkit")
-                ] }) : __("Activate", "jkd-toolkit")
-              }
-            ),
+            isExternal && integration.state === "installed" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-2", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                Switch,
+                {
+                  checked: false,
+                  disabled: isThisActivating,
+                  "aria-label": integration.name,
+                  onCheckedChange: () => onActivate(integration.slug, integration.companion_file ?? void 0).then(
+                    () => window.location.reload()
+                  )
+                }
+              ),
+              isThisActivating && /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 14, className: "animate-spin text-muted-foreground", "aria-hidden": true })
+            ] }),
             (integration.state === "active" || integration.state === "inactive") && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-2", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(
                 Switch,
@@ -350,29 +383,6 @@ function IntegrationCard({
 function RequirementsAlert(_props) {
   return null;
 }
-function useLicenseStatus() {
-  return {
-    data: null,
-    loading: false,
-    error: null,
-    refetch: () => {
-    }
-  };
-}
-function useEnvatoLimit() {
-  const { data } = useLicenseStatus();
-  const links = useAppStore((s) => s.links);
-  const kb = useAppStore((s) => s.knowledgeBase);
-  const tier = "";
-  const active = (data == null ? void 0 : data.status) === "grace_period";
-  return {
-    restricted: active,
-    tier,
-    updatesIncluded: true,
-    upgradeUrl: links.upgrade ?? null,
-    kbUrl: kb.envato_limits ?? null
-  };
-}
 const envatoLogo = "data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%2387e64b'%20aria-hidden='true'%3e%3cpath%20d='M12.87%2021.37a1.1%201.1%200%201%201-2.2%200%201.1%201.1%200%200%201%202.2%200zm5.23-7.5-6.2.66c-.12.01-.17-.13-.08-.2l6.07-4.72c.39-.32.65-.82.54-1.36-.1-.82-.79-1.36-1.65-1.25l-6.6.96c-.12.02-.18-.13-.09-.2l6.54-4.99c1.29-1%201.4-2.97.22-4.12-1.08-1.07-2.8-1.04-3.87.04L2.4%209.39c-.39.43-.57%201-.47%201.61.18.97%201.15%201.61%202.12%201.43l5.68-1.16c.12-.02.19.14.08.21l-6.3%204.03c-.79.5-1.15%201.4-.9%202.29.25%201.18%201.44%201.86%202.58%201.57l9.43-2.32c.1-.03.18.1.11.18l-1.47%201.81c-.39.5.25%201.18.79.79l4.84-3.97c.86-.72.29-2.12-.82-2z'%3e%3c/path%3e%3c/svg%3e";
 function routesOut() {
   return __("You can buy a license from us, or upgrade the Envato license you already own.", "jkd-toolkit");
@@ -393,7 +403,7 @@ function EnvatoLimitNotice({
       " ",
       routesOut(),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2.5 flex flex-wrap items-center gap-2", children: [
-        upgradeUrl && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "warning-soft", size: "sm", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: upgradeUrl, target: "_blank", rel: "noopener noreferrer", children: [
+        upgradeUrl && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "secondary", size: "sm", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: upgradeUrl, target: "_blank", rel: "noopener noreferrer", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { "data-icon": "inline-start", "aria-hidden": true }),
           __("Upgrade your license", "jkd-toolkit")
         ] }) }),

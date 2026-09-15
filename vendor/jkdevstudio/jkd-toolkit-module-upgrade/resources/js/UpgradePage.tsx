@@ -171,7 +171,7 @@ export default function UpgradePage() {
             {/* Action - depends on the selected plan. */}
             {plan === 'pro' ? (
               upgradeUrl ? (
-                <Button asChild size="lg" className="w-full">
+                <Button asChild className="w-full">
                   <a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
                     <Crown className="size-4" aria-hidden />
                     {cta.label || __('Upgrade to Pro', 'jkd-toolkit')}
@@ -179,18 +179,18 @@ export default function UpgradePage() {
                   </a>
                 </Button>
               ) : (
-                <Button size="lg" className="w-full" disabled>
+                <Button className="w-full" disabled>
                   <Crown className="size-4" aria-hidden />
                   {cta.label || __('Upgrade to Pro', 'jkd-toolkit')}
                 </Button>
               )
             ) : plan === 'lite' ? (
               lite.state === 'active' ? (
-                <Button size="lg" className="w-full" variant="secondary" disabled>
+                <Button className="w-full" variant="secondary" disabled>
                   {__('JKD Theme Companion is active', 'jkd-toolkit')}
                 </Button>
               ) : (
-                <Button asChild size="lg" className="w-full" variant="secondary">
+                <Button asChild className="w-full" variant="secondary">
                   <a href={lite.installUrl}>
                     {lite.state === 'installed'
                       ? __('Activate JKD Theme Companion', 'jkd-toolkit')
@@ -199,7 +199,7 @@ export default function UpgradePage() {
                 </Button>
               )
             ) : (
-              <Button size="lg" className="w-full" disabled>
+              <Button className="w-full" disabled>
                 {__('Select a plan to continue', 'jkd-toolkit')}
               </Button>
             )}

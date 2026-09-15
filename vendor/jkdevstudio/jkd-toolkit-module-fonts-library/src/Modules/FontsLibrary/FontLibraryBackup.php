@@ -80,7 +80,7 @@ class FontLibraryBackup
 
     /**
      * @param array<string, mixed> $entry
-     * @return array{family: string, source: string, variants: list<string>, subsets: list<string>}
+     * @return array{family: string, source: string, variants: list<string>, subsets: list<string>, variable: bool}
      */
     private function normalizeEntry(string $slug, array $entry): array
     {
@@ -89,6 +89,7 @@ class FontLibraryBackup
             'source'   => (string) ($entry['source'] ?? ''),
             'variants' => is_array($entry['variants'] ?? null) ? array_values($entry['variants']) : [],
             'subsets'  => is_array($entry['subsets'] ?? null) ? array_values($entry['subsets']) : [],
+            'variable' => !empty($entry['variable']),
         ];
     }
 

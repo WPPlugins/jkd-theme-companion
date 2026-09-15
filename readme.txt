@@ -4,7 +4,7 @@ Tags: demo import, starter content, fonts, google fonts, theme setup
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,17 @@ Adobe's font service.
 **Privacy policy:** [adobe.com/privacy/policy.html](https://www.adobe.com/privacy/policy.html)
 
 == Changelog ==
+
+= 1.2.0 =
+* Demo import installs and activates the plugins a demo needs before its content arrives.
+* Links, images and settings in an imported demo point at your site, not the demo.
+* A demo's fonts come with it and load from your site instead of Google.
+* The widgets a new WordPress site starts with can be cleared before a demo is imported.
+* Importing a single page brings only that page and its images.
+* Importing a demo twice no longer doubles its menus.
+* A font in the library can load its variable version.
+* Rebuild styles regenerates every stylesheet the plugin creates.
+* Pages keep loading normally when the update service is unreachable.
 
 = 1.1.0 =
 * A long demo import is no longer reported as interrupted while it is still working.

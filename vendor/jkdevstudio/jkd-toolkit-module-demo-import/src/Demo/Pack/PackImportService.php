@@ -11,6 +11,7 @@ use JkdToolkit\Demo\Remap\IdRemapper;
 use JkdToolkit\Demo\Remap\RemapWarnings;
 use JkdToolkit\Modules\Integrations\IntegrationsStorage;
 use JkdToolkit\Modules\ThemeOptions\ThemeOptionsStorage;
+use JkdToolkit\Services\NativeFontLibrary;
 
 /**
  * Typed JSON pack importer - consumes the portable packs produced by
@@ -45,12 +46,17 @@ use JkdToolkit\Modules\ThemeOptions\ThemeOptionsStorage;
  *   - jkd-toolkit/demo_import/after_rewrite  ($job)
  *   - jkd-toolkit/demo_import/after_config   ($job)   (settings step)
  *   - jkd-toolkit/demo_import/complete       ($job)
- *   - jkd-toolkit/demo_import/remap_post_attachments ($newId, $mediaMap, $entry)
+ *   - jkd-toolkit/demo_import/remap_meta ($objectType, $objectId, $maps, $entry)
+ *     where $objectType is 'post' | 'term' and $maps carries the attachments /
+ *     posts / terms id maps
  *
  * Filters: .../resolve_pack, .../time_budget, .../max_attachment_bytes
  */
 final class PackImportService
 {
+    /** Resolved once per request: every imported post is filed under it. */
+    private ?int $ownerId = null;
+
     private const JOB_KEY_PREFIX     = 'JkdToolkit_import_job_';
     private const HISTORY_KEY_PREFIX = 'JkdToolkit_import_history_';
     private const LOCK_KEY           = 'JkdToolkit_demo_import_lock';
@@ -108,6 +114,21 @@ final class PackImportService
         'sticky_posts',
     ];
 
+    /**
+     * Options outside WordPress's own set whose value is an id into the pack,
+     * as `option name => id namespace`.
+     *
+     * EMPTY by design: the toolkit ships no third-party option names. A theme or
+     * plugin that stores such a pointer declares it through
+     * `jkd-toolkit/demo_import/id_options`, and the export reads the SAME filter,
+     * so the pair is declared once and both sides agree.
+     */
+    private const ID_OPTIONS = [
+        // WordPress's own: the site icon, and the block themes' site logo.
+        'site_icon' => IdMap::ATTACHMENTS,
+        'site_logo' => IdMap::ATTACHMENTS,
+    ];
+
     private readonly \JkdToolkit\Demo\PreflightService $preflight;
 
     /**
@@ -128,6 +149,9 @@ final class PackImportService
         ?\JkdToolkit\Demo\PreflightService $preflight = null,
         // Optional so unit construction stays a one-liner; supplied in bootstrap.
         private readonly ?\JkdToolkit\Services\LoggerInterface $log = null,
+        // Null in a build without the plugin installer: requirements are then
+        // reported, never installed.
+        private readonly ?\JkdToolkit\Demo\RequirementInstaller $requirements = null,
     ) {
         $this->preflight = $preflight ?? new \JkdToolkit\Demo\PreflightService();
     }
@@ -184,6 +208,42 @@ final class PackImportService
         return $context;
     }
 
+    /**
+     * One log line for a warning or error entry.
+     *
+     * Both lists carry arrays as well as strings - a media failure is
+     * `{url, message}` and a dropped reference is `{surface, namespace,
+     * source_id}` - so casting the entry to a string emitted "Array" and a PHP
+     * notice, losing the only detail worth logging.
+     */
+    private function trailText(mixed $entry): string
+    {
+        if (is_string($entry)) {
+            return $entry;
+        }
+
+        if (!is_array($entry)) {
+            return (string) wp_json_encode($entry);
+        }
+
+        if (isset($entry['message'])) {
+            return isset($entry['url'])
+                ? (string) $entry['url'] . ': ' . (string) $entry['message']
+                : (string) $entry['message'];
+        }
+
+        if (isset($entry['surface'], $entry['namespace'])) {
+            return sprintf(
+                'Dropped %s reference %s on %s',
+                (string) $entry['namespace'],
+                (string) ($entry['source_id'] ?? '?'),
+                (string) $entry['surface'],
+            );
+        }
+
+        return (string) wp_json_encode($entry);
+    }
+
     /** @return list<string> The active content types. */
     private function catalogTypes(): array
     {
@@ -215,6 +275,7 @@ final class PackImportService
         if ($pack === null) {
             return ['error' => 'The pack could not be downloaded or is not a valid toolkit pack.', 'site' => ['name' => '', 'url' => ''], 'groups' => []];
         }
+        $pack = $this->scopePack($pack, $type);
 
         $this->cachePack($slug, $pack);
 
@@ -250,8 +311,40 @@ final class PackImportService
 
         $pack = $this->readCachedPack($slug) ?? $this->resolvePack($slug, $type, $entry);
         if ($pack !== null) {
+            $pack = $this->scopePack($pack, $type);
             $this->cachePack($slug, $pack);
         }
+
+        return $pack;
+    }
+
+    /**
+     * A page pack is for cherry-picking: it brings the page's own content and media
+     * into a site that keeps everything else it has. So nothing global rides along,
+     * whatever the file carries - no site settings, widgets, Theme Options,
+     * Customizer, theme mods or fonts, no menus or templates, and no required
+     * plugins or integrations. What the page needs and the site lacks stays missing.
+     *
+     * @param  array<string,mixed> $pack
+     * @return array<string,mixed>
+     */
+    private function scopePack(array $pack, string $type): array
+    {
+        if ($type !== 'pages' && ($pack['type'] ?? '') !== 'page') {
+            return $pack;
+        }
+
+        $global = array_merge(['nav_menu_item'], self::TEMPLATE_TYPES);
+
+        $pack['content'] = array_values(array_filter(
+            (array) ($pack['content'] ?? []),
+            static fn($e): bool => is_array($e) && !in_array((string) ($e['post_type'] ?? 'post'), $global, true),
+        ));
+        foreach (['settings', 'widgets', 'theme_options', 'customizer', 'theme_mods', 'fonts'] as $block) {
+            $pack[$block] = [];
+        }
+        $pack['required_plugins']      = [];
+        $pack['required_integrations'] = [];
 
         return $pack;
     }
@@ -265,7 +358,8 @@ final class PackImportService
      */
     public function describeGroups(array $pack): array
     {
-        $groups = [];
+        $groups     = [];
+        $packLabels = $this->packPostTypeLabels($pack);
 
         // One content group per post type present in the pack.
         $byType = [];
@@ -281,7 +375,7 @@ final class PackImportService
                 'id'        => 'content:' . $postType,
                 'kind'      => 'content',
                 'post_type' => $postType,
-                'label'     => $this->postTypeLabel($postType),
+                'label'     => $this->postTypeLabel($postType, $packLabels),
                 'count'     => $count,
             ];
         }
@@ -321,6 +415,14 @@ final class PackImportService
             $groups[] = ['id' => 'customizer', 'kind' => 'customizer', 'label' => 'Customizer Settings', 'count' => $czCount];
         }
 
+        // The font library the typography values name. Deselecting it leaves the
+        // demo's fonts pointing at families this site does not have.
+        $fonts      = $pack['fonts'] ?? [];
+        $fontCount  = is_array($fonts) ? count((array) ($fonts['library'] ?? [])) : 0;
+        if ($fontCount > 0) {
+            $groups[] = ['id' => 'fonts', 'kind' => 'fonts', 'label' => 'Fonts', 'count' => $fontCount];
+        }
+
         return $groups;
     }
 
@@ -348,8 +450,11 @@ final class PackImportService
         if ($pack === null) {
             return ['conflicts' => [], 'count' => 0];
         }
+        $pack = $this->scopePack($pack, $type);
         // Keep the freshly downloaded pack hot so the init step does not re-fetch.
         $this->cachePack($slug, $pack);
+
+        $packLabels = $this->packPostTypeLabels($pack);
 
         $wantTypes = isset($selection['content']) && is_array($selection['content'])
             ? array_map('strval', $selection['content'])
@@ -380,7 +485,7 @@ final class PackImportService
             if ($existingId > 0) {
                 $conflicts[] = [
                     'post_type'   => $pt,
-                    'label'       => $this->postTypeLabel($pt),
+                    'label'       => $this->postTypeLabel($pt, $packLabels),
                     'title'       => (string) ($e['title'] ?? $slugV),
                     'slug'        => $slugV,
                     'existing_id' => $existingId,
@@ -400,7 +505,7 @@ final class PackImportService
      *
      * @param string               $slug      Catalogue entry slug.
      * @param string               $type      Catalogue type (demos / pages / ...).
-     * @param string               $step      init|content|media|rewrite|settings|done.
+     * @param string               $step      init|requirements|terms|media|content|rewrite|settings|done.
      * @param array<string,mixed>  $selection On `init`: { content: string[], media: bool, settings: bool }.
      * @return array<string,mixed>
      */
@@ -436,8 +541,9 @@ final class PackImportService
         $startedAt = microtime(true);
 
         $result = match ($step) {
-            'init'     => $this->stepInit($slug, $type, $selection, $job),
-            'terms'    => $this->stepTerms($job),
+            'init'         => $this->stepInit($slug, $type, $selection, $job),
+            'requirements' => $this->stepRequirements($job),
+            'terms'        => $this->stepTerms($job),
             'media'    => $this->stepMedia($job),
             'content'  => $this->stepContent($job),
             'rewrite'  => $this->stepRewrite($job),
@@ -494,7 +600,7 @@ final class PackImportService
         foreach (['warnings' => 'warning', 'errors' => 'error'] as $key => $level) {
             $fresh = array_slice($seen($result, $key), count($seen($before, $key)));
             foreach (array_slice($fresh, 0, self::TRAIL_ITEM_CAP) as $entry) {
-                $this->trail($level, (string) $entry, ['slug' => $context['slug'], 'step' => $step]);
+                $this->trail($level, $this->trailText($entry), ['slug' => $context['slug'], 'step' => $step]);
             }
             $overflow = count($fresh) - self::TRAIL_ITEM_CAP;
             if ($overflow > 0) {
@@ -528,6 +634,7 @@ final class PackImportService
         if ($pack === null) {
             return $this->saveJob($this->failedJob($slug, 'The pack could not be downloaded.'));
         }
+        $pack = $this->scopePack($pack, $type);
 
         // Normalize the selection. An empty selection means "everything".
         $wantTypes    = isset($selection['content']) && is_array($selection['content'])
@@ -538,6 +645,8 @@ final class PackImportService
         $wantWidgets  = !array_key_exists('widgets', $selection) || (bool) $selection['widgets'];
         $wantThemeOpt = !array_key_exists('theme_options', $selection) || (bool) $selection['theme_options'];
         $wantCustom   = !array_key_exists('customizer', $selection) || (bool) $selection['customizer'];
+        $wantFonts    = !array_key_exists('fonts', $selection) || (bool) $selection['fonts'];
+        $wantRequired = !array_key_exists('requirements', $selection) || (bool) $selection['requirements'];
 
         $content = array_values(array_filter(
             (array) ($pack['content'] ?? []),
@@ -549,6 +658,7 @@ final class PackImportService
         $widgets      = $wantWidgets && is_array($pack['widgets'] ?? null) ? $pack['widgets'] : [];
         $themeOptions = $wantThemeOpt && is_array($pack['theme_options'] ?? null) ? $pack['theme_options'] : [];
         $customizer   = $wantCustom && is_array($pack['customizer'] ?? null) ? $pack['customizer'] : [];
+        $fonts        = $wantFonts && is_array($pack['fonts'] ?? null) ? $pack['fonts'] : [];
 
         // Conflict-resolution strategy for entries whose slug already exists.
         // 'duplicate' (non-destructive) is the default when the modal did not run
@@ -576,6 +686,9 @@ final class PackImportService
             'demo_slug'    => $slug,
             'demo_type'    => $type,
             'strategy'     => $strategy,
+            // Empty every widget area before the demo's own are applied. Opt-in: on a
+            // site that is already built, those widgets are the owner's.
+            'clear_widgets' => $type !== 'pages' && (bool) ($selection['clear_widgets'] ?? false),
             'step'         => 'init',
             'log'          => 'Preparing import...',
             'done'         => 0,
@@ -592,12 +705,18 @@ final class PackImportService
                 'widgets'       => $widgets,
                 'theme_options' => $themeOptions,
                 'customizer'    => $customizer,
+                'fonts'         => $fonts,
                 'theme_mods'    => $wantCustom && is_array($pack['theme_mods'] ?? null) ? $pack['theme_mods'] : [],
+                'required_plugins'      => $wantRequired ? array_values((array) ($pack['required_plugins'] ?? [])) : [],
+                'required_integrations' => $wantRequired ? array_values((array) ($pack['required_integrations'] ?? [])) : [],
             ],
             'pending_attachment_parents' => [],
             'id_map'       => $inherited['id_map'],
             'ledger'       => $inherited['ledger'],
-            'imported'     => ['posts' => 0, 'terms' => 0, 'media' => 0, 'menus' => 0, 'widgets' => 0, 'comments' => 0, 'rewritten' => 0],
+            'imported'     => ['plugins' => 0, 'posts' => 0, 'terms' => 0, 'media' => 0, 'menus' => 0, 'widgets' => 0, 'comments' => 0, 'rewritten' => 0],
+            // One row per declared requirement and what became of it, so the
+            // success screen can name what the user still has to install.
+            'requirements' => [],
             'errors'       => [],
             'warnings'     => [],
             'failed_media' => [],
@@ -645,6 +764,208 @@ final class PackImportService
         return function_exists('wp_generate_password')
             ? wp_generate_password(12, false)
             : bin2hex(random_bytes(6));
+    }
+
+    // -------------------------------------------------------------------------
+    // Step: requirements
+    // -------------------------------------------------------------------------
+
+    /**
+     * Install and activate what the pack declares it needs, BEFORE anything is
+     * written: a taxonomy or post type belongs to a plugin that has to be active
+     * when the terms and posts arrive, and each later step is a new request that
+     * loads what this one activated.
+     *
+     * Plugins from wordpress.org and integrations are brought up automatically -
+     * an integration through the Integrations module, which knows whether it comes
+     * from the Hub, from wordpress.org or ships with the theme. A premium plugin,
+     * or anything this user may not install, is recorded as an error naming it,
+     * and the import carries on: an unmet requirement is the user's call.
+     *
+     * At most ONE plugin is activated per request. A plugin activated mid-request
+     * is loaded after `init`, with half its components missing, and the NEXT
+     * activation in that request can fatal inside it - observed with Elementor
+     * followed by WooCommerce. The following request loads it the normal way.
+     *
+     * @param array<string,mixed> $job
+     * @return array<string,mixed>
+     */
+    private function stepRequirements(array $job): array
+    {
+        $prevStep    = (string) ($job['step'] ?? '');
+        $job['step'] = 'requirements';
+        $job['log']  = 'Installing required plugins...';
+
+        $items = $this->requirementItems($job);
+
+        // A pending integration (its dependency came up this request) is retried on
+        // the next call. Each retry counts as a unit of work, so `done` keeps moving
+        // and the callers' stall guard does not mistake a retry for a stuck cursor.
+        $pending      = $prevStep === 'requirements' ? (int) ($job['requirements_pending'] ?? 0) : 0;
+        $total        = count($items);
+        $job['total'] = $total + $pending;
+        $cursor       = $prevStep === 'requirements' ? max(0, (int) ($job['cursor'] ?? 0)) : 0;
+        $deadline     = $this->deadline();
+
+        // WP-CLI runs as the site owner; a browser request carries a user whose
+        // capabilities decide. On a multisite network only a Super Admin installs.
+        $cli         = defined('WP_CLI') && WP_CLI;
+        $mayInstall  = $cli || current_user_can('install_plugins');
+        $mayActivate = $cli || current_user_can('activate_plugins');
+
+        $worked = false;
+        $i      = $cursor;
+        for (; $i < $total; $i++) {
+            if ($i > $cursor && ($worked || microtime(true) > $deadline)) {
+                break;
+            }
+
+            $entry = $items[$i];
+            $slug  = $entry['slug'];
+            $name  = $entry['name'];
+            $job['log'] = sprintf('Setting up %s...', $name);
+
+            $result = $entry['kind'] === 'plugin'
+                ? $this->ensurePlugin($slug, $entry['source'], $mayInstall, $mayActivate)
+                : $this->ensureIntegration($slug, $mayInstall, $mayActivate);
+
+            // A dependency that keeps "coming up" without ever being active would
+            // retry forever; after a few rounds the integration is reported instead.
+            if ($result['status'] === 'pending' && $pending >= 3) {
+                $result = ['status' => 'failed', 'error' => 'A plugin it depends on did not stay active.'];
+            }
+
+            if ($result['status'] === 'pending') {
+                $job['requirements_pending'] = ++$pending;
+                $job['total']                = $total + $pending;
+                $job['done']                 = $i + $pending;
+                $job['cursor']               = $i;
+                return $this->saveJob($job);
+            }
+            $worked = $result['status'] !== 'active';
+
+            $job['requirements'][] = [
+                'kind'   => $entry['kind'],
+                'slug'   => $slug,
+                'name'   => $name,
+                'status' => $result['status'],
+                'error'  => $result['error'],
+            ];
+
+            if ($result['status'] === 'activated') {
+                $job['imported']['plugins']++;
+            } elseif ($result['status'] === 'failed') {
+                $job['errors'][] = $name . ': ' . (string) $result['error'];
+            }
+
+            // Saved per item: an install can take long enough that the next one is
+            // killed by the time limit, and a resumed run must not install twice.
+            $job['cursor'] = $i + 1;
+            $job['done']   = $i + 1 + $pending;
+            $job           = $this->saveJob($job);
+        }
+
+        $job['done'] = $i + $pending;
+        if ($i >= $total) {
+            $job['cursor'] = 0;
+        }
+
+        return $this->saveJob($job);
+    }
+
+    /**
+     * The requirement list in install order: the pack's plugins, then each
+     * integration preceded by the plugins IT requires. Bringing those up as their
+     * own items means an integration never activates in the same request as its
+     * dependency. A dependency off wordpress.org is listed as an external plugin, so
+     * the user is told its name instead of a generic integration failure.
+     *
+     * @param  array<string,mixed> $job
+     * @return list<array{kind:string,slug:string,name:string,source:string}>
+     */
+    private function requirementItems(array $job): array
+    {
+        $items = [];
+        $seen  = [];
+        $add   = static function (string $kind, mixed $entry, string $source = '') use (&$items, &$seen): void {
+            $slug = sanitize_key(is_array($entry) ? (string) ($entry['slug'] ?? '') : (string) $entry);
+            if ($slug === '' || isset($seen[$kind . ':' . $slug])) {
+                return;
+            }
+            $seen[$kind . ':' . $slug] = true;
+            $items[] = [
+                'kind'   => $kind,
+                'slug'   => $slug,
+                'name'   => is_array($entry) && !empty($entry['name']) ? (string) $entry['name'] : $slug,
+                'source' => $source !== '' ? $source : (is_array($entry) ? (string) ($entry['source'] ?? '') : ''),
+            ];
+        };
+
+        foreach ((array) ($job['parsed']['required_plugins'] ?? []) as $entry) {
+            $add('plugin', $entry);
+        }
+        foreach ((array) ($job['parsed']['required_integrations'] ?? []) as $entry) {
+            foreach (is_array($entry) ? (array) ($entry['requires'] ?? []) : [] as $dep) {
+                if (is_array($dep)) {
+                    $add('plugin', $dep, ($dep['wporg'] ?? true) === false ? 'external' : 'wordpress.org');
+                }
+            }
+            $add('integration', $entry);
+        }
+
+        return $items;
+    }
+
+    /**
+     * @return array{status:'active'|'activated'|'failed', error:?string}
+     */
+    private function ensurePlugin(string $slug, string $source, bool $mayInstall, bool $mayActivate): array
+    {
+        if ($this->requirements === null || !$this->requirements->isAvailable()) {
+            return ['status' => 'failed', 'error' => 'Plugins cannot be installed from here. Install it yourself.'];
+        }
+
+        $file = $this->requirements->pluginFile($slug);
+        if ($file !== null && is_plugin_active($file)) {
+            return ['status' => 'active', 'error' => null];
+        }
+        if (!$mayActivate) {
+            return ['status' => 'failed', 'error' => 'You are not allowed to activate plugins on this site.'];
+        }
+        if ($file === null && $source === 'external') {
+            return ['status' => 'failed', 'error' => 'It is not on wordpress.org. Install it yourself.'];
+        }
+        if ($file === null && !$mayInstall) {
+            return ['status' => 'failed', 'error' => 'Ask a network administrator to install it.'];
+        }
+
+        $result = $this->requirements->activate($slug);
+
+        return $result['status'] === 'active'
+            ? ['status' => 'activated', 'error' => null]
+            : ['status' => 'failed', 'error' => (string) ($result['error'] ?? 'It could not be activated.')];
+    }
+
+    /**
+     * @return array{status:'active'|'activated'|'pending'|'failed', error:?string}
+     */
+    private function ensureIntegration(string $slug, bool $mayInstall, bool $mayActivate): array
+    {
+        if (!$mayActivate) {
+            return ['status' => 'failed', 'error' => 'You are not allowed to activate plugins on this site.'];
+        }
+
+        $result = apply_filters('jkd-toolkit/demo_import/ensure_integration', null, $slug, $mayInstall);
+        if (!is_array($result)) {
+            return ['status' => 'failed', 'error' => 'Integrations are not available on this site.'];
+        }
+
+        return match ($result['status'] ?? '') {
+            'active'    => ['status' => 'active', 'error' => null],
+            'activated' => ['status' => 'activated', 'error' => null],
+            'pending' => ['status' => 'pending', 'error' => null],
+            default   => ['status' => 'failed', 'error' => (string) ($result['error'] ?? 'It could not be set up.')],
+        };
     }
 
     // -------------------------------------------------------------------------
@@ -707,6 +1028,21 @@ final class PackImportService
                 continue;
             }
 
+            // A post of a type nothing registers is inserted as a row no screen
+            // shows and no URL serves - imported in name only. Skip it and say so
+            // ONCE per type: the usual cause is a required plugin that did not
+            // install, and the fix is the same for every one of its posts.
+            if (function_exists('post_type_exists') && !post_type_exists($type)) {
+                if (!isset($job['unregistered_types'][$type])) {
+                    $job['errors'][] = sprintf(
+                        'Skipped the "%s" content because the plugin that adds it is not active. Activate that plugin, then import again.',
+                        $type,
+                    );
+                }
+                $job['unregistered_types'][$type] = (int) ($job['unregistered_types'][$type] ?? 0) + 1;
+                continue;
+            }
+
             // A pre-existing post with the same slug + type is a conflict. The
             // chosen strategy decides what happens: overwrite updates it in place
             // (its id is reused, so every menu / front-page reference keeps
@@ -732,7 +1068,7 @@ final class PackImportService
                 'post_status'    => (string) ($entry['status'] ?? 'publish') ?: 'publish',
                 'post_type'      => $type,
                 'menu_order'     => (int) ($entry['menu_order'] ?? 0),
-                'post_author'    => $this->resolveAuthor((string) ($entry['author_login'] ?? '')),
+                'post_author'    => $this->siteOwnerId(),
                 'post_password'  => (string) ($entry['password'] ?? ''),
                 'comment_status' => (string) ($entry['comment_status'] ?? '') ?: null,
                 'ping_status'    => (string) ($entry['ping_status'] ?? '') ?: null,
@@ -759,6 +1095,17 @@ final class PackImportService
                 $this->snapshotOverwrittenPost($job, $existingId);
 
                 $args['ID'] = $existingId;
+
+                // wp_update_post() merges the EXISTING post's own fields into the
+                // update, and for a page that includes `page_template` read from its
+                // `_wp_page_template` meta. When that value names a template the
+                // ACTIVE theme does not have - left behind by whatever theme was
+                // running before - wp_insert_post refuses the WHOLE update with
+                // "Invalid page template", and the demo's version of that page is
+                // silently skipped. The demo's own template rides in the entry meta
+                // and is written in the meta pass below, so the inherited one is
+                // dropped here rather than allowed to veto the import.
+                $args['page_template'] = 'default';
                 $res = wp_update_post(wp_slash($args), true);
                 if (is_wp_error($res) || (int) $res === 0) {
                     $job['errors'][] = 'Overwrite failed [' . $slug . ']: '
@@ -807,7 +1154,7 @@ final class PackImportService
                     delete_post_meta($newId, $key);
                 }
                 foreach ((array) $values as $value) {
-                    add_post_meta($newId, wp_slash($key), wp_slash(maybe_unserialize($value)));
+                    add_post_meta($newId, wp_slash($key), wp_slash(self::unserializeSafely($value)));
                 }
             }
 
@@ -849,27 +1196,37 @@ final class PackImportService
      * Never returns 0 (that renders "unknown author") and never ADDS the user to the
      * site - granting a membership is not an importer's business.
      */
-    private function resolveAuthor(string $login): int
+    /**
+     * The owner every imported post is filed under.
+     *
+     * A demo ships bylines like "James Parker", and the obvious reading is to
+     * recreate them - but that means minting accounts on a customer's site to
+     * carry a name, and accounts are exactly the thing nobody wants to inherit
+     * from a demo: they show up in the users table, in author archives, in
+     * password-reset flows. An existing login that HAPPENS to match one of the
+     * demo's is not the same person either.
+     *
+     * So every post goes to the site's own administrator. The name shown on the
+     * front end is the customer's own, which is what they would set anyway.
+     */
+    private function siteOwnerId(): int
     {
-        $fallback = function_exists('get_current_user_id') ? (int) get_current_user_id() : 1;
-
-        if ($login === '') {
-            return $fallback;
+        if ($this->ownerId !== null) {
+            return $this->ownerId;
         }
 
-        $user = get_user_by('login', $login);
-        if (!$user instanceof \WP_User) {
-            return $fallback;
+        $current = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
+        if ($current > 0 && function_exists('user_can') && user_can($current, 'manage_options')) {
+            return $this->ownerId = $current;
         }
 
-        if (
-            function_exists('is_multisite') && is_multisite()
-            && !is_user_member_of_blog((int) $user->ID, (int) get_current_blog_id())
-        ) {
-            return $fallback;
-        }
+        // No current user (WP-CLI) or one without the capability: the oldest
+        // administrator is the site owner in every install that has one.
+        $admins = function_exists('get_users')
+            ? get_users(['role' => 'administrator', 'number' => 1, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ID'])
+            : [];
 
-        return (int) $user->ID;
+        return $this->ownerId = $admins !== [] ? (int) $admins[0] : max(1, $current);
     }
 
     /**
@@ -1008,6 +1365,16 @@ final class PackImportService
                 : 0;
 
             $existing = get_term_by('slug', $slug, $taxonomy);
+
+            // A menu is not a category. Reusing the site's same-slug menu appended
+            // the demo's items to the ones already in it - import a demo twice and
+            // every link shows up twice. The demo's menu gets a term of its own;
+            // the site's menu is left as it was, and the locations follow the demo.
+            if ($existing instanceof \WP_Term && $taxonomy === 'nav_menu') {
+                [$name, $slug] = $this->freeMenuName($name, $slug);
+                $existing      = false;
+            }
+
             if ($existing instanceof \WP_Term) {
                 // Reuse the user's existing term rather than creating a duplicate -
                 // and do NOT ledger it, or a rollback would delete a category they
@@ -1030,7 +1397,7 @@ final class PackImportService
 
                 foreach ((array) ($term['meta'] ?? []) as $key => $values) {
                     foreach ((array) $values as $value) {
-                        add_term_meta($newId, wp_slash((string) $key), wp_slash(maybe_unserialize($value)));
+                        add_term_meta($newId, wp_slash((string) $key), wp_slash(self::unserializeSafely($value)));
                     }
                 }
             }
@@ -1164,18 +1531,11 @@ final class PackImportService
             // current year/month and renames on a collision, so the target URL is
             // rarely the source URL with a different host - which is precisely why
             // rewriting the host alone 404s every image.
+            // (http and https forms of the URL resolve alike: the remap matches by host.)
             $localUrl = (string) wp_get_attachment_url($newId);
             if ($localUrl !== '') {
                 $job['id_map']['urls'][$url] = $localUrl;
-
-                // Content authored over http:// on an https:// demo (or vice versa)
-                // still has to resolve.
-                $flipped = str_starts_with($url, 'https://')
-                    ? 'http://' . substr($url, 8)
-                    : (str_starts_with($url, 'http://') ? 'https://' . substr($url, 7) : '');
-                if ($flipped !== '') {
-                    $job['id_map']['urls'][$flipped] = $localUrl;
-                }
+                $this->mapImageSizes($job, $url, $item, $newId, $localUrl);
             }
 
             $alt = (string) ($item['alt'] ?? '');
@@ -1208,6 +1568,42 @@ final class PackImportService
         return $this->saveJob($job);
     }
 
+    /**
+     * Pair every generated size of the source image with the same size here.
+     *
+     * Content links sizes (`hero-1024x683.jpg`) and the pre-scaling original
+     * (`hero.jpg` behind `hero-scaled.jpg`). The target names its own: after a
+     * scaled upload `hero-scaled-1024x683.jpg`, after a rename `hero-1-300x200.jpg`.
+     * Only the size NAME is stable, so that is what pairs them; a size this site does
+     * not generate falls back to the full image.
+     *
+     * @param array<string,mixed> $job
+     * @param array<string,mixed> $item
+     */
+    private function mapImageSizes(array &$job, string $sourceUrl, array $item, int $newId, string $localUrl): void
+    {
+        $sizes    = is_array($item['sizes'] ?? null) ? $item['sizes'] : [];
+        $original = (string) ($item['original'] ?? '');
+        if ($sizes === [] && $original === '') {
+            return;
+        }
+
+        $sourceDir = substr($sourceUrl, 0, (int) strrpos($sourceUrl, '/') + 1);
+        $localDir  = substr($localUrl, 0, (int) strrpos($localUrl, '/') + 1);
+        $meta      = wp_get_attachment_metadata($newId);
+        $local     = is_array($meta['sizes'] ?? null) ? $meta['sizes'] : [];
+
+        foreach ($sizes as $name => $file) {
+            $target = !empty($local[$name]['file']) ? $localDir . $local[$name]['file'] : $localUrl;
+            $job['id_map']['urls'][$sourceDir . $file] = $target;
+        }
+
+        if ($original !== '') {
+            $originalUrl = function_exists('wp_get_original_image_url') ? (string) wp_get_original_image_url($newId) : '';
+            $job['id_map']['urls'][$sourceDir . $original] = $originalUrl !== '' ? $originalUrl : $localUrl;
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Step: rewrite
     // -------------------------------------------------------------------------
@@ -1231,34 +1627,10 @@ final class PackImportService
         $prevStep    = (string) ($job['step'] ?? '');
         $job['step'] = 'rewrite';
 
-        $entries  = array_values((array) ($job['parsed']['content'] ?? []));
-        $mediaMap = (array) ($job['id_map']['attachments'] ?? []);
+        $entries = array_values((array) ($job['parsed']['content'] ?? []));
 
         $warnings = new RemapWarnings();
-        $map      = IdMap::fromArray((array) ($job['id_map'] ?? []));
-
-        // A last-resort pair for media the pack referenced but did not ship (the user
-        // deselected Media, or a file failed): rewrite the uploads BASE so at least
-        // the host is right.
-        //
-        // The uploads base is NOT the home URL with a different prefix. On a
-        // subdirectory multisite the site is at https://net.test/site2 while its
-        // uploads live at https://net.test/wp-content/uploads/sites/2 - so the old
-        // home-URL swap produced a 404 for every hard-coded image on exactly the
-        // installs where that is hardest to spot.
-        $sourceUploads = rtrim((string) ($job['parsed']['site']['uploads_baseurl'] ?? ''), '/');
-        $localUploads  = rtrim((string) (wp_upload_dir()['baseurl'] ?? ''), '/');
-        if ($sourceUploads !== '' && $localUploads !== '') {
-            $map->setUrl($sourceUploads, $localUploads);
-        }
-
-        $sourceHome = rtrim((string) ($job['parsed']['site']['url'] ?? ''), '/');
-        $localHome  = rtrim((string) home_url(), '/');
-        if ($sourceHome !== '' && $localHome !== '' && $sourceHome !== $localHome) {
-            $map->setUrl($sourceHome, $localHome);
-        }
-
-        $remapper = new IdRemapper($map, $warnings);
+        $remapper = $this->remapper($job, $warnings);
 
         $total        = count($entries);
         $job['total'] = $total;
@@ -1290,6 +1662,12 @@ final class PackImportService
                 continue;
             }
 
+            // Rewriting is not idempotent - a second pass would translate ids that are
+            // already target ids - so a resumed run skips what an earlier one finished.
+            if (isset($job['rewritten_posts'][(string) $newId])) {
+                continue;
+            }
+
             $surface = (string) ($entry['post_type'] ?? 'post') . ':' . (string) ($entry['slug'] ?? $oldId);
 
             // Hierarchy, now that every source id is mapped. An unmapped parent means
@@ -1317,14 +1695,13 @@ final class PackImportService
                 }
             }
 
-            // Remap attachment ids stored INSIDE custom-fields meta (image /
-            // gallery / file fields, and image sub-fields in repeaters) so media
-            // references survive the import. demo-import is tier-agnostic, so this
-            // is a seam: the Pro Custom Fields module remaps its own meta when
-            // present; nothing listens (and nothing happens) in a Lite build.
-            if ($mediaMap !== []) {
-                do_action('jkd-toolkit/demo_import/remap_post_attachments', $newId, $mediaMap, $entry);
-            }
+            // Remap the ids stored INSIDE custom-fields meta - attachment ids in
+            // image / gallery / file fields (and their repeater sub-fields), post
+            // ids in post pickers - so those references survive the import.
+            // demo-import is tier-agnostic, so this is a seam: the Pro Custom
+            // Fields module remaps its own meta when present; nothing listens (and
+            // nothing happens) in a Lite build.
+            do_action('jkd-toolkit/demo_import/remap_meta', 'post', $newId, $this->remapMaps($job), $entry);
 
             // Repoint menu-item references through id_map so menus that linked to
             // an imported page still resolve - critical when a page was duplicated
@@ -1333,17 +1710,38 @@ final class PackImportService
                 $this->remapMenuItemMeta($job, $newId, $remapper, $surface);
             }
 
+            // Page builders keep the whole layout in META, not in post_content:
+            // one meta value holding a document with the source site's attachment
+            // ids and absolute upload URLs inside. Rewriting only the body left
+            // every builder page pointing at the demo site - images that 404, ids
+            // that belong to someone else's media.
+            //
+            // Both walks read only the keys the PACK carried: on an overwrite the post
+            // keeps the site's own meta, whose ids are already this site's.
+            $packKeys = array_map('strval', array_keys((array) ($entry['meta'] ?? [])));
+            $this->rewriteDocumentMeta($job, $newId, $remapper, $surface, $packKeys);
+
+            // Plain meta whose value IS an id - a primary-category pointer, a
+            // social-image id. Declared by key, never guessed.
+            $this->rewriteIdMeta($job, $newId, $remapper, $surface, $packKeys);
+
             // Block attributes, `wp-image-N` classes, gallery shortcodes and media
             // URLs inside the body.
             $post = get_post($newId);
             if ($post !== null) {
                 $original  = (string) $post->post_content;
                 $rewritten = $remapper->content($original, $surface);
-                if ($rewritten !== $original) {
-                    wp_update_post(['ID' => $newId, 'post_content' => wp_slash($rewritten)]);
+                $excerpt   = $remapper->remapUrls((string) $post->post_excerpt);
+                if ($rewritten !== $original || $excerpt !== (string) $post->post_excerpt) {
+                    wp_update_post(['ID' => $newId, 'post_content' => wp_slash($rewritten), 'post_excerpt' => wp_slash($excerpt)]);
                     $job['imported']['rewritten']++;
                 }
             }
+
+            $job['rewritten_posts'][(string) $newId] = 1;
+            $job['cursor'] = $i + 1;
+            $job['done']   = $i + 1;
+            $job           = $this->saveJob($job);
         }
 
         $job['cursor'] = $i;
@@ -1351,6 +1749,8 @@ final class PackImportService
 
         if ($i >= $total) {
             $this->bindAttachmentParents($job, $remapper);
+            $this->remapTermMeta($job, $remapper);
+            $this->remapComments($job, $remapper);
             $job['cursor'] = 0;
             do_action('jkd-toolkit/demo_import/after_rewrite', $job);
         }
@@ -1358,6 +1758,514 @@ final class PackImportService
         $job = $this->recordWarnings($job, $warnings);
 
         return $this->saveJob($job);
+    }
+
+    /**
+     * The remapper every pass uses: the job's id map, the two URL prefixes a pack
+     * can be moved by, and the block references modules declare.
+     *
+     * The uploads base is NOT the home URL with a different prefix. On a
+     * subdirectory multisite the site is at https://net.test/site2 while its uploads
+     * live at https://net.test/wp-content/uploads/sites/2 - so the old home-URL swap
+     * produced a 404 for every hard-coded image on exactly the installs where that
+     * is hardest to spot. It is also the last resort for media the pack referenced
+     * but did not ship.
+     *
+     * @param array<string,mixed> $job
+     */
+    private function remapper(array $job, RemapWarnings $warnings): IdRemapper
+    {
+        $map = IdMap::fromArray((array) ($job['id_map'] ?? []));
+
+        $sourceUploads = rtrim((string) ($job['parsed']['site']['uploads_baseurl'] ?? ''), '/');
+        $localUploads  = rtrim((string) (wp_upload_dir()['baseurl'] ?? ''), '/');
+        if ($sourceUploads !== '' && $localUploads !== '') {
+            $map->setPrefix($sourceUploads, $localUploads);
+        }
+
+        $sourceHome = rtrim((string) ($job['parsed']['site']['url'] ?? ''), '/');
+        $localHome  = rtrim((string) home_url(), '/');
+        if ($sourceHome !== '' && $localHome !== '') {
+            $map->setPrefix($sourceHome, $localHome);
+        }
+
+        // Blocks the toolkit does not know itself - a theme's or a plugin's - declare
+        // their id-bearing attributes here, in the IdRemapper::BLOCK_REFS shape.
+        $refs = apply_filters('jkd-toolkit/demo_import/block_refs', []);
+
+        return new IdRemapper($map, $warnings, is_array($refs) ? $refs : [], (string) get_stylesheet());
+    }
+
+    /**
+     * Every string inside a value through the URL remap - the stores that hold URLs
+     * as plain strings (Theme Options, Customizer, theme mods).
+     */
+    private function remapUrlsDeep(mixed $value, IdRemapper $remapper): mixed
+    {
+        if (is_string($value)) {
+            return $remapper->remapUrls($value);
+        }
+        if (is_array($value)) {
+            foreach ($value as $key => $item) {
+                $value[$key] = $this->remapUrlsDeep($item, $remapper);
+            }
+        }
+
+        return $value;
+    }
+
+    /**
+     * `maybe_unserialize()` builds any object a serialized string names. A pack is a
+     * downloaded file, so its meta is decoded into arrays and scalars only.
+     */
+    private static function unserializeSafely(mixed $value): mixed
+    {
+        if (!is_string($value) || !is_serialized($value)) {
+            return $value;
+        }
+
+        $decoded = @unserialize(trim($value), ['allowed_classes' => false]);
+
+        return $decoded === false && trim($value) !== 'b:0;' ? $value : $decoded;
+    }
+
+    /**
+     * Meta keys whose value is a BARE id, as `key regex => id namespace`.
+     *
+     * EMPTY by design, like {@see ID_OPTIONS}: a bare number carries no evidence
+     * of what it points at, so only the code that WROTE it can say. A theme or
+     * plugin declares its own through `jkd-toolkit/demo_import/id_meta_keys`;
+     * everything structural (a media node, a named id list, a Custom Field) is
+     * handled without any such declaration.
+     */
+    private const ID_META_KEYS = [];
+
+    /**
+     * Repoint the ids held in plain post meta.
+     *
+     * Only DECLARED keys: a numeric meta value is otherwise indistinguishable
+     * from a setting, and rewriting "3 columns" into post 3 is the failure this
+     * avoids. An unmapped id is DELETED rather than left pointing at whatever
+     * holds it here.
+     *
+     * @param array<string,mixed> $job
+     */
+    private function rewriteIdMeta(array &$job, int $postId, IdRemapper $remapper, string $surface, array $packKeys): void
+    {
+        $declared = (array) apply_filters('jkd-toolkit/demo_import/id_meta_keys', self::ID_META_KEYS);
+        if ($declared === []) {
+            return;
+        }
+
+        $owned = $this->ownedMetaKeys('post');
+        foreach (get_post_meta($postId) as $key => $values) {
+            if (!in_array((string) $key, $packKeys, true) || isset($owned[(string) $key])) {
+                continue;
+            }
+            $namespace = null;
+            foreach ($declared as $pattern => $ns) {
+                if (preg_match((string) $pattern, (string) $key) === 1) {
+                    $namespace = (string) $ns;
+                    break;
+                }
+            }
+            if ($namespace === null) {
+                continue;
+            }
+
+            $raw = is_array($values) ? ($values[0] ?? '') : $values;
+
+            // A comma-separated id list (a product gallery, a set of related posts).
+            if (is_string($raw) && preg_match('/^\d+(,\d+)+$/', $raw) === 1) {
+                $ids = [];
+                foreach (explode(',', $raw) as $id) {
+                    $target = $remapper->id((int) $id, $namespace, $surface);
+                    if ($target !== null) {
+                        $ids[] = $target;
+                    }
+                }
+                update_post_meta($postId, (string) $key, implode(',', $ids));
+                continue;
+            }
+
+            if (!is_numeric($raw)) {
+                continue;
+            }
+
+            $target = $remapper->id((int) $raw, $namespace, $surface);
+            if ($target === null) {
+                delete_post_meta($postId, (string) $key);
+                continue;
+            }
+            if ($target !== (int) $raw) {
+                update_post_meta($postId, (string) $key, $target);
+            }
+        }
+    }
+
+    /**
+     * Repoint the references inside DOCUMENT meta - any meta value that is a
+     * structure rather than a scalar.
+     *
+     * No key list, and no plugin named: a page builder keeps its whole layout in
+     * one meta value (a JSON string, or a serialized array), and which key that
+     * is differs per builder. What does NOT differ is the shape inside, so the
+     * walk is structural and deliberately narrow:
+     *
+     *   - a node carrying BOTH an `id` and a `url` is a media reference - that is
+     *     how every builder stores an attachment, and it is what keeps a numeric
+     *     setting (`"id": 3` on a column, a `size` of 600) out of the media map;
+     *   - a key NAMED as an id list (`*_post_ids`, `*_term_ids`) is one;
+     *   - every string is passed through the URL map, a longest-first replace.
+     *
+     * An id the import did not bring is LEFT ALONE here, unlike the content pass
+     * that drops it: this walk infers what a node means, and a wrong drop would
+     * silently empty a setting nobody could get back.
+     *
+     * A key another module remapped through `remap_meta` (a Custom Field) gets its
+     * URLs translated and nothing else: its ids are already this site's, and a
+     * second pass would look them up as SOURCE ids.
+     *
+     * @param array<string,mixed> $job
+     * @param list<string>        $packKeys the meta keys the pack entry carried
+     */
+    private function rewriteDocumentMeta(array &$job, int $postId, IdRemapper $remapper, string $surface, array $packKeys): void
+    {
+        $owned = $this->ownedMetaKeys('post');
+        foreach (get_post_meta($postId) as $key => $values) {
+            // The provenance stamp is the SOURCE url on purpose: it is what dedupes a
+            // re-run's media.
+            if ($key === self::SOURCE_URL_META || !in_array((string) $key, $packKeys, true)) {
+                continue;
+            }
+            $urlsOnly = isset($owned[(string) $key]);
+
+            $rows    = [];
+            $changed = false;
+            // EVERY row: a multi-value key rewritten from its first row alone would
+            // come back with that one value in all of them.
+            foreach ((array) $values as $raw) {
+                $new     = $this->rewriteMetaValue((string) $raw, $remapper, $surface, $urlsOnly);
+                $changed = $changed || $new !== null;
+                $rows[]  = $new ?? self::unserializeSafely($raw);
+            }
+            if (!$changed) {
+                continue;
+            }
+
+            delete_post_meta($postId, (string) $key);
+            foreach ($rows as $row) {
+                add_post_meta($postId, (string) $key, wp_slash($row));
+            }
+
+            $job['imported']['rewritten']++;
+        }
+    }
+
+    /**
+     * One meta value with its ids and URLs translated, or null when nothing in it
+     * changed. A document (JSON or serialized) is walked structurally; a plain
+     * string - a Custom Fields link, an SEO image URL - goes through the URL remap.
+     */
+    private function rewriteMetaValue(string $raw, IdRemapper $remapper, string $surface, bool $urlsOnly = false): mixed
+    {
+        if ($raw === '') {
+            return null;
+        }
+
+        if ($this->looksStructured($raw)) {
+            // JSON keeps its own shape on the way back; a serialized array is handed
+            // back as an ARRAY, which add_post_meta re-serializes.
+            $json    = json_decode($raw, true);
+            $decoded = is_array($json) ? $json : self::unserializeSafely($raw);
+            if (is_array($decoded)) {
+                $rewritten = $urlsOnly
+                    ? (array) $this->remapUrlsDeep($decoded, $remapper)
+                    : $this->rewriteDocumentNode($decoded, $remapper, $surface);
+                if ($rewritten === $decoded) {
+                    return null;
+                }
+                if (!is_array($json)) {
+                    return $rewritten;
+                }
+                $encoded = wp_json_encode($rewritten);
+
+                return $encoded === false ? null : $encoded;
+            }
+        }
+
+        $remapped = $remapper->remapUrls($raw);
+
+        return $remapped === $raw ? null : $remapped;
+    }
+
+    /** Cheap pre-check: only a JSON or serialized structure is worth decoding. */
+    private function looksStructured(string $raw): bool
+    {
+        $first = $raw[0];
+
+        return $first === '[' || $first === '{' || str_starts_with($raw, 'a:') || str_starts_with($raw, 'O:');
+    }
+
+    /**
+     * Keys inside a document whose value is a LIST of ids, and the namespace
+     * each belongs to. The NAME is the signal - a key called `..._post_ids` says
+     * what it holds, while a bare numeric list could be anything - so the match
+     * is on an explicit suffix, never on the shape of the value. The two suffixes
+     * are WordPress vocabulary, not a plugin's; `jkd-toolkit/demo_import/id_list_keys`
+     * adds any others.
+     */
+    private const ID_LIST_KEYS = [
+        '/(^|_)term_ids$/'    => IdMap::TERMS,
+        '/(^|_)posts?_ids$/'  => IdMap::POSTS,
+        '/(^|_)exclude_ids$/' => IdMap::POSTS,
+        '/(^|_)template_id$/' => IdMap::POSTS,
+    ];
+
+    /**
+     * @param  array<mixed> $node
+     * @return array<mixed>
+     */
+    private function rewriteDocumentNode(array $node, IdRemapper $remapper, string $surface): array
+    {
+        // `{id, url}` is media only when the url points into the source site's files:
+        // a repeater row `{id: 3, url: "https://twitter.com/..."}` is a social link.
+        $isMedia = isset($node['id'], $node['url']) && is_string($node['url']) && (int) $node['id'] > 0
+            && $remapper->pointsIntoSource($node['url']);
+        $idKeys  = apply_filters('jkd-toolkit/demo_import/id_list_keys', self::ID_LIST_KEYS);
+
+        foreach ($node as $key => $value) {
+            $namespace = $this->builderIdNamespace((string) $key, (array) $idKeys);
+            if ($namespace !== null && ($value === [] || is_array($value) || is_scalar($value))) {
+                $node[$key] = $this->remapIdList($value, $namespace, $remapper, $surface);
+                continue;
+            }
+
+            if (is_array($value)) {
+                $node[$key] = $this->rewriteDocumentNode($value, $remapper, $surface);
+                continue;
+            }
+
+            if (is_string($value)) {
+                $node[$key] = $this->rewriteDynamicTags($remapper->remapUrls($value), $remapper, $surface);
+            }
+        }
+
+        if ($isMedia) {
+            // Mapped ids follow; an unmapped one is left as it was. This node was
+            // INFERRED to be media, and a document is full of numbers - emptying
+            // one on a guess is worse than leaving a reference that was already
+            // dead in the source.
+            $target = $remapper->id((int) $node['id'], IdMap::ATTACHMENTS, $surface);
+            if ($target !== null) {
+                $node['id'] = $target;
+            }
+        }
+
+        return $node;
+    }
+
+    /**
+     * A builder's dynamic tag keeps its settings as URL-encoded JSON inside a string
+     * (`settings="%7B%22id%22%3A12%7D"`), out of reach of the structural walk. Decode
+     * it, walk it, and encode it back.
+     */
+    private function rewriteDynamicTags(string $value, IdRemapper $remapper, string $surface): string
+    {
+        if (!str_contains($value, 'settings="%7B')) {
+            return $value;
+        }
+
+        $result = preg_replace_callback(
+            '/settings="(%7B[^"]*)"/',
+            function (array $m) use ($remapper, $surface): string {
+                $settings = json_decode(rawurldecode($m[1]), true);
+                if (!is_array($settings)) {
+                    return $m[0];
+                }
+                $encoded = wp_json_encode($this->rewriteDocumentNode($settings, $remapper, $surface));
+
+                return is_string($encoded) ? 'settings="' . rawurlencode($encoded) . '"' : $m[0];
+            },
+            $value,
+        );
+
+        return is_string($result) ? $result : $value;
+    }
+
+    /**
+     * The id namespace a builder setting key names, or null when it names none.
+     *
+     * @param array<string,string> $idKeys
+     */
+    private function builderIdNamespace(string $key, array $idKeys): ?string
+    {
+        foreach ($idKeys as $pattern => $namespace) {
+            if (preg_match((string) $pattern, $key) === 1) {
+                return (string) $namespace;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Translate a list (or a single) source id, DROPPING what the import did not
+     * bring. A handpicked list that keeps the source ids queries nothing - the
+     * widget renders "no posts" - and on a populated site those ids resolve to
+     * the customer's own content, which is worse.
+     */
+    private function remapIdList(mixed $value, string $namespace, IdRemapper $remapper, string $surface): mixed
+    {
+        $single = !is_array($value);
+        $out    = [];
+
+        foreach ((array) $value as $id) {
+            if (!is_numeric($id)) {
+                continue;
+            }
+            $target = $remapper->id((int) $id, $namespace, $surface);
+            if ($target !== null) {
+                // Builders store these as strings as often as integers; keep the
+                // stored shape so the control still recognises its own value.
+                $out[] = is_string($id) ? (string) $target : $target;
+            }
+        }
+
+        if ($single) {
+            return $out === [] ? '' : $out[0];
+        }
+
+        return $out;
+    }
+
+    /**
+     * The maps a meta remapper needs, in one shape.
+     *
+     * @param  array<string,mixed> $job
+     * @return array{attachments: array<string,int>, posts: array<string,int>, terms: array<string,int>}
+     */
+    private function remapMaps(array $job): array
+    {
+        return [
+            'attachments' => (array) ($job['id_map']['attachments'] ?? []),
+            'posts'       => (array) ($job['id_map']['posts'] ?? []),
+            'terms'       => (array) ($job['id_map']['terms'] ?? []),
+        ];
+    }
+
+    /**
+     * Terms carry custom fields too - a category's cover image, its featured post.
+     *
+     * Terms are imported FIRST (content references them), which is long before any
+     * attachment exists, so their meta is written holding the SOURCE site's ids and
+     * can only be corrected here. Missing this is why every category on an imported
+     * site showed an empty image box.
+     *
+     * Runs once, after the content pass: the term count is small (tens), unlike the
+     * content pass this batches over.
+     *
+     * @param array<string,mixed> $job
+     */
+    private function remapTermMeta(array &$job, IdRemapper $remapper): void
+    {
+        $maps = $this->remapMaps($job);
+
+        foreach ((array) ($job['parsed']['terms'] ?? []) as $term) {
+            if (!is_array($term)) {
+                continue;
+            }
+
+            $newId = (int) ($job['id_map']['terms'][(string) ($term['id'] ?? 0)] ?? 0);
+            // Only terms this import created: a reused term belongs to the site, and
+            // its meta and description are the site's own.
+            if ($newId <= 0 || !$this->ledgered($job, 'terms', $newId)) {
+                continue;
+            }
+
+            if (($term['meta'] ?? []) !== []) {
+                do_action('jkd-toolkit/demo_import/remap_meta', 'term', $newId, $maps, $term);
+
+                $owned = $this->ownedMetaKeys('term');
+                foreach (array_keys((array) $term['meta']) as $key) {
+                    $rows    = [];
+                    $changed = false;
+                    foreach ((array) get_term_meta($newId, (string) $key) as $value) {
+                        $new     = is_string($value) ? $this->rewriteMetaValue($value, $remapper, 'term:' . $newId, isset($owned[(string) $key])) : null;
+                        $changed = $changed || $new !== null;
+                        $rows[]  = $new ?? $value;
+                    }
+                    if ($changed) {
+                        delete_term_meta($newId, (string) $key);
+                        foreach ($rows as $row) {
+                            add_term_meta($newId, (string) $key, wp_slash($row));
+                        }
+                    }
+                }
+            }
+
+            $description = (string) ($term['description'] ?? '');
+            $remapped    = $remapper->remapUrls($description);
+            if ($remapped !== $description) {
+                wp_update_term($newId, (string) ($term['taxonomy'] ?? ''), ['description' => wp_slash($remapped)]);
+            }
+        }
+    }
+
+    /**
+     * Meta keys a `remap_meta` listener translates itself, as a set.
+     *
+     * @return array<string,true>
+     */
+    private function ownedMetaKeys(string $objectType): array
+    {
+        $keys = (array) apply_filters('jkd-toolkit/demo_import/owned_meta_keys', [], $objectType);
+
+        return array_fill_keys(array_map('strval', $keys), true);
+    }
+
+    /**
+     * Whether this import created the object - the ledger lists terms as
+     * `{term_id, taxonomy}` and everything else by id.
+     *
+     * @param array<string,mixed> $job
+     */
+    private function ledgered(array $job, string $bucket, int $id): bool
+    {
+        foreach ((array) ($job['ledger'][$bucket] ?? []) as $entry) {
+            if ((int) (is_array($entry) ? ($entry['term_id'] ?? 0) : $entry) === $id) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The imported comments' own links: their body, and the commenter's site when
+     * it was the demo site. Comments arrive in the content pass, before the URL
+     * prefixes exist, so they are corrected here.
+     *
+     * @param array<string,mixed> $job
+     */
+    private function remapComments(array &$job, IdRemapper $remapper): void
+    {
+        foreach ((array) ($job['ledger']['comments'] ?? []) as $commentId) {
+            $comment = get_comment((int) $commentId);
+            if (!$comment instanceof \WP_Comment) {
+                continue;
+            }
+
+            $content = $remapper->remapUrls((string) $comment->comment_content);
+            $author  = $remapper->remapUrls((string) $comment->comment_author_url);
+            if ($content !== (string) $comment->comment_content || $author !== (string) $comment->comment_author_url) {
+                wp_update_comment(wp_slash([
+                    'comment_ID'         => (int) $commentId,
+                    'comment_content'    => $content,
+                    'comment_author_url' => $author,
+                ]));
+            }
+        }
     }
 
     /**
@@ -1402,8 +2310,27 @@ final class PackImportService
 
         $settings = (array) ($job['parsed']['settings'] ?? []);
 
+        $idOptions = (array) apply_filters('jkd-toolkit/demo_import/id_options', self::ID_OPTIONS);
+
         foreach ($settings as $key => $value) {
             $key = (string) $key;
+
+            // A declared id-bearing option: remapped, and SKIPPED when its target
+            // was not imported - writing the source id would point the site at
+            // whatever holds it here.
+            if (isset($idOptions[$key])) {
+                $target = match ((string) $idOptions[$key]) {
+                    IdMap::TERMS       => $this->remapTermId($job, (int) $value),
+                    IdMap::ATTACHMENTS => $this->remapAttachmentId($job, (int) $value),
+                    default            => $this->remapPostId($job, (int) $value),
+                };
+                if ($target !== null) {
+                    $this->snapshotOption($job, $key);
+                    update_option($key, $target);
+                }
+                continue;
+            }
+
             if (!in_array($key, self::SETTINGS_KEYS, true)) {
                 continue;
             }
@@ -1462,9 +2389,15 @@ final class PackImportService
         // Standalone site-data blocks (each applied only when present in the
         // filtered snapshot). Every touched option is snapshotted into the ledger
         // first, so a rollback restores it.
+        // Fonts first: a family that could only go into WordPress's own Font Library
+        // changes the picker values written next.
+        $this->installFonts($job, (array) ($job['parsed']['fonts'] ?? []));
         $this->applyThemeOptions($job, (array) ($job['parsed']['theme_options'] ?? []));
         $this->applyCustomizer($job, (array) ($job['parsed']['customizer'] ?? []));
         $this->applyThemeMods($job, (array) ($job['parsed']['theme_mods'] ?? []));
+        if (!empty($job['clear_widgets'])) {
+            $this->clearWidgetAreas($job);
+        }
         $this->applyWidgets($job, (array) ($job['parsed']['widgets'] ?? []));
 
         $job['done'] = 1;
@@ -1506,7 +2439,36 @@ final class PackImportService
         $row     = is_array($row) ? $row : [];
         $current = is_array($row['options'] ?? null) ? $row['options'] : [];
 
+        $options = $this->remapSettingValues($job, $options, 'theme_options');
+
         $this->themeOptionsStorage->save($this->mergeDeep($current, $options));
+    }
+
+    /**
+     * A settings store's values with the demo's ids and URLs translated.
+     *
+     * Which value is an attachment or a post is known only to the module that
+     * declared the control, so the ids go through `jkd-toolkit/demo_import/remap_values`
+     * ($values, $store, IdRemapper) - Theme Options and the Customizer answer it
+     * from their control types. The URLs need no declaration: every string is
+     * passed through the URL remap afterwards.
+     *
+     * @param array<string,mixed> $job
+     * @param array<string,mixed> $values
+     * @return array<string,mixed>
+     */
+    private function remapSettingValues(array &$job, array $values, string $store): array
+    {
+        $warnings = new RemapWarnings();
+        $remapper = $this->remapper($job, $warnings);
+
+        $remapped = apply_filters('jkd-toolkit/demo_import/remap_values', $values, $store, $remapper);
+        $values   = (array) $this->remapUrlsDeep(is_array($remapped) ? $remapped : $values, $remapper);
+        $values   = (array) $this->pointAtNativeFonts($job, $values);
+
+        $job = $this->recordWarnings($job, $warnings);
+
+        return $values;
     }
 
     /**
@@ -1534,15 +2496,57 @@ final class PackImportService
         $this->snapshotOption($job, $key);
 
         $warnings = new RemapWarnings();
-        $remapper = new IdRemapper(IdMap::fromArray((array) ($job['id_map'] ?? [])), $warnings);
+        $remapper = $this->remapper($job, $warnings);
 
-        // Menu locations: slug -> the nav_menu term we actually created.
+        // "Additional CSS" travels as text (the export drops the source post id): the
+        // theme's own custom_css post is written through WordPress, which sets the mod.
+        $css = $mods['custom_css'] ?? null;
+        unset($mods['custom_css'], $mods['custom_css_post_id']);
+        if (is_string($css) && $css !== '' && function_exists('wp_update_custom_css_post')) {
+            $before = (int) get_theme_mod('custom_css_post_id', 0);
+            $post   = wp_update_custom_css_post($remapper->remapUrls($css));
+            if ($post instanceof \WP_Post && (int) $post->ID !== $before) {
+                $job['ledger']['posts'][] = (int) $post->ID;
+            }
+        }
+
+        // The header image keeps its attachment id inside `header_image_data`.
+        if (is_array($mods['header_image_data'] ?? null) || is_object($mods['header_image_data'] ?? null)) {
+            $data = (array) $mods['header_image_data'];
+            if (isset($data['attachment_id'])) {
+                $target = $remapper->id((int) $data['attachment_id'], IdMap::ATTACHMENTS, 'theme_mod:header_image_data');
+                if ($target === null) {
+                    unset($mods['header_image_data'], $mods['header_image']);
+                } else {
+                    $data['attachment_id']      = $target;
+                    $mods['header_image_data'] = (object) $data;
+                }
+            }
+        }
+
+        // Menu locations: the pack names each menu by its SOURCE slug. The term that
+        // slug became here is found through id_map - the demo's menu may have been
+        // given a new slug because the site already had one by that name.
         if (is_array($mods['nav_menu_locations'] ?? null)) {
+            $menuBySlug = [];
+            foreach ((array) ($job['parsed']['terms'] ?? []) as $term) {
+                if (is_array($term) && ($term['taxonomy'] ?? '') === 'nav_menu') {
+                    $target = (int) ($job['id_map']['terms'][(string) (int) ($term['id'] ?? 0)] ?? 0);
+                    if ($target > 0) {
+                        $menuBySlug[(string) ($term['slug'] ?? '')] = $target;
+                    }
+                }
+            }
+
             $locations = [];
             foreach ($mods['nav_menu_locations'] as $location => $menuSlug) {
-                $term = get_term_by('slug', (string) $menuSlug, 'nav_menu');
-                if ($term instanceof \WP_Term) {
-                    $locations[(string) $location] = (int) $term->term_id;
+                $termId = $menuBySlug[(string) $menuSlug] ?? 0;
+                if ($termId <= 0) {
+                    $term   = get_term_by('slug', (string) $menuSlug, 'nav_menu');
+                    $termId = $term instanceof \WP_Term ? (int) $term->term_id : 0;
+                }
+                if ($termId > 0) {
+                    $locations[(string) $location] = $termId;
                 }
             }
             $mods['nav_menu_locations'] = $locations;
@@ -1550,7 +2554,7 @@ final class PackImportService
 
         // Attachment ids. An unmapped one is dropped - a missing logo beats the
         // customer's unrelated image sitting in their header.
-        foreach (['custom_logo', 'site_icon'] as $attachmentMod) {
+        foreach (['custom_logo'] as $attachmentMod) {
             if (!isset($mods[$attachmentMod])) {
                 continue;
             }
@@ -1561,6 +2565,9 @@ final class PackImportService
             }
             $mods[$attachmentMod] = $target;
         }
+
+        // `header_image`, `background_image`, and any URL a theme keeps in a mod.
+        $mods = (array) $this->remapUrlsDeep($mods, $remapper);
 
         $current = get_option($key);
         update_option($key, $this->mergeDeep(is_array($current) ? $current : [], $mods));
@@ -1607,11 +2614,132 @@ final class PackImportService
         }
         $this->snapshotOption($job, $key);
 
+        $customizer = $this->remapSettingValues($job, $customizer, 'customizer');
+
         $row               = get_option($key);
         $row               = is_array($row) ? $row : [];
         $current           = is_array($row['customizer'] ?? null) ? $row['customizer'] : [];
         $row['customizer'] = array_merge($current, $customizer);
         update_option($key, $row);
+    }
+
+    /**
+     * Install the pack's fonts: into the toolkit Fonts Library, and only there, when
+     * it can take them; into WordPress's own Font Library otherwise.
+     *
+     * The Fonts Library answers `jkd-toolkit/demo_import/install_fonts` ($installed,
+     * $fonts) with `slug => true` for every family it now holds - Google families
+     * from its catalogue, uploaded families by downloading their files. A family it
+     * could not take (no Fonts Library, a family its catalogue does not know) goes
+     * to the native library, and every picker that names it is switched to the
+     * `wordpress` source, which is what loads it there. Existing families are kept:
+     * the customer's own fonts are not the import's to remove.
+     *
+     * @param array<string,mixed> $job
+     * @param array<string,mixed> $fonts
+     */
+    private function installFonts(array &$job, array $fonts): void
+    {
+        $library = is_array($fonts['library'] ?? null) ? $fonts['library'] : [];
+        if ($library === []) {
+            return;
+        }
+
+        $key = $this->settingsOptionKey();
+        if ($key !== '') {
+            $this->snapshotOption($job, $key);
+        }
+
+        $installed = apply_filters('jkd-toolkit/demo_import/install_fonts', [], $fonts);
+        $installed = is_array($installed) ? $installed : [];
+        $native    = class_exists(NativeFontLibrary::class) ? new NativeFontLibrary() : null;
+
+        foreach ($library as $slug => $entry) {
+            $family = is_array($entry) ? trim((string) ($entry['family'] ?? '')) : '';
+            if ($family === '' || !empty($installed[(string) $slug])) {
+                continue;
+            }
+
+            $files = is_array($fonts['files'][(string) $slug] ?? null) ? $fonts['files'][(string) $slug] : [];
+            $ok    = $native !== null && match ((string) ($entry['source'] ?? '')) {
+                'google' => $native->installGoogle($family, (array) ($entry['variants'] ?? []), (array) ($entry['subsets'] ?? [])),
+                'system' => false,
+                default  => $files !== [] && $native->installFaces($family, $files),
+            };
+
+            if ($ok) {
+                $job['native_fonts'][strtolower($family)] = true;
+            } elseif (($entry['source'] ?? '') !== 'system') {
+                $job['errors'][] = sprintf('Could not install the "%s" font. Pick another font where the demo uses it.', $family);
+            }
+        }
+
+        if (!empty($job['native_fonts'])) {
+            $this->pointContentAtNativeFonts($job);
+        }
+    }
+
+    /**
+     * Switch every picker value naming a family that went to WordPress's own Font
+     * Library to the `wordpress` source. A value is found by its `family` key, in an
+     * array or in a JSON string (how Custom Fields stores one).
+     *
+     * @param array<string,mixed> $job
+     */
+    private function pointAtNativeFonts(array $job, mixed $value, int $depth = 0): mixed
+    {
+        $native = (array) ($job['native_fonts'] ?? []);
+        if ($native === [] || $depth > 32) {
+            return $value;
+        }
+
+        if (is_string($value)) {
+            if (!str_contains($value, '"family"')) {
+                return $value;
+            }
+            $decoded = json_decode($value, true);
+            if (!is_array($decoded)) {
+                return $value;
+            }
+            $rewritten = $this->pointAtNativeFonts($job, $decoded, $depth + 1);
+
+            return $rewritten === $decoded ? $value : (string) wp_json_encode($rewritten);
+        }
+        if (!is_array($value)) {
+            return $value;
+        }
+
+        if (is_string($value['family'] ?? null) && isset($native[strtolower(trim($value['family']))]) && array_key_exists('source', $value)) {
+            $value['source'] = 'wordpress';
+        }
+        foreach ($value as $k => $inner) {
+            if (is_array($inner) || is_string($inner)) {
+                $value[$k] = $this->pointAtNativeFonts($job, $inner, $depth + 1);
+            }
+        }
+
+        return $value;
+    }
+
+    /**
+     * The same switch for font pickers in the meta of the posts this import wrote.
+     *
+     * @param array<string,mixed> $job
+     */
+    private function pointContentAtNativeFonts(array $job): void
+    {
+        foreach (array_unique(array_map('intval', (array) ($job['id_map']['posts'] ?? []))) as $postId) {
+            foreach ((array) get_post_meta($postId) as $key => $rows) {
+                $raw = is_array($rows) ? ($rows[0] ?? null) : $rows;
+                if (!is_string($raw) || count((array) $rows) !== 1) {
+                    continue;
+                }
+                $new = $this->pointAtNativeFonts($job, $raw);
+                if ($new !== $raw) {
+                    update_post_meta($postId, (string) $key, wp_slash($new));
+                }
+            }
+        }
     }
 
     /**
@@ -1623,6 +2751,38 @@ final class PackImportService
      * @param array<string,mixed> $job
      * @param array<string,mixed> $widgets
      */
+    /**
+     * Move every widget out of every area into Inactive Widgets.
+     *
+     * A new WordPress install puts Search, Recent Posts, Archives and friends into
+     * the first areas. A demo that leaves an area empty by design - or one this
+     * theme registers but the demo never exported - then shows those widgets
+     * instead. Nothing is deleted, so the owner can drag them back.
+     *
+     * @param array<string,mixed> $job
+     */
+    private function clearWidgetAreas(array &$job): void
+    {
+        $sidebars = get_option('sidebars_widgets');
+        if (!is_array($sidebars)) {
+            return;
+        }
+
+        $this->snapshotOption($job, 'sidebars_widgets');
+
+        $inactive = is_array($sidebars['wp_inactive_widgets'] ?? null) ? $sidebars['wp_inactive_widgets'] : [];
+        foreach ($sidebars as $area => $widgets) {
+            if ($area === 'wp_inactive_widgets' || !is_array($widgets)) {
+                continue;
+            }
+            array_push($inactive, ...array_map('strval', $widgets));
+            $sidebars[$area] = [];
+        }
+        $sidebars['wp_inactive_widgets'] = array_values(array_unique($inactive));
+
+        update_option('sidebars_widgets', $sidebars);
+    }
+
     private function applyWidgets(array &$job, array $widgets): void
     {
         $sidebars  = $widgets['sidebars_widgets'] ?? null;
@@ -1645,10 +2805,17 @@ final class PackImportService
             }
         }
 
+        $warnings = new RemapWarnings();
+        $remapper = $this->remapper($job, $warnings);
+
         $numberMap = [];
         foreach ((array) $instances as $oldNumber => $instance) {
             if ((!is_int($oldNumber) && !ctype_digit((string) $oldNumber)) || !is_array($instance)) {
                 continue;
+            }
+            // A block widget is block markup: the same ids and URLs as a post body.
+            if (is_string($instance['content'] ?? null)) {
+                $instance['content'] = $remapper->content($instance['content'], 'widget:block-' . $oldNumber);
             }
             $blocks[$next]                       = $instance;
             $numberMap[(string) (int) $oldNumber] = $next;
@@ -1658,6 +2825,8 @@ final class PackImportService
 
         $sidebarsOption = get_option('sidebars_widgets');
         $sidebarsOption = is_array($sidebarsOption) ? $sidebarsOption : [];
+
+        $inactive = is_array($sidebarsOption['wp_inactive_widgets'] ?? null) ? $sidebarsOption['wp_inactive_widgets'] : [];
 
         foreach ($sidebars as $sidebarId => $blockIds) {
             if (!is_array($blockIds)) {
@@ -1674,15 +2843,21 @@ final class PackImportService
                     $remapped[] = 'block-' . $numberMap[$oldNumber];
                 }
             }
-            if ($remapped !== []) {
-                $sidebarsOption[(string) $sidebarId] = $remapped;
+            // The demo's area replaces the site's, empty ones included - a fresh
+            // install fills the first areas with WordPress's default widgets. What
+            // was there moves to Inactive Widgets rather than being deleted.
+            foreach ((array) ($sidebarsOption[(string) $sidebarId] ?? []) as $previous) {
+                $inactive[] = (string) $previous;
             }
+            $sidebarsOption[(string) $sidebarId] = $remapped;
         }
+        $sidebarsOption['wp_inactive_widgets'] = array_values(array_unique($inactive));
 
         update_option('widget_block', $blocks);
         update_option('sidebars_widgets', $sidebarsOption);
 
         $job['imported']['widgets'] = (int) ($job['imported']['widgets'] ?? 0) + count($sidebars);
+        $job                        = $this->recordWarnings($job, $warnings);
     }
 
     private function settingsOptionKey(): string
@@ -1993,7 +3168,16 @@ final class PackImportService
         return null;
     }
 
-    private function postTypeLabel(string $postType): string
+    /**
+     * What to call a post type on screen.
+     *
+     * The pack carries the SOURCE site's labels because the selection screen runs
+     * before the plugin that registers `faq` or `jkdca_guest` is installed - so the
+     * local lookup finds nothing and the slug reads as "Jkdca guest".
+     *
+     * @param array<string,string> $packLabels
+     */
+    private function postTypeLabel(string $postType, array $packLabels = []): string
     {
         if (function_exists('get_post_type_object')) {
             $object = get_post_type_object($postType);
@@ -2001,12 +3185,48 @@ final class PackImportService
                 return $object->labels->name;
             }
         }
+
+        $fromPack = $packLabels[$postType] ?? null;
+        if (is_string($fromPack) && $fromPack !== '') {
+            return $fromPack;
+        }
+
         return ucfirst(str_replace(['_', '-'], ' ', $postType));
+    }
+
+    /**
+     * The pack's own `post_type => label` map.
+     *
+     * @param  array<string,mixed> $pack
+     * @return array<string,string>
+     */
+    private function packPostTypeLabels(array $pack): array
+    {
+        $labels = [];
+        foreach ((array) ($pack['post_type_labels'] ?? []) as $postType => $label) {
+            if (is_string($label) && $label !== '') {
+                $labels[(string) $postType] = $label;
+            }
+        }
+
+        return $labels;
     }
 
     // -------------------------------------------------------------------------
     // Shared job/ledger helpers (compatible with DemoImportService rollback)
     // -------------------------------------------------------------------------
+
+    /**
+     * Translate a source attachment id, or null when it was not imported.
+     *
+     * @param array<string,mixed> $job
+     */
+    private function remapAttachmentId(array $job, int $oldId): ?int
+    {
+        $mapped = $oldId > 0 ? ($job['id_map']['attachments'][(string) $oldId] ?? null) : null;
+
+        return $mapped === null ? null : (int) $mapped;
+    }
 
     /**
      * Translate a source post id, or null when it was not imported.
@@ -2142,8 +3362,18 @@ final class PackImportService
         $namespace = match ($type) {
             'post_type' => IdMap::POSTS,
             'taxonomy'  => IdMap::TERMS,
-            default     => null, // `custom` carries a raw URL - nothing to remap.
+            default     => null,
         };
+
+        // A custom link carries a raw URL, and a demo's custom links point at the
+        // demo site - its Home item most of all.
+        if ($type === 'custom') {
+            $url = (string) get_post_meta($menuItemId, '_menu_item_url', true);
+            $new = $remapper->remapUrls($url);
+            if ($new !== $url) {
+                update_post_meta($menuItemId, '_menu_item_url', esc_url_raw($new));
+            }
+        }
 
         if ($namespace !== null) {
             $objectId = (int) get_post_meta($menuItemId, '_menu_item_object_id', true);
@@ -2164,6 +3394,24 @@ final class PackImportService
             $target = $remapper->id($parent, IdMap::POSTS, $surface);
             update_post_meta($menuItemId, '_menu_item_menu_item_parent', $target ?? 0);
         }
+    }
+
+    /**
+     * A menu name and slug nobody on this site uses yet: "Main", then "Main 2"...
+     *
+     * @return array{0:string,1:string}
+     */
+    private function freeMenuName(string $name, string $slug): array
+    {
+        for ($n = 2; $n < 100; $n++) {
+            $candidateName = $name . ' ' . $n;
+            $candidateSlug = $slug . '-' . $n;
+            if (!term_exists($candidateSlug, 'nav_menu') && !get_term_by('name', $candidateName, 'nav_menu')) {
+                return [$candidateName, $candidateSlug];
+            }
+        }
+
+        return [$name . ' ' . wp_generate_password(4, false), $slug . '-' . strtolower(wp_generate_password(4, false))];
     }
 
     /** @param array<string,mixed> $job */
@@ -2253,7 +3501,10 @@ final class PackImportService
             'total'        => 0,
             'id_map'       => ['posts' => [], 'attachments' => [], 'terms' => [], 'comments' => []],
             'ledger'       => ['posts' => [], 'attachments' => [], 'terms' => [], 'comments' => [], 'options' => []],
-            'imported'     => ['posts' => 0, 'terms' => 0, 'media' => 0, 'menus' => 0, 'widgets' => 0, 'comments' => 0, 'rewritten' => 0],
+            'imported'     => ['plugins' => 0, 'posts' => 0, 'terms' => 0, 'media' => 0, 'menus' => 0, 'widgets' => 0, 'comments' => 0, 'rewritten' => 0],
+            // One row per declared requirement and what became of it, so the
+            // success screen can name what the user still has to install.
+            'requirements' => [],
             'errors'       => [$error],
             'started_at'   => time(),
             'completed_at' => null,
