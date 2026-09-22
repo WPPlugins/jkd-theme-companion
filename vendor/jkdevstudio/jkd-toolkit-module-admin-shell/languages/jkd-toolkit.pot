@@ -7,7 +7,7 @@ msgstr ""
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-22T18:46:42+00:00\n"
+"POT-Creation-Date: 2026-09-22T23:09:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: jkd-toolkit\n"
@@ -77,7 +77,7 @@ msgstr ""
 #: packages/base/module-admin-shell/src/Admin/SubPageRegistry.php:235
 #: packages/base/module-tools/bootstrap.php:39
 #: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:105
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:586
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:600
 #: packages/base/module-tools/resources/js/backup/ExportCard.tsx:30
 #: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:20
 #: resources/js/components/access/ProFeatureScreen.tsx:69
@@ -143,6 +143,7 @@ msgid "You are not allowed to run updates."
 msgstr ""
 
 #: packages/base/module-customizer/bootstrap.php:87
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:276
 #: packages/base/module-tools/resources/js/backup/ExportCard.tsx:32
 #: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:21
 #: resources/js/components/layout/Sidebar.tsx:224
@@ -510,7 +511,7 @@ msgstr ""
 msgid "Restore all Customizer settings to their default values."
 msgstr ""
 
-#: packages/base/module-demo-import/src/Demo/Pack/PackImportService.php:2882
+#: packages/base/module-demo-import/src/Demo/Pack/PackImportService.php:2904
 #. translators: %d: number of items that failed to import.
 #, php-format
 msgid "%d item failed"
@@ -518,7 +519,7 @@ msgid_plural "%d items failed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: packages/base/module-demo-import/src/Demo/Pack/PackImportService.php:2886
+#: packages/base/module-demo-import/src/Demo/Pack/PackImportService.php:2908
 #. translators: %d: number of references (images, links) that could not be resolved.
 #, php-format
 msgid "%d link or image could not be added"
@@ -526,13 +527,13 @@ msgid_plural "%d links or images could not be added"
 msgstr[0] ""
 msgstr[1] ""
 
-#: packages/base/module-demo-import/src/Demo/Pack/PackImportService.php:2897
+#: packages/base/module-demo-import/src/Demo/Pack/PackImportService.php:2919
 #. translators: %s: a list like "3 items failed, 12 references could not be resolved".
 #, php-format
 msgid "Import finished with issues: %s."
 msgstr ""
 
-#: packages/base/module-demo-import/src/Demo/PreflightService.php:264
+#: packages/base/module-demo-import/src/Demo/PreflightService.php:289
 #. translators: 1: space the demo needs, 2: space available.
 #, php-format
 msgid ""
@@ -540,13 +541,13 @@ msgid ""
 "this site. Ask a network administrator to raise the quota."
 msgstr ""
 
-#: packages/base/module-demo-import/src/Demo/PreflightService.php:315
+#: packages/base/module-demo-import/src/Demo/PreflightService.php:340
 #. translators: 1: count of files, 2: comma-separated mime types.
 #, php-format
 msgid "%1$d media file(s) will be skipped: this site does not allow %2$s."
 msgstr ""
 
-#: packages/base/module-demo-import/src/Demo/PreflightService.php:360
+#: packages/base/module-demo-import/src/Demo/PreflightService.php:385
 #. translators: 1: count of files, 2: largest file size, 3: the site's upload limit.
 #, php-format
 msgid ""
@@ -780,7 +781,7 @@ msgstr ""
 
 #: packages/base/module-integrations/bootstrap.php:204
 #: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:123
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:86
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:109
 #: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:226
 #: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:59
 #: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:73
@@ -1167,7 +1168,7 @@ msgstr ""
 msgid "MCP is on but no tools are turned on."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:676
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:688
 msgid " and %d more"
 msgstr ""
 
@@ -1224,7 +1225,7 @@ msgid_plural "%d available"
 msgstr[0] ""
 msgstr[1] ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:570
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:584
 msgid "%d block-widget area and its widgets."
 msgid_plural "%d block-widget areas and their widgets."
 msgstr[0] ""
@@ -1261,13 +1262,13 @@ msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:651
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:663
 msgid "%d item already exists"
 msgid_plural "%d items already exist"
 msgstr[0] ""
 msgstr[1] ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:648
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:662
 msgid "%d menu and every item in it. Links to imported pages follow them."
 msgid_plural "%d menus and every item in them. Links to imported pages follow them."
 msgstr[0] ""
@@ -1279,7 +1280,7 @@ msgid_plural "%d subsets"
 msgstr[0] ""
 msgstr[1] ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:674
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:688
 msgid "%d template, template part, synced pattern or Styles record."
 msgid_plural "%d templates, template parts, synced patterns and Styles records."
 msgstr[0] ""
@@ -1446,10 +1447,6 @@ msgstr ""
 msgid "Adding"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:253
-msgid "Adding the demo fonts"
-msgstr ""
-
 #: packages/base/module-demo-import/resources/js/sections/DemoSettings.tsx:146
 msgid "Adjust these only if an import struggles to finish on your host."
 msgstr ""
@@ -1475,7 +1472,7 @@ msgid_plural "All %d variants failed to upload."
 msgstr[0] ""
 msgstr[1] ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:502
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:516
 msgid "All media"
 msgstr ""
 
@@ -1495,6 +1492,12 @@ msgstr ""
 msgid "Announcement"
 msgstr ""
 
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:470
+msgid ""
+"Anything already in a widget area moves to Inactive Widgets, so only the "
+"demo's widgets show."
+msgstr ""
+
 #: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:31
 msgid "API key"
 msgstr ""
@@ -1503,28 +1506,15 @@ msgstr ""
 msgid "Apply Data"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:251
-msgid "Applying customizer settings"
-msgstr ""
-
 #: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:133
 msgid "Applying data, please wait"
-msgstr ""
-
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:210
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:245
-msgid "Applying site settings"
-msgstr ""
-
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:248
-msgid "Applying theme options"
 msgstr ""
 
 #: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:138
 msgid "Applying..."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:17
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:22
 msgid "Ask a network admin to install it."
 msgstr ""
 
@@ -1534,6 +1524,10 @@ msgstr ""
 
 #: packages/pro/module-ai/resources/js/AIPage.tsx:67
 msgid "Assistant"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:57
+msgid "Auto-install"
 msgstr ""
 
 #: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:166
@@ -1550,7 +1544,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:771
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:784
 msgid "Back to admin"
 msgstr ""
 
@@ -1598,7 +1592,7 @@ msgstr ""
 msgid "Browse help articles."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:717
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:731
 msgid "Build & download"
 msgstr ""
 
@@ -1614,7 +1608,7 @@ msgid ""
 "style kit. Use it when the site still shows the old look after a change."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:691
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:704
 #: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:213
 msgid "Cancel"
 msgstr ""
@@ -1625,6 +1619,11 @@ msgstr ""
 
 #: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:214
 msgid "Catalog refreshed."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:231
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:261
+msgid "Categories and tags"
 msgstr ""
 
 #: packages/pro/module-ai/resources/js/McpCard.tsx:100
@@ -1658,15 +1657,15 @@ msgstr ""
 msgid "Checking"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:257
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:265
 msgid "Checking for existing content..."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:656
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:668
 msgid "Choose what happens to these before importing."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:365
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:378
 msgid "Choose what to import, then start."
 msgstr ""
 
@@ -1702,7 +1701,7 @@ msgid ""
 "the provider."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:445
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:469
 msgid "Clear widget areas first"
 msgstr ""
 
@@ -1717,10 +1716,18 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:626
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:640
 msgid ""
 "Colors, typography and other Customizer styles, plus the logo and menu "
 "locations."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:131
+msgid "Comes with it"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:18
+msgid "Comes with your theme. Install and turn it on."
 msgstr ""
 
 #: packages/base/module-upgrade/resources/js/LockedFeatureCta.tsx:44
@@ -1735,7 +1742,7 @@ msgstr ""
 msgid "Configure the AI service."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:737
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:750
 msgid "Congratulations! Demo installed"
 msgstr ""
 
@@ -1773,11 +1780,11 @@ msgstr ""
 msgid "Connection verified."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:468
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:482
 msgid "Content"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:98
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:142
 msgid "Continue"
 msgstr ""
 
@@ -1828,8 +1835,8 @@ msgstr ""
 msgid "Could not download the log."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:408
-#: packages/base/module-demo-import/resources/js/useDemoExport.ts:105
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:422
+#: packages/base/module-demo-import/resources/js/useDemoExport.ts:113
 msgid "Could not load exportable content."
 msgstr ""
 
@@ -1849,7 +1856,7 @@ msgstr ""
 msgid "Could not read the file."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:371
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:396
 msgid "Could not read the pack."
 msgstr ""
 
@@ -1915,6 +1922,10 @@ msgstr ""
 msgid "Create an Application Password for your account."
 msgstr ""
 
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:479
+msgid "Create image sizes"
+msgstr ""
+
 #: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:164
 msgid "Credentials saved."
 msgstr ""
@@ -1948,7 +1959,7 @@ msgstr ""
 msgid "Customize your theme."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:623
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:637
 msgid "Customizer Settings"
 msgstr ""
 
@@ -1984,7 +1995,7 @@ msgstr ""
 msgid "Demo catalogue refreshed."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:736
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:749
 msgid "Demo installed, with some gaps"
 msgstr ""
 
@@ -2041,7 +2052,7 @@ msgstr ""
 msgid "Downloading data, please wait"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:219
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:227
 msgid "Downloading demo..."
 msgstr ""
 
@@ -2127,7 +2138,7 @@ msgstr ""
 msgid "Export"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:429
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:443
 msgid "Export builder"
 msgstr ""
 
@@ -2135,8 +2146,8 @@ msgstr ""
 msgid "Export Data"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:386
-#: packages/base/module-demo-import/resources/js/useDemoExport.ts:114
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:400
+#: packages/base/module-demo-import/resources/js/useDemoExport.ts:122
 #: packages/base/module-tools/resources/js/useBackup.ts:86
 msgid "Export failed."
 msgstr ""
@@ -2230,17 +2241,12 @@ msgstr ""
 msgid "Family name is required."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:222
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:230
 msgid "Fetching the demo package - this only takes a moment."
 msgstr ""
 
 #: packages/base/module-fonts-library/resources/js/FontsCatalogPage.tsx:248
 msgid "Filter by source"
-msgstr ""
-
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:209
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:243
-msgid "Finalizing links and images"
 msgstr ""
 
 #: packages/base/module-preferences/resources/js/PreferencesPage.tsx:61
@@ -2267,7 +2273,11 @@ msgstr ""
 msgid "fonts"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:606
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:278
+msgid "Fonts"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:620
 msgid ""
 "Fonts picked in the settings are always included. Tick this to add every "
 "other font in the library too."
@@ -2380,6 +2390,11 @@ msgstr ""
 msgid "Hub is currently unreachable. Showing cached data."
 msgstr ""
 
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:232
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:263
+msgid "Images and files"
+msgstr ""
+
 #: packages/base/module-demo-import/resources/js/sections/DemoTools.tsx:120
 msgid "Import"
 msgstr ""
@@ -2409,7 +2424,7 @@ msgstr ""
 msgid "Import behavior"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:727
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:740
 msgid "Import complete"
 msgstr ""
 
@@ -2417,18 +2432,18 @@ msgstr ""
 msgid "Import Data"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:396
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:423
 msgid "Import everything"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:437
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:472
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:462
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:497
 #: packages/base/module-tools/resources/js/backup/ImportCard.tsx:63
 #: packages/base/module-tools/resources/js/useBackup.ts:111
 msgid "Import failed."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RunningImportModal.tsx:25
+#: packages/base/module-demo-import/resources/js/RunningImportModal.tsx:26
 #: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:180
 msgid "Import in progress"
 msgstr ""
@@ -2442,22 +2457,7 @@ msgstr ""
 msgid "Imported"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:206
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:236
-msgid "Importing categories and tags"
-msgstr ""
-
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:208
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:240
-msgid "Importing content"
-msgstr ""
-
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:207
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:238
-msgid "Importing media"
-msgstr ""
-
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:579
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:590
 msgid "Importing..."
 msgstr ""
 
@@ -2469,11 +2469,11 @@ msgstr ""
 msgid "Inactive"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:537
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:551
 msgid "Include content site settings"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:519
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:533
 msgid "Includes all %d media file in your library."
 msgid_plural "Includes all %d media files in your library."
 msgstr[0] ""
@@ -2505,7 +2505,7 @@ msgstr ""
 msgid "Install it yourself"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:16
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:20
 msgid "Install it yourself."
 msgstr ""
 
@@ -2536,14 +2536,6 @@ msgstr ""
 
 #: packages/base/module-changelog/resources/js/NativeUpdatesTab.tsx:31
 msgid "Installed:"
-msgstr ""
-
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:233
-msgid "Installing required plugins"
-msgstr ""
-
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:39
-msgid "Installs automatically"
 msgstr ""
 
 #: packages/pro/module-ai/resources/js/McpCard.tsx:49
@@ -2600,7 +2592,7 @@ msgstr ""
 msgid "JKD Theme Companion is active"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:695
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:708
 msgid "Keep both"
 msgstr ""
 
@@ -2689,6 +2681,11 @@ msgid ""
 "to turn it on."
 msgstr ""
 
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:234
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:268
+msgid "Links and references"
+msgstr ""
+
 #: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:248
 msgid "Lite"
 msgstr ""
@@ -2746,7 +2743,7 @@ msgstr ""
 msgid "Logs"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:260
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:268
 msgid "Looking for posts and pages that already exist on your site."
 msgstr ""
 
@@ -2814,7 +2811,7 @@ msgstr ""
 msgid "MCP test failed."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:493
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:507
 msgid "Media"
 msgstr ""
 
@@ -2827,15 +2824,15 @@ msgstr ""
 msgid "More"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:643
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:657
 msgid "Navigation Menus"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:25
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:31
 msgid "Needs a toolkit update."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:23
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:29
 msgid "Needs the Pro plugin and a license."
 msgstr ""
 
@@ -2889,7 +2886,7 @@ msgstr ""
 msgid "No matches."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:522
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:536
 msgid "No media is included in the pack."
 msgstr ""
 
@@ -2915,7 +2912,7 @@ msgstr ""
 msgid "No tools are turned on."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:510
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:524
 msgid "None"
 msgstr ""
 
@@ -2935,7 +2932,7 @@ msgstr ""
 msgid "Not available in the current catalog."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:27
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:33
 msgid "Not available on this site."
 msgstr ""
 
@@ -2975,17 +2972,17 @@ msgstr ""
 msgid "One IP address or range per line. Leave empty to allow any address."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:246
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:260
 msgid ""
 "Only plugins from WordPress.org can be required. Custom plugins are not "
 "listed. Integrations are the ones set up for your theme."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:515
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:529
 msgid "Only the media used by the content you picked."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:506
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:520
 msgid "Only used"
 msgstr ""
 
@@ -3042,7 +3039,7 @@ msgstr ""
 msgid "Our website"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:698
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:711
 msgid "Overwrite"
 msgstr ""
 
@@ -3050,16 +3047,16 @@ msgstr ""
 msgid "overwrites your settings"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:367
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:381
 msgid "Pack built: %1$d items, %2$d media files."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:451
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:465
 msgid "Pack type"
 msgstr ""
 
 #: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:44
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:468
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:482
 msgid "Page"
 msgstr ""
 
@@ -3085,14 +3082,10 @@ msgid ""
 "usage limits built in."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:432
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:446
 msgid ""
 "Pick what to include, then build a portable pack. Your content is copied "
 "exactly as it is."
-msgstr ""
-
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:246
-msgid "Placing widget areas"
 msgstr ""
 
 #: resources/js/hooks/useHubRateLimit.ts:36
@@ -3101,7 +3094,7 @@ msgid ""
 "it any faster."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:73
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:92
 #: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:199
 msgid "Plugins"
 msgstr ""
@@ -3112,6 +3105,11 @@ msgstr ""
 
 #: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:91
 msgid "Plugins your theme works with. Turn on the ones you want."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:233
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:265
+msgid "Posts and pages"
 msgstr ""
 
 #: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:89
@@ -3135,7 +3133,7 @@ msgstr ""
 msgid "Premium fonts from your Adobe Fonts kits."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/useDemoPack.ts:387
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:412
 msgid "Preparing import..."
 msgstr ""
 
@@ -3225,7 +3223,7 @@ msgstr ""
 msgid "Read the full post"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:540
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:554
 msgid ""
 "Reading / front-page settings only. Site identity, URLs, and permalinks are "
 "never exported."
@@ -3235,7 +3233,9 @@ msgstr ""
 msgid "Reading is safe. Changing is not - keep it off where you want the last word."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:36
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:130
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:49
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:52
 msgid "Ready"
 msgstr ""
 
@@ -3337,8 +3337,8 @@ msgstr ""
 msgid "Report a bug"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:544
-msgid "Required Integrations"
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:250
+msgid "Required"
 msgstr ""
 
 #: resources/js/components/integrations/IntegrationCard.tsx:267
@@ -3346,14 +3346,11 @@ msgid "Required license"
 msgstr ""
 
 #: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:185
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:258
 msgid "Required plugins"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:530
-msgid "Required Plugins"
-msgstr ""
-
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:694
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:708
 msgid "Requirements"
 msgstr ""
 
@@ -3400,7 +3397,7 @@ msgstr ""
 msgid "Retrying..."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:366
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:379
 msgid "Review and import."
 msgstr ""
 
@@ -3538,6 +3535,10 @@ msgstr ""
 msgid "Served by the active WP MCP Adapter plugin."
 msgstr ""
 
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:393
+msgid "Set these up first"
+msgstr ""
+
 #: packages/pro/module-ai/resources/js/AIPage.tsx:58
 msgid ""
 "Set up the AI provider your site features use, and let AI assistants "
@@ -3576,7 +3577,7 @@ msgstr ""
 msgid "Show value"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:556
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:570
 msgid "Site data"
 msgstr ""
 
@@ -3584,7 +3585,12 @@ msgstr ""
 msgid "Site info"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:669
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:235
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:270
+msgid "Site settings"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:683
 msgid "Site Templates & Styles"
 msgstr ""
 
@@ -3592,23 +3598,23 @@ msgstr ""
 msgid "Some designs are not included with an Envato license"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:380
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:407
 msgid "Some files will be skipped"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:415
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:442
 msgid "Some parts are left out"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:747
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:760
 msgid "Some plugins could not be set up"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:378
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:392
 msgid "Some plugins were left out of the pack"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:240
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:248
 #: resources/js/components/ErrorBoundary.tsx:41
 #: resources/js/components/ui/error-state.tsx:19
 msgid "Something went wrong"
@@ -3632,7 +3638,7 @@ msgstr ""
 msgid "Start Customizing"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:467
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:502
 msgid "Start Import"
 msgstr ""
 
@@ -3701,18 +3707,24 @@ msgid ""
 "again."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:740
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:753
 msgid "The content has been imported into your site."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RunningImportModal.tsx:28
+#: packages/base/module-demo-import/resources/js/RunningImportModal.tsx:29
 msgid "The current status of the running import."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:417
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:444
 msgid ""
 "The demo is built as one piece. What you skip can leave missing images, "
 "empty menus or links that go nowhere."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:397
+msgid ""
+"The demo is built on %s. Install and turn them on, then open this demo "
+"again."
 msgstr ""
 
 #: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:66
@@ -3723,7 +3735,7 @@ msgstr ""
 msgid "The following sections will replace your current settings."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:68
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:87
 msgid "The import will set these up first."
 msgstr ""
 
@@ -3739,13 +3751,17 @@ msgstr ""
 msgid "The quick brown fox jumps over the lazy dog"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:589
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:603
 msgid "The theme's functional options (separate from the Customizer)."
 msgstr ""
 
 #: resources/js/components/layout/AppLayout.tsx:239
 #: resources/js/components/layout/Sidebar.tsx:96
 msgid "Theme navigation"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:273
+msgid "Theme options"
 msgstr ""
 
 #: resources/js/components/access/ProFeatureScreen.tsx:70
@@ -3782,7 +3798,7 @@ msgstr ""
 msgid "This backup was created for a different theme and cannot be imported."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:442
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:456
 msgid ""
 "This builder makes new demo packs. To move your settings between sites, use "
 "the"
@@ -3852,7 +3868,7 @@ msgid ""
 "instead. Your saved choice comes back when the option does."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:388
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:415
 msgid "This pack has no importable content."
 msgstr ""
 
@@ -3868,15 +3884,15 @@ msgstr ""
 msgid "This premium demo needs the Pro plugin and an active license to install."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:372
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:385
 msgid "This site cannot fit the demo"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:419
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:433
 msgid "This site has no content to export yet."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:472
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:486
 msgid "This site has no pages to export yet."
 msgstr ""
 
@@ -3910,7 +3926,7 @@ msgstr ""
 msgid "Tools"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:444
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:458
 msgid "Tools tab on the dashboard."
 msgstr ""
 
@@ -3921,7 +3937,7 @@ msgid ""
 msgstr ""
 
 #: packages/base/module-dashboard/resources/js/LiteAlert.tsx:90
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:248
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:256
 #: resources/js/components/ui/error-state.tsx:34
 msgid "Try again"
 msgstr ""
@@ -3938,7 +3954,13 @@ msgstr ""
 msgid "Tune how demo content is imported on your server."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:29
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:480
+msgid ""
+"Turn it off for a faster import. Images still arrive at full size, without "
+"the crops the theme uses for thumbnails."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:35
 msgid "Turn it on yourself."
 msgstr ""
 
@@ -4126,7 +4148,7 @@ msgstr ""
 msgid "View details"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:766
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:779
 msgid "View website"
 msgstr ""
 
@@ -4217,18 +4239,16 @@ msgstr ""
 msgid "White-Label"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:603
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:617
 msgid "Whole font library"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:566
+#: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:580
 msgid "Widget Areas"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:447
-msgid ""
-"Widgets already on the site move to Inactive Widgets, so only the demo "
-"widgets show."
+#: packages/base/module-demo-import/resources/js/useDemoPack.ts:271
+msgid "Widgets"
 msgstr ""
 
 #: packages/base/module-dashboard/resources/js/LiteAlert.tsx:77

@@ -69,6 +69,10 @@ final class IntegrationDescriptor
         // nothing. Only the Hub overlay ever sets this one, so an absent
         // catalogue withholds nothing.
         public readonly bool $withheld = false,
+        // Framework plumbing rather than demo content: the translation layer and
+        // anything else a site is configured with, not something a demo brings.
+        // Kept out of the demo-export requirement picker.
+        public readonly bool $system = false,
     ) {}
 
     /**

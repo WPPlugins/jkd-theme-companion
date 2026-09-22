@@ -34,15 +34,6 @@ import {
   type PackPreflight,
   type RequirementResult,
 } from './useDemoPack';
-import {
-  PluginLogo,
-  IntegrationLogo,
-  normalizePlugin,
-  normalizeIntegration,
-  slugToLabel,
-  type DependentPlugin,
-  type RequiredIntegration,
-} from './PluginLogo';
 import { RequirementsPane } from './RequirementsPane';
 import placeholderImage from './assets/placeholder.svg';
 
@@ -75,7 +66,7 @@ function PreviewPane({ entry }: { entry: CatalogEntry }) {
         e.currentTarget.onerror = null;
         e.currentTarget.src = placeholderImage;
       }}
-      className="h-auto w-full self-start rounded-lg"
+      className="max-h-[78vh] w-full self-start rounded-lg object-contain"
     />
   );
 }
@@ -120,9 +111,12 @@ export function DemoImportModal({
   } = useDemoPack();
   const [checked, setChecked] = useState<Set<string>>(new Set());
   // A new WordPress site ships Search, Recent Posts and Archives in its widget
-  // areas, and a demo area that is empty by design would show them. On by default
-  // for demos; a page import never touches widgets.
+  // areas, and a demo area that is empty by design would show them next to the
+  // demo's own. On for demos; a page import never touches widgets.
   const [clearWidgets, setClearWidgets] = useState(true);
+  // On = what WordPress does anyway. Off skips the theme's cropped sizes, which
+  // is the single biggest saving on a media-heavy demo.
+  const [thumbnails, setThumbnails] = useState(true);
   const canClearWidgets = type === 'demos';
 
   // How many requirements the import will actually install on its own - drives
@@ -143,8 +137,13 @@ export function DemoImportModal({
   }, [groups]);
 
   const selection = useMemo(
-    () => ({ ...buildSelection(groups, checked), clear_widgets: canClearWidgets && clearWidgets }),
-    [groups, checked, canClearWidgets, clearWidgets]
+    () => ({
+      ...buildSelection(groups, checked),
+      clear_widgets: canClearWidgets && clearWidgets,
+      thumbnails,
+      requirement_count: requirementCount,
+    }),
+    [groups, checked, canClearWidgets, clearWidgets, thumbnails, requirementCount]
   );
   const nothingSelected =
     selection.content.length === 0 &&
@@ -179,7 +178,12 @@ export function DemoImportModal({
   return (
     <Dialog open={entry !== null} onOpenChange={handleOpenChange}>
       <DialogContent
-        className={isDone ? 'sm:max-w-md' : 'max-h-[88vh] w-[95vw] sm:max-w-[1100px]'}
+        // [--slab-depth:0px] drops the hard bottom edge: this modal is mostly a
+        // big image panel, and the decorative edge under it read as a stray bar.
+        className={cn(
+          '[--slab-depth:0px]',
+          isDone ? 'sm:max-w-md' : 'max-h-[88vh] w-[95vw] sm:max-w-[1100px]'
+        )}
         showCloseButton={phase !== 'importing'}
       >
         {entry &&
@@ -191,15 +195,19 @@ export function DemoImportModal({
               onClose={() => handleOpenChange(false)}
             />
           ) : (
-            // The options column scrolls on its own. A demo with fifteen groups
-            // and two preflight warnings otherwise stretched the modal - and with
-            // it the preview column, which then showed the thumbnail floating in
-            // a column twice its height.
             <div className="grid gap-8 sm:grid-cols-[3fr_2fr] sm:gap-12">
               <PreviewPane entry={entry} />
 
-              <div className="flex max-h-[68vh] flex-col gap-4 overflow-y-auto pr-1">
-                <div>
+              {/* The thumbnail owns the modal height. This column is taken out of
+                  the grid's row sizing (absolute inside a relative track) so a
+                  demo with fifteen groups scrolls instead of stretching the modal
+                  - and with it the preview column, which then showed the
+                  thumbnail floating in a column twice its height. The demo name
+                  stays at the top and the action button at the bottom; only the
+                  zone between them scrolls. */}
+              <div className="relative min-h-0 sm:min-h-[380px]">
+              <div className="flex h-full flex-col gap-4 sm:absolute sm:inset-0">
+                <div className="shrink-0">
                   <DialogTitle className="text-[22px] font-semibold leading-tight text-foreground">
                     {entry.name}
                   </DialogTitle>
@@ -294,7 +302,6 @@ export function DemoImportModal({
 
                 {phase === 'ready' && (
                   <ReadyPane
-                    entry={entry}
                     selectable={selectable}
                     groups={groups}
                     checked={checked}
@@ -303,9 +310,12 @@ export function DemoImportModal({
                     preflight={preflight}
                     clearWidgets={canClearWidgets ? clearWidgets : null}
                     onClearWidgetsChange={setClearWidgets}
+                    thumbnails={thumbnails}
+                    onThumbnailsChange={setThumbnails}
                     onStart={startImport}
                   />
                 )}
+              </div>
               </div>
             </div>
           ))}
@@ -316,11 +326,10 @@ export function DemoImportModal({
 
 /**
  * Selection screen: a short instruction, the data-group checkboxes (or a
- * read-only summary for one-click packs), the demo's expandable requirement
- * counters, then Start Import.
+ * read-only summary for one-click packs), then Start Import. What the demo
+ * requires is the screen BEFORE this one, so it is not repeated here.
  */
 function ReadyPane({
-  entry,
   selectable,
   groups,
   checked,
@@ -329,37 +338,41 @@ function ReadyPane({
   preflight,
   clearWidgets,
   onClearWidgetsChange,
+  thumbnails,
+  onThumbnailsChange,
   onStart,
 }: {
-  entry: CatalogEntry;
   selectable: boolean;
   groups: PackGroup[];
   checked: Set<string>;
   toggle: (id: string) => void;
   nothingSelected: boolean;
   preflight: PackPreflight | null;
-  /** null hides the option (page imports). */
+  /** null hides the option (page imports never touch widgets). */
   clearWidgets: boolean | null;
   onClearWidgetsChange: (value: boolean) => void;
+  thumbnails: boolean;
+  onThumbnailsChange: (value: boolean) => void;
   onStart: () => void;
 }) {
-  const plugins = entry.required_plugins ?? [];
-  // Preflight names every integration by slug (falling back to the slug itself),
-  // so it is the better source once it has run; the catalogue entry only covers
-  // the case where preflight has not (or found nothing to check).
-  const integrations =
-    preflight && preflight.integrations.length > 0
-      ? preflight.integrations.map((i) => ({ slug: i.slug, name: i.name }))
-      : entry.required_integrations ?? [];
-
   // Environment limits that would otherwise fail silently DURING the import - the
   // upload quota is hit, the network blocks a file type - leaving a green "complete"
   // on a demo with missing images. This is the last moment the user can act on it.
   const blockers = (preflight?.environment ?? []).filter((e) => e.level === 'error');
   const cautions = (preflight?.environment ?? []).filter((e) => e.level === 'warning');
 
+  // A requirement the import cannot bring up on its own - the theme's Pro plugin,
+  // a premium plugin, a network where only a Super Admin may install. The demo
+  // would import against a site missing the post types and blocks it is built on,
+  // and still report success. So it waits for the user instead.
+  const unmet = [
+    ...(preflight?.plugins ?? []).filter((p) => p.required && p.action === 'manual').map((p) => p.name),
+    ...(preflight?.integrations ?? []).filter((i) => i.action === 'manual').map((i) => i.name || i.slug),
+  ];
+
   return (
-    <div className="flex flex-1 flex-col gap-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
       <p className="text-sm text-muted-foreground">
         {selectable
           ? __('Choose what to import, then start.', 'jkd-toolkit')
@@ -373,6 +386,20 @@ function ReadyPane({
           <AlertDescription>{issue.message}</AlertDescription>
         </Alert>
       ))}
+
+      {unmet.length > 0 && (
+        <Alert variant="destructive">
+          <AlertTriangle />
+          <AlertTitle>{__('Set these up first', 'jkd-toolkit')}</AlertTitle>
+          <AlertDescription>
+            {sprintf(
+              /* translators: %s: comma-separated plugin and integration names. */
+              __('The demo is built on %s. Install and turn them on, then open this demo again.', 'jkd-toolkit'),
+              unmet.join(', ')
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
 
       {cautions.map((issue) => (
         <Alert key={issue.id} variant="warning">
@@ -434,39 +461,70 @@ function ReadyPane({
         </ul>
       )}
 
-      {clearWidgets !== null && (
-        <label className="flex cursor-pointer items-start gap-2.5 text-sm">
-          <Checkbox
-            className="mt-0.5"
+      <div className="space-y-2.5 border-t pt-4">
+        {clearWidgets !== null && (
+          <ImportOption
             checked={clearWidgets}
-            onCheckedChange={(value) => onClearWidgetsChange(value === true)}
+            onChange={onClearWidgetsChange}
+            label={__('Clear widget areas first', 'jkd-toolkit')}
+            help={__(
+              "Anything already in a widget area moves to Inactive Widgets, so only the demo's widgets show.",
+              'jkd-toolkit'
+            )}
           />
-          <span className="flex flex-col gap-0.5">
-            <span className="text-foreground">{__('Clear widget areas first', 'jkd-toolkit')}</span>
-            <span className="text-muted-foreground">
-              {__(
-                'Widgets already on the site move to Inactive Widgets, so only the demo widgets show.',
-                'jkd-toolkit'
-              )}
-            </span>
-          </span>
-        </label>
-      )}
-
-      <RequirementsList plugins={plugins} integrations={integrations} />
+        )}
+        <ImportOption
+          checked={thumbnails}
+          onChange={onThumbnailsChange}
+          label={__('Create image sizes', 'jkd-toolkit')}
+          help={__(
+            'Turn it off for a faster import. Images still arrive at full size, without the crops the theme uses for thumbnails.',
+            'jkd-toolkit'
+          )}
+        />
+      </div>
+      </div>
 
       <Button
         variant="primary"
-        className="mt-auto w-full"
+        className="w-full shrink-0"
         onClick={onStart}
         // A hard blocker (no upload space) means the import CANNOT succeed. Letting
         // them start it anyway would write half a site and then report success.
-        disabled={groups.length === 0 || (selectable && nothingSelected) || blockers.length > 0}
+        disabled={
+          groups.length === 0 ||
+          (selectable && nothingSelected) ||
+          blockers.length > 0 ||
+          unmet.length > 0
+        }
       >
         <Download size={15} aria-hidden />
         {__('Start Import', 'jkd-toolkit')}
       </Button>
     </div>
+  );
+}
+
+/** One import option: a checkbox, its label, and the line that says what it costs. */
+function ImportOption({
+  checked,
+  onChange,
+  label,
+  help,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  label: string;
+  help: string;
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+      <Checkbox className="mt-0.5" checked={checked} onCheckedChange={(v) => onChange(v === true)} />
+      <span className="flex flex-col gap-0.5">
+        <span className="text-foreground">{label}</span>
+        <span className="text-muted-foreground">{help}</span>
+      </span>
+    </label>
   );
 }
 
@@ -506,53 +564,6 @@ function CounterDisclosure({
         <span className="opacity-60">({count})</span>
       </Button>
       {open && <div className="space-y-2 pl-[26px] pt-1.5">{children}</div>}
-    </div>
-  );
-}
-
-/**
- * The demo's prerequisites as expandable counters: "Required Plugins (N)" /
- * "Required Integrations (N)". Expanding a counter lists each item as a logo +
- * name row. Renders nothing when the demo declares neither.
- */
-function RequirementsList({
-  plugins,
-  integrations,
-}: {
-  plugins: Array<string | DependentPlugin>;
-  integrations: Array<string | RequiredIntegration>;
-}) {
-  if (plugins.length === 0 && integrations.length === 0) return null;
-
-  return (
-    <div className="space-y-1">
-      {plugins.length > 0 && (
-        <CounterDisclosure label={__('Required Plugins', 'jkd-toolkit')} count={plugins.length}>
-          {plugins.map((plugin) => {
-            const p = normalizePlugin(plugin);
-            return (
-              <div key={p.slug} className="flex items-center gap-2 text-sm text-foreground">
-                <PluginLogo plugin={p} size="sm" />
-                <span>{p.name || slugToLabel(p.slug)}</span>
-              </div>
-            );
-          })}
-        </CounterDisclosure>
-      )}
-
-      {integrations.length > 0 && (
-        <CounterDisclosure label={__('Required Integrations', 'jkd-toolkit')} count={integrations.length}>
-          {integrations.map((integration) => {
-            const i = normalizeIntegration(integration);
-            return (
-              <div key={i.slug} className="flex items-center gap-2 text-sm text-foreground">
-                <IntegrationLogo integration={i} size="sm" />
-                <span>{i.name || slugToLabel(i.slug)}</span>
-              </div>
-            );
-          })}
-        </CounterDisclosure>
-      )}
     </div>
   );
 }
@@ -642,7 +653,8 @@ function ConflictPrompt({
   }, [conflicts]);
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
       <Alert variant="warning">
         <AlertTriangle />
         <AlertTitle>
@@ -680,8 +692,9 @@ function ConflictPrompt({
           </li>
         ))}
       </ul>
+      </div>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <Button
           variant="link"
           size="sm"

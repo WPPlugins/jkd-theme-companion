@@ -180,7 +180,7 @@ export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogG
           <AlertTitle>{__('Import in progress', 'jkd-toolkit')}</AlertTitle>
           <AlertDescription className="flex flex-wrap items-center gap-3">
             <span>{__('Wait for it to finish before starting another one.', 'jkd-toolkit')}</span>
-            <Button variant="secondary" size="sm" onClick={() => setWatching(true)}>
+            <Button variant="link" size="sm" className="h-auto p-0 font-medium text-current underline underline-offset-2 hover:decoration-2" onClick={() => setWatching(true)}>
               {__('Show progress', 'jkd-toolkit')}
             </Button>
           </AlertDescription>

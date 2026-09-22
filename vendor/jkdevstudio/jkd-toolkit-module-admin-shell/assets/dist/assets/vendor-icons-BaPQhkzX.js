@@ -129,12 +129,25 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1Y = [
+const __iconNode$1Z = [
   ["rect", { width: "20", height: "5", x: "2", y: "3", rx: "1", key: "1wp1u1" }],
   ["path", { d: "M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8", key: "1s80jp" }],
   ["path", { d: "M10 12h4", key: "a56b0p" }]
 ];
-const Archive = createLucideIcon("archive", __iconNode$1Y);
+const Archive = createLucideIcon("archive", __iconNode$1Z);
+/**
+ * @license lucide-react v0.577.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1Y = [
+  ["path", { d: "m3 16 4 4 4-4", key: "1co6wj" }],
+  ["path", { d: "M7 20V4", key: "1yoxec" }],
+  ["path", { d: "m21 8-4-4-4 4", key: "1c9v7m" }],
+  ["path", { d: "M17 4v16", key: "7dpous" }]
+];
+const ArrowDownUp = createLucideIcon("arrow-down-up", __iconNode$1Y);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -142,12 +155,12 @@ const Archive = createLucideIcon("archive", __iconNode$1Y);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1X = [
-  ["path", { d: "m3 16 4 4 4-4", key: "1co6wj" }],
-  ["path", { d: "M7 20V4", key: "1yoxec" }],
-  ["path", { d: "m21 8-4-4-4 4", key: "1c9v7m" }],
-  ["path", { d: "M17 4v16", key: "7dpous" }]
+  ["path", { d: "M8 3 4 7l4 4", key: "9rb6wj" }],
+  ["path", { d: "M4 7h16", key: "6tx8e3" }],
+  ["path", { d: "m16 21 4-4-4-4", key: "siv7j2" }],
+  ["path", { d: "M20 17H4", key: "h6l3hr" }]
 ];
-const ArrowDownUp = createLucideIcon("arrow-down-up", __iconNode$1X);
+const ArrowLeftRight = createLucideIcon("arrow-left-right", __iconNode$1X);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -155,12 +168,10 @@ const ArrowDownUp = createLucideIcon("arrow-down-up", __iconNode$1X);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1W = [
-  ["path", { d: "M8 3 4 7l4 4", key: "9rb6wj" }],
-  ["path", { d: "M4 7h16", key: "6tx8e3" }],
-  ["path", { d: "m16 21 4-4-4-4", key: "siv7j2" }],
-  ["path", { d: "M20 17H4", key: "h6l3hr" }]
+  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
+  ["path", { d: "M19 12H5", key: "x3x0zl" }]
 ];
-const ArrowLeftRight = createLucideIcon("arrow-left-right", __iconNode$1W);
+const ArrowLeft = createLucideIcon("arrow-left", __iconNode$1W);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -168,10 +179,10 @@ const ArrowLeftRight = createLucideIcon("arrow-left-right", __iconNode$1W);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1V = [
-  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
-  ["path", { d: "M19 12H5", key: "x3x0zl" }]
+  ["path", { d: "M5 12h14", key: "1ays0h" }],
+  ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
 ];
-const ArrowLeft = createLucideIcon("arrow-left", __iconNode$1V);
+const ArrowRight = createLucideIcon("arrow-right", __iconNode$1V);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -179,10 +190,10 @@ const ArrowLeft = createLucideIcon("arrow-left", __iconNode$1V);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1U = [
-  ["path", { d: "M5 12h14", key: "1ays0h" }],
-  ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
+  ["path", { d: "M7 7h10v10", key: "1tivn9" }],
+  ["path", { d: "M7 17 17 7", key: "1vkiza" }]
 ];
-const ArrowRight = createLucideIcon("arrow-right", __iconNode$1U);
+const ArrowUpRight = createLucideIcon("arrow-up-right", __iconNode$1U);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -190,10 +201,10 @@ const ArrowRight = createLucideIcon("arrow-right", __iconNode$1U);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1T = [
-  ["path", { d: "M7 7h10v10", key: "1tivn9" }],
-  ["path", { d: "M7 17 17 7", key: "1vkiza" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M4.929 4.929 19.07 19.071", key: "196cmz" }]
 ];
-const ArrowUpRight = createLucideIcon("arrow-up-right", __iconNode$1T);
+const Ban = createLucideIcon("ban", __iconNode$1T);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -201,17 +212,6 @@ const ArrowUpRight = createLucideIcon("arrow-up-right", __iconNode$1T);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1S = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M4.929 4.929 19.07 19.071", key: "196cmz" }]
-];
-const Ban = createLucideIcon("ban", __iconNode$1S);
-/**
- * @license lucide-react v0.577.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$1R = [
   ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0", key: "vwvbt9" }],
   [
     "path",
@@ -221,14 +221,14 @@ const __iconNode$1R = [
     }
   ]
 ];
-const Bell = createLucideIcon("bell", __iconNode$1R);
+const Bell = createLucideIcon("bell", __iconNode$1S);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1Q = [
+const __iconNode$1R = [
   ["path", { d: "M12 7v14", key: "1akyts" }],
   [
     "path",
@@ -238,14 +238,14 @@ const __iconNode$1Q = [
     }
   ]
 ];
-const BookOpen = createLucideIcon("book-open", __iconNode$1Q);
+const BookOpen = createLucideIcon("book-open", __iconNode$1R);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1P = [
+const __iconNode$1Q = [
   ["path", { d: "M12 8V4H8", key: "hb8ula" }],
   ["rect", { width: "16", height: "12", x: "4", y: "8", rx: "2", key: "enze0r" }],
   ["path", { d: "M2 14h2", key: "vft8re" }],
@@ -253,14 +253,14 @@ const __iconNode$1P = [
   ["path", { d: "M15 13v2", key: "1xurst" }],
   ["path", { d: "M9 13v2", key: "rq6x2g" }]
 ];
-const Bot = createLucideIcon("bot", __iconNode$1P);
+const Bot = createLucideIcon("bot", __iconNode$1Q);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1O = [
+const __iconNode$1P = [
   [
     "path",
     {
@@ -271,14 +271,14 @@ const __iconNode$1O = [
   ["path", { d: "m3.3 7 8.7 5 8.7-5", key: "g66t2b" }],
   ["path", { d: "M12 22V12", key: "d0xqtd" }]
 ];
-const Box = createLucideIcon("box", __iconNode$1O);
+const Box = createLucideIcon("box", __iconNode$1P);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1N = [
+const __iconNode$1O = [
   ["path", { d: "m11 10 3 3", key: "fzmg1i" }],
   [
     "path",
@@ -286,14 +286,14 @@ const __iconNode$1N = [
   ],
   ["path", { d: "M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031", key: "wy6l02" }]
 ];
-const Brush = createLucideIcon("brush", __iconNode$1N);
+const Brush = createLucideIcon("brush", __iconNode$1O);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1M = [
+const __iconNode$1N = [
   ["path", { d: "M12 20v-9", key: "1qisl0" }],
   ["path", { d: "M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z", key: "uouzyp" }],
   ["path", { d: "M14.12 3.88 16 2", key: "qol33r" }],
@@ -306,14 +306,14 @@ const __iconNode$1M = [
   ["path", { d: "m8 2 1.88 1.88", key: "fmnt4t" }],
   ["path", { d: "M9 7.13V6a3 3 0 1 1 6 0v1.13", key: "1vgav8" }]
 ];
-const Bug = createLucideIcon("bug", __iconNode$1M);
+const Bug = createLucideIcon("bug", __iconNode$1N);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1L = [
+const __iconNode$1M = [
   ["path", { d: "M16 14v2.2l1.6 1", key: "fo4ql5" }],
   ["path", { d: "M16 2v4", key: "4m81vk" }],
   ["path", { d: "M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5", key: "1osxxc" }],
@@ -321,7 +321,20 @@ const __iconNode$1L = [
   ["path", { d: "M8 2v4", key: "1cmpym" }],
   ["circle", { cx: "16", cy: "16", r: "6", key: "qoo3c4" }]
 ];
-const CalendarClock = createLucideIcon("calendar-clock", __iconNode$1L);
+const CalendarClock = createLucideIcon("calendar-clock", __iconNode$1M);
+/**
+ * @license lucide-react v0.577.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1L = [
+  ["path", { d: "M8 2v4", key: "1cmpym" }],
+  ["path", { d: "M16 2v4", key: "4m81vk" }],
+  ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
+  ["path", { d: "M3 10h18", key: "8toen8" }]
+];
+const Calendar = createLucideIcon("calendar", __iconNode$1L);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -329,55 +342,54 @@ const CalendarClock = createLucideIcon("calendar-clock", __iconNode$1L);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1K = [
-  ["path", { d: "M8 2v4", key: "1cmpym" }],
-  ["path", { d: "M16 2v4", key: "4m81vk" }],
-  ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
-  ["path", { d: "M3 10h18", key: "8toen8" }]
-];
-const Calendar = createLucideIcon("calendar", __iconNode$1K);
-/**
- * @license lucide-react v0.577.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$1J = [
   ["path", { d: "M18 6 7 17l-5-5", key: "116fxf" }],
   ["path", { d: "m22 10-7.5 7.5L13 16", key: "ke71qq" }]
 ];
-const CheckCheck = createLucideIcon("check-check", __iconNode$1J);
+const CheckCheck = createLucideIcon("check-check", __iconNode$1K);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1I = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
-const Check = createLucideIcon("check", __iconNode$1I);
+const __iconNode$1J = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
+const Check = createLucideIcon("check", __iconNode$1J);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1H = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
-const ChevronDown = createLucideIcon("chevron-down", __iconNode$1H);
+const __iconNode$1I = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
+const ChevronDown = createLucideIcon("chevron-down", __iconNode$1I);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1G = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
-const ChevronRight = createLucideIcon("chevron-right", __iconNode$1G);
+const __iconNode$1H = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
+const ChevronRight = createLucideIcon("chevron-right", __iconNode$1H);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1F = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
-const ChevronUp = createLucideIcon("chevron-up", __iconNode$1F);
+const __iconNode$1G = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
+const ChevronUp = createLucideIcon("chevron-up", __iconNode$1G);
+/**
+ * @license lucide-react v0.577.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1F = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
+  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+];
+const CircleAlert = createLucideIcon("circle-alert", __iconNode$1F);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -386,10 +398,10 @@ const ChevronUp = createLucideIcon("chevron-up", __iconNode$1F);
  */
 const __iconNode$1E = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
-  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+  ["path", { d: "M12 8v8", key: "napkw2" }],
+  ["path", { d: "m8 12 4 4 4-4", key: "k98ssh" }]
 ];
-const CircleAlert = createLucideIcon("circle-alert", __iconNode$1E);
+const CircleArrowDown = createLucideIcon("circle-arrow-down", __iconNode$1E);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -397,11 +409,10 @@ const CircleAlert = createLucideIcon("circle-alert", __iconNode$1E);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1D = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M12 8v8", key: "napkw2" }],
-  ["path", { d: "m8 12 4 4 4-4", key: "k98ssh" }]
+  ["path", { d: "M21.801 10A10 10 0 1 1 17 3.335", key: "yps3ct" }],
+  ["path", { d: "m9 11 3 3L22 4", key: "1pflzl" }]
 ];
-const CircleArrowDown = createLucideIcon("circle-arrow-down", __iconNode$1D);
+const CircleCheckBig = createLucideIcon("circle-check-big", __iconNode$1D);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -409,10 +420,11 @@ const CircleArrowDown = createLucideIcon("circle-arrow-down", __iconNode$1D);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1C = [
-  ["path", { d: "M21.801 10A10 10 0 1 1 17 3.335", key: "yps3ct" }],
-  ["path", { d: "m9 11 3 3L22 4", key: "1pflzl" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "m16 12-4-4-4 4", key: "177agl" }],
+  ["path", { d: "M12 16V8", key: "1sbj14" }]
 ];
-const CircleCheckBig = createLucideIcon("circle-check-big", __iconNode$1C);
+const CircleArrowUp = createLucideIcon("circle-arrow-up", __iconNode$1C);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -421,10 +433,9 @@ const CircleCheckBig = createLucideIcon("circle-check-big", __iconNode$1C);
  */
 const __iconNode$1B = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m16 12-4-4-4 4", key: "177agl" }],
-  ["path", { d: "M12 16V8", key: "1sbj14" }]
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
 ];
-const CircleArrowUp = createLucideIcon("circle-arrow-up", __iconNode$1B);
+const CircleCheck = createLucideIcon("circle-check", __iconNode$1B);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -433,29 +444,29 @@ const CircleArrowUp = createLucideIcon("circle-arrow-up", __iconNode$1B);
  */
 const __iconNode$1A = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
-];
-const CircleCheck = createLucideIcon("circle-check", __iconNode$1A);
-/**
- * @license lucide-react v0.577.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$1z = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
   ["path", { d: "m15 9-6 6", key: "1uzhvr" }],
   ["path", { d: "m9 9 6 6", key: "z0biqf" }]
 ];
-const CircleX = createLucideIcon("circle-x", __iconNode$1z);
+const CircleX = createLucideIcon("circle-x", __iconNode$1A);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1y = [["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }]];
-const Circle = createLucideIcon("circle", __iconNode$1y);
+const __iconNode$1z = [["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }]];
+const Circle = createLucideIcon("circle", __iconNode$1z);
+/**
+ * @license lucide-react v0.577.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1y = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M12 6v6l4 2", key: "mmk7yg" }]
+];
+const Clock = createLucideIcon("clock", __iconNode$1y);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -463,10 +474,11 @@ const Circle = createLucideIcon("circle", __iconNode$1y);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1x = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M12 6v6l4 2", key: "mmk7yg" }]
+  ["path", { d: "M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057", key: "1uxyv8" }],
+  ["path", { d: "M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78", key: "99tcn7" }],
+  ["path", { d: "m2 2 20 20", key: "1ooewy" }]
 ];
-const Clock = createLucideIcon("clock", __iconNode$1x);
+const CloudOff = createLucideIcon("cloud-off", __iconNode$1x);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -474,11 +486,11 @@ const Clock = createLucideIcon("clock", __iconNode$1x);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1w = [
-  ["path", { d: "M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057", key: "1uxyv8" }],
-  ["path", { d: "M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78", key: "99tcn7" }],
-  ["path", { d: "m2 2 20 20", key: "1ooewy" }]
+  ["path", { d: "M12 13v8", key: "1l5pq0" }],
+  ["path", { d: "M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242", key: "1pljnt" }],
+  ["path", { d: "m8 17 4-4 4 4", key: "1quai1" }]
 ];
-const CloudOff = createLucideIcon("cloud-off", __iconNode$1w);
+const CloudUpload = createLucideIcon("cloud-upload", __iconNode$1w);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -486,11 +498,10 @@ const CloudOff = createLucideIcon("cloud-off", __iconNode$1w);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1v = [
-  ["path", { d: "M12 13v8", key: "1l5pq0" }],
-  ["path", { d: "M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242", key: "1pljnt" }],
-  ["path", { d: "m8 17 4-4 4 4", key: "1quai1" }]
+  ["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2", key: "17jyea" }],
+  ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", key: "zix9uf" }]
 ];
-const CloudUpload = createLucideIcon("cloud-upload", __iconNode$1v);
+const Copy = createLucideIcon("copy", __iconNode$1v);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -498,10 +509,10 @@ const CloudUpload = createLucideIcon("cloud-upload", __iconNode$1v);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1u = [
-  ["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2", key: "17jyea" }],
-  ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", key: "zix9uf" }]
+  ["path", { d: "m15 10 5 5-5 5", key: "qqa56n" }],
+  ["path", { d: "M4 4v7a4 4 0 0 0 4 4h12", key: "z08zvw" }]
 ];
-const Copy = createLucideIcon("copy", __iconNode$1u);
+const CornerDownRight = createLucideIcon("corner-down-right", __iconNode$1u);
 /**
  * @license lucide-react v0.577.0 - ISC
  *
@@ -1990,7 +2001,7 @@ export {
   Upload as Z,
   LayoutGrid as _,
   PackagePlus as a,
-  CloudUpload as a$,
+  Ban as a$,
   Box as a0,
   SlidersHorizontal as a1,
   SlidersVertical as a2,
@@ -2025,9 +2036,9 @@ export {
   WifiOff as aV,
   CircleArrowUp as aW,
   CircleCheck as aX,
-  ChevronUp as aY,
-  Images as aZ,
-  Ban as a_,
+  CornerDownRight as aY,
+  ChevronUp as aZ,
+  Images as a_,
   Globe as aa,
   Folder as ab,
   Tag as ac,
@@ -2055,13 +2066,14 @@ export {
   MessageCircle as ay,
   BookOpen as az,
   TextAlignEnd as b,
-  Server as b0,
-  FileType as b1,
-  Monitor as b2,
-  EyeOff as b3,
-  ServerCog as b4,
-  ArrowUpRight as b5,
-  CloudOff as b6,
+  CloudUpload as b0,
+  Server as b1,
+  FileType as b2,
+  Monitor as b3,
+  EyeOff as b4,
+  ServerCog as b5,
+  ArrowUpRight as b6,
+  CloudOff as b7,
   TextAlignCenter as c,
   TextAlignStart as d,
   Copy as e,

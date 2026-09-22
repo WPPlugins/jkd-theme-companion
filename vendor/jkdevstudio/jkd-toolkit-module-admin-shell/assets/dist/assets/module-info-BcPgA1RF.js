@@ -1,10 +1,10 @@
 import { r as reactExports, j as jsxRuntimeExports, L as Link } from "./vendor-react-9iCZ7wKF.js";
-import { _ as __, B as Button, d as cn, T as Tooltip, m as TooltipTrigger, n as TooltipContent, b as apiFetchData, w as apiFetchRaw, C as Card, o as CardHeader, q as CardTitle, c as CardContent, S as Skeleton, k as jkdToast, s as sprintf, u as useAppStore, x as TooltipProvider, P as PageHeader } from "./module-upgrade-kZ-a_LP-.js";
-import { B as Badge } from "./module-dashboard-D7NPZ9cZ.js";
-import { E as ErrorState } from "./module-preferences-C_g7g-WF.js";
-import { aI as Check, e as Copy, aD as ScrollText, a9 as Eye, D as Download, au as Layers, b0 as Server, aA as Stethoscope, I as Info } from "./vendor-icons-BzS4arop.js";
+import { _ as __, B as Button, d as cn, T as Tooltip, m as TooltipTrigger, n as TooltipContent, b as apiFetchData, w as apiFetchRaw, C as Card, o as CardHeader, q as CardTitle, c as CardContent, S as Skeleton, k as jkdToast, s as sprintf, u as useAppStore, x as TooltipProvider, P as PageHeader } from "./module-upgrade-Cul-NChh.js";
+import { B as Badge } from "./module-dashboard-DEPg7QKS.js";
+import { E as ErrorState } from "./module-preferences-SZiulluy.js";
+import { aI as Check, e as Copy, aD as ScrollText, a9 as Eye, D as Download, au as Layers, b1 as Server, aA as Stethoscope, I as Info } from "./vendor-icons-BaPQhkzX.js";
 import { a as useQuery } from "./vendor-query-DsGSVkxp.js";
-import { D as Dialog, d as DialogTrigger, e as DialogContent, f as DialogHeader, g as DialogTitle, h as DialogDescription } from "./module-demo-import-BNqMG454.js";
+import { D as Dialog, d as DialogTrigger, e as DialogContent, f as DialogHeader, g as DialogTitle, h as DialogDescription } from "./module-demo-import-DkwNca54.js";
 async function copyToClipboard(text) {
   var _a;
   try {

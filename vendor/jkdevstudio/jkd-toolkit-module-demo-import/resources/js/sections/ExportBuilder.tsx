@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { ChevronRight, Download, Loader2, Sparkles, Images, Ban, Info } from 'lucide-react';
+import { ChevronRight, CornerDownRight, Download, Loader2, Sparkles, Images, Ban, Info } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -228,15 +228,29 @@ function RequirementsGroup({
               {integrations.map((i) => {
                 const isSelected = selectedIntegrations.has(i.slug);
                 return (
-                  <label
-                    key={i.slug}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1 hover:bg-muted/60"
-                  >
-                    <Checkbox checked={isSelected} onCheckedChange={() => onToggleIntegration(i.slug)} />
-                    <span className={cn('truncate text-sm', isSelected ? 'font-medium text-foreground' : 'text-foreground/70')}>
-                      {i.name}
-                    </span>
-                  </label>
+                  <div key={i.slug}>
+                    <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1 hover:bg-muted/60">
+                      <Checkbox checked={isSelected} onCheckedChange={() => onToggleIntegration(i.slug)} />
+                      <span className={cn('truncate text-sm', isSelected ? 'font-medium text-foreground' : 'text-foreground/70')}>
+                        {i.name}
+                      </span>
+                    </label>
+                    {/* The plugins the integration needs, under it and without a
+                        checkbox: they are not a second decision. Ticking the
+                        integration requires them too, and the import installs
+                        them with it. Shown so that is visible here, rather than
+                        at activation time on the target site. */}
+                    {i.requires.map((dep) => (
+                      <div
+                        key={dep.slug}
+                        className="flex items-center gap-2.5 py-0.5 pl-[34px] pr-2 text-xs text-muted-foreground"
+                      >
+                        <CornerDownRight size={12} className="shrink-0 opacity-60" aria-hidden />
+                        <span className="min-w-0 flex-1 truncate">{dep.name}</span>
+                        <span className="shrink-0">{__('Required', 'jkd-toolkit')}</span>
+                      </div>
+                    ))}
+                  </div>
                 );
               })}
             </div>

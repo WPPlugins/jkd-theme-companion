@@ -59,6 +59,9 @@ add_filter(
             'description'    => __('Connect your theme\'s translatable content to Polylang.', 'jkd-toolkit'),
             'color'          => 'emerald',
             'type'           => 'built-in',
+            // The site's translation layer, not demo content: never offered
+            // as a demo requirement.
+            'system'         => true,
             'thumbnail'      => $image,
             'detect'         => static fn(): bool => class_exists(\JkdToolkit\I18n::class) && \JkdToolkit\I18n::polylangActive(),
             'requires'       => ['plugin' => [['slug' => 'polylang', 'name' => 'Polylang']]],

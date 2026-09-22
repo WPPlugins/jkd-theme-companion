@@ -4,7 +4,7 @@ Tags: demo import, starter content, fonts, google fonts, theme setup
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.0
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,11 @@ Adobe's font service.
 **Privacy policy:** [adobe.com/privacy/policy.html](https://www.adobe.com/privacy/policy.html)
 
 == Changelog ==
+
+= 1.3.2 =
+* Saving an API key no longer fails on hosts without the native encryption extension.
+* The demo install dialog was reworked, and its requirements list names the Pro plugin instead of the toolkit.
+* Buttons inside a notice read as links, the way the rest of the admin does.
 
 = 1.3.0 =
 * Demos that are not ready yet move to the end of the list, and a demo with a live preview links to it.

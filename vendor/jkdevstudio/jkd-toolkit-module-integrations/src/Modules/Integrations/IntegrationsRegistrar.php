@@ -232,6 +232,7 @@ class IntegrationsRegistrar
             declarationFile: $declarationFile,
             requiresToolkit: $requiresToolkit,
             withheld: $withheld,
+            system: !empty($entry['system']),
         );
     }
 

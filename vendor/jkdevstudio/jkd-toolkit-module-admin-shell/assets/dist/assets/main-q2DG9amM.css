@@ -392,7 +392,7 @@
 
 .max-h-\[60vh\]{max-height:60vh!important}
 
-.max-h-\[68vh\]{max-height:68vh!important}
+.max-h-\[78vh\]{max-height:78vh!important}
 
 .max-h-\[80vh\]{max-height:80vh!important}
 
@@ -1281,6 +1281,10 @@
 
 [dir="rtl"] .pl-\[26px\]{padding-right:26px!important}
 
+[dir="ltr"] .pl-\[34px\]{padding-left:34px!important}
+
+[dir="rtl"] .pl-\[34px\]{padding-right:34px!important}
+
 .text-center{text-align:center!important}
 
 .text-end{text-align:end!important}
@@ -1730,6 +1734,8 @@
 .\[--alert-soft-text\:var\(--alert-success-title\)\]{--alert-soft-text:var(--alert-success-title)!important}
 
 .\[--alert-soft-text\:var\(--alert-warning-title\)\]{--alert-soft-text:var(--alert-warning-title)!important}
+
+.\[--slab-depth\:0px\]{--slab-depth:0px!important}
 
 .\[--slab-depth\:1px\]{--slab-depth:1px!important}
 
@@ -2488,7 +2494,13 @@
 .motion-reduce\:transition-none{transition-property:none!important}}
 
 @media (min-width:40rem){
+.sm\:absolute{position:absolute!important}
+
+.sm\:inset-0{inset:calc(var(--spacing) * 0)!important}
+
 .sm\:inline-flex{display:inline-flex!important}
+
+.sm\:min-h-\[380px\]{min-height:380px!important}
 
 .sm\:w-40{width:calc(var(--spacing) * 40)!important}
 

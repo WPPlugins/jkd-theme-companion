@@ -19,10 +19,18 @@ export interface ExportPlugin {
 }
 
 /** A registered integration (from Integrations) selectable as a requirement. */
+/** A plugin an integration needs. Not a separate choice - it rides along. */
+export interface IntegrationDependency {
+  slug: string;
+  name: string;
+  status: 'active' | 'inactive' | 'missing' | string;
+}
+
 export interface ExportIntegration {
   slug: string;
   name: string;
   active: boolean;
+  requires: IntegrationDependency[];
 }
 
 export interface ExportContent {

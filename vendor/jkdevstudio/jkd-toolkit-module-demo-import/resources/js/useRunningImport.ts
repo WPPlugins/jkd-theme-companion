@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 import type { ApiResponse } from '@/types/api';
+import type { PackSelection } from './useDemoPack';
 
 export interface DemoJob {
   status?: string;
@@ -10,6 +11,8 @@ export interface DemoJob {
   log?: string;
   processed?: number;
   total?: number;
+  /** What the run was started with - absent on a job from an older build. */
+  selection?: PackSelection | null;
 }
 
 /**

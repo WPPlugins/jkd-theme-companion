@@ -336,9 +336,14 @@ clobbered; Theme Options / Customizer merge into their own containers in `<slug>
 **Requirements (Export builder).** `getExportableContent()` also returns
 `plugins` (every installed plugin except those behind a registered integration,
 `{slug, name, source, active}` - `source` is `wordpress.org` only for a row whose
-update-transient id is `w.org/plugins/<slug>`, else `external`) and `integrations`
+update-transient id is `w.org/plugins/<slug>`, `companion` for the theme's own Pro
+plugin - matched against `version_control.companion_plugin`, which is why it carries
+no "Manual install" badge - else `external`) and `integrations`
 (`{slug, name, active}`, from the `jkd-toolkit/demo_import/integrations` filter the
-Integrations module answers - ONE row per slug, already collapsed). `build()`
+Integrations module answers - ONE row per slug, already collapsed, **minus the
+`system` ones**: WPML and Polylang are the site's translation layer, not demo
+content, so `declarableIntegrations()` keeps them out of both the picker and what
+`build()` will accept). `build()`
 re-validates the selected slugs against the live sets and returns the ones it left
 out as `dropped`, so a pack never silently requires less than the author picked.
 

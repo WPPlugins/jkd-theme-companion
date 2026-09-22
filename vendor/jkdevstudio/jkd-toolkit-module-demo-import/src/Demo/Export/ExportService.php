@@ -206,11 +206,22 @@ final class ExportService
             'plugins'            => $this->declarablePlugins(),
             'integrations'       => array_values(array_map(
                 static fn(array $row): array => [
-                    'slug'   => $row['slug'],
-                    'name'   => $row['name'],
-                    'active' => ($row['state'] ?? '') === 'active',
+                    'slug'     => $row['slug'],
+                    'name'     => $row['name'],
+                    'active'   => ($row['state'] ?? '') === 'active',
+                    // The plugins this integration needs. Shown under it in the
+                    // picker, without a checkbox of their own: they are not a
+                    // separate choice, they ride along with the integration.
+                    'requires' => array_values(array_map(
+                        static fn(array $dep): array => [
+                            'slug'   => (string) ($dep['slug'] ?? ''),
+                            'name'   => (string) ($dep['name'] ?? ''),
+                            'status' => (string) ($dep['status'] ?? 'missing'),
+                        ],
+                        is_array($row['requires'] ?? null) ? $row['requires'] : [],
+                    )),
                 ],
-                $this->integrationRows(),
+                $this->declarableIntegrations(),
             )),
         ];
     }
@@ -1266,6 +1277,12 @@ final class ExportService
         $wpOrg        = $this->wpOrgPluginFiles();
         $integrations = array_fill_keys(array_filter(array_column($this->integrationRows(), 'plugin_slug')), true);
 
+        // The theme's own Pro companion. It is neither a wp.org download nor a
+        // plugin the author installs by hand: the customer already has it with the
+        // theme. Naming it here lets the import demand it instead of offering to
+        // fetch something it cannot fetch.
+        $companion = (string) ($this->config?->get('version_control.companion_plugin', '') ?? '');
+
         $out = [];
         foreach (get_plugins() as $file => $data) {
             $file = (string) $file;
@@ -1279,7 +1296,11 @@ final class ExportService
             $out[] = [
                 'slug'   => $slug,
                 'name'   => $name,
-                'source' => isset($wpOrg[$file]) ? 'wordpress.org' : 'external',
+                'source' => match (true) {
+                    $file === $companion  => 'companion',
+                    isset($wpOrg[$file])  => 'wordpress.org',
+                    default               => 'external',
+                },
                 'active' => function_exists('is_plugin_active') && is_plugin_active($file),
             ];
         }
@@ -1383,6 +1404,19 @@ final class ExportService
     }
 
     /**
+     * The integrations a demo may declare as a requirement: everything the registry
+     * holds except the system ones. The translation layer (WPML, Polylang) is how a
+     * site is set up, not something a demo carries - a pack that switched it on
+     * would reconfigure the site it lands on.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function declarableIntegrations(): array
+    {
+        return array_filter($this->integrationRows(), static fn(array $row): bool => empty($row['system']));
+    }
+
+    /**
      * Keep only the selected plugin slugs that are actually installed, tagging each
      * with its source for the import side.
      *
@@ -1418,7 +1452,7 @@ final class ExportService
         if ($selected === []) {
             return [];
         }
-        $rows    = $this->integrationRows();
+        $rows    = $this->declarableIntegrations();
         $allowed = [];
         foreach (array_unique(array_map('strval', $selected)) as $slug) {
             if (!isset($rows[$slug])) {
@@ -1426,6 +1460,17 @@ final class ExportService
             }
             $row = $rows[$slug];
             unset($row['state']);
+            // A dependency's status is about THIS site. The pack is read on another
+            // one, where the answer is different, so it never travels.
+            if (is_array($row['requires'] ?? null)) {
+                $row['requires'] = array_map(
+                    static function (array $dep): array {
+                        unset($dep['status']);
+                        return $dep;
+                    },
+                    $row['requires'],
+                );
+            }
             $allowed[] = $row;
         }
 

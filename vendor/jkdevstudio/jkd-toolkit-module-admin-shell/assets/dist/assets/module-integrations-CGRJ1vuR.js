@@ -1,8 +1,8 @@
 import { j as jsxRuntimeExports, r as reactExports } from "./vendor-react-9iCZ7wKF.js";
-import { u as useAppStore, k as jkdToast, _ as __, a as apiFetch, b as apiFetchData, C as Card, c as CardContent, d as cn, s as sprintf, B as Button, l as resolveUpgradeUrl, P as PageHeader, E as EmptyState, S as Skeleton } from "./module-upgrade-kZ-a_LP-.js";
-import { A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-D7NPZ9cZ.js";
-import { aV as WifiOff, u as ShieldAlert, aU as CircleAlert, I as Info, C as Crown, aF as KeyRound, L as LoaderCircle, aW as CircleArrowUp, ax as ExternalLink, V as RefreshCw } from "./vendor-icons-BzS4arop.js";
-import { S as Switch, E as ErrorState } from "./module-preferences-C_g7g-WF.js";
+import { u as useAppStore, k as jkdToast, _ as __, a as apiFetch, b as apiFetchData, C as Card, c as CardContent, d as cn, s as sprintf, B as Button, l as resolveUpgradeUrl, P as PageHeader, E as EmptyState, S as Skeleton } from "./module-upgrade-Cul-NChh.js";
+import { A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-DEPg7QKS.js";
+import { aV as WifiOff, u as ShieldAlert, aU as CircleAlert, I as Info, C as Crown, aF as KeyRound, L as LoaderCircle, aW as CircleArrowUp, ax as ExternalLink, V as RefreshCw } from "./vendor-icons-BaPQhkzX.js";
+import { S as Switch, E as ErrorState } from "./module-preferences-SZiulluy.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
 function useLicenseStatus() {
   return {
@@ -402,12 +402,12 @@ function EnvatoLimitNotice({
       children,
       " ",
       routesOut(),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2.5 flex flex-wrap items-center gap-2", children: [
-        upgradeUrl && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "secondary", size: "sm", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: upgradeUrl, target: "_blank", rel: "noopener noreferrer", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2.5 flex flex-wrap items-center gap-4", children: [
+        upgradeUrl && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "link", size: "sm", className: "h-auto p-0 font-medium text-current underline underline-offset-2 hover:decoration-2", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: upgradeUrl, target: "_blank", rel: "noopener noreferrer", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { "data-icon": "inline-start", "aria-hidden": true }),
           __("Upgrade your license", "jkd-toolkit")
         ] }) }),
-        kbUrl && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "link", size: "sm", className: "h-auto p-0 font-medium", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: kbUrl, target: "_blank", rel: "noopener noreferrer", children: [
+        kbUrl && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "link", size: "sm", className: "h-auto p-0 font-medium text-current underline underline-offset-2 hover:decoration-2", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: kbUrl, target: "_blank", rel: "noopener noreferrer", children: [
           __("What an Envato license covers", "jkd-toolkit"),
           /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { "data-icon": "inline-end", "aria-hidden": true })
         ] }) })

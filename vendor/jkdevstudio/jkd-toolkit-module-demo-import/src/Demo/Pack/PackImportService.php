@@ -686,9 +686,19 @@ final class PackImportService
             'demo_slug'    => $slug,
             'demo_type'    => $type,
             'strategy'     => $strategy,
+            // Kept verbatim so /demo/progress can hand it back: the progress
+            // checklist is built from the selection, and only the tab that
+            // started the run holds it in memory. Without this a second tab
+            // watching the run drew the generic list instead.
+            'selection'    => $selection,
             // Empty every widget area before the demo's own are applied. Opt-in: on a
             // site that is already built, those widgets are the owner's.
             'clear_widgets' => $type !== 'pages' && (bool) ($selection['clear_widgets'] ?? false),
+            // Build the theme's cropped image sizes as each attachment lands. On by
+            // default (that is what WordPress does); off imports markedly faster on a
+            // theme that registers many sizes, at the cost of full-size images on the
+            // front end until something regenerates them.
+            'thumbnails'   => !array_key_exists('thumbnails', $selection) || (bool) $selection['thumbnails'],
             'step'         => 'init',
             'log'          => 'Preparing import...',
             'done'         => 0,
@@ -1472,6 +1482,14 @@ final class PackImportService
             return $this->saveJob($job);
         }
 
+        // Skipping the sub-sizes is WordPress's own switch: an empty size list makes
+        // wp_generate_attachment_metadata() write the file's dimensions and nothing
+        // else. The original still lands, so the site is correct, just uncropped.
+        $skipSizes = !((bool) ($job['thumbnails'] ?? true));
+        if ($skipSizes) {
+            add_filter('intermediate_image_sizes_advanced', '__return_empty_array');
+        }
+
         $cursor   = ($prevStep === 'media') ? max(0, (int) ($job['cursor'] ?? 0)) : 0;
         $end      = min($total, $cursor + $this->batchSize());
         $deadline = $this->deadline();
@@ -1555,6 +1573,10 @@ final class PackImportService
             $job['cursor'] = $i + 1;
             $job['done']   = $i + 1;
             $job           = $this->saveJob($job);
+        }
+
+        if ($skipSizes) {
+            remove_filter('intermediate_image_sizes_advanced', '__return_empty_array');
         }
 
         $job['cursor'] = $i;

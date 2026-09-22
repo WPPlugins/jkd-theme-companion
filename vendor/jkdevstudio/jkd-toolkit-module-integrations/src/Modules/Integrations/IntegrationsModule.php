@@ -472,21 +472,34 @@ class IntegrationsModule implements ModuleInterface
 
             $pluginSlug = $d->install['plugin_slug'] ?? ($d->install['package'] ?? null);
 
+            // Where each required plugin stands ON THIS SITE. Carried so a caller
+            // can show the dependency under the integration instead of leaving the
+            // user to find out at activation time that it was never installed.
+            // ExportService strips it before the pack is written: a source-site
+            // status means nothing on the target.
+            $depStatus = [];
+            foreach ($this->checkDependencies($d)['dependencies'] as $dep) {
+                $depStatus[(string) $dep['slug']] = (string) $dep['status'];
+            }
+
             $rows[$d->slug] = [
                 'slug'        => $d->slug,
                 'name'        => $d->name,
                 'type'        => $d->type,
+                'thumbnail'   => $d->thumbnail,
                 'source'      => is_string($source) ? $source : null,
                 'plugin_slug' => is_string($pluginSlug) && $pluginSlug !== '' ? $pluginSlug : null,
                 'requires'    => array_map(
                     static fn(array $dep): array => [
-                        'slug'  => (string) $dep['slug'],
-                        'name'  => (string) $dep['name'],
-                        'wporg' => ($dep['wporg'] ?? true) !== false,
+                        'slug'   => (string) $dep['slug'],
+                        'name'   => (string) $dep['name'],
+                        'wporg'  => ($dep['wporg'] ?? true) !== false,
+                        'status' => $depStatus[(string) $dep['slug']] ?? 'missing',
                     ],
                     array_values($d->requires['plugin']),
                 ),
                 'state'       => $states[$d->slug] ?? self::STATE_UNAVAILABLE,
+                'system'      => $d->system,
             ];
         }
 

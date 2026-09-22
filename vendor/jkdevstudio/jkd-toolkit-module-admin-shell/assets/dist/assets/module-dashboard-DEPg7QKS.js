@@ -1,6 +1,6 @@
 import { j as jsxRuntimeExports, r as reactExports, L as Link, e as useNavigate } from "./vendor-react-9iCZ7wKF.js";
-import { _ as __, d as cn, e as cva, u as useAppStore, i as isCompanionActive, g as getExtensions, b as apiFetchData, f as useCompanionInstall, s as sprintf, p as proName, B as Button, r as resolveIcon, h as _x, C as Card, c as CardContent, j as _n, R as RailToggle } from "./module-upgrade-kZ-a_LP-.js";
-import { X, aJ as Lock, j as ChevronDown, aR as Circle, az as BookOpen, aK as GraduationCap, r as LifeBuoy, aL as MessagesSquare, ar as History, aa as Globe, aS as Users, q as Star, aT as Bug, ax as ExternalLink, L as LoaderCircle, o as TriangleAlert, C as Crown, a as PackagePlus, aF as KeyRound, aj as Image, A as ArrowRight, a1 as SlidersHorizontal, u as ShieldAlert, s as ShieldCheck } from "./vendor-icons-BzS4arop.js";
+import { _ as __, d as cn, e as cva, u as useAppStore, i as isCompanionActive, g as getExtensions, b as apiFetchData, f as useCompanionInstall, s as sprintf, p as proName, B as Button, r as resolveIcon, h as _x, C as Card, c as CardContent, j as _n, R as RailToggle } from "./module-upgrade-Cul-NChh.js";
+import { X, aJ as Lock, j as ChevronDown, aR as Circle, az as BookOpen, aK as GraduationCap, r as LifeBuoy, aL as MessagesSquare, ar as History, aa as Globe, aS as Users, q as Star, aT as Bug, ax as ExternalLink, L as LoaderCircle, o as TriangleAlert, C as Crown, a as PackagePlus, aF as KeyRound, aj as Image, A as ArrowRight, a1 as SlidersHorizontal, u as ShieldAlert, s as ShieldCheck } from "./vendor-icons-BaPQhkzX.js";
 import { S as Slot } from "./vendor-radix-Cejv9OeI.js";
 import { a as useQuery } from "./vendor-query-DsGSVkxp.js";
 const alertVariants = cva(

@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ImportProgress } from './DemoImportModal';
+import { displaySteps } from './useDemoPack';
 import { jobPercent, type DemoJob } from './useRunningImport';
 
 /**
@@ -27,7 +28,15 @@ export function RunningImportModal({
         <DialogDescription className="sr-only">
           {__('The current status of the running import.', 'jkd-toolkit')}
         </DialogDescription>
-        <ImportProgress percent={jobPercent(job)} step={job?.step ?? ''} log={job?.log ?? ''} />
+        {/* The checklist is rebuilt from the selection the job carries, so this
+            view lists exactly what the tab that started the run lists. A job
+            from an older build has none, and falls back to the generic set. */}
+        <ImportProgress
+          percent={jobPercent(job)}
+          step={job?.step ?? ''}
+          log={job?.log ?? ''}
+          steps={displaySteps(job?.selection ?? null, job?.selection?.requirement_count ?? 0)}
+        />
       </DialogContent>
     </Dialog>
   );

@@ -7,8 +7,10 @@ namespace JkdToolkit\Services;
 /**
  * Symmetric encryption for secret Theme Options values (API keys, tokens).
  *
- * Uses libsodium (bundled + enabled by default on PHP 7.2+, so guaranteed on the
- * 8.1+ floor) secretbox (XSalsa20-Poly1305, authenticated). The 32-byte key is
+ * Uses libsodium secretbox (XSalsa20-Poly1305, authenticated). The native
+ * extension is not guaranteed - plenty of shared hosts ship PHP without it and
+ * WordPress falls back to its bundled sodium_compat polyfill, which implements
+ * everything here EXCEPT sodium_memzero(). The 32-byte key is
  * derived from the site's WordPress salts (`wp_salt('secure_auth')`) via BLAKE2b,
  * so there is NOTHING to configure.
  *
@@ -41,7 +43,7 @@ final class SecretService
         $cipher = sodium_crypto_secretbox($plaintext, $nonce, $this->key());
         $out    = self::MAGIC . base64_encode($nonce . $cipher);
 
-        sodium_memzero($plaintext);
+        $this->wipe($plaintext);
 
         return $out;
     }
@@ -69,6 +71,18 @@ final class SecretService
         return $plain === false ? null : $plain;
     }
 
+    /**
+     * Wipe a plaintext buffer. WordPress ships the sodium_compat polyfill for
+     * hosts without the native extension, and its sodium_memzero() THROWS
+     * (PHP cannot securely wipe memory), so saving a secret fataled there.
+     */
+    private function wipe(string &$value): void
+    {
+        if (extension_loaded('sodium')) {
+            sodium_memzero($value);
+        }
+    }
+
     /** True when $value is a JkdToolkit-encrypted string. */
     public function isCiphertext(mixed $value): bool
     {
@@ -87,7 +101,7 @@ final class SecretService
         }
 
         $tail = function_exists('mb_substr') ? mb_substr($plain, -4) : substr($plain, -4);
-        sodium_memzero($plain);
+        $this->wipe($plain);
 
         return (string) $tail;
     }

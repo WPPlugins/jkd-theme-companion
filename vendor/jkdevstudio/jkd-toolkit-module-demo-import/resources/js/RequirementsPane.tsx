@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { Check, CornerDownRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,9 +13,14 @@ import type { PackPreflight, PreflightPlugin, PreflightIntegration } from './use
 
 /** Why a row is left for the user to handle themselves. */
 function pluginManualReason(plugin: PreflightPlugin): string {
-  return plugin.source === 'external'
-    ? __('Install it yourself.', 'jkd-toolkit')
-    : __('Ask a network admin to install it.', 'jkd-toolkit');
+  switch (plugin.source) {
+    case 'companion':
+      return __('Comes with your theme. Install and turn it on.', 'jkd-toolkit');
+    case 'external':
+      return __('Install it yourself.', 'jkd-toolkit');
+    default:
+      return __('Ask a network admin to install it.', 'jkd-toolkit');
+  }
 }
 
 function integrationManualReason(status: PreflightIntegration['status']): string {
@@ -30,13 +36,25 @@ function integrationManualReason(status: PreflightIntegration['status']): string
   }
 }
 
-/** One status badge, driven entirely by the preflight row's `action`. */
-function ActionBadge({ action, reason }: { action: 'none' | 'install' | 'manual'; reason: string }) {
+/**
+ * One status mark, driven entirely by the preflight row's `action`. A row that is
+ * already in place gets a tick, not a word: a column of "Ready" badges repeats
+ * the same label fifteen times and buries the two rows that need reading.
+ */
+function ActionMark({ action, reason }: { action: 'none' | 'install' | 'manual'; reason: string }) {
   if (action === 'none') {
-    return <Badge variant="success" size="sm">{__('Ready', 'jkd-toolkit')}</Badge>;
+    return (
+      <span
+        className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--badge-success-fill)] text-[var(--badge-success-text)]"
+        title={__('Ready', 'jkd-toolkit')}
+      >
+        <Check size={12} aria-hidden />
+        <span className="sr-only">{__('Ready', 'jkd-toolkit')}</span>
+      </span>
+    );
   }
   if (action === 'install') {
-    return <Badge variant="info" size="sm">{__('Installs automatically', 'jkd-toolkit')}</Badge>;
+    return <Badge variant="info" size="sm">{__('Auto-install', 'jkd-toolkit')}</Badge>;
   }
   return <Badge variant="warning" size="sm">{reason}</Badge>;
 }
@@ -63,38 +81,64 @@ export function RequirementsPane({
   const known = new Map(plugins.map((p) => [normalizePlugin(p).slug, normalizePlugin(p)]));
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <p className="text-sm text-muted-foreground">
-        {__('The import will set these up first.', 'jkd-toolkit')}
-      </p>
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+        <p className="text-sm text-muted-foreground">
+          {__('The import will set these up first.', 'jkd-toolkit')}
+        </p>
 
-      {pluginRows.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-foreground">{__('Plugins', 'jkd-toolkit')}</p>
-          {pluginRows.map((p) => (
-            <div key={p.slug} className="flex items-center gap-2 text-sm">
-              <PluginLogo plugin={known.get(p.slug) ?? { slug: p.slug, name: p.name }} size="sm" />
-              <span className="min-w-0 flex-1 truncate text-foreground">{p.name}</span>
-              <ActionBadge action={p.action} reason={pluginManualReason(p)} />
-            </div>
-          ))}
-        </div>
-      )}
+        {pluginRows.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-foreground">{__('Plugins', 'jkd-toolkit')}</p>
+            {pluginRows.map((p) => (
+              <div key={p.slug} className="flex items-center gap-2 text-sm">
+                <PluginLogo
+                  plugin={known.get(p.slug) ?? { slug: p.slug, name: p.name }}
+                  wporg={p.source === 'wordpress.org'}
+                  size="sm"
+                />
+                <span className="min-w-0 flex-1 truncate text-foreground">{p.name}</span>
+                <ActionMark action={p.action} reason={pluginManualReason(p)} />
+              </div>
+            ))}
+          </div>
+        )}
 
-      {integrationRows.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-foreground">{__('Integrations', 'jkd-toolkit')}</p>
-          {integrationRows.map((i) => (
-            <div key={i.slug} className="flex items-center gap-2 text-sm">
-              <IntegrationLogo integration={i} size="sm" />
-              <span className="min-w-0 flex-1 truncate text-foreground">{i.name || slugToLabel(i.slug)}</span>
-              <ActionBadge action={i.action} reason={integrationManualReason(i.status)} />
-            </div>
-          ))}
-        </div>
-      )}
+        {integrationRows.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-foreground">{__('Integrations', 'jkd-toolkit')}</p>
+            {integrationRows.map((i) => (
+              <div key={i.slug} className="space-y-1">
+                <div className="flex items-center gap-2 text-sm">
+                  <IntegrationLogo integration={i} size="sm" />
+                  <span className="min-w-0 flex-1 truncate text-foreground">{i.name || slugToLabel(i.slug)}</span>
+                  <ActionMark action={i.action} reason={integrationManualReason(i.status)} />
+                </div>
+                {/* What the integration needs, under it and without a mark of its
+                    own: it is not a separate row to act on. The import brings it
+                    up with the integration, so the only thing worth saying is
+                    that it comes too. */}
+                {(i.requires ?? []).map((dep) => (
+                  <div
+                    key={dep.slug}
+                    className="flex items-center gap-2 pl-7 text-xs text-muted-foreground"
+                  >
+                    <CornerDownRight size={12} className="shrink-0 opacity-60" aria-hidden />
+                    <span className="min-w-0 flex-1 truncate">{dep.name || slugToLabel(dep.slug)}</span>
+                    <span className="shrink-0">
+                      {dep.status === 'active'
+                        ? __('Ready', 'jkd-toolkit')
+                        : __('Comes with it', 'jkd-toolkit')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
-      <Button variant="primary" className="mt-auto w-full" onClick={onContinue}>
+      <Button variant="primary" className="w-full shrink-0" onClick={onContinue}>
         {__('Continue', 'jkd-toolkit')}
       </Button>
     </div>

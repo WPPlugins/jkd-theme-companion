@@ -164,6 +164,9 @@ final class DemoCli
      * [--clear-widgets]
      * : Move every widget already in a widget area to Inactive Widgets first.
      *
+     * [--skip-image-sizes]
+     * : Import the images at full size only, without building the theme's crops.
+     *
      * ## EXAMPLES
      *     wp jkd-toolkit demo import --file=/tmp/verba.json
      *     wp jkd-toolkit demo import --file=/tmp/verba.json --groups=content:page,media --strategy=duplicate
@@ -219,6 +222,7 @@ final class DemoCli
         $selection['strategy']     = (string) ($assoc['strategy'] ?? 'overwrite');
         $selection['requirements']  = !isset($assoc['skip-requirements']);
         $selection['clear_widgets'] = isset($assoc['clear-widgets']);
+        $selection['thumbnails']    = !isset($assoc['skip-image-sizes']);
         $this->run($selection);
     }
 

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Plug } from 'lucide-react';
 import {
   Tooltip,
@@ -25,12 +26,21 @@ export function normalizePlugin(entry: string | DependentPlugin): DependentPlugi
 export interface RequiredIntegration {
   slug: string;
   name?: string;
+  /** Brand art declared on the integration descriptor, when it has any. */
+  thumbnail?: string | null;
 }
 
 /** Normalize the loose `required_integrations` shape (bare slug or object). */
 export function normalizeIntegration(entry: string | RequiredIntegration): RequiredIntegration {
   return typeof entry === 'string' ? { slug: entry } : entry;
 }
+
+/**
+ * Where wordpress.org keeps a plugin's icon. There is no manifest to read from
+ * the browser and the file extension differs per plugin, so these are tried in
+ * order and the neutral glyph takes over when none of them resolves.
+ */
+const WPORG_ICONS = ['icon-256x256.png', 'icon-128x128.png', 'icon.svg'];
 
 /** Turn a slug into a readable, Title Cased label. */
 export function slugToLabel(slug: string): string {
@@ -55,15 +65,26 @@ export function PluginLogo({
   plugin,
   className,
   size = 'md',
+  wporg = false,
 }: {
   plugin: string | DependentPlugin;
   className?: string;
   /** 'sm' = compact (inline next to a title); 'md' = default. */
   size?: 'sm' | 'md';
+  /** Distributed on wordpress.org - its icon can be read off the directory CDN. */
+  wporg?: boolean;
 }) {
   const p = normalizePlugin(plugin);
   const label = labelFor(p);
-  const logo = p.logo;
+  // Walk the candidates until one loads; past the end falls back to the glyph.
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => setAttempt(0), [p.slug, p.logo, wporg]);
+
+  const candidates = [
+    ...(p.logo ? [p.logo] : []),
+    ...(wporg ? WPORG_ICONS.map((name) => `https://ps.w.org/${p.slug}/assets/${name}`) : []),
+  ];
+  const src = candidates[attempt] ?? null;
 
   return (
     <Tooltip disableHoverableContent>
@@ -72,12 +93,17 @@ export function PluginLogo({
           className={cn(
             'inline-flex items-center justify-center overflow-hidden rounded-md',
             size === 'sm' ? 'size-5' : 'size-6',
-            !logo && 'bg-muted text-muted-foreground',
+            !src && 'bg-muted text-muted-foreground',
             className
           )}
         >
-          {logo ? (
-            <img src={logo} alt={label} className="size-full object-contain" />
+          {src ? (
+            <img
+              src={src}
+              alt={label}
+              className="size-full object-contain"
+              onError={() => setAttempt((a) => a + 1)}
+            />
           ) : (
             <Plug size={size === 'sm' ? 11 : 13} aria-hidden />
           )}
@@ -105,18 +131,25 @@ export function IntegrationLogo({
   const i = normalizeIntegration(integration);
   const label = labelFor(i);
   const initial = (i.slug.trim().charAt(0) || '?').toUpperCase();
+  const [broken, setBroken] = useState(false);
+  const logo = broken ? null : i.thumbnail;
 
   return (
     <Tooltip disableHoverableContent>
       <TooltipTrigger asChild>
         <span
           className={cn(
-            'inline-flex items-center justify-center rounded-full border border-dashed border-border font-medium text-muted-foreground',
+            'inline-flex items-center justify-center overflow-hidden rounded-full font-medium',
+            logo ? 'bg-muted' : 'border border-dashed border-border text-muted-foreground',
             size === 'sm' ? 'size-5 text-[10px]' : 'size-6 text-xs',
             className
           )}
         >
-          {initial}
+          {logo ? (
+            <img src={logo} alt={label} className="size-full object-cover" onError={() => setBroken(true)} />
+          ) : (
+            initial
+          )}
         </span>
       </TooltipTrigger>
       <TooltipContent sideOffset={6}>{label}</TooltipContent>

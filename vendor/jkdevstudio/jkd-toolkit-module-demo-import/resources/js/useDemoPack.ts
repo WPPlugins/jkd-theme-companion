@@ -34,6 +34,14 @@ export interface PackSelection {
   // Move the site's existing widgets to Inactive Widgets before the demo's areas
   // are applied (demos only).
   clear_widgets?: boolean;
+  // Build the theme's cropped image sizes while media imports. Defaults to true
+  // server-side, so an older caller keeps WordPress's own behaviour.
+  thumbnails?: boolean;
+  // Display only, ignored by the importer: how many requirements the run will
+  // install. It rides along so the job row carries everything the checklist
+  // needs, and a second tab watching the run draws the SAME list as the tab
+  // that started it instead of the generic fallback.
+  requirement_count?: number;
 }
 
 /** How to resolve content whose slug already exists on the site. */
@@ -79,7 +87,7 @@ interface StepResult {
 export interface PreflightPlugin {
   slug: string;
   name: string;
-  source: 'wordpress.org' | 'external';
+  source: 'wordpress.org' | 'external' | 'companion';
   required: boolean;
   status: 'active' | 'inactive' | 'not_installed';
   installable: boolean;
@@ -87,9 +95,20 @@ export interface PreflightPlugin {
 }
 
 /** A required integration's readiness on this site, and what the import will do about it. */
+/** A plugin an integration needs, and where it stands on this site. */
+export interface PreflightDependency {
+  slug: string;
+  name: string;
+  status: 'active' | 'inactive' | 'missing' | string;
+}
+
 export interface PreflightIntegration {
   slug: string;
   name: string;
+  /** Brand art from the integration descriptor, when it declares any. */
+  thumbnail?: string | null;
+  /** Installed with the integration; listed under it, never chosen separately. */
+  requires?: PreflightDependency[];
   status:
     | 'active'
     | 'inactive'
@@ -201,18 +220,24 @@ const MOCK_STEP_LOG: Record<string, string> = {
  * label the modal pre-lists and ticks off as the import advances. `init` and the
  * terminal `done` step are intentionally omitted - the checklist shows only the
  * meaningful work stages.
+ *
+ * Every label is a NOUN, never "Importing x" / "Applying y". The tick and the
+ * spinner already say which stage is running, and the heading above the list
+ * already says "Importing..." - so a verb per row only repeated itself, three
+ * "Importing" over three "Applying", and the eye had to read past it to reach
+ * the word that differs.
  */
 export const PACK_DISPLAY_STEPS: Array<{ key: string; label: string }> = [
-  { key: 'terms', label: __('Importing categories and tags', 'jkd-toolkit') },
-  { key: 'media', label: __('Importing media', 'jkd-toolkit') },
-  { key: 'content', label: __('Importing content', 'jkd-toolkit') },
-  { key: 'rewrite', label: __('Finalizing links and images', 'jkd-toolkit') },
-  { key: 'settings', label: __('Applying site settings', 'jkd-toolkit') },
+  { key: 'terms', label: __('Categories and tags', 'jkd-toolkit') },
+  { key: 'media', label: __('Images and files', 'jkd-toolkit') },
+  { key: 'content', label: __('Posts and pages', 'jkd-toolkit') },
+  { key: 'rewrite', label: __('Links and references', 'jkd-toolkit') },
+  { key: 'settings', label: __('Site settings', 'jkd-toolkit') },
 ];
 
 /**
  * The checklist for ONE selection. A run that carries no media never reaches
- * "Importing media", and a checklist that lists it anyway leaves a row that
+ * "Images and files", and a checklist that lists it anyway leaves a row that
  * never ticks - the user reads that as a stall. The settings step covers
  * several separately-chosen blocks, so it contributes one row per block that
  * was actually selected; they share the step and therefore tick together.
@@ -230,27 +255,27 @@ export function displaySteps(
   const steps: Array<{ key: string; label: string }> = [];
 
   if (selection.requirements && requirementCount > 0) {
-    steps.push({ key: 'requirements', label: __('Installing required plugins', 'jkd-toolkit') });
+    steps.push({ key: 'requirements', label: __('Required plugins', 'jkd-toolkit') });
   }
 
-  steps.push({ key: 'terms', label: __('Importing categories and tags', 'jkd-toolkit') });
+  steps.push({ key: 'terms', label: __('Categories and tags', 'jkd-toolkit') });
 
-  if (selection.media) steps.push({ key: 'media', label: __('Importing media', 'jkd-toolkit') });
+  if (selection.media) steps.push({ key: 'media', label: __('Images and files', 'jkd-toolkit') });
   if (selection.content.length > 0) {
-    steps.push({ key: 'content', label: __('Importing content', 'jkd-toolkit') });
+    steps.push({ key: 'content', label: __('Posts and pages', 'jkd-toolkit') });
   }
   if (selection.media || selection.content.length > 0) {
-    steps.push({ key: 'rewrite', label: __('Finalizing links and images', 'jkd-toolkit') });
+    steps.push({ key: 'rewrite', label: __('Links and references', 'jkd-toolkit') });
   }
-  if (selection.settings) steps.push({ key: 'settings', label: __('Applying site settings', 'jkd-toolkit') });
-  if (selection.widgets) steps.push({ key: 'settings', label: __('Placing widget areas', 'jkd-toolkit') });
+  if (selection.settings) steps.push({ key: 'settings', label: __('Site settings', 'jkd-toolkit') });
+  if (selection.widgets) steps.push({ key: 'settings', label: __('Widgets', 'jkd-toolkit') });
   if (selection.theme_options) {
-    steps.push({ key: 'settings', label: __('Applying theme options', 'jkd-toolkit') });
+    steps.push({ key: 'settings', label: __('Theme options', 'jkd-toolkit') });
   }
   if (selection.customizer) {
-    steps.push({ key: 'settings', label: __('Applying customizer settings', 'jkd-toolkit') });
+    steps.push({ key: 'settings', label: __('Customizer', 'jkd-toolkit') });
   }
-  if (selection.fonts) steps.push({ key: 'settings', label: __('Adding the demo fonts', 'jkd-toolkit') });
+  if (selection.fonts) steps.push({ key: 'settings', label: __('Fonts', 'jkd-toolkit') });
 
   return steps;
 }

@@ -4,7 +4,7 @@ defined('ABSPATH') || exit;
 /**
  * Plugin Name: JKD Theme Companion
  * Description: Free companion for WordPress themes by jkdevstudio. Adds demo import, integrations, the fonts library, import/export, translations and update feeds.
- * Version: 1.3.0
+ * Version: 1.3.2
  * Requires at least: 6.0
  * Requires PHP: 8.1
  * Author: jkdevstudio

@@ -111,7 +111,11 @@ final class PreflightService
                 default => 'inactive',
             };
 
-            $fromDirectory = $row['source'] !== 'external';
+            // Only a wordpress.org slug can be fetched. `external` is a premium
+            // download and `companion` is the theme's own Pro plugin - neither has
+            // an install source this site can reach, so offering to install one
+            // ends in a 404 the user reads as our failure.
+            $fromDirectory = $row['source'] === 'wordpress.org';
 
             $plugins[] = [
                 'slug'        => $row['slug'],
@@ -141,7 +145,7 @@ final class PreflightService
      * it). An integration this site does not know is left to the user.
      *
      * @param  array<string,mixed> $pack
-     * @return list<array{slug:string,name:string,status:string,action:string}>
+     * @return list<array{slug:string,name:string,thumbnail:?string,requires:list<array{slug:string,name:string,status:string}>,status:string,action:string}>
      */
     private function checkIntegrations(array $pack): array
     {
@@ -160,13 +164,32 @@ final class PreflightService
                 continue;
             }
 
-            $status = is_array($known[$row['slug']] ?? null) ? (string) ($known[$row['slug']]['state'] ?? 'unknown') : 'unknown';
+            $known_row = is_array($known[$row['slug']] ?? null) ? $known[$row['slug']] : [];
+            $status    = (string) ($known_row['state'] ?? 'unknown');
+            $thumbnail = is_string($known_row['thumbnail'] ?? null) && $known_row['thumbnail'] !== ''
+                ? $known_row['thumbnail']
+                : null;
 
             $rows[$row['slug']] = [
-                'slug'   => $row['slug'],
-                'name'   => $row['name'],
-                'status' => $status,
-                'action' => match ($status) {
+                'slug'      => $row['slug'],
+                'name'      => $row['name'],
+                'thumbnail' => $thumbnail,
+                // The plugins this integration needs, as THIS site sees them. The
+                // requirements step installs them along with it, so the modal can
+                // list them under it instead of leaving the user to discover at
+                // activation time that one was never there.
+                'requires'  => array_values(array_map(
+                    static fn(array $dep): array => [
+                        'slug'   => (string) ($dep['slug'] ?? ''),
+                        'name'   => (string) ($dep['name'] ?? ''),
+                        'status' => (string) ($dep['status'] ?? 'missing'),
+                    ],
+                    is_array($known_row['requires'] ?? null)
+                        ? array_filter($known_row['requires'], 'is_array')
+                        : [],
+                )),
+                'status'    => $status,
+                'action'    => match ($status) {
                     'active'                               => 'none',
                     'unknown', 'gated', 'toolkit_outdated' => 'manual',
                     default                                => 'install',
@@ -198,7 +221,9 @@ final class PreflightService
                 'slug'     => $slug,
                 'name'     => (string) ($entry['name'] ?? $slug),
                 'required' => array_key_exists('required', $entry) ? (bool) $entry['required'] : true,
-                'source'   => ($entry['source'] ?? '') === 'external' ? 'external' : 'wordpress.org',
+                'source'   => in_array($entry['source'] ?? '', ['external', 'companion'], true)
+                    ? (string) $entry['source']
+                    : 'wordpress.org',
             ];
         }
 
