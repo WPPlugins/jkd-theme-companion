@@ -29,7 +29,27 @@ class AssetManager
     public function register(HookManager $hooks): void
     {
         $hooks->action('admin_enqueue_scripts', [$this, 'enqueue']);
+        $hooks->action('admin_head', [$this, 'printVitePreamble']);
         $hooks->filter('script_loader_tag', [$this, 'addModuleType'], 10, 2);
+    }
+
+    public function printVitePreamble(): void
+    {
+        if (!$this->isViteDevMode() || !wp_script_is('jkd-toolkit-app', 'enqueued')) {
+            return;
+        }
+
+        // WordPress serves the admin shell without Vite's transformIndexHtml(),
+        // which normally installs this preamble before React-refresh modules.
+        echo <<<'HTML'
+<script type="module">
+import RefreshRuntime from 'http://localhost:5173/@react-refresh';
+RefreshRuntime.injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => type => type;
+window.__vite_plugin_react_preamble_installed__ = true;
+</script>
+HTML;
     }
 
     public function addModuleType(string $tag, string $handle): string
@@ -47,18 +67,22 @@ class AssetManager
         }
 
         if ($this->isViteDevMode()) {
+            // Vite's internal client and source-module routes must be requested
+            // without WordPress's ?ver query. The query bypasses Vite's client
+            // substitution and makes esbuild reject TSX with "Invalid loader
+            // value: 0". HMR handles cache invalidation in dev mode.
             wp_enqueue_script(
                 'jkd-toolkit-vite-client',
                 'http://localhost:5173/@vite/client',
                 [],
-                defined('JKD_TOOLKIT_VERSION') ? JKD_TOOLKIT_VERSION : '1.0.0',
+                null,
                 false
             );
             wp_enqueue_script(
                 'jkd-toolkit-app',
                 'http://localhost:5173/resources/js/main.tsx',
                 ['wp-i18n'],
-                defined('JKD_TOOLKIT_VERSION') ? JKD_TOOLKIT_VERSION : '1.0.0',
+                null,
                 true
             );
         } else {
@@ -71,7 +95,7 @@ class AssetManager
             // Asset filenames are hash-free, so cache-busting rides the enqueue
             // ?ver query. Use the built manifest's mtime so every rebuild busts
             // the cache; fall back to the version.
-            $manifestPath = Bootstrap::packageDir('jkd-toolkit-module-admin-shell') . 'assets/dist/.vite/manifest.json';
+            $manifestPath = self::manifestPath();
             $mtime = is_file($manifestPath) ? (int) filemtime($manifestPath) : 0;
             $ver = $mtime > 0 ? (string) $mtime : \JkdToolkit\Runtime::version('');
 
@@ -663,13 +687,27 @@ class AssetManager
         return $base === '' ? '' : $base . 'assets/';
     }
 
+    public static function manifestPath(): string
+    {
+        return Bootstrap::packageDir('jkd-toolkit-module-admin-shell') . 'assets/dist/.vite/manifest.json';
+    }
+
+    /**
+     * True when the SPA cannot boot because the built manifest is absent and the
+     * Vite dev server is not in use - the mount node would otherwise stay empty.
+     */
+    public static function isBuildMissing(): bool
+    {
+        return !(defined('JKD_TOOLKIT_DEV') && JKD_TOOLKIT_DEV) && !is_file(self::manifestPath());
+    }
+
     private function loadManifest(): void
     {
         if ($this->manifestLoaded) {
             return;
         }
 
-        $manifestPath = Bootstrap::packageDir('jkd-toolkit-module-admin-shell') . 'assets/dist/.vite/manifest.json';
+        $manifestPath = self::manifestPath();
 
         if ($manifestPath && file_exists($manifestPath)) {
             $contents = file_get_contents($manifestPath);

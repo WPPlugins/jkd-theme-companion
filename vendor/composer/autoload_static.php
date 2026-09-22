@@ -276,6 +276,7 @@ class ComposerStaticInitd6d24dcae70ea03f546c2a6c32288aed
         'JkdToolkit\\Support\\ErrorResult' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Support/ErrorResult.php',
         'JkdToolkit\\Support\\LitePlugin' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Support/LitePlugin.php',
         'JkdToolkit\\Support\\ProPlugin' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Support/ProPlugin.php',
+        'JkdToolkit\\Support\\RegistrySnapshot' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Support/RegistrySnapshot.php',
         'JkdToolkit\\Support\\UpdateTransient' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Support/UpdateTransient.php',
         'JkdToolkit\\Theme' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Theme.php',
         'JkdToolkit\\ThemeOptions' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/ThemeOptions.php',

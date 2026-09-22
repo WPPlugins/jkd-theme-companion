@@ -97,6 +97,11 @@ class ControlDefinition
      *                                                       {@see \JkdToolkit\Theme::exposeSettingsTo()}. `true` uses the control
      *                                                       id as the key, a string renames it. Default false - anything a theme
      *                                                       has not marked stays out of the page source.
+     * @param callable|null                     $activeCallback  `(): bool` - whether the control is shown right now. Asked when the
+     *                                                       admin schema is serialized, never at registration: registration can run
+     *                                                       before `init` has finished, so state that only settles on `init` (a
+     *                                                       connected AI provider, an active plugin) reads wrong there. Same idea as
+     *                                                       the native Customizer's `active_callback`. The value is kept either way.
      */
     public function __construct(
         public readonly string $id,
@@ -129,6 +134,7 @@ class ControlDefinition
         public readonly mixed $actionCallback = null,
         public readonly bool|string $exposeToJs = false,
         public readonly array $breakpoints = [],
+        public readonly mixed $activeCallback = null,
     ) {}
 
     /**
@@ -278,6 +284,14 @@ class ControlDefinition
         }
 
         return $this->resolvedChoiceIconsCache ?? [];
+    }
+
+    /**
+     * Whether the control is shown now - see $activeCallback.
+     */
+    public function isActive(): bool
+    {
+        return !is_callable($this->activeCallback) || (bool) call_user_func($this->activeCallback);
     }
 
     /**
@@ -599,6 +613,7 @@ class ControlDefinition
             // list unless an explicit `breakpoints` override already settled it.
             breakpoints:     array_key_exists('breakpoints',      $overrides) ? Breakpoints::order((array) $overrides['breakpoints'])
                 : (array_key_exists('responsive', $overrides) ? Breakpoints::resolve($overrides['responsive']) : $this->breakpoints),
+            activeCallback:  array_key_exists('active_callback',  $overrides) ? $overrides['active_callback']  : $this->activeCallback,
         );
     }
 

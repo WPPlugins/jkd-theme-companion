@@ -4,7 +4,7 @@ import { B as Badge } from "./module-dashboard-D7NPZ9cZ.js";
 import { E as ErrorState } from "./module-preferences-C_g7g-WF.js";
 import { aI as Check, e as Copy, aD as ScrollText, a9 as Eye, D as Download, au as Layers, b0 as Server, aA as Stethoscope, I as Info } from "./vendor-icons-BzS4arop.js";
 import { a as useQuery } from "./vendor-query-DsGSVkxp.js";
-import { D as Dialog, d as DialogTrigger, e as DialogContent, f as DialogHeader, g as DialogTitle, h as DialogDescription } from "./module-demo-import-dHYHDj4a.js";
+import { D as Dialog, d as DialogTrigger, e as DialogContent, f as DialogHeader, g as DialogTitle, h as DialogDescription } from "./module-demo-import-BNqMG454.js";
 async function copyToClipboard(text) {
   var _a;
   try {

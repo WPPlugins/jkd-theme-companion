@@ -159,7 +159,7 @@ function DemoCard({
         __("Imported", "jkd-toolkit")
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-4", children: [
       entry.lock_reason === "pending" ? null : entry.locked ? (
         // Not a Pro padlock: the license is valid and this design is simply
         // newer than the version it covers. So the card offers the way to get
@@ -208,7 +208,7 @@ function DemoCard({
           ]
         }
       ),
-      entry.preview_url && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { variant: "secondary", size: "sm", asChild: true, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: entry.preview_url, target: "_blank", rel: "noopener noreferrer", children: [
+      entry.preview_url && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { variant: "link", size: "sm", className: "h-auto gap-1 px-0 py-0 font-medium", asChild: true, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: entry.preview_url, target: "_blank", rel: "noopener noreferrer", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { size: 15, "aria-hidden": true }),
         __("Live demo", "jkd-toolkit")
       ] }) })
@@ -1280,7 +1280,11 @@ function CatalogGallery({ type, title, subtitle, emptyMessage }) {
   const lockedCount = reactExports.useMemo(() => entries.filter((e) => e.locked).length, [entries]);
   const visible = reactExports.useMemo(() => {
     const filtered = activeCategory === ALL ? entries : entries.filter((e) => entryCategories(e).includes(activeCategory));
-    return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    return [...filtered].sort((a, b) => {
+      const aPending = a.lock_reason === "pending" ? 1 : 0;
+      const bPending = b.lock_reason === "pending" ? 1 : 0;
+      return aPending - bPending || a.name.localeCompare(b.name);
+    });
   }, [entries, activeCategory]);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "@container/page space-y-6", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(

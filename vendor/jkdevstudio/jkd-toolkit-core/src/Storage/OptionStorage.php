@@ -18,9 +18,22 @@ namespace JkdToolkit\Storage;
  * roots are silently treated as empty and overwritten on the next write.
  *
  * Single-option storage is required by WordPress.org theme review guidelines.
+ *
+ * The decoded row is memoized for the request, shared by every instance. An
+ * autoload:no option is stored serialized in the object cache, so each
+ * get_option() unserializes the whole row again - with a ~150 KB row and a few
+ * thousand reads per page that alone cost most of a second. The memo is keyed
+ * per blog (switch_to_blog) and dropped on any add/update/delete of the option,
+ * whoever writes it.
  */
 final class OptionStorage
 {
+    /** @var array<string, array<string, mixed>> "<blog>:<option>" => decoded row */
+    private static array $memo = [];
+
+    /** @var array<string, true> options whose write hooks are already attached */
+    private static array $watched = [];
+
     public function __construct(private readonly string $slug)
     {
     }
@@ -85,9 +98,54 @@ final class OptionStorage
      */
     private function readRoot(): array
     {
-        $stored = get_option($this->rootKey(), []);
+        $key  = $this->rootKey();
+        $memo = self::memoKey($key);
+        if (array_key_exists($memo, self::$memo)) {
+            return self::$memo[$memo];
+        }
 
-        return is_array($stored) ? $stored : [];
+        $stored = get_option($key, []);
+        $root   = is_array($stored) ? $stored : [];
+
+        self::watch($key);
+        self::$memo[$memo] = $root;
+
+        return $root;
+    }
+
+    /** Drop the memoized row for $option on the current blog. */
+    public static function forget(string $option): void
+    {
+        unset(self::$memo[self::memoKey($option)]);
+    }
+
+    /** Drop every memoized row and hook marker (tests reset WP state between cases). */
+    public static function flushMemo(): void
+    {
+        self::$memo    = [];
+        self::$watched = [];
+    }
+
+    private static function memoKey(string $option): string
+    {
+        $blog = function_exists('get_current_blog_id') ? (int) get_current_blog_id() : 0;
+
+        return $blog . ':' . $option;
+    }
+
+    private static function watch(string $option): void
+    {
+        if (isset(self::$watched[$option]) || !function_exists('add_action')) {
+            return;
+        }
+        self::$watched[$option] = true;
+
+        $forget = static function () use ($option): void {
+            self::forget($option);
+        };
+        add_action('add_option_' . $option, $forget);
+        add_action('update_option_' . $option, $forget);
+        add_action('delete_option_' . $option, $forget);
     }
 
     /**
@@ -95,7 +153,10 @@ final class OptionStorage
      */
     private function writeRoot(array $root): bool
     {
-        return update_option($this->rootKey(), $root, autoload: 'no');
+        $written = update_option($this->rootKey(), $root, autoload: 'no');
+        self::forget($this->rootKey());
+
+        return $written;
     }
 
     private function fullPath(string $namespace, string $path): string

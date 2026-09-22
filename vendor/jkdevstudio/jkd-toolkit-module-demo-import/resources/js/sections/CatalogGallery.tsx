@@ -144,7 +144,13 @@ export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogG
   const visible = useMemo(() => {
     const filtered =
       activeCategory === ALL ? entries : entries.filter((e) => entryCategories(e).includes(activeCategory));
-    return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    // `pending` has no package yet - nothing to install, so it sinks below
+    // everything installable instead of breaking up the usable grid.
+    return [...filtered].sort((a, b) => {
+      const aPending = a.lock_reason === 'pending' ? 1 : 0;
+      const bPending = b.lock_reason === 'pending' ? 1 : 0;
+      return aPending - bPending || a.name.localeCompare(b.name);
+    });
   }, [entries, activeCategory]);
 
   return (

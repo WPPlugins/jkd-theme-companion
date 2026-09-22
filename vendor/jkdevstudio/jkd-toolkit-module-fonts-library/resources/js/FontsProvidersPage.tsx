@@ -323,7 +323,7 @@ function ProviderCard({ provider, credentialsLocked = false }: ProviderCardProps
           // picker as a separate group). Pinned to the bottom like the CTAs.
           <div className="mt-auto">
             <Button asChild variant="secondary" size="sm">
-              <a href="site-editor.php?path=%2Ffont-library" target="_blank" rel="noopener noreferrer">
+              <a href="font-library.php?p=%2Ffont-list" target="_blank" rel="noopener noreferrer">
                 <ExternalLink data-icon="inline-start" aria-hidden />
                 {__('Open Font Library', 'jkd-toolkit')}
               </a>

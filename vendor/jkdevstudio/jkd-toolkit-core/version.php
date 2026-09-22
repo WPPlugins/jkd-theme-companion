@@ -4,4 +4,4 @@
  * class autoloads. Mirrors the repo-root VERSION file.
  */
 
-return '1.2.0';
+return '1.3.0';

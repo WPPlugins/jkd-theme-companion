@@ -75,19 +75,31 @@ class CssOutputGenerator
      * canvas at all. Other selectors in the list are left alone: those elements
      * either exist in the canvas already or do not exist there at all, and neither
      * case wants the wrapper bolted on.
+     *
+     * A theme can name MORE selectors that mean "the root" in its canvas, through
+     * the `jkd-toolkit/css/editor_canvas_roots` filter. A palette split by colour
+     * scheme is the case this exists for: the light half is written to `:root` and
+     * reaches the canvas, the dark half to something like
+     * `[data-color-scheme="dark"]`, which the canvas element never carries - so a
+     * dark site edited in the block editor drew the theme's compiled defaults while
+     * the front end was correct. ONLY the theme knows which half its canvas should
+     * render, so it answers with that selector (and with nothing when the site is
+     * light).
      */
     public static function forEditorCanvas(string $css): string
     {
+        $roots = self::extraCanvasRoots();
+
         // A rule header: optional indent, the selector list, ` {` at end of line.
         // `@media ... {` matches too and simply carries no `:root` to retarget.
         return (string) preg_replace_callback(
             '/^([ \t]*)([^{}\r\n]+?) \{$/m',
-            static function (array $matches): string {
+            static function (array $matches) use ($roots): string {
                 [$whole, $indent, $selector] = $matches;
 
                 // `(?![\w-])` rather than `\b`, so `:root-scoped` is not a match.
                 $weighted = preg_replace('/(?<![\w-]):root(?![\w-])/', ':root:root', $selector, -1, $hits);
-                if ($hits === 0) {
+                if ($hits === 0 && !self::listsOneOf($selector, $roots)) {
                     return $whole;
                 }
 
@@ -96,6 +108,57 @@ class CssOutputGenerator
             },
             $css,
         );
+    }
+
+    /**
+     * Selectors besides `:root` that this site's canvas should treat as the root.
+     *
+     * @return list<string>
+     */
+    private static function extraCanvasRoots(): array
+    {
+        if (!function_exists('apply_filters')) {
+            return [];
+        }
+
+        $roots = apply_filters('jkd-toolkit/css/editor_canvas_roots', []);
+        $out   = [];
+        foreach ((array) $roots as $selector) {
+            $selector = is_string($selector) ? trim($selector) : '';
+            // `:root` is already handled, and handled better (it is rewritten in
+            // place for the non-iframed canvas, not only cloned).
+            if ($selector !== '' && $selector !== ':root') {
+                $out[] = $selector;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Whether a selector LIST names one of $needles as a whole entry.
+     *
+     * An exact match per comma-separated part, never a substring: `[data-x="d"]`
+     * and `[data-x="d"] .inverted` are different elements, and bolting the canvas
+     * wrapper onto a rule meant for the second would paint the whole editor. A
+     * part split wrongly (a comma inside `:is(...)` or an attribute value) simply
+     * fails to match, which leaves the rule untouched - the safe direction.
+     *
+     * @param list<string> $needles
+     */
+    private static function listsOneOf(string $selectorList, array $needles): bool
+    {
+        if ($needles === []) {
+            return false;
+        }
+
+        foreach (explode(',', $selectorList) as $part) {
+            if (in_array(trim($part), $needles, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private EmitterRegistry $registry;

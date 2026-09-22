@@ -53,8 +53,23 @@ const TAG_VARIANT: Record<AnnouncementTag, 'brand' | 'info' | 'secondary' | 'suc
 /** Beyond this many characters of actual text, an item opens collapsed. */
 const LONG_BODY = 1000;
 
-/** A text link, not a pressable surface - used for both actions on an item. */
+/** A text link, not a pressable surface. */
 const LINK_ACTION = 'h-auto gap-1 px-0 py-0 font-medium';
+
+/**
+ * The external link an item can carry, rendered on its own or next to the
+ * expand toggle.
+ */
+function FullPostLink({ url }: { url: string }) {
+  return (
+    <Button asChild variant="link" size="sm" className={LINK_ACTION}>
+      <a href={url} target="_blank" rel="noopener noreferrer">
+        {__('Read the full post', 'jkd-toolkit')}
+        <ExternalLink size={14} aria-hidden />
+      </a>
+    </Button>
+  );
+}
 
 /**
  * One announcement body.
@@ -68,7 +83,7 @@ const LINK_ACTION = 'h-auto gap-1 px-0 py-0 font-medium';
  * `dangerouslySetInnerHTML` broken markup. The character count decides WHETHER
  * to collapse; CSS decides where the fold lands, so the markup stays intact.
  */
-function AnnouncementBody({ html }: { html: string }) {
+function AnnouncementBody({ html, url }: { html: string; url?: string | null }) {
   const [expanded, setExpanded] = useState(false);
   const long = useMemo(
     () => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().length > LONG_BODY,
@@ -87,16 +102,21 @@ function AnnouncementBody({ html }: { html: string }) {
         // Body is sanitized server-side by Hub before storage.
         dangerouslySetInnerHTML={{ __html: html }}
       />
-      {long && (
-        <Button
-          variant="link"
-          size="sm"
-          className={cn(LINK_ACTION, 'mt-2')}
-          onClick={() => setExpanded((v) => !v)}
-        >
-          {expanded ? __('Show less', 'jkd-toolkit') : __('Read more', 'jkd-toolkit')}
-          <ChevronDown size={14} aria-hidden className={expanded ? 'rotate-180' : undefined} />
-        </Button>
+      {/* One row for both actions. They are different things - a toggle that
+          opens the rest of THIS item, and a link that leaves for the post - so
+          the toggle is a pressable button and only the link reads as a link.
+          Rendered as two adjacent text links with no gap, they ran together
+          into a single line of blue words. */}
+      {(long || url) && (
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          {long && (
+            <Button variant="secondary" size="sm" onClick={() => setExpanded((v) => !v)}>
+              {expanded ? __('Show less', 'jkd-toolkit') : __('Read more', 'jkd-toolkit')}
+              <ChevronDown size={14} aria-hidden className={expanded ? 'rotate-180' : undefined} />
+            </Button>
+          )}
+          {url && <FullPostLink url={url} />}
+        </div>
       )}
     </>
   );
@@ -190,15 +210,14 @@ export function WhatsNewPanel({
                   {item.title}
                 </h3>
 
-                {item.body && <AnnouncementBody html={item.body} />}
-
-                {item.url && (
-                  <Button asChild variant="link" size="sm" className={cn(LINK_ACTION, 'mt-3')}>
-                    <a href={item.url} target="_blank" rel="noopener noreferrer">
-                      {__('Read the full post', 'jkd-toolkit')}
-                      <ExternalLink size={14} aria-hidden />
-                    </a>
-                  </Button>
+                {item.body ? (
+                  <AnnouncementBody html={item.body} url={item.url} />
+                ) : (
+                  item.url && (
+                    <div className="mt-3">
+                      <FullPostLink url={item.url} />
+                    </div>
+                  )
                 )}
               </li>
             ))}

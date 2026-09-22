@@ -324,6 +324,29 @@ final class LocalFontsCacheService
     }
 
     /**
+     * The cached @font-face CSS itself when it is at most $maxBytes, so the
+     * caller can inline it instead of adding a render-blocking request. Null when
+     * the family is not cached, has no faces yet, or is too big to inline.
+     */
+    public function getLocalCssIfSmall(string $familySlug, int $maxBytes): ?string
+    {
+        if ($this->getLocalCssUrl($familySlug) === null) {
+            return null;
+        }
+
+        $entry = $this->storage->getFamilyEntry($familySlug);
+        $path  = $this->storage->getCacheDir() . '/' . $entry['css'];
+        $size  = is_file($path) ? filesize($path) : false;
+        if ($size === false || $size === 0 || $size > $maxBytes) {
+            return null;
+        }
+
+        $css = file_get_contents($path); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local cache file.
+
+        return $css === false ? null : $css;
+    }
+
+    /**
      * One preload-candidate woff2 URL per family in $familySlugs: the variant
      * most likely to paint first - normal style, latin subset, weight nearest
      * 400. Preloading the raw first file would target whatever subset/weight

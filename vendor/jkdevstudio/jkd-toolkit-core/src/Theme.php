@@ -362,7 +362,7 @@ final class Theme
 
         try {
             // Memoize the slug so a template calling option() many times pays for it
-            // once. Reads still go through a fresh OptionStorage::get() (WP-cached).
+            // once. Reads go through OptionStorage, which memoizes the row per request.
             $blogId = function_exists('get_current_blog_id') ? (int) get_current_blog_id() : 0;
             if (!isset(self::$slugs[$blogId])) {
                 $config               = $container->make(ConfigManager::class);
@@ -438,7 +438,8 @@ final class Theme
             return null;
         }
 
-        // Ask the manager, which memoizes the map once the registry is FINAL.
+        // Ask the manager, which memoizes the map once the registry is FINAL (and
+        // on the front end serves it from a stored snapshot without building).
         //
         // This used to keep a memo of its own, refreshed only "while empty". That
         // is the wrong condition: a read before the theme's own registration has
@@ -452,13 +453,10 @@ final class Theme
         // The manager is the one place that knows whether the schema is done, so
         // the caching decision lives there rather than being re-guessed here.
         try {
-            $definitions = ThemeOptionsManager::getInstance()->getAllDefinitions();
+            return ThemeOptionsManager::getInstance()->readDefinition($id);
         } catch (\Throwable $e) {
             return null;
         }
-
-        $def = $definitions[$id] ?? null;
-        return $def instanceof ControlDefinition ? $def : null;
     }
 
     /**

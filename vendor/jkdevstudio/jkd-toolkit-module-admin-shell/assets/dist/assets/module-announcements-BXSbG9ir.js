@@ -1,7 +1,7 @@
 import { r as reactExports, a as reactDomExports, j as jsxRuntimeExports } from "./vendor-react-9iCZ7wKF.js";
 import { d as cn, _ as __, E as EmptyState, B as Button, b as apiFetchData, u as useAppStore } from "./module-upgrade-kZ-a_LP-.js";
 import { B as Badge } from "./module-dashboard-D7NPZ9cZ.js";
-import { a8 as Megaphone, V as RefreshCw, X, ax as ExternalLink, j as ChevronDown } from "./vendor-icons-BzS4arop.js";
+import { a8 as Megaphone, V as RefreshCw, X, j as ChevronDown, ax as ExternalLink } from "./vendor-icons-BzS4arop.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
 const ADMIN_BAR_OFFSET = "var(--wp-admin--admin-bar--height, 32px)";
 function portalTarget() {
@@ -140,7 +140,13 @@ const TAG_VARIANT = {
 };
 const LONG_BODY = 1e3;
 const LINK_ACTION = "h-auto gap-1 px-0 py-0 font-medium";
-function AnnouncementBody({ html }) {
+function FullPostLink({ url }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "link", size: "sm", className: LINK_ACTION, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: url, target: "_blank", rel: "noopener noreferrer", children: [
+    __("Read the full post", "jkd-toolkit"),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { size: 14, "aria-hidden": true })
+  ] }) });
+}
+function AnnouncementBody({ html, url }) {
   const [expanded, setExpanded] = reactExports.useState(false);
   const long = reactExports.useMemo(
     () => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().length > LONG_BODY,
@@ -158,19 +164,13 @@ function AnnouncementBody({ html }) {
         dangerouslySetInnerHTML: { __html: html }
       }
     ),
-    long && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      Button,
-      {
-        variant: "link",
-        size: "sm",
-        className: cn(LINK_ACTION, "mt-2"),
-        onClick: () => setExpanded((v) => !v),
-        children: [
-          expanded ? __("Show less", "jkd-toolkit") : __("Read more", "jkd-toolkit"),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronDown, { size: 14, "aria-hidden": true, className: expanded ? "rotate-180" : void 0 })
-        ]
-      }
-    )
+    (long || url) && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-3 flex flex-wrap items-center gap-3", children: [
+      long && /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { variant: "secondary", size: "sm", onClick: () => setExpanded((v) => !v), children: [
+        expanded ? __("Show less", "jkd-toolkit") : __("Read more", "jkd-toolkit"),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronDown, { size: 14, "aria-hidden": true, className: expanded ? "rotate-180" : void 0 })
+      ] }),
+      url && /* @__PURE__ */ jsxRuntimeExports.jsx(FullPostLink, { url })
+    ] })
   ] });
 }
 function formatDate(iso) {
@@ -241,11 +241,7 @@ function WhatsNewPanel({
             /* @__PURE__ */ jsxRuntimeExports.jsx("time", { dateTime: item.date, children: formatDate(item.date) })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "mt-2 text-base font-semibold leading-snug text-foreground", children: item.title }),
-          item.body && /* @__PURE__ */ jsxRuntimeExports.jsx(AnnouncementBody, { html: item.body }),
-          item.url && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "link", size: "sm", className: cn(LINK_ACTION, "mt-3"), children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: item.url, target: "_blank", rel: "noopener noreferrer", children: [
-            __("Read the full post", "jkd-toolkit"),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { size: 14, "aria-hidden": true })
-          ] }) })
+          item.body ? /* @__PURE__ */ jsxRuntimeExports.jsx(AnnouncementBody, { html: item.body, url: item.url }) : item.url && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-3", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FullPostLink, { url: item.url }) })
         ] }, item.id)) }) })
       ]
     }

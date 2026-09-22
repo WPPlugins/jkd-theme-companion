@@ -4,7 +4,7 @@ Tags: demo import, starter content, fonts, google fonts, theme setup
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,13 @@ Adobe's font service.
 **Privacy policy:** [adobe.com/privacy/policy.html](https://www.adobe.com/privacy/policy.html)
 
 == Changelog ==
+
+= 1.3.0 =
+* Demos that are not ready yet move to the end of the list, and a demo with a live preview links to it.
+* The fonts settings screen no longer cuts off its first row.
+* Admin screens load faster. Your settings are read once per page instead of thousands of times.
+* If the plugin's interface files are missing, the screen tells you instead of going blank.
+* Lists inside an announcement keep their indent.
 
 = 1.2.0 =
 * Demo import installs and activates the plugins a demo needs before its content arrives.

@@ -14,4 +14,7 @@ $route = isset($startupRoute) && is_string($startupRoute) && $startupRoute !== '
 // so we set it explicitly on our mount.
 $dir = function_exists('is_rtl') && is_rtl() ? 'rtl' : 'ltr';
 ?>
+<?php if (\JkdToolkit\Assets\AssetManager::isBuildMissing()) : ?>
+<div class="notice notice-error inline"><p><?php esc_html_e("This page can't load because some of its files are missing. Reinstall the theme or its companion plugin to fix it.", 'jkd-toolkit'); ?></p></div>
+<?php endif; ?>
 <div id="jkd-toolkit-app" dir="<?php echo esc_attr($dir); ?>" data-startup-route="<?php echo esc_attr($route); ?>"></div>

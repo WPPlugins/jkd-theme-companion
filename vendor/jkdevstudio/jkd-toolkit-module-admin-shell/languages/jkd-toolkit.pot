@@ -7,7 +7,7 @@ msgstr ""
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-15T16:16:40+00:00\n"
+"POT-Creation-Date: 2026-09-22T18:46:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: jkd-toolkit\n"
@@ -98,6 +98,12 @@ msgstr ""
 #: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:104
 #: resources/js/components/access/ProFeatureScreen.tsx:41
 msgid "Demo Import"
+msgstr ""
+
+#: packages/base/module-admin-shell/templates/admin-shell.php:18
+msgid ""
+"This page can't load because some of its files are missing. Reinstall the "
+"theme or its companion plugin to fix it."
 msgstr ""
 
 #: packages/base/module-announcements/src/Abilities/AnnouncementsAbilities.php:21
@@ -1635,8 +1641,8 @@ msgid ""
 "auto-check interval - powered by Hub."
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:141
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:168
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:161
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:188
 msgid "Check for updates"
 msgstr ""
 
@@ -1648,7 +1654,7 @@ msgstr ""
 msgid "Check interval in hours"
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:166
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:186
 msgid "Checking"
 msgstr ""
 
@@ -1705,7 +1711,7 @@ msgstr ""
 msgid "click to browse"
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:151
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:171
 #: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:131
 #: resources/js/components/layout/AppLayout.tsx:279
 msgid "Close"
@@ -2192,7 +2198,7 @@ msgstr ""
 msgid "Failed to load system info."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:203
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:209
 msgid "Failed to load the catalogue."
 msgstr ""
 
@@ -2423,7 +2429,7 @@ msgid "Import failed."
 msgstr ""
 
 #: packages/base/module-demo-import/resources/js/RunningImportModal.tsx:25
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:174
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:180
 msgid "Import in progress"
 msgstr ""
 
@@ -2687,7 +2693,7 @@ msgstr ""
 msgid "Lite"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:174
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:178
 msgid "Live demo"
 msgstr ""
 
@@ -2849,7 +2855,7 @@ msgstr ""
 msgid "Nice work. Your site is fully set up."
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:163
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:183
 msgid "No announcements yet. Release notes will show up here."
 msgstr ""
 
@@ -3211,11 +3217,11 @@ msgstr ""
 msgid "Read"
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:97
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:114
 msgid "Read more"
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:198
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:67
 msgid "Read the full post"
 msgstr ""
 
@@ -3255,8 +3261,8 @@ msgstr ""
 msgid "Recent activity"
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:140
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:165
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:160
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:171
 #: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:97
 msgid "Refresh"
 msgstr ""
@@ -3417,7 +3423,7 @@ msgstr ""
 msgid "Rollback"
 msgstr ""
 
-#: resources/js/components/controls/ButtonControl.tsx:77
+#: resources/js/components/controls/ButtonControl.tsx:86
 msgid "Run"
 msgstr ""
 
@@ -3556,12 +3562,12 @@ msgstr ""
 msgid "Setup checklist"
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:97
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:114
 #: packages/base/module-dashboard/resources/js/SetupHealth.tsx:268
 msgid "Show less"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:178
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:184
 msgid "Show progress"
 msgstr ""
 
@@ -3582,7 +3588,7 @@ msgstr ""
 msgid "Site Templates & Styles"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:185
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:191
 msgid "Some designs are not included with an Envato license"
 msgstr ""
 
@@ -3681,11 +3687,11 @@ msgstr ""
 msgid "Test MCP"
 msgstr ""
 
-#: resources/js/components/controls/ButtonControl.tsx:103
+#: resources/js/components/controls/ButtonControl.tsx:113
 msgid "The action could not be completed."
 msgstr ""
 
-#: resources/js/components/controls/ButtonControl.tsx:121
+#: resources/js/components/controls/ButtonControl.tsx:131
 msgid "The action did not finish in time."
 msgstr ""
 
@@ -4132,7 +4138,7 @@ msgstr ""
 msgid "VS Code"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:176
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:182
 msgid "Wait for it to finish before starting another one."
 msgstr ""
 
@@ -4178,8 +4184,8 @@ msgid "What's new"
 msgstr ""
 
 #: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:56
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:130
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:136
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:150
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:156
 #: packages/base/module-upgrade/resources/js/UpgradePage.tsx:337
 msgid "What's New"
 msgstr ""
@@ -4237,7 +4243,7 @@ msgid ""
 "it on the Plugins screen."
 msgstr ""
 
-#: resources/js/components/controls/ButtonControl.tsx:82
+#: resources/js/components/controls/ButtonControl.tsx:91
 msgid "Working..."
 msgstr ""
 
@@ -4255,7 +4261,7 @@ msgstr ""
 msgid "Your current plan"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:186
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:192
 msgid ""
 "Your Envato license covers the designs that shipped with the version on the "
 "marketplace. Anything published since needs a license bought directly from "

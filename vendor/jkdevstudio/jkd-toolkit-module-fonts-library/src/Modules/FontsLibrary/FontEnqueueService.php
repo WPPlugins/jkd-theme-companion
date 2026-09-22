@@ -16,8 +16,9 @@ use JkdToolkit\Modules\FontsLibrary\Storage\FontUsageStorage;
  * WordPress-correct way - no hand-printed <link>/<style> tags in wp_head.
  *
  * Strategy per source (all via wp_enqueue_style / wp_add_inline_style):
- *  - google  > one enqueued stylesheet from fonts.googleapis.com/css2 (or one
- *              per family from the local cache when self-hosting is on)
+ *  - google  > one enqueued stylesheet from fonts.googleapis.com/css2 (or, when
+ *              self-hosting is on, the cached CSS - inlined when small, else
+ *              one stylesheet per family)
  *  - typekit > Adobe Fonts stylesheet from use.typekit.net/{kit_id}.css
  *  - custom  > @font-face CSS attached inline to an empty registered handle
  *  - system  > nothing (system fonts need no loading)
@@ -44,6 +45,12 @@ class FontEnqueueService
 
     /** Cron hook that finishes a family the render path did not have time for. */
     public const CACHE_EVENT = 'jkd-toolkit/fonts/cache_family';
+
+    /**
+     * Cached family CSS up to this size is inlined into the page instead of
+     * linked: a few @font-face rules cost less than one render-blocking request.
+     */
+    private const INLINE_CSS_MAX = 4096;
 
     /** How long an incomplete inline download pass is not retried on page views. */
     private const INLINE_PAUSE = 900;
@@ -166,8 +173,9 @@ class FontEnqueueService
     }
 
     /**
-     * Enqueue one stylesheet per Google family from the local cache, falling
-     * back to the remote URL when the cache fetch fails.
+     * Load each Google family from the local cache: small CSS is inlined, the
+     * rest is one stylesheet per family, falling back to the remote URL when the
+     * cache fetch fails.
      *
      * @param array<string, FontFamily> $families slug-keyed
      */
@@ -195,6 +203,16 @@ class FontEnqueueService
                     set_transient($paused, 1, self::INLINE_PAUSE);
                     $this->scheduleCacheCompletion($slug, $family->family, $remoteUrl, $family->subsets);
                 }
+            }
+
+            $inline = $this->cache->getLocalCssIfSmall($slug, self::INLINE_CSS_MAX);
+            if ($inline !== null) {
+                if (!wp_style_is('jkd-toolkit-fonts-local', 'registered')) {
+                    wp_register_style('jkd-toolkit-fonts-local', false, [], defined('JKD_TOOLKIT_VERSION') ? JKD_TOOLKIT_VERSION : '1.0.0');
+                }
+                wp_enqueue_style('jkd-toolkit-fonts-local');
+                wp_add_inline_style('jkd-toolkit-fonts-local', $inline);
+                continue;
             }
 
             $localUrl = $this->cache->getLocalCssUrl($slug);

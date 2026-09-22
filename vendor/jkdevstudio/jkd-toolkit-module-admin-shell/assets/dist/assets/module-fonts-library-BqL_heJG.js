@@ -1,12 +1,12 @@
 import { r as reactExports, j as jsxRuntimeExports, L as Link, u as useParams, N as Navigate } from "./vendor-react-9iCZ7wKF.js";
 import { s as sprintf, _ as __, a as apiFetch, E as EmptyState, x as TooltipProvider, C as Card, c as CardContent, d as cn, j as _n, T as Tooltip, m as TooltipTrigger, B as Button, n as TooltipContent, k as jkdToast, S as Skeleton, u as useAppStore, e as cva, P as PageHeader, h as _x, F as FeatureGate } from "./module-upgrade-kZ-a_LP-.js";
-import { L as LicenseGate } from "./module-tools-DaGioANs.js";
+import { L as LicenseGate } from "./module-tools-Cl1fKNd2.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-DsGSVkxp.js";
 import { B as Badge, c as ProChip, u as useProLock } from "./module-dashboard-D7NPZ9cZ.js";
 import { E as ErrorState, L as Label, S as Switch, I as Input, i as inputBaseClass } from "./module-preferences-C_g7g-WF.js";
-import { O as OverlayModal } from "./module-announcements-EivTyx1a.js";
+import { O as OverlayModal } from "./module-announcements-BXSbG9ir.js";
 import { g as SquarePen, f as Trash2, ak as Type, X, m as Search, aJ as Lock, V as RefreshCw, aI as Check, b1 as FileType, Z as Upload, b2 as Monitor, C as Crown, D as Download, a as PackagePlus, b3 as EyeOff, a9 as Eye, ax as ExternalLink } from "./vendor-icons-BzS4arop.js";
-import { S as Select, i as SelectTrigger, j as SelectValue, k as SelectContent, l as SelectItem, U as UploadZone } from "./module-demo-import-dHYHDj4a.js";
+import { S as Select, i as SelectTrigger, j as SelectValue, k as SelectContent, l as SelectItem, U as UploadZone } from "./module-demo-import-BNqMG454.js";
 import { R as RequirementsAlert } from "./module-integrations-C3twFw5r.js";
 import "./vendor-radix-Cejv9OeI.js";
 import "./vendor-style-utils-BlsH02dj.js";
@@ -1470,7 +1470,7 @@ function ProviderCard({ provider, credentialsLocked = false }) {
       // Native WordPress Font Library: read-only, just a deep link to the
       // editor's Font Library screen (its fonts already appear in every font
       // picker as a separate group). Pinned to the bottom like the CTAs.
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-auto", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "secondary", size: "sm", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: "site-editor.php?path=%2Ffont-library", target: "_blank", rel: "noopener noreferrer", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-auto", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "secondary", size: "sm", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: "font-library.php?p=%2Ffont-list", target: "_blank", rel: "noopener noreferrer", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { "data-icon": "inline-start", "aria-hidden": true }),
         __("Open Font Library", "jkd-toolkit")
       ] }) }) })
@@ -1590,7 +1590,7 @@ function useFlushFontsCache() {
   });
 }
 function ToggleRow({ id, label, description, checked, disabled, onCheckedChange }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 gap-4 border-t border-border py-5 first:border-t-0 first:pt-0 sm:grid-cols-2 sm:gap-12", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 gap-4 border-t border-border py-5 first:border-t-0 sm:grid-cols-2 sm:gap-12", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Label, { htmlFor: id, className: "block leading-snug", children: label }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1.5 text-sm leading-relaxed text-muted-foreground", children: description })

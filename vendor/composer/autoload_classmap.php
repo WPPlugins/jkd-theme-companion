@@ -210,6 +210,7 @@ return array(
     'JkdToolkit\\Support\\ErrorResult' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Support/ErrorResult.php',
     'JkdToolkit\\Support\\LitePlugin' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Support/LitePlugin.php',
     'JkdToolkit\\Support\\ProPlugin' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Support/ProPlugin.php',
+    'JkdToolkit\\Support\\RegistrySnapshot' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Support/RegistrySnapshot.php',
     'JkdToolkit\\Support\\UpdateTransient' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Support/UpdateTransient.php',
     'JkdToolkit\\Theme' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Theme.php',
     'JkdToolkit\\ThemeOptions' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/ThemeOptions.php',

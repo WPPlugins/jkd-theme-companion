@@ -117,7 +117,7 @@ export function DemoCard({
         )}
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-4">
         {/* `pending` has no package yet, so there is nothing to install and no
             upsell to make - the note beside the name says it, and only Live
             demo remains. */}
@@ -167,8 +167,12 @@ export function DemoCard({
             {__('Pro', 'jkd-toolkit')}
           </Button>
         )}
+        {/* A text link, not a second box: the row has ONE action with weight
+            (Install / Upgrade), and two equal-looking buttons made the card read
+            as a choice between them. A `coming soon` card is left with the link
+            alone, which is the whole point. */}
         {entry.preview_url && (
-          <Button variant="secondary" size="sm" asChild>
+          <Button variant="link" size="sm" className="h-auto gap-1 px-0 py-0 font-medium" asChild>
             <a href={entry.preview_url} target="_blank" rel="noopener noreferrer">
               <ExternalLink size={15} aria-hidden />
               {__('Live demo', 'jkd-toolkit')}
