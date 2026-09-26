@@ -6,6 +6,7 @@ namespace JkdToolkit\Admin;
 
 use JkdToolkit\Bootstrap;
 use JkdToolkit\Config\ConfigManager;
+use JkdToolkit\License;
 use JkdToolkit\Services\ItemInfoService;
 
 /**
@@ -75,7 +76,11 @@ final class LinksResolver
                 'support_forum'   => $this->hasLicenseModule()
                     ? null
                     : $this->resolveSlugUrl($pick('support_forum', null)),
-                'rate'            => $pick('rate',            isset($infoLinks['marketplace']) && is_string($infoLinks['marketplace']) ? $infoLinks['marketplace'] : null),
+                // Licensed: the Hub cabinet review tab. Otherwise the theme's
+                // own `links.rate` (its free listing), hidden when it has none.
+                'rate'            => License::isActive()
+                    ? $this->resolveSourceIdUrl($pick('rate_licensed', null))
+                    : $pick('rate', null),
                 'roadmap'         => $pick('roadmap',         isset($infoLinks['roadmap'])     && is_string($infoLinks['roadmap'])     ? $infoLinks['roadmap']     : null),
                 'changelog'       => $pick('changelog',       isset($infoLinks['changelog'])   && is_string($infoLinks['changelog'])   ? $infoLinks['changelog']   : null),
                 'main_website'    => $pick('main_website',    null),
@@ -94,7 +99,7 @@ final class LinksResolver
                 // Where an Envato customer upgrades their licence. Resolved
                 // last so the `{source_id}` placeholder is substituted whether
                 // the URL came from the default or from a theme override.
-                'upgrade'         => $this->resolveUpgrade($pick('upgrade', null)),
+                'upgrade'         => $this->resolveSourceIdUrl($pick('upgrade', null)),
             ],
         ];
     }
@@ -136,7 +141,7 @@ final class LinksResolver
         return $slug === '' ? null : str_replace('{slug}', rawurlencode($slug), $url);
     }
 
-    private function resolveUpgrade(?string $url): ?string
+    private function resolveSourceIdUrl(?string $url): ?string
     {
         if ($url === null || $url === '') {
             return null;

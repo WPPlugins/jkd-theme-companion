@@ -4,7 +4,7 @@ defined('ABSPATH') || exit;
 /**
  * Plugin Name: JKD Theme Companion
  * Description: Free companion for WordPress themes by jkdevstudio. Adds demo import, integrations, the fonts library, import/export, translations and update feeds.
- * Version: 1.3.2
+ * Version: 1.3.3
  * Requires at least: 6.0
  * Requires PHP: 8.1
  * Author: jkdevstudio
@@ -150,15 +150,11 @@ function jkd_theme_companion_catalog_key(): string
 }
 
 /**
- * Themes to offer when the active theme is not one of ours.
- *
- * Ordering, in the order we would like it: hand-picked (`featured`) first, newest
- * first by `created_at` (on the Hub an item is created when it is released, so
- * that IS the release date). The public catalogue currently exposes NEITHER field,
- * so both passes are conditional and fall through to the order the API returned.
- * They are written now so that adding the fields on the Hub starts working here
- * with no client change. Deliberately never ordered by sales or rating - a
- * popularity ranking is a shop, and this is a dead end offering a way out of it.
+ * Themes to offer when the active theme is not one of ours: the newest items of
+ * the public catalogue, unfiltered. Hub decides what the catalogue holds; this
+ * only drops entries it could not render (no name or link) and orders by
+ * `created_at` (on the Hub an item is created when it is released, so that IS
+ * the release date).
  *
  * @return list<array{name: string, url: string, image: string, categories: list<string>}>
  */
@@ -188,20 +184,8 @@ function jkd_theme_companion_themes(int $limit = 6): array
     }
 
     $items = array_values(array_filter($items, static function ($item): bool {
-        return is_array($item)
-            && ($item['type'] ?? '') === 'wordpress-theme'
-            && ($item['status'] ?? '') === 'published'
-            && empty($item['excluded'])
-            && !empty($item['product_url'])
-            && !empty($item['name']);
+        return is_array($item) && !empty($item['product_url']) && !empty($item['name']);
     }));
-
-    // Only narrow to hand-picked items when the Hub actually marks some; otherwise
-    // the filter would empty the whole block.
-    $picked = array_values(array_filter($items, static fn(array $i): bool => !empty($i['featured'])));
-    if ($picked !== []) {
-        $items = $picked;
-    }
 
     if ($items !== [] && isset($items[0]['created_at'])) {
         usort($items, static fn(array $a, array $b): int => strcmp(

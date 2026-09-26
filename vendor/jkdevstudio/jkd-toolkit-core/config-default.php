@@ -78,6 +78,12 @@ return [
         // with the theme's own id, so one default serves every product. A theme
         // may override it outright with a plain URL.
         'upgrade'         => 'https://hub.jkdevstudio.com/cabinet/product/{source_id}?tab=licenses',
+
+        // "Rate us" for a site with an ACTIVE licence: the review tab of the
+        // product's Hub cabinet page, where a verified buyer can leave one.
+        // Without a licence the theme's own `links.rate` is used instead (its
+        // wp.org review page), and no value there hides the link.
+        'rate_licensed'   => 'https://hub.jkdevstudio.com/cabinet/product/{source_id}?tab=review',
         // Our own support policy - what support covers and how long it lasts.
         // Every "renew support" affordance points here; the framework links no
         // marketplace pages.
