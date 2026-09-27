@@ -1,4 +1,4 @@
-import { R as React } from "./vendor-react-9iCZ7wKF.js";
+import { R as React } from "./vendor-react-CBbdtnf2.js";
 const createStoreImpl = (createState) => {
   let state;
   const listeners = /* @__PURE__ */ new Set();

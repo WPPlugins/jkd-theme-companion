@@ -94,13 +94,6 @@ add_action(
             }
         );
         $container->singleton(
-            \JkdToolkit\Modules\FontsLibrary\CustomFontFolderService::class,
-            static fn() => new \JkdToolkit\Modules\FontsLibrary\CustomFontFolderService(
-                $container->make(\JkdToolkit\Modules\FontsLibrary\Storage\FontUploadStorage::class)
-            )
-        );
-
-        $container->singleton(
             \JkdToolkit\Modules\FontsLibrary\FontsLibraryModule::class,
             static fn() => new \JkdToolkit\Modules\FontsLibrary\FontsLibraryModule(
                 $container->make(\JkdToolkit\Modules\FontsLibrary\ProviderRegistry::class),
@@ -182,20 +175,6 @@ add_action(
                     },
                 );
             }
-        );
-        $container->singleton(
-            \JkdToolkit\Modules\FontsLibrary\SelfHostService::class,
-            static fn() => new \JkdToolkit\Modules\FontsLibrary\SelfHostService(
-                $container->make(\JkdToolkit\Modules\FontsLibrary\Storage\FontLibraryStorage::class),
-                static function (string $url): string|false {
-                    $response = wp_remote_get($url, ['timeout' => 30]);
-                    if (is_wp_error($response)) {
-                        return false;
-                    }
-                    return wp_remote_retrieve_body($response);
-                },
-                static fn() => wp_upload_dir(),
-            )
         );
 
         $container->singleton(

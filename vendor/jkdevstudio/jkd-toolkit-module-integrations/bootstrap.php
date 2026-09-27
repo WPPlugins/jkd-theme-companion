@@ -57,8 +57,9 @@ add_action(
         );
 
         // Public Hub catalogue source (base/Lite): surfaces the no-auth public
-        // integrations catalogue into the registry. Stands down when the Pro Hub
-        // layer is active (that package owns the authorized catalogue).
+        // integrations catalogue into the registry. Always registered, Pro
+        // included: the Pro Hub layer overlays its authorized data onto these
+        // entries (a later filter priority) instead of replacing the source.
         (new \JkdToolkit\Modules\Integrations\PublicCatalogSource(
             $container->make(\JkdToolkit\Services\PublicCatalogClient::class),
         ))->register();

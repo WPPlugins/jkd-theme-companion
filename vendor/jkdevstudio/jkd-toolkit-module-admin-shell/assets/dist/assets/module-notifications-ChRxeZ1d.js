@@ -1,9 +1,9 @@
-import { j as jsxRuntimeExports } from "./vendor-react-9iCZ7wKF.js";
-import { u as useAppStore, a as apiFetch, b as apiFetchData, _ as __, P as PageHeader, B as Button, C as Card, c as CardContent, S as Skeleton, E as EmptyState } from "./module-upgrade-Cul-NChh.js";
-import { B as Badge } from "./module-dashboard-DEPg7QKS.js";
-import { E as ErrorState } from "./module-preferences-SZiulluy.js";
-import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
-import { aQ as CheckCheck, aI as Check } from "./vendor-icons-BaPQhkzX.js";
+import { j as jsxRuntimeExports } from "./vendor-react-CBbdtnf2.js";
+import { u as useAppStore, a as apiFetch, b as apiFetchData, _ as __, P as PageHeader, B as Button, C as Card, c as CardContent, S as Skeleton, E as EmptyState } from "./module-upgrade-Dd7HpzqW.js";
+import { B as Badge } from "./module-dashboard-D1O-RxPt.js";
+import { E as ErrorState } from "./module-preferences-QdQWHA5P.js";
+import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-CSqY8G1x.js";
+import { aQ as CheckCheck, aI as Check } from "./vendor-icons-DEry0Tua.js";
 function useNotifications() {
   const queryClient = useQueryClient();
   const enabled = useAppStore((s) => s.availableModules["notifications"] !== false);

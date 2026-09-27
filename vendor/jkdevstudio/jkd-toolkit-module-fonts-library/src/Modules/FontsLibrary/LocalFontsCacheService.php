@@ -10,9 +10,7 @@ use JkdToolkit\Modules\FontsLibrary\Storage\LocalFontsCacheStorage;
  * LocalFontsCacheService - site-wide automatic local caching of Google-style
  * fonts CSS.
  *
- * Distinct from SelfHostService: that one operates on the library's FontFamily
- * DTO (known weights/styles, per-family explicit download). This service
- * accepts an arbitrary CSS URL (typically the multi-family Google Fonts CSS2
+ * It accepts an arbitrary CSS URL (typically the multi-family Google Fonts CSS2
  * endpoint), parses every `@font-face` block, downloads each `.woff2`,
  * rewrites the `src: url(...)` lines to local copies, and registers the result
  * in a manifest keyed by family slug.

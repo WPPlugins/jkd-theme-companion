@@ -178,12 +178,6 @@ add_action(
                     \JkdToolkit\Demo\Rest\DemoImportRestController::class
                 );
 
-                register_rest_route($ns, '/demo/list', [
-                    'methods'             => 'GET',
-                    'callback'            => [$controller, 'list'],
-                    'permission_callback' => [$controller, 'checkNonce'],
-                ]);
-
                 register_rest_route($ns, '/demo/catalog', [
                     'methods'             => 'GET',
                     'callback'            => [$controller, 'catalog'],

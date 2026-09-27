@@ -81,6 +81,8 @@ final class LinksResolver
                 'rate'            => License::isActive()
                     ? $this->resolveSourceIdUrl($pick('rate_licensed', null))
                     : $pick('rate', null),
+                // Per-product FAQ page, from the theme's `links.faq`. Hidden when unset.
+                'faq'             => $pick('faq',             null),
                 'roadmap'         => $pick('roadmap',         isset($infoLinks['roadmap'])     && is_string($infoLinks['roadmap'])     ? $infoLinks['roadmap']     : null),
                 'changelog'       => $pick('changelog',       isset($infoLinks['changelog'])   && is_string($infoLinks['changelog'])   ? $infoLinks['changelog']   : null),
                 'main_website'    => $pick('main_website',    null),

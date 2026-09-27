@@ -11,7 +11,7 @@
  *
  * Everything here ships in EVERY build (core is in every bundle) and is readable
  * by the free/Lite marketing layer (Upgrade + Free vs Pro pages, the Resources
- * list). Pro-only values (socials, premium support, renew URLs) live in the Pro
+ * list). Pro-only values (socials, the renew-support CTA) live in the Pro
  * layer's own `config-pro.php` (inside module-pro-bridge), so they never reach a
  * free/Lite vendor tree. Read through {@see \JkdToolkit\Config\ToolkitConfig}.
  *
@@ -75,8 +75,8 @@ return [
 
         // Where an Envato customer goes to upgrade their licence or buy a direct
         // one. Framework-owned like the Hub URL: `{source_id}` is substituted
-        // with the theme's own id, so one default serves every product. A theme
-        // may override it outright with a plain URL.
+        // with the theme's own id, so one default serves every product. Like
+        // every key here, a theme cannot override it from jkd.config.php.
         'upgrade'         => 'https://hub.jkdevstudio.com/cabinet/product/{source_id}?tab=licenses',
 
         // "Rate us" for a site with an ACTIVE licence: the review tab of the

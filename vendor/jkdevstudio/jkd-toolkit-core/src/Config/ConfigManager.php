@@ -132,7 +132,7 @@ class ConfigManager
         // Authoritative toolkit overlay. Studio-owned base values (socials,
         // shared brand/support links) are applied after the consumer config and
         // the open filter, so a theme cannot redeclare or strip them.
-        $merged = array_replace_recursive($merged, ToolkitConfig::default());
+        $merged = self::overlay($merged, ToolkitConfig::default());
 
         $this->config = $merged;
 
@@ -161,7 +161,22 @@ class ConfigManager
      */
     public function registerProvider(array $overlay): void
     {
-        $this->config = array_replace_recursive($this->config, $overlay);
+        $this->config = self::overlay($this->config, $overlay);
+    }
+
+    /**
+     * Deep merge where a list in the overlay replaces the base value whole.
+     * array_replace_recursive() merges lists by index, so a theme's longer
+     * `faq` or `socials` list would keep its trailing rows under the overlay.
+     */
+    private static function overlay(array $base, array $overlay): array
+    {
+        foreach ($overlay as $key => $value) {
+            $base[$key] = is_array($value) && !array_is_list($value) && is_array($base[$key] ?? null)
+                ? self::overlay($base[$key], $value)
+                : $value;
+        }
+        return $base;
     }
 
     public function isValid(): bool
@@ -420,13 +435,8 @@ class ConfigManager
             // links are overlaid from ToolkitConfig::default().
             'links' => [
                 'docs'    => null,   // Hub item-info fallback
-                'rate'    => null,   // Hub marketplace fallback
+                'rate'    => null,   // theme's free listing; hidden when unset
                 'roadmap' => null,   // Hub item-info fallback
-            ],
-
-            // Free vs Pro comparison rows (legacy fallback for upgrade_cta.features).
-            'comparison_page' => [
-                'rows' => [],
             ],
 
             // Global Upgrade-to-Pro CTA - the consumer marketing layer.
@@ -464,8 +474,6 @@ class ConfigManager
             ],
 
             'demo_import' => [
-                'demos'      => [],
-                'pages'      => [],
                 'settings'   => [
                     'php_time_limit' => 0,
                     'batch_size'     => 20,

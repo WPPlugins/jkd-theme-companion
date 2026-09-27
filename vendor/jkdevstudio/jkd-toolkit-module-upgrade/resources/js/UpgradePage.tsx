@@ -219,6 +219,15 @@ export default function UpgradePage() {
                     </AccordionItem>
                   ))}
                 </Accordion>
+                {links.faq && (
+                  <div className="text-center">
+                    <Button variant="link" asChild>
+                      <a href={links.faq} target="_blank" rel="noopener noreferrer">
+                        {__('See the full FAQ', 'jkd-toolkit')}
+                      </a>
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
 

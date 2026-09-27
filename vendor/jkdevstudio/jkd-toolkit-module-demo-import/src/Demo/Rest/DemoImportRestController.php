@@ -17,7 +17,6 @@ use WP_REST_Response;
 /**
  * REST endpoints owned by the Demo Import module.
  *
- *  GET  /demo/list           - available demos with import history (legacy flat)
  *  GET  /demo/catalog        - the typed catalogue backing the SPA galleries
  *  GET|POST /demo/settings   - import-tuning settings
  *  GET  /demo/progress       - current import job state
@@ -45,13 +44,6 @@ class DemoImportRestController extends AbstractRestController
         ?LicenseGateInterface $licenseGate = null,
     ) {
         parent::__construct($licenseGate);
-    }
-
-    public function list(WP_REST_Request $request): WP_REST_Response
-    {
-        return $this->successResponse([
-            'demos' => $this->demoImport->getDemoList(),
-        ]);
     }
 
     /**

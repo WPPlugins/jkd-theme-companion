@@ -4,7 +4,7 @@ Tags: demo import, starter content, fonts, google fonts, theme setup
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,10 @@ Adobe's font service.
 **Privacy policy:** [adobe.com/privacy/policy.html](https://www.adobe.com/privacy/policy.html)
 
 == Changelog ==
+
+= 1.3.4 =
+* The upgrade page links to your theme's full FAQ when the theme has one.
+* The upgrade page FAQ no longer mixes in extra questions from the theme.
 
 = 1.3.3 =
 * The "Rate us" link opens your theme's own review page, and is hidden when the theme has none.

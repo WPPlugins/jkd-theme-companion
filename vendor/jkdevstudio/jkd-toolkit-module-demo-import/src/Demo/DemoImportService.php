@@ -20,7 +20,7 @@ use JkdToolkit\Storage\OptionStorage;
  *
  * What remains is what both the catalogue UI and the pack importer genuinely share:
  *
- *   - Catalogue: `getCatalog()` / `getDemoList()` - the typed listing the galleries
+ *   - Catalogue: `getCatalog()` - the typed listing the galleries
  *     render. Entries arrive via `jkd-toolkit/demo_import/hub_catalog`.
  *   - Settings: `getSettings()` / `saveSettings()` - import tuning, stored in
  *     `<slug>_settings.demo_import`.
@@ -79,22 +79,6 @@ class DemoImportService
         return $this->typeRegistry !== null
             ? $this->typeRegistry->acceptsPlugins($type)
             : in_array($type, self::REQUIRED_PLUGIN_TYPES, true);
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    public function getDemoList(): array
-    {
-        $demos   = $this->config->get('demos', []);
-        $history = get_option($this->historyKey(), []);
-        if (!is_array($demos)) return [];
-        if (!is_array($history)) $history = [];
-
-        return array_map(static function (array $demo) use ($history): array {
-            $demo['imported'] = in_array($demo['slug'] ?? '', $history, true);
-            return $demo;
-        }, $demos);
     }
 
     /**

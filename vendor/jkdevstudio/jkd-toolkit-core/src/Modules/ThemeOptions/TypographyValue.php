@@ -8,7 +8,7 @@ namespace JkdToolkit\Modules\ThemeOptions;
  * Shared value model for the `typography` composite control - the single source
  * of truth for its subfield set, built-in fallbacks, and per-subfield default
  * resolution. Used by the emitter (CSS), the sanitizer (storage), and the public
- * reader (`jkd_toolkit_option`) so all three agree on shape + defaults.
+ * reader (`\JkdToolkit\Theme::option()`) so all three agree on shape + defaults.
  *
  * Resolution per subfield (exact, never a blanket spread):
  *   stored[field] -> control default[field] -> built-in FALLBACK[field]

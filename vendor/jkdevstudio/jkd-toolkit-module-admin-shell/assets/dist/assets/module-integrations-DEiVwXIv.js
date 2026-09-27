@@ -1,9 +1,9 @@
-import { j as jsxRuntimeExports, r as reactExports } from "./vendor-react-9iCZ7wKF.js";
-import { u as useAppStore, k as jkdToast, _ as __, a as apiFetch, b as apiFetchData, C as Card, c as CardContent, d as cn, s as sprintf, B as Button, l as resolveUpgradeUrl, P as PageHeader, E as EmptyState, S as Skeleton } from "./module-upgrade-Cul-NChh.js";
-import { A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-DEPg7QKS.js";
-import { aV as WifiOff, u as ShieldAlert, aU as CircleAlert, I as Info, C as Crown, aF as KeyRound, L as LoaderCircle, aW as CircleArrowUp, ax as ExternalLink, V as RefreshCw } from "./vendor-icons-BaPQhkzX.js";
-import { S as Switch, E as ErrorState } from "./module-preferences-SZiulluy.js";
-import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-DsGSVkxp.js";
+import { j as jsxRuntimeExports, r as reactExports } from "./vendor-react-CBbdtnf2.js";
+import { u as useAppStore, k as jkdToast, _ as __, a as apiFetch, b as apiFetchData, C as Card, c as CardContent, d as cn, s as sprintf, B as Button, l as resolveUpgradeUrl, P as PageHeader, E as EmptyState, S as Skeleton } from "./module-upgrade-Dd7HpzqW.js";
+import { A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-D1O-RxPt.js";
+import { aV as WifiOff, u as ShieldAlert, aU as CircleAlert, I as Info, C as Crown, aF as KeyRound, L as LoaderCircle, aW as CircleArrowUp, ax as ExternalLink, V as RefreshCw } from "./vendor-icons-DEry0Tua.js";
+import { S as Switch, E as ErrorState } from "./module-preferences-QdQWHA5P.js";
+import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-CSqY8G1x.js";
 function useLicenseStatus() {
   return {
     data: null,
