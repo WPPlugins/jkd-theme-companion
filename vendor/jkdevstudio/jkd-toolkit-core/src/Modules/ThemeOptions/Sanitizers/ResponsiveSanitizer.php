@@ -17,6 +17,11 @@ use JkdToolkit\Modules\ThemeOptions\TypographyValue;
  * breakpoint wins, else the control's per-breakpoint default, else the next
  * wider breakpoint. The control default may be a scalar OR a per-breakpoint map.
  *
+ * Only the legs the user set are stored (plus the widest, always). An unset leg
+ * stays unset so it keeps following the wider one: set 15 on Desktop and Tablet /
+ * Mobile read 15 until they are changed by hand. Storing the resolved map would
+ * pin every leg to whatever it resolved to at the first save.
+ *
  * A breakpoint the control does not author is dropped here, so turning an
  * opt-in breakpoint back off cannot leave an orphan leg in storage that the
  * emitters would still write to the cascade.
@@ -44,7 +49,9 @@ class ResponsiveSanitizer
 
         $sanitized = [];
         foreach (ResponsiveDefaults::resolve($value, $def->default, $breakpoints) as $breakpoint => $bpValue) {
-            $sanitized[$breakpoint] = $inner($bpValue, $def);
+            if ($breakpoint === $breakpoints[0] || array_key_exists($breakpoint, $value)) {
+                $sanitized[$breakpoint] = $inner($bpValue, $def);
+            }
         }
 
         return $this->shareSubfields($sanitized, $def);

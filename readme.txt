@@ -4,7 +4,7 @@ Tags: demo import, starter content, fonts, google fonts, theme setup
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,9 @@ Adobe's font service.
 **Privacy policy:** [adobe.com/privacy/policy.html](https://www.adobe.com/privacy/policy.html)
 
 == Changelog ==
+
+= 1.3.5 =
+* You can remove an integration you installed from the catalogue: turn it off, then click Remove on its card.
 
 = 1.3.4 =
 * The upgrade page links to your theme's full FAQ when the theme has one.

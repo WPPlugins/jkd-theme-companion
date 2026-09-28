@@ -34,6 +34,9 @@ export default function IntegrationsPage() {
     update,
     isUpdating,
     updatingSlug,
+    remove,
+    isRemoving,
+    removingSlug,
     refresh,
     isRefreshing,
   } = useIntegrations();
@@ -146,6 +149,9 @@ export default function IntegrationsPage() {
               onUpdate={(slug) => update(slug)}
               isUpdating={isUpdating}
               updatingSlug={updatingSlug}
+              onRemove={(slug) => remove(slug)}
+              isRemoving={isRemoving}
+              removingSlug={removingSlug}
             />
           ))}
         </div>

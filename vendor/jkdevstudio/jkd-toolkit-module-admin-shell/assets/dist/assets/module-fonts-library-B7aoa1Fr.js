@@ -1,13 +1,13 @@
 import { r as reactExports, j as jsxRuntimeExports, L as Link, u as useParams, N as Navigate } from "./vendor-react-CBbdtnf2.js";
 import { s as sprintf, _ as __, a as apiFetch, E as EmptyState, y as TooltipProvider, C as Card, c as CardContent, d as cn, j as _n, T as Tooltip, m as TooltipTrigger, B as Button, n as TooltipContent, k as jkdToast, S as Skeleton, u as useAppStore, e as cva, P as PageHeader, h as _x, F as FeatureGate } from "./module-upgrade-Dd7HpzqW.js";
-import { L as LicenseGate } from "./module-tools-Cm5GY8mM.js";
+import { L as LicenseGate } from "./module-tools-CqxUiJgG.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-CSqY8G1x.js";
 import { B as Badge, c as ProChip, u as useProLock } from "./module-dashboard-D1O-RxPt.js";
 import { E as ErrorState, L as Label, S as Switch, I as Input, i as inputBaseClass } from "./module-preferences-QdQWHA5P.js";
 import { O as OverlayModal } from "./module-announcements-DkQtfKDb.js";
 import { g as SquarePen, f as Trash2, ak as Type, X, m as Search, aJ as Lock, V as RefreshCw, aI as Check, b2 as FileType, Z as Upload, b3 as Monitor, C as Crown, D as Download, a as PackagePlus, b4 as EyeOff, a9 as Eye, ax as ExternalLink } from "./vendor-icons-DEry0Tua.js";
-import { S as Select, i as SelectTrigger, j as SelectValue, k as SelectContent, l as SelectItem, U as UploadZone } from "./module-demo-import-Dm4cXVc_.js";
-import { R as RequirementsAlert } from "./module-integrations-DEiVwXIv.js";
+import { S as Select, i as SelectTrigger, j as SelectValue, k as SelectContent, l as SelectItem, U as UploadZone } from "./module-demo-import-D4ejlxea.js";
+import { R as RequirementsAlert } from "./module-integrations-Bsp7Kn5E.js";
 import "./vendor-radix-CO8qP6_5.js";
 import "./vendor-style-utils-BlsH02dj.js";
 import "./vendor-state-BlEJknwa.js";

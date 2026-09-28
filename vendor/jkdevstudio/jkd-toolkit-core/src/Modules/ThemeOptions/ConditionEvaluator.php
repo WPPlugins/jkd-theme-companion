@@ -226,7 +226,7 @@ class ConditionEvaluator
      * here; tolerated as a JSON string for parity with the JS evaluator, which sees
      * the live-edited JSON.stringify() form). Conditions compare against ONE leg -
      * the canonical `desktop` (the base value) by default, or an explicit
-     * `breakpoint` on the condition. Without this, `$actual == 'custom'` is always
+     * `breakpoint` on the condition, whose unset leg resolves to the next wider one. Without this, `$actual == 'custom'` is always
      * false against the whole map, fail-closing every dependent control the moment
      * its parent becomes responsive. A non-responsive value passes through unchanged.
      *
@@ -242,13 +242,15 @@ class ConditionEvaluator
         }
 
         if (is_array($actual) && ResponsiveDefaults::isResponsiveShape($actual)) {
-            $bp = isset($condition['breakpoint']) ? (string) $condition['breakpoint'] : 'desktop';
+            $bp  = isset($condition['breakpoint']) ? (string) $condition['breakpoint'] : 'desktop';
+            $all = Breakpoints::all();
+            $at  = array_search($bp, $all, true);
 
-            if (array_key_exists($bp, $actual)) {
-                return $actual[$bp];
-            }
-            if (array_key_exists('desktop', $actual)) {
-                return $actual['desktop'];
+            // An unset leg follows the next wider one, the same cascade the emitters use.
+            for ($i = $at === false ? 0 : $at; $i >= 0; $i--) {
+                if (array_key_exists($all[$i], $actual)) {
+                    return $actual[$all[$i]];
+                }
             }
         }
 

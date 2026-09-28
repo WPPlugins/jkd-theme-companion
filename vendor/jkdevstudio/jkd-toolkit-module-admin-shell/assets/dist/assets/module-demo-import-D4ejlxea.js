@@ -1,6 +1,6 @@
 import { j as jsxRuntimeExports, r as reactExports, f as useSearchParams, L as Link, u as useParams } from "./vendor-react-CBbdtnf2.js";
 import { a as apiFetch, d as cn, T as Tooltip, m as TooltipTrigger, n as TooltipContent, _ as __, B as Button, u as useAppStore, S as Skeleton, s as sprintf, j as _n, k as jkdToast, P as PageHeader, E as EmptyState, b as apiFetchData, C as Card, o as CardHeader, q as CardTitle, t as CardDescription, c as CardContent } from "./module-upgrade-Dd7HpzqW.js";
-import { u as useEnvatoLimit, E as EnvatoLimitNotice, R as RequirementsAlert } from "./module-integrations-DEiVwXIv.js";
+import { u as useEnvatoLimit, E as EnvatoLimitNotice, R as RequirementsAlert } from "./module-integrations-Bsp7Kn5E.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-CSqY8G1x.js";
 import { E as ErrorState, L as Label, a as Separator, I as Input } from "./module-preferences-QdQWHA5P.js";
 import { B as Badge, P as Progress, A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-D1O-RxPt.js";

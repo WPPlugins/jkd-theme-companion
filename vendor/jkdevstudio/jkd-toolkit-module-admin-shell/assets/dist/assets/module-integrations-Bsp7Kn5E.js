@@ -434,6 +434,9 @@ function IntegrationsPage() {
     update,
     isUpdating,
     updatingSlug,
+    remove,
+    isRemoving,
+    removingSlug,
     refresh,
     isRefreshing
   } = useIntegrations();
@@ -504,7 +507,10 @@ function IntegrationsPage() {
         activatingSlug,
         onUpdate: (slug) => update(slug),
         isUpdating,
-        updatingSlug
+        updatingSlug,
+        onRemove: (slug) => remove(slug),
+        isRemoving,
+        removingSlug
       },
       integration.slug
     )) })

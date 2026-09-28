@@ -6,8 +6,10 @@ namespace JkdToolkit;
 
 use JkdToolkit\Config\ConfigManager;
 use JkdToolkit\Frontend\SettingsBridge;
+use JkdToolkit\Modules\ThemeOptions\Breakpoints;
 use JkdToolkit\Modules\ThemeOptions\ChoiceGate;
 use JkdToolkit\Modules\ThemeOptions\ControlDefinition;
+use JkdToolkit\Modules\ThemeOptions\ResponsiveDefaults;
 use JkdToolkit\Modules\ThemeOptions\ThemeOptionsManager;
 use JkdToolkit\Modules\ThemeOptions\TypographyValue;
 use JkdToolkit\Services\SecretService;
@@ -320,6 +322,11 @@ final class Theme
         // exactly as stored.
         if ($def !== null && self::isUnsetEmpty($stored, $def)) {
             return $def->default;
+        }
+
+        // Storage keeps only the legs the user set; hand the theme every leg.
+        if ($def !== null && $def->responsive && is_array($stored) && Breakpoints::isResponsiveShape($stored)) {
+            $stored = ResponsiveDefaults::resolve($stored, $def->default, $def->activeBreakpoints());
         }
 
         if ($stored !== null && $def !== null) {

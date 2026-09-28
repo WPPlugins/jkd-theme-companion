@@ -7,7 +7,7 @@ msgstr ""
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-27T19:09:22+00:00\n"
+"POT-Creation-Date: 2026-09-28T15:30:45+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: jkd-toolkit\n"
@@ -783,9 +783,9 @@ msgstr ""
 #: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:123
 #: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:109
 #: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:226
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:59
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:73
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:90
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:62
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:76
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:93
 #: packages/base/module-tools/resources/js/backup/ExportCard.tsx:34
 #: packages/base/module-tools/resources/js/backup/ImportPreview.tsx:23
 #: resources/js/components/access/ProFeatureScreen.tsx:48
@@ -1754,8 +1754,8 @@ msgstr ""
 msgid "Connect font providers and choose how fonts load."
 msgstr ""
 
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:59
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:73
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:62
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:76
 msgid "Connect other plugins to your theme."
 msgstr ""
 
@@ -2180,7 +2180,7 @@ msgstr ""
 msgid "Failed to load font settings."
 msgstr ""
 
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:74
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:77
 #: packages/base/module-integrations/resources/js/useIntegrations.ts:109
 msgid "Failed to load integrations."
 msgstr ""
@@ -3103,7 +3103,7 @@ msgstr ""
 msgid "Plugins and setup"
 msgstr ""
 
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:91
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:94
 msgid "Plugins your theme works with. Turn on the ones you want."
 msgstr ""
 
@@ -3263,7 +3263,7 @@ msgstr ""
 
 #: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:160
 #: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:171
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:97
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:100
 msgid "Refresh"
 msgstr ""
 
@@ -3790,7 +3790,7 @@ msgid ""
 "installed: %s. Toggle states will be imported as-is."
 msgstr ""
 
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:109
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:112
 msgid "These integrations are not included with an Envato license"
 msgstr ""
 
@@ -4292,7 +4292,7 @@ msgid ""
 "us."
 msgstr ""
 
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:110
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:113
 msgid ""
 "Your Envato license covers the theme itself. The integrations for it come "
 "with a license bought directly from us."
@@ -4340,7 +4340,7 @@ msgid ""
 "the latest here, or from the Themes and Plugins pages."
 msgstr ""
 
-#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:116
+#: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:119
 msgid "Your theme has not added any integrations yet."
 msgstr ""
 
