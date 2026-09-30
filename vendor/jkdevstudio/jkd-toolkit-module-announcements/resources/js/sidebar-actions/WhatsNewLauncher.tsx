@@ -48,10 +48,9 @@ export default function WhatsNewLauncher() {
     <>
       <Button
         type="button"
-        variant="secondary"
+        variant="brand"
         size="icon"
         onClick={() => setOpen(true)}
-        className="text-muted-foreground hover:text-foreground"
         aria-label={hasUnread ? __("What's new (unread updates)", 'jkd-toolkit') : __("What's new", 'jkd-toolkit')}
         title={__("What's New", 'jkd-toolkit')}
       >
@@ -59,7 +58,8 @@ export default function WhatsNewLauncher() {
         {hasUnread && (
           <span
             aria-hidden
-            className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background"
+            // On the brand button a brand dot would vanish - the unread mark is red.
+            className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-destructive ring-2 ring-background"
           />
         )}
       </Button>

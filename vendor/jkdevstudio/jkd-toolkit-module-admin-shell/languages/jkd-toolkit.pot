@@ -7,7 +7,7 @@ msgstr ""
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-30T09:50:11+00:00\n"
+"POT-Creation-Date: 2026-09-30T13:44:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: jkd-toolkit\n"
@@ -24,6 +24,12 @@ msgstr ""
 
 #: packages/base/core/src/Services/HubCircuitBreaker.php:67
 msgid "Our server is not responding right now. Try again in a few minutes."
+msgstr ""
+
+#: packages/base/core/src/Support/DevLinkGuard.php:57
+msgid ""
+"This copy is linked to the toolkit sources for development. Updating it "
+"would delete those sources. Switch it to a release install first."
 msgstr ""
 
 #: packages/base/module-admin-shell/src/Admin/AdminPage.php:204
@@ -447,7 +453,7 @@ msgstr ""
 #: packages/base/module-upgrade/resources/js/FreeVsProPage.tsx:59
 #: packages/base/module-upgrade/resources/js/LockedFeatureCta.tsx:29
 #: packages/base/module-upgrade/resources/js/LockedFeatureCta.tsx:36
-#: packages/base/module-upgrade/resources/js/PromoBar.tsx:36
+#: packages/base/module-upgrade/resources/js/PromoBar.tsx:37
 #: packages/base/module-upgrade/resources/js/register.tsx:41
 #: packages/base/module-upgrade/resources/js/SidebarCta.tsx:27
 #: packages/base/module-upgrade/resources/js/SidebarPromoBanner.tsx:31
@@ -781,7 +787,7 @@ msgstr ""
 
 #: packages/base/module-integrations/bootstrap.php:205
 #: packages/base/module-dashboard/resources/js/QuickActionsCard.tsx:123
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:115
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:117
 #: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:244
 #: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:62
 #: packages/base/module-integrations/resources/js/IntegrationsPage.tsx:76
@@ -1094,7 +1100,7 @@ msgstr ""
 
 #: packages/base/module-upgrade/bootstrap.php:44
 #: packages/base/module-upgrade/bootstrap.php:45
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:141
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:140
 #: packages/base/module-upgrade/resources/js/lib/tiles.ts:27
 #: packages/base/module-upgrade/resources/js/register.tsx:40
 msgid "Upgrade"
@@ -1168,11 +1174,11 @@ msgstr ""
 msgid "MCP is on but no tools are turned on."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:688
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:694
 msgid " and %d more"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:91
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:104
 msgid "(coming soon)"
 msgstr ""
 
@@ -1262,7 +1268,7 @@ msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:663
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:669
 msgid "%d item already exists"
 msgid_plural "%d items already exist"
 msgstr[0] ""
@@ -1336,6 +1342,10 @@ msgstr ""
 
 #: packages/base/module-dashboard/resources/js/LiteAlert.tsx:119
 msgid "%s is installed but not active. Activate it to use the Pro features."
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:85
+msgid "%s live demo"
 msgstr ""
 
 #: packages/base/module-dashboard/resources/js/WelcomeBanner.tsx:94
@@ -1492,7 +1502,7 @@ msgstr ""
 msgid "Announcement"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:470
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:476
 msgid ""
 "Anything already in a widget area moves to Inactive Widgets, so only the "
 "demo's widgets show."
@@ -1544,7 +1554,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:784
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:790
 msgid "Back to admin"
 msgstr ""
 
@@ -1608,7 +1618,7 @@ msgid ""
 "style kit. Use it when the site still shows the old look after a change."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:704
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:710
 #: packages/base/module-fonts-library/resources/js/FontsLibraryPage.tsx:213
 msgid "Cancel"
 msgstr ""
@@ -1624,6 +1634,10 @@ msgstr ""
 #: packages/base/module-demo-import/resources/js/useDemoPack.ts:231
 #: packages/base/module-demo-import/resources/js/useDemoPack.ts:261
 msgid "Categories and tags"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:66
+msgid "Category"
 msgstr ""
 
 #: packages/pro/module-ai/resources/js/McpCard.tsx:100
@@ -1657,15 +1671,15 @@ msgstr ""
 msgid "Checking"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:265
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:267
 msgid "Checking for existing content..."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:668
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:674
 msgid "Choose what happens to these before importing."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:378
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:382
 msgid "Choose what to import, then start."
 msgstr ""
 
@@ -1701,7 +1715,7 @@ msgid ""
 "the provider."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:469
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:475
 msgid "Clear widget areas first"
 msgstr ""
 
@@ -1722,7 +1736,7 @@ msgid ""
 "locations."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:137
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:139
 msgid "Comes with it"
 msgstr ""
 
@@ -1742,7 +1756,7 @@ msgstr ""
 msgid "Configure the AI service."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:750
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:756
 msgid "Congratulations! Demo installed"
 msgstr ""
 
@@ -1784,7 +1798,7 @@ msgstr ""
 msgid "Content"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:148
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:150
 msgid "Continue"
 msgstr ""
 
@@ -1918,7 +1932,7 @@ msgstr ""
 msgid "Create an Application Password for your account."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:479
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:485
 msgid "Create image sizes"
 msgstr ""
 
@@ -1991,7 +2005,7 @@ msgstr ""
 msgid "Demo catalogue refreshed."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:749
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:755
 msgid "Demo installed, with some gaps"
 msgstr ""
 
@@ -2012,7 +2026,7 @@ msgstr ""
 msgid "Discard Import"
 msgstr ""
 
-#: packages/base/module-upgrade/resources/js/PromoBar.tsx:55
+#: packages/base/module-upgrade/resources/js/PromoBar.tsx:56
 msgid "Dismiss for 48 hours"
 msgstr ""
 
@@ -2044,7 +2058,7 @@ msgstr ""
 msgid "Downloading data, please wait"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:227
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:229
 msgid "Downloading demo..."
 msgstr ""
 
@@ -2233,7 +2247,7 @@ msgstr ""
 msgid "Family name is required."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:230
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:232
 msgid "Fetching the demo package - this only takes a moment."
 msgstr ""
 
@@ -2420,7 +2434,7 @@ msgstr ""
 msgid "Import behavior"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:740
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:746
 msgid "Import complete"
 msgstr ""
 
@@ -2428,7 +2442,11 @@ msgstr ""
 msgid "Import Data"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:423
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:41
+msgid "Import demo"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:428
 msgid "Import everything"
 msgstr ""
 
@@ -2448,12 +2466,16 @@ msgstr ""
 msgid "Import individual pre-built pages into your site."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:116
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:77
+#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:38
+msgid "Import page"
+msgstr ""
+
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:109
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:67
 msgid "Imported"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:590
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:596
 msgid "Importing..."
 msgstr ""
 
@@ -2483,8 +2505,6 @@ msgstr ""
 msgid "Inherit (global)"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:37
-#: packages/base/module-demo-import/resources/js/sections/CatalogGallery.tsx:40
 #: resources/js/components/integrations/IntegrationCard.tsx:288
 msgid "Install"
 msgstr ""
@@ -2588,7 +2608,7 @@ msgstr ""
 msgid "JKD Theme Companion is active"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:708
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:714
 msgid "Keep both"
 msgstr ""
 
@@ -2686,8 +2706,9 @@ msgstr ""
 msgid "Lite"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:179
-msgid "Live demo"
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:176
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:177
+msgid "Live preview"
 msgstr ""
 
 #: packages/base/module-fonts-library/resources/js/FontsSettingsPage.tsx:72
@@ -2739,7 +2760,7 @@ msgstr ""
 msgid "Logs"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:268
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:270
 msgid "Looking for posts and pages that already exist on your site."
 msgstr ""
 
@@ -2946,7 +2967,7 @@ msgstr ""
 msgid "Not in your license"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:152
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:151
 msgid "Not included"
 msgstr ""
 
@@ -3041,7 +3062,7 @@ msgstr ""
 msgid "Our website"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:711
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:717
 msgid "Overwrite"
 msgstr ""
 
@@ -3096,7 +3117,7 @@ msgid ""
 "it any faster."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:93
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:95
 #: packages/base/module-demo-import/resources/js/sections/ExportBuilder.tsx:217
 msgid "Plugins"
 msgstr ""
@@ -3147,7 +3168,7 @@ msgstr ""
 msgid "Privacy Policy"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:168
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:167
 #: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:224
 #: packages/base/module-fonts-library/resources/js/FontsProvidersPage.tsx:359
 #: resources/js/lib/proName.ts:16
@@ -3235,7 +3256,7 @@ msgstr ""
 msgid "Reading is safe. Changing is not - keep it off where you want the last word."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:136
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:138
 #: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:50
 #: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:53
 msgid "Ready"
@@ -3395,7 +3416,7 @@ msgstr ""
 msgid "Retrying..."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:379
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:383
 msgid "Review and import."
 msgstr ""
 
@@ -3541,7 +3562,7 @@ msgstr ""
 msgid "Served by the active WP MCP Adapter plugin."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:393
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:397
 msgid "Set these up first"
 msgstr ""
 
@@ -3604,15 +3625,15 @@ msgstr ""
 msgid "Some designs are not included with an Envato license"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:407
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:411
 msgid "Some files will be skipped"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:442
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:448
 msgid "Some parts are left out"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:760
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:766
 msgid "Some plugins could not be set up"
 msgstr ""
 
@@ -3620,7 +3641,7 @@ msgstr ""
 msgid "Some plugins were left out of the pack"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:248
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:250
 #: resources/js/components/ErrorBoundary.tsx:41
 #: resources/js/components/ui/error-state.tsx:19
 msgid "Something went wrong"
@@ -3644,7 +3665,7 @@ msgstr ""
 msgid "Start Customizing"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:502
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:508
 msgid "Start Import"
 msgstr ""
 
@@ -3713,7 +3734,7 @@ msgid ""
 "again."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:753
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:759
 msgid "The content has been imported into your site."
 msgstr ""
 
@@ -3721,13 +3742,13 @@ msgstr ""
 msgid "The current status of the running import."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:444
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:450
 msgid ""
 "The demo is built as one piece. What you skip can leave missing images, "
 "empty menus or links that go nowhere."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:397
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:401
 msgid ""
 "The demo is built on %s. Install and turn them on, then open this demo "
 "again."
@@ -3741,7 +3762,7 @@ msgstr ""
 msgid "The following sections will replace your current settings."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:88
+#: packages/base/module-demo-import/resources/js/RequirementsPane.tsx:90
 msgid "The import will set these up first."
 msgstr ""
 
@@ -3816,11 +3837,11 @@ msgid ""
 "apply."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:138
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:137
 msgid "This design comes with a license bought from us."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:149
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:148
 msgid "This design is not included with an Envato license."
 msgstr ""
 
@@ -3874,7 +3895,7 @@ msgid ""
 "instead. Your saved choice comes back when the option does."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:415
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:419
 msgid "This pack has no importable content."
 msgstr ""
 
@@ -3886,11 +3907,11 @@ msgstr ""
 msgid "This plugin is not a verified integration."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoCard.tsx:165
+#: packages/base/module-demo-import/resources/js/DemoCard.tsx:164
 msgid "This premium demo needs the Pro plugin and an active license to install."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:385
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:389
 msgid "This site cannot fit the demo"
 msgstr ""
 
@@ -3943,7 +3964,7 @@ msgid ""
 msgstr ""
 
 #: packages/base/module-dashboard/resources/js/LiteAlert.tsx:90
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:256
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:258
 #: resources/js/components/ui/error-state.tsx:34
 msgid "Try again"
 msgstr ""
@@ -3960,7 +3981,7 @@ msgstr ""
 msgid "Tune how demo content is imported on your server."
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:480
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:486
 msgid ""
 "Turn it off for a faster import. Images still arrive at full size, without "
 "the crops the theme uses for thumbnails."
@@ -4162,7 +4183,7 @@ msgstr ""
 msgid "View theme"
 msgstr ""
 
-#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:779
+#: packages/base/module-demo-import/resources/js/DemoImportModal.tsx:785
 msgid "View website"
 msgstr ""
 
@@ -4215,18 +4236,18 @@ msgstr ""
 msgid "What's changed in each release."
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:55
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:54
 msgid "What's new"
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:56
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:55
 #: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:150
 #: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewPanel.tsx:156
 #: packages/base/module-upgrade/resources/js/UpgradePage.tsx:346
 msgid "What's New"
 msgstr ""
 
-#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:55
+#: packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx:54
 msgid "What's new (unread updates)"
 msgstr ""
 

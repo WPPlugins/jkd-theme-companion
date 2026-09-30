@@ -32,6 +32,7 @@ export function PromoBar() {
 
   return (
     <div
+      data-utm-content="promo-bar"
       role="region"
       aria-label={__( 'Upgrade to Pro', 'jkd-toolkit' )}
       className="relative flex w-full items-center gap-3 bg-primary px-4 py-2 text-sm text-primary-foreground"

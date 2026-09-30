@@ -30,7 +30,7 @@ export function SidebarCta() {
     // MD (36px), centered icon + label - unified with the info-sidebar
     // upgrade button. No trailing arrow on the navigation surface.
     <Button asChild size="md" className="mx-3 mb-3 w-[calc(100%-1.5rem)] jkd-toolkit-upgrade-beam">
-      <a href={href} target="_blank" rel="noopener noreferrer">
+      <a href={href} data-utm-content="sidebar-cta" target="_blank" rel="noopener noreferrer">
         <Icon size={16} className="flex-shrink-0" />
         <span className="truncate">{label}</span>
       </a>

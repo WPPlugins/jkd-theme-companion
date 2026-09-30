@@ -137,6 +137,8 @@ class DemoImportService
             'subtitle'    => (string) ($entry['subtitle'] ?? ''),
             'category'    => (string) ($entry['category'] ?? ''),
             'thumbnail'   => (string) ($entry['thumbnail'] ?? $entry['preview'] ?? ''),
+            // Small tile drawn beside the name (Hub's `thumbnail`), not the preview.
+            'icon'        => (string) ($entry['icon'] ?? ''),
             'url'         => (string) ($entry['url'] ?? $entry['content_url'] ?? ''),
             // Optional public live-preview URL: when present the gallery card
             // shows a "Live demo" button next to Install. Accepted for every

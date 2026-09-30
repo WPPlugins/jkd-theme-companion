@@ -1,15 +1,15 @@
 import { r as reactExports, j as jsxRuntimeExports, L as Link, u as useParams, N as Navigate } from "./vendor-react-CBbdtnf2.js";
 import { s as sprintf, _ as __, b as _n, a as _x } from "./host-runtime-BroS_2SK.js";
-import { a as apiFetch, E as EmptyState, t as TooltipProvider, C as Card, c as CardContent, d as cn, T as Tooltip, k as TooltipTrigger, B as Button, l as TooltipContent, j as jkdToast, S as Skeleton, u as useAppStore, e as cva, P as PageHeader, F as FeatureGate } from "./module-upgrade-DPWVP9sQ.js";
-import { L as LicenseGate } from "./module-tools-CGN0Xc-P.js";
+import { a as apiFetch, E as EmptyState, t as TooltipProvider, C as Card, c as CardContent, d as cn, T as Tooltip, k as TooltipTrigger, B as Button, l as TooltipContent, j as jkdToast, S as Skeleton, u as useAppStore, e as cva, P as PageHeader, F as FeatureGate } from "./module-upgrade-DYH5-6RU.js";
+import { L as LicenseGate } from "./module-tools-_vr-GGOA.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-CSqY8G1x.js";
-import { B as Badge, c as ProChip, u as useProLock } from "./module-dashboard-CyZnQrGa.js";
-import { E as ErrorState, L as Label, S as Switch, I as Input, i as inputBaseClass } from "./module-preferences-DNSD2Xz_.js";
-import { O as OverlayModal } from "./module-announcements-TyfLm9dw.js";
-import { g as SquarePen, f as Trash2, ak as Type, X, m as Search, aJ as Lock, V as RefreshCw, aI as Check, b3 as FileType, Z as Upload, b4 as Monitor, C as Crown, D as Download, a as PackagePlus, b5 as EyeOff, a9 as Eye, ax as ExternalLink } from "./vendor-icons-BSdmf035.js";
-import { S as Select, i as SelectTrigger, j as SelectValue, k as SelectContent, l as SelectItem, U as UploadZone } from "./module-demo-import-YONZlcRB.js";
-import { R as RequirementsAlert } from "./module-integrations-BlQO_VUF.js";
-import "./vendor-radix-CO8qP6_5.js";
+import { B as Badge, c as ProChip, u as useProLock } from "./module-dashboard-BXgWrf74.js";
+import { E as ErrorState, L as Label, S as Switch, I as Input, i as inputBaseClass } from "./module-preferences-Dqp0z2Pw.js";
+import { O as OverlayModal } from "./module-announcements-CqNiIKBp.js";
+import { g as SquarePen, f as Trash2, ak as Type, X, m as Search, aJ as Lock, V as RefreshCw, aI as Check, b3 as FileType, Z as Upload, b4 as Monitor, C as Crown, D as Download, a as PackagePlus, b5 as EyeOff, a9 as Eye, ax as ExternalLink } from "./vendor-icons-DuB5vqh7.js";
+import { S as Select, i as SelectTrigger, j as SelectValue, k as SelectContent, l as SelectItem, U as UploadZone } from "./module-demo-import-D6KpqMih.js";
+import { R as RequirementsAlert } from "./module-integrations-CUfXyk59.js";
+import "./vendor-radix-kMlXHT5m.js";
 import "./vendor-style-utils-BlsH02dj.js";
 import "./vendor-state-BlEJknwa.js";
 function useFontsLibrary() {

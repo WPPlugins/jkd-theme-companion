@@ -9,6 +9,8 @@ export type CatalogType = 'demos' | 'pages';
 export interface CatalogEntry {
   slug: string;
   name: string;
+  /** Small tile shown beside the name (Hub's `thumbnail`); the preview is `thumbnail` here. */
+  icon?: string;
   /** Optional one-line subtitle shown under the card title. */
   subtitle?: string;
   category: string;

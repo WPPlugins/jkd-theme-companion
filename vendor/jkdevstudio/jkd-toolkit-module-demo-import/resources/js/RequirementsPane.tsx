@@ -84,9 +84,11 @@ export function RequirementsPane({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
-        <p className="text-sm text-muted-foreground">
+        {/* A heading, not muted prose: it opens the pane and must not read as
+            the tail of the demo description above it. */}
+        <h3 className="text-base font-semibold text-foreground">
           {__('The import will set these up first.', 'jkd-toolkit')}
-        </p>
+        </h3>
 
         {pluginRows.length > 0 && (
           <div className="space-y-2">

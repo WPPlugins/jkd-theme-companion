@@ -1,8 +1,8 @@
 import { j as jsxRuntimeExports, r as reactExports, L as Link, e as useNavigate } from "./vendor-react-CBbdtnf2.js";
 import { _ as __, g as getExtensions, s as sprintf, a as _x, b as _n } from "./host-runtime-BroS_2SK.js";
-import { d as cn, e as cva, u as useAppStore, i as isCompanionActive, b as apiFetchData, f as useCompanionInstall, p as proName, B as Button, r as resolveIcon, g as useLicenseGate, S as Skeleton, C as Card, c as CardContent, R as RailToggle } from "./module-upgrade-DPWVP9sQ.js";
-import { X, aJ as Lock, j as ChevronDown, aR as Circle, az as BookOpen, aK as GraduationCap, r as LifeBuoy, aL as MessagesSquare, ar as History, aa as Globe, aS as Users, q as Star, aT as Bug, ax as ExternalLink, L as LoaderCircle, o as TriangleAlert, C as Crown, a as PackagePlus, aF as KeyRound, aj as Image, A as ArrowRight, a1 as SlidersHorizontal, aU as ArrowUpRight, u as ShieldAlert, s as ShieldCheck } from "./vendor-icons-BSdmf035.js";
-import { S as Slot } from "./vendor-radix-CO8qP6_5.js";
+import { d as cn, e as cva, u as useAppStore, i as isCompanionActive, b as apiFetchData, f as useCompanionInstall, p as proName, B as Button, r as resolveIcon, g as useLicenseGate, S as Skeleton, C as Card, c as CardContent, R as RailToggle } from "./module-upgrade-DYH5-6RU.js";
+import { X, aJ as Lock, j as ChevronDown, aR as Circle, az as BookOpen, aK as GraduationCap, r as LifeBuoy, aL as MessagesSquare, ar as History, aa as Globe, aS as Users, q as Star, aT as Bug, ax as ExternalLink, L as LoaderCircle, o as TriangleAlert, C as Crown, a as PackagePlus, aF as KeyRound, aj as Image, A as ArrowRight, a1 as SlidersHorizontal, aU as ArrowUpRight, u as ShieldAlert, s as ShieldCheck } from "./vendor-icons-DuB5vqh7.js";
+import { S as Slot } from "./vendor-radix-kMlXHT5m.js";
 import { a as useQuery } from "./vendor-query-CSqY8G1x.js";
 const alertVariants = cva(
   // A link inside an alert - a `link` button or a plain anchor - inherits the

@@ -27,7 +27,7 @@ export default function FreeVsProPage() {
   const message = cta.message || __('Get everything with Pro.', 'jkd-toolkit');
 
   return (
-    <div className="space-y-8">
+    <div data-utm-content="free-vs-pro" className="space-y-8">
       <PageHeader
         title={__('Free vs Pro', 'jkd-toolkit')}
         description={__(

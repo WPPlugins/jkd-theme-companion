@@ -87,7 +87,7 @@ export default function UpgradePage() {
     plan === 'pro' ? true : plan === 'lite' ? tier !== 'pro' : tier === 'free';
 
   return (
-    <div className="min-h-[calc(100vh-2rem)] w-full bg-muted/30 p-4">
+    <div data-utm-content="upgrade-page" className="min-h-[calc(100vh-2rem)] w-full bg-muted/30 p-4">
       {/* Left-aligned (not centered), no extra top padding. */}
       <div className="w-full max-w-xl">
         {/* Same slab as every other surface - border plus a hard bottom edge. */}

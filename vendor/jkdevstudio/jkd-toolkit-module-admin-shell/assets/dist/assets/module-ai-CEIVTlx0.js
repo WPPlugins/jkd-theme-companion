@@ -1,17 +1,17 @@
-import { d as cn, b as apiFetchData, C as Card, c as CardContent, S as Skeleton, m as CardHeader, n as CardTitle, o as CardDescription, B as Button, A as Accordion, v as AccordionItem, w as AccordionTrigger, x as AccordionContent, j as jkdToast, u as useAppStore, P as PageHeader, F as FeatureGate, _ as __vitePreload } from "./module-upgrade-DPWVP9sQ.js";
+import { d as cn, b as apiFetchData, C as Card, c as CardContent, S as Skeleton, m as CardHeader, n as CardTitle, o as CardDescription, B as Button, A as Accordion, v as AccordionItem, w as AccordionTrigger, x as AccordionContent, j as jkdToast, u as useAppStore, P as PageHeader, F as FeatureGate, _ as __vitePreload } from "./module-upgrade-DYH5-6RU.js";
 import { j as jsxRuntimeExports, f as useSearchParams, r as reactExports } from "./vendor-react-CBbdtnf2.js";
 import { _ as __ } from "./host-runtime-BroS_2SK.js";
-import { u as useTabParam, T as Tabs, a as TabsList, b as TabsTrigger, c as TabsContent } from "./module-demo-import-YONZlcRB.js";
-import { L as LicenseGate } from "./module-tools-CGN0Xc-P.js";
-import { u as useProLock, A as Alert, c as ProChip, B as Badge } from "./module-dashboard-CyZnQrGa.js";
-import { L as Label, S as Switch, I as Input } from "./module-preferences-DNSD2Xz_.js";
-import { C as CopyButton } from "./module-info-Cp4-Qy8g.js";
+import { u as useTabParam, T as Tabs, a as TabsList, b as TabsTrigger, c as TabsContent } from "./module-demo-import-D6KpqMih.js";
+import { L as LicenseGate } from "./module-tools-_vr-GGOA.js";
+import { u as useProLock, A as Alert, c as ProChip, B as Badge } from "./module-dashboard-BXgWrf74.js";
+import { L as Label, S as Switch, I as Input } from "./module-preferences-Dqp0z2Pw.js";
+import { C as CopyButton } from "./module-info-98M0iGsD.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-CSqY8G1x.js";
-import { i as ChevronRight, L as LoaderCircle, f as Trash2, aI as Check, aF as KeyRound, b6 as ServerCog, o as TriangleAlert, aJ as Lock } from "./vendor-icons-BSdmf035.js";
-import "./vendor-radix-CO8qP6_5.js";
+import { i as ChevronRight, L as LoaderCircle, f as Trash2, aI as Check, aF as KeyRound, b6 as ServerCog, o as TriangleAlert, aJ as Lock } from "./vendor-icons-DuB5vqh7.js";
+import "./vendor-radix-kMlXHT5m.js";
 import "./vendor-style-utils-BlsH02dj.js";
 import "./vendor-state-BlEJknwa.js";
-import "./module-integrations-BlQO_VUF.js";
+import "./module-integrations-CUfXyk59.js";
 function Textarea({ className, invalid, "aria-invalid": ariaInvalid, ...props }) {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(
     "textarea",

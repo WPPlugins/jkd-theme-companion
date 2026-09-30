@@ -66,7 +66,7 @@ function PreviewPane({ entry }: { entry: CatalogEntry }) {
         e.currentTarget.onerror = null;
         e.currentTarget.src = placeholderImage;
       }}
-      className="max-h-[78vh] w-full self-start rounded-lg object-contain"
+      className="max-h-[78vh] w-full self-start rounded-lg border border-border object-contain"
     />
   );
 }
@@ -206,7 +206,9 @@ export function DemoImportModal({
                   stays at the top and the action button at the bottom; only the
                   zone between them scrolls. */}
               <div className="relative min-h-0 sm:min-h-[380px]">
-              <div className="flex h-full flex-col gap-4 sm:absolute sm:inset-0">
+              {/* Inset like the preview is inset from the dialog edge, so both
+                  columns share one margin. */}
+              <div className="flex h-full flex-col gap-4 sm:absolute sm:inset-0 sm:py-2 sm:pr-3">
                 <div className="shrink-0">
                   <DialogTitle className="text-[22px] font-semibold leading-tight text-foreground">
                     {entry.name}
@@ -373,11 +375,13 @@ function ReadyPane({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
-      <p className="text-sm text-muted-foreground">
+      {/* A heading outside the tinted blocks: the tint is kept for the blocks
+          that ask the user for a decision. */}
+      <h3 className="text-base font-semibold text-foreground">
         {selectable
           ? __('Choose what to import, then start.', 'jkd-toolkit')
           : __('Review and import.', 'jkd-toolkit')}
-      </p>
+      </h3>
 
       {blockers.map((issue) => (
         <Alert key={issue.id} variant="destructive">
@@ -419,6 +423,7 @@ function ReadyPane({
           // checkboxes are fifteen decisions nobody asked for. The count is what
           // is currently selected, so unticking a row is visible while closed.
           <>
+          <div className="rounded-lg bg-secondary p-3">
           <CounterDisclosure
             label={__('Import everything', 'jkd-toolkit')}
             count={groups.reduce((n, g) => (checked.has(g.id) ? n + g.count : n), 0)}
@@ -431,6 +436,7 @@ function ReadyPane({
               </label>
             ))}
           </CounterDisclosure>
+          </div>
 
           {/* A demo is one piece: its pages point at its images, its menus at its
               pages. Leaving a part out is allowed, but the result is not the demo
@@ -461,7 +467,7 @@ function ReadyPane({
         </ul>
       )}
 
-      <div className="space-y-2.5 border-t pt-4">
+      <div className="space-y-2.5 rounded-lg bg-secondary p-3">
         {clearWidgets !== null && (
           <ImportOption
             checked={clearWidgets}

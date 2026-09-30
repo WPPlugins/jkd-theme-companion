@@ -1,10 +1,10 @@
 import { r as reactExports, j as jsxRuntimeExports } from "./vendor-react-CBbdtnf2.js";
 import { _ as __ } from "./host-runtime-BroS_2SK.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-CSqY8G1x.js";
-import { b as apiFetchData, j as jkdToast, a as apiFetch, B as Button, d as cn, P as PageHeader, C as Card, c as CardContent, S as Skeleton } from "./module-upgrade-DPWVP9sQ.js";
-import { A as Alert } from "./module-dashboard-CyZnQrGa.js";
-import { o as TriangleAlert, f as Trash2, L as LoaderCircle, V as RefreshCw, a3 as Paintbrush, aV as CircleAlert, aI as Check } from "./vendor-icons-BSdmf035.js";
-import { l as Root, m as Root$1, n as Root$2, o as Thumb } from "./vendor-radix-CO8qP6_5.js";
+import { b as apiFetchData, j as jkdToast, a as apiFetch, B as Button, d as cn, P as PageHeader, C as Card, c as CardContent, S as Skeleton } from "./module-upgrade-DYH5-6RU.js";
+import { A as Alert } from "./module-dashboard-BXgWrf74.js";
+import { o as TriangleAlert, f as Trash2, L as LoaderCircle, V as RefreshCw, a3 as Paintbrush, aV as CircleAlert, aI as Check } from "./vendor-icons-DuB5vqh7.js";
+import { l as Root, m as Root$1, n as Root$2, o as Thumb } from "./vendor-radix-kMlXHT5m.js";
 function useSettings() {
   var _a;
   const queryClient = useQueryClient();

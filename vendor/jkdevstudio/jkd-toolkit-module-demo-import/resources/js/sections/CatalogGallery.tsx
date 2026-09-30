@@ -4,6 +4,7 @@ import { RefreshCw, Loader2 } from 'lucide-react';
 import { __ } from '@wordpress/i18n';
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/ui/error-state';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -34,10 +35,10 @@ const ALL = '__all__';
 function typeConfig(type: CatalogType): { installLabel: string; selectable: boolean } {
   switch (type) {
     case 'pages':
-      return { installLabel: __('Install', 'jkd-toolkit'), selectable: true };
+      return { installLabel: __('Import page', 'jkd-toolkit'), selectable: true };
     case 'demos':
     default:
-      return { installLabel: __('Install', 'jkd-toolkit'), selectable: true };
+      return { installLabel: __('Import demo', 'jkd-toolkit'), selectable: true };
   }
 }
 
@@ -49,8 +50,8 @@ function entryCategories(entry: CatalogEntry): string[] {
     .filter(Boolean);
 }
 
-/** The category filter bar - bare buttons, no track: an outer panel behind a
- *  row of decorated buttons stacked two borders on top of each other. */
+/** The category filter: one select, so a catalogue with many categories stays
+ *  one line instead of a wrapping row of buttons. */
 function FilterBar({
   categories,
   active,
@@ -61,19 +62,18 @@ function FilterBar({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {categories.map((cat) => (
-        <Button
-          key={cat.id}
-          variant={active === cat.id ? 'primary' : 'secondary'}
-          size="sm"
-          onClick={() => onSelect(cat.id)}
-        >
-          {cat.label}
-          <span className="opacity-60">({cat.count})</span>
-        </Button>
-      ))}
-    </div>
+    <Select value={active} onValueChange={onSelect}>
+      <SelectTrigger className="w-56" aria-label={__('Category', 'jkd-toolkit')}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {categories.map((cat) => (
+          <SelectItem key={cat.id} value={cat.id}>
+            {cat.label} <span className="opacity-60">({cat.count})</span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -194,7 +194,7 @@ export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogG
       )}
 
       {isLoading && (
-        <div className="grid grid-cols-1 gap-x-5 gap-y-7 @md/page:grid-cols-2 @2xl/page:grid-cols-3 @4xl/page:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 @4xl/page:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="aspect-[16/10] rounded-lg" />
           ))}
@@ -221,7 +221,7 @@ export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogG
             />
           )}
 
-          <div className="grid grid-cols-1 gap-x-5 gap-y-7 @md/page:grid-cols-2 @2xl/page:grid-cols-3 @4xl/page:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 @4xl/page:grid-cols-2">
             {visible.map((entry) => (
               <DemoCard
                 key={entry.slug}

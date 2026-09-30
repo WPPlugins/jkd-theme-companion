@@ -1,10 +1,10 @@
 var _a, _b;
 import { j as jsxRuntimeExports, R as React, c as ReactDOM, r as reactExports, u as useParams, L as Link, d as useLocation, N as Navigate, e as useNavigate } from "./vendor-react-CBbdtnf2.js";
 import { s as sprintf, _ as __, g as getExtensions, r as registerExtension } from "./host-runtime-BroS_2SK.js";
-import { L as LoaderCircle, P as PackageX, D as Download, a as PackagePlus, A as ArrowRight, C as Crown, T as TextAlignJustify, b as TextAlignEnd, c as TextAlignCenter, d as TextAlignStart, S as Save, e as Copy, f as Trash2, g as SquarePen, M as Minus, h as Plus, i as ChevronRight, j as ChevronDown, X, k as Archive, l as Menu, m as Search, n as CircleX, o as TriangleAlert, I as Info, p as CircleCheckBig, q as Star, H as Heart, r as LifeBuoy, s as ShieldCheck, t as ShieldX, u as ShieldAlert, v as CalendarClock, w as Clock, x as Calendar, y as MapPin, z as Phone, R as Rss, B as Twitch, E as Dribbble, G as Github, F as Linkedin, Y as Youtube, J as Twitter, K as Instagram, N as Facebook, O as Bot, Q as Settings2, U as ArrowDownUp, V as RefreshCw, W as GitCompareArrows, Z as Upload, _ as LayoutGrid, $ as Library, a0 as Box, a1 as SlidersHorizontal, a2 as SlidersVertical, a3 as Paintbrush, a4 as WandSparkles, a5 as Share2, a6 as Mail, a7 as ShoppingCart, a8 as Megaphone, a9 as Eye, aa as Globe, ab as Folder, ac as Tag, ad as Newspaper, ae as FileText, af as Navigation, ag as PanelBottom, ah as PanelTop, ai as PanelsTopLeft, aj as Image, ak as Type, al as Sparkles, am as Brush, an as Palette, ao as Map, ap as ShoppingBag, aq as Rocket, ar as History, as as RotateCcw, at as Bell, au as Layers, av as ArrowLeftRight, aw as Puzzle, ax as ExternalLink, ay as MessageCircle, az as BookOpen, aA as Stethoscope, aB as Wrench, aC as Plug, aD as ScrollText, aE as CircleArrowDown, aF as KeyRound, aG as LayoutDashboard, aH as Settings, aI as Check, aJ as Lock, aK as GraduationCap, aL as MessagesSquare, aM as Ellipsis, aN as ArrowLeft, aO as PanelRight, aP as House } from "./vendor-icons-BSdmf035.js";
+import { L as LoaderCircle, P as PackageX, D as Download, a as PackagePlus, A as ArrowRight, C as Crown, T as TextAlignJustify, b as TextAlignEnd, c as TextAlignCenter, d as TextAlignStart, S as Save, e as Copy, f as Trash2, g as SquarePen, M as Minus, h as Plus, i as ChevronRight, j as ChevronDown, X, k as Archive, l as Menu, m as Search, n as CircleX, o as TriangleAlert, I as Info, p as CircleCheckBig, q as Star, H as Heart, r as LifeBuoy, s as ShieldCheck, t as ShieldX, u as ShieldAlert, v as CalendarClock, w as Clock, x as Calendar, y as MapPin, z as Phone, R as Rss, B as Twitch, E as Dribbble, G as Github, F as Linkedin, Y as Youtube, J as Twitter, K as Instagram, N as Facebook, O as Bot, Q as Settings2, U as ArrowDownUp, V as RefreshCw, W as GitCompareArrows, Z as Upload, _ as LayoutGrid, $ as Library, a0 as Box, a1 as SlidersHorizontal, a2 as SlidersVertical, a3 as Paintbrush, a4 as WandSparkles, a5 as Share2, a6 as Mail, a7 as ShoppingCart, a8 as Megaphone, a9 as Eye, aa as Globe, ab as Folder, ac as Tag, ad as Newspaper, ae as FileText, af as Navigation, ag as PanelBottom, ah as PanelTop, ai as PanelsTopLeft, aj as Image, ak as Type, al as Sparkles, am as Brush, an as Palette, ao as Map, ap as ShoppingBag, aq as Rocket, ar as History, as as RotateCcw, at as Bell, au as Layers, av as ArrowLeftRight, aw as Puzzle, ax as ExternalLink, ay as MessageCircle, az as BookOpen, aA as Stethoscope, aB as Wrench, aC as Plug, aD as ScrollText, aE as CircleArrowDown, aF as KeyRound, aG as LayoutDashboard, aH as Settings, aI as Check, aJ as Lock, aK as GraduationCap, aL as MessagesSquare, aM as Ellipsis, aN as ArrowLeft, aO as PanelRight, aP as House } from "./vendor-icons-DuB5vqh7.js";
 import { u as useMutation, a as useQuery } from "./vendor-query-CSqY8G1x.js";
-import { B as Badge } from "./module-dashboard-CyZnQrGa.js";
-import { S as Slot, R as Root3, T as Trigger, P as Portal, C as Content2, A as Arrow2, a as Provider, b as Root2, I as Item2, c as Indicator, d as Root2$1, e as Item, H as Header, f as Trigger2, g as Content2$1, h as Root2$2, i as Trigger$1, j as Portal$1, k as Content2$2 } from "./vendor-radix-CO8qP6_5.js";
+import { B as Badge } from "./module-dashboard-BXgWrf74.js";
+import { S as Slot, R as Root3, T as Trigger, P as Portal, C as Content2, A as Arrow2, a as Provider, b as Root2, I as Item2, c as Indicator, d as Root2$1, e as Item, H as Header, f as Trigger2, g as Content2$1, h as Root2$2, i as Trigger$1, j as Portal$1, k as Content2$2 } from "./vendor-radix-kMlXHT5m.js";
 import { c as clsx, t as twMerge } from "./vendor-style-utils-BlsH02dj.js";
 import { c as create } from "./vendor-state-BlEJknwa.js";
 const scriptRel = "modulepreload";
@@ -2009,6 +2009,7 @@ function PromoBar() {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "div",
     {
+      "data-utm-content": "promo-bar",
       role: "region",
       "aria-label": __("Upgrade to Pro", "jkd-toolkit"),
       className: "relative flex w-full items-center gap-3 bg-primary px-4 py-2 text-sm text-primary-foreground",
@@ -2050,7 +2051,7 @@ function SidebarPromoBanner() {
   const banner = cta.banner;
   if (!banner || !banner.title) return null;
   const features = (banner.features ?? []).slice(0, 5);
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "space-y-3 p-4", "aria-label": __("Upgrade to Pro", "jkd-toolkit"), children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { "data-utm-content": "sidebar-banner", className: "space-y-3 p-4", "aria-label": __("Upgrade to Pro", "jkd-toolkit"), children: [
     banner.image && /* @__PURE__ */ jsxRuntimeExports.jsx(
       "img",
       {
@@ -2096,7 +2097,7 @@ function SidebarCta() {
   return (
     // MD (36px), centered icon + label - unified with the info-sidebar
     // upgrade button. No trailing arrow on the navigation surface.
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, size: "md", className: "mx-3 mb-3 w-[calc(100%-1.5rem)] jkd-toolkit-upgrade-beam", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href, target: "_blank", rel: "noopener noreferrer", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, size: "md", className: "mx-3 mb-3 w-[calc(100%-1.5rem)] jkd-toolkit-upgrade-beam", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href, "data-utm-content": "sidebar-cta", target: "_blank", rel: "noopener noreferrer", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { size: 16, className: "flex-shrink-0" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "truncate", children: label })
     ] }) })
@@ -2188,7 +2189,7 @@ function DashboardPromoCard() {
   const { cta, resolveUrl } = useUpgradeCta();
   const url = resolveUrl();
   const label = (cta == null ? void 0 : cta.label) || __("Upgrade to Pro", "jkd-toolkit");
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(Card, { className: "h-full", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-4", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Card, { className: "h-full", "data-utm-content": "dashboard-card", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(CardContent, { className: "space-y-4", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-2.5", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(KeyRound, { size: 24, className: "mt-0.5 shrink-0 text-muted-foreground", "aria-hidden": true }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
@@ -2205,14 +2206,14 @@ function DashboardPromoCard() {
     ] }) })
   ] }) });
 }
-function LockedFeatureCta({ label, hasComparison, emphasis = "button" }) {
+function LockedFeatureCta({ feature, label, hasComparison, emphasis = "button" }) {
   const upgradeUrl = resolveUpgradeUrl();
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
     upgradeUrl && (emphasis === "link" ? (
       // Secondary path (e.g. the Install-JkdToolkit-Lite placeholder): link-style
       // with a persistent underline.
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "link", size: "sm", className: "underline", "aria-label": label, children: /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: upgradeUrl, target: "_blank", rel: "noopener noreferrer", children: __("Upgrade to Pro", "jkd-toolkit") }) })
-    ) : /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, size: "md", className: "jkd-toolkit-upgrade-beam w-full sm:w-auto", "aria-label": label, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: upgradeUrl, target: "_blank", rel: "noopener noreferrer", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "link", size: "sm", className: "underline", "aria-label": label, children: /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: upgradeUrl, "data-utm-content": `locked-${feature}`, target: "_blank", rel: "noopener noreferrer", children: __("Upgrade to Pro", "jkd-toolkit") }) })
+    ) : /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, size: "md", className: "jkd-toolkit-upgrade-beam w-full sm:w-auto", "aria-label": label, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: upgradeUrl, "data-utm-content": `locked-${feature}`, target: "_blank", rel: "noopener noreferrer", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { size: 16 }),
       __("Upgrade to Pro", "jkd-toolkit"),
       /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 14, className: "opacity-70" })
@@ -2634,7 +2635,7 @@ function UpgradePage() {
   const legal = buildLegal(links);
   const preview = previewImage || welcome.screenshot || "";
   const baseName = themeBaseName || __("Theme", "jkd-toolkit");
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "min-h-[calc(100vh-2rem)] w-full bg-muted/30 p-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-full max-w-xl", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jkd-slab overflow-hidden rounded-xl bg-white", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { "data-utm-content": "upgrade-page", className: "min-h-[calc(100vh-2rem)] w-full bg-muted/30 p-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-full max-w-xl", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jkd-slab overflow-hidden rounded-xl bg-white", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-6 py-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx(BrandHeader, {}) }),
     preview && /* @__PURE__ */ jsxRuntimeExports.jsx(
       "img",
@@ -3341,7 +3342,7 @@ function FreeVsProPage() {
   const upgradeUrl = cta.direct_url || resolveUrl();
   const Icon = resolveIcon(cta.icon || "Crown");
   const message = cta.message || __("Get everything with Pro.", "jkd-toolkit");
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-8", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { "data-utm-content": "free-vs-pro", className: "space-y-8", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       PageHeader,
       {

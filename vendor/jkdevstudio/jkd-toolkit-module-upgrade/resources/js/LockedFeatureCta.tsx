@@ -15,7 +15,7 @@ import type { LockedFeatureCtaProps } from '@/lib/extensions';
  * `feature` is accepted for parity with the slot contract; the CTA is the same
  * for every gated feature (one unified upsell, crown icon, no per-feature glyph).
  */
-export function LockedFeatureCta({ label, hasComparison, emphasis = 'button' }: LockedFeatureCtaProps) {
+export function LockedFeatureCta({ feature, label, hasComparison, emphasis = 'button' }: LockedFeatureCtaProps) {
   const upgradeUrl = resolveUpgradeUrl();
 
   return (
@@ -25,13 +25,13 @@ export function LockedFeatureCta({ label, hasComparison, emphasis = 'button' }: 
           // Secondary path (e.g. the Install-JkdToolkit-Lite placeholder): link-style
           // with a persistent underline.
           <Button asChild variant="link" size="sm" className="underline" aria-label={label}>
-            <a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
+            <a href={upgradeUrl} data-utm-content={`locked-${feature}`} target="_blank" rel="noopener noreferrer">
               {__( 'Upgrade to Pro', 'jkd-toolkit' )}
             </a>
           </Button>
         ) : (
           <Button asChild size="md" className="jkd-toolkit-upgrade-beam w-full sm:w-auto" aria-label={label}>
-            <a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
+            <a href={upgradeUrl} data-utm-content={`locked-${feature}`} target="_blank" rel="noopener noreferrer">
               <Crown size={16} />
               {__( 'Upgrade to Pro', 'jkd-toolkit' )}
               <ArrowRight size={14} className="opacity-70" />

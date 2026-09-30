@@ -207,6 +207,7 @@ return array(
     'JkdToolkit\\Support\\Contracts\\LicenseGateInterface' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Support/Contracts/LicenseGateInterface.php',
     'JkdToolkit\\Support\\Contracts\\ModuleInterface' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Support/Contracts/ModuleInterface.php',
     'JkdToolkit\\Support\\Contracts\\NotificationsManagerInterface' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Support/Contracts/NotificationsManagerInterface.php',
+    'JkdToolkit\\Support\\DevLinkGuard' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Support/DevLinkGuard.php',
     'JkdToolkit\\Support\\ErrorResult' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Support/ErrorResult.php',
     'JkdToolkit\\Support\\Filesystem' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Support/Filesystem.php',
     'JkdToolkit\\Support\\LitePlugin' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/src/Support/LitePlugin.php',

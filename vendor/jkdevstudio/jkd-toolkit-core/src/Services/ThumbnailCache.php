@@ -63,6 +63,17 @@ final class ThumbnailCache
         $baseUrl   = trailingslashit($uploads['baseurl']) . $this->subdir . '/' . $filename;
         $publicUrl = self::versioned($baseUrl, (string) ($current['hash'] ?? ''));
 
+        // A file cached under the wrong extension (Hub's signed URLs carry none,
+        // so an SVG tile landed as .jpg) is served with the wrong type and never
+        // draws. Forget it: it is fetched again and named from its bytes.
+        if (!empty($current['ext']) && is_file($dest)) {
+            $real = self::sniff((string) \JkdToolkit\Support\Filesystem::read($dest));
+            if ($real !== null && $real !== $current['ext']) {
+                wp_delete_file($dest);
+                $current = [];
+            }
+        }
+
         $headers = [];
         if (!empty($current['etag']) && is_file($dest)) {
             $headers['If-None-Match'] = (string) $current['etag'];
@@ -88,6 +99,14 @@ final class ThumbnailCache
 
         $hash = hash('sha256', $body);
         $etag = trim((string) wp_remote_retrieve_header($response, 'etag'));
+
+        $real = self::sniff($body);
+        if ($real !== null && $real !== $ext) {
+            $ext      = $real;
+            $filename = $slug . '.' . $ext;
+            $dest     = trailingslashit($dir) . $filename;
+            $baseUrl  = trailingslashit($uploads['baseurl']) . $this->subdir . '/' . $filename;
+        }
 
         $freshUrl = self::versioned($baseUrl, $hash);
 
@@ -160,6 +179,19 @@ final class ThumbnailCache
      *
      * @param array<string, mixed> $current
      */
+    /** The image type the bytes actually are, or null when unrecognised. */
+    private static function sniff(string $bytes): ?string
+    {
+        return match (true) {
+            str_starts_with($bytes, "\x89PNG")                                  => 'png',
+            str_starts_with($bytes, "\xFF\xD8\xFF")                            => 'jpg',
+            str_starts_with($bytes, 'GIF8')                                     => 'gif',
+            str_starts_with($bytes, 'RIFF') && substr($bytes, 8, 4) === 'WEBP'  => 'webp',
+            preg_match('/^\s*(<\?xml[^>]*>\s*)?(<!--.*?-->\s*)*<svg[\s>]/is', substr($bytes, 0, 1024)) === 1 => 'svg',
+            default                                                             => null,
+        };
+    }
+
     private function ext(array $current, string $url): string
     {
         if (!empty($current['ext']) && is_string($current['ext'])) {

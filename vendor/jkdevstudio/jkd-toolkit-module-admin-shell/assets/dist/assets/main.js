@@ -1,16 +1,52 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./module-announcements-TyfLm9dw.js","./vendor-react-CBbdtnf2.js","./host-runtime-BroS_2SK.js","./module-upgrade-DPWVP9sQ.js","./vendor-icons-BSdmf035.js","./vendor-query-CSqY8G1x.js","./module-dashboard-CyZnQrGa.js","./vendor-radix-CO8qP6_5.js","./vendor-style-utils-BlsH02dj.js","./vendor-state-BlEJknwa.js","./module-preferences-DNSD2Xz_.js","./module-integrations-BlQO_VUF.js","./module-demo-import-YONZlcRB.js","./module-tools-CGN0Xc-P.js","./module-info-Cp4-Qy8g.js","./module-notifications-DSBQjJ5x.js","./module-fonts-library-Chp9igv3.js","./module-ai-BZ3ITL62.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./module-announcements-CqNiIKBp.js","./vendor-react-CBbdtnf2.js","./host-runtime-BroS_2SK.js","./module-upgrade-DYH5-6RU.js","./vendor-icons-DuB5vqh7.js","./vendor-query-CSqY8G1x.js","./module-dashboard-BXgWrf74.js","./vendor-radix-kMlXHT5m.js","./vendor-style-utils-BlsH02dj.js","./vendor-state-BlEJknwa.js","./module-preferences-Dqp0z2Pw.js","./module-integrations-CUfXyk59.js","./module-demo-import-D6KpqMih.js","./module-tools-_vr-GGOA.js","./module-info-98M0iGsD.js","./module-notifications-bODWc2It.js","./module-fonts-library-Bu5vaEyU.js","./module-ai-CEIVTlx0.js"])))=>i.map(i=>d[i]);
 import { j as jsxRuntimeExports, g as NavLink, r as reactExports, e as useNavigate, L as Link, d as useLocation, O as Outlet, h as useRouteError, i as isRouteErrorResponse, k as createHashRouter, N as Navigate, R as React, l as clientExports, m as RouterProvider } from "./vendor-react-CBbdtnf2.js";
 import { a as useQuery, b as useQueryClient, u as useMutation, Q as QueryClient, c as QueryClientProvider } from "./vendor-query-CSqY8G1x.js";
-import { r as resolveIcon, d as cn, u as useAppStore, b as apiFetchData, y as getSubPageScopes, z as SCOPE_DASHBOARD, D as SCOPE_FONTS, G as SCOPE_DEMO_IMPORT, _ as __vitePreload, B as Button, H as useActiveSubPage, I as BrandHeader, a as apiFetch, j as jkdToast, S as Skeleton, C as Card, c as CardContent, F as FeatureGate, J as Toaster$1, t as TooltipProvider } from "./module-upgrade-DPWVP9sQ.js";
+import { r as resolveIcon, d as cn, u as useAppStore, b as apiFetchData, y as getSubPageScopes, z as SCOPE_DASHBOARD, D as SCOPE_FONTS, G as SCOPE_DEMO_IMPORT, _ as __vitePreload, B as Button, H as useActiveSubPage, I as BrandHeader, a as apiFetch, j as jkdToast, S as Skeleton, C as Card, c as CardContent, F as FeatureGate, J as Toaster$1, t as TooltipProvider } from "./module-upgrade-DYH5-6RU.js";
 import { s as sprintf, _ as __, g as getExtensions } from "./host-runtime-BroS_2SK.js";
-import { B as Badge, u as useProLock, A as Alert, a as AlertTitle, b as AlertDescription, C as CompanionAlert, L as LiteAlert, U as UtilityRail } from "./module-dashboard-CyZnQrGa.js";
-import { u as useNotifications } from "./module-notifications-DSBQjJ5x.js";
-import { aJ as Lock, m as Search, al as Sparkles, aU as ArrowUpRight, b7 as CloudOff, L as LoaderCircle, l as Menu, X, o as TriangleAlert, V as RefreshCw, aN as ArrowLeft, aV as CircleAlert, I as Info, aI as Check } from "./vendor-icons-BSdmf035.js";
-import { O as OverlayModal } from "./module-announcements-TyfLm9dw.js";
-import "./vendor-radix-CO8qP6_5.js";
+import { B as Badge, u as useProLock, A as Alert, a as AlertTitle, b as AlertDescription, C as CompanionAlert, L as LiteAlert, U as UtilityRail } from "./module-dashboard-BXgWrf74.js";
+import { u as useNotifications } from "./module-notifications-bODWc2It.js";
+import { aJ as Lock, m as Search, al as Sparkles, aU as ArrowUpRight, b7 as CloudOff, L as LoaderCircle, l as Menu, X, o as TriangleAlert, V as RefreshCw, aN as ArrowLeft, aV as CircleAlert, I as Info, aI as Check } from "./vendor-icons-DuB5vqh7.js";
+import { O as OverlayModal } from "./module-announcements-CqNiIKBp.js";
+import "./vendor-radix-kMlXHT5m.js";
 import "./vendor-style-utils-BlsH02dj.js";
 import "./vendor-state-BlEJknwa.js";
-import "./module-preferences-DNSD2Xz_.js";
+import "./module-preferences-Dqp0z2Pw.js";
+function outboundUrl(href, content) {
+  var _a, _b;
+  let url;
+  try {
+    url = new URL(href, window.location.href);
+  } catch {
+    return href;
+  }
+  if (!/^https?:$/.test(url.protocol) || url.origin === window.location.origin || url.searchParams.has("utm_source")) {
+    return href;
+  }
+  const data = window.__JKD_TOOLKIT__;
+  const area = window.location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] || "dashboard";
+  const upgrade = [(_a = data == null ? void 0 : data.upgradeCta) == null ? void 0 : _a.url, (_b = data == null ? void 0 : data.upgradeCta) == null ? void 0 : _b.direct_url].filter(Boolean).map((u) => String(u).split("?")[0]);
+  url.searchParams.set("utm_source", "jkd-toolkit");
+  url.searchParams.set("utm_medium", "wp-admin");
+  url.searchParams.set("utm_content", content || area);
+  if ((data == null ? void 0 : data.theme_base_name) || (data == null ? void 0 : data.theme_name)) {
+    url.searchParams.set("utm_term", String(data.theme_base_name || data.theme_name).toLowerCase());
+  }
+  if (upgrade.includes(`${url.origin}${url.pathname}`)) {
+    url.searchParams.set("utm_campaign", "upgrade");
+  }
+  return url.toString();
+}
+function installOutboundTracking() {
+  const onClick = (e) => {
+    var _a, _b, _c;
+    const a = (_b = (_a = e.target) == null ? void 0 : _a.closest) == null ? void 0 : _b.call(_a, "a[href]");
+    if (!a || a.hasAttribute("data-no-utm") || !a.closest("#jkd-toolkit-app, [data-jkd-outbound]")) return;
+    const next = outboundUrl(a.href, (_c = a.closest("[data-utm-content]")) == null ? void 0 : _c.dataset.utmContent);
+    if (next !== a.href) a.href = next;
+  };
+  document.addEventListener("click", onClick, true);
+  document.addEventListener("auxclick", onClick, true);
+}
 const ITEM_PADDING_X = "px-[10px]";
 const ICON_SIZE = 18;
 function isItemAccessible(item, ctx) {
@@ -344,7 +380,7 @@ function SearchOverlay({
   );
 }
 const launchers = /* @__PURE__ */ Object.assign({
-  "/packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx": () => __vitePreload(() => import("./module-announcements-TyfLm9dw.js").then((n) => n.W), true ? __vite__mapDeps([0,1,2,3,4,5,6,7,8,9]) : void 0, import.meta.url)
+  "/packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx": () => __vitePreload(() => import("./module-announcements-CqNiIKBp.js").then((n) => n.W), true ? __vite__mapDeps([0,1,2,3,4,5,6,7,8,9]) : void 0, import.meta.url)
 });
 const launcherComponents = Object.entries(launchers).sort(([a], [b]) => a.localeCompare(b)).map(([path, loader]) => ({
   path,
@@ -851,19 +887,19 @@ function ModuleGate({
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children });
 }
-const DashboardPage = reactExports.lazy(() => __vitePreload(() => import("./module-dashboard-CyZnQrGa.js").then((n) => n.D), true ? __vite__mapDeps([6,1,2,3,4,5,7,8,9]) : void 0, import.meta.url));
+const DashboardPage = reactExports.lazy(() => __vitePreload(() => import("./module-dashboard-BXgWrf74.js").then((n) => n.D), true ? __vite__mapDeps([6,1,2,3,4,5,7,8,9]) : void 0, import.meta.url));
 const LicensePage = reactExports.lazy(() => __vitePreload(() => import("./_jkd-toolkit-empty-module-Bo67f90Q.js"), true ? [] : void 0, import.meta.url));
 const VersionControlPage = reactExports.lazy(() => __vitePreload(() => import("./_jkd-toolkit-empty-module-Bo67f90Q.js"), true ? [] : void 0, import.meta.url));
-const PreferencesPage = reactExports.lazy(() => __vitePreload(() => import("./module-preferences-DNSD2Xz_.js").then((n) => n.P), true ? __vite__mapDeps([10,1,2,5,3,4,6,7,8,9]) : void 0, import.meta.url));
-const IntegrationsPage = reactExports.lazy(() => __vitePreload(() => import("./module-integrations-BlQO_VUF.js").then((n) => n.I), true ? __vite__mapDeps([11,1,2,6,3,4,5,7,8,9,10]) : void 0, import.meta.url));
+const PreferencesPage = reactExports.lazy(() => __vitePreload(() => import("./module-preferences-Dqp0z2Pw.js").then((n) => n.P), true ? __vite__mapDeps([10,1,2,5,3,4,6,7,8,9]) : void 0, import.meta.url));
+const IntegrationsPage = reactExports.lazy(() => __vitePreload(() => import("./module-integrations-CUfXyk59.js").then((n) => n.I), true ? __vite__mapDeps([11,1,2,6,3,4,5,7,8,9,10]) : void 0, import.meta.url));
 const ThemeOptionsPage = reactExports.lazy(() => __vitePreload(() => import("./_jkd-toolkit-empty-module-Bo67f90Q.js"), true ? [] : void 0, import.meta.url));
 const ThemeOptionsAdvancedPage = reactExports.lazy(() => __vitePreload(() => import("./_jkd-toolkit-empty-module-Bo67f90Q.js"), true ? [] : void 0, import.meta.url));
-const DemoImportPage = reactExports.lazy(() => __vitePreload(() => import("./module-demo-import-YONZlcRB.js").then((n) => n.m), true ? __vite__mapDeps([12,1,2,11,6,3,4,5,7,8,9,10]) : void 0, import.meta.url));
-const ToolsPage = reactExports.lazy(() => __vitePreload(() => import("./module-tools-CGN0Xc-P.js").then((n) => n.T), true ? __vite__mapDeps([13,3,1,2,4,5,6,7,8,9,12,11,10]) : void 0, import.meta.url));
-const InfoPage = reactExports.lazy(() => __vitePreload(() => import("./module-info-Cp4-Qy8g.js").then((n) => n.I), true ? __vite__mapDeps([14,1,2,3,4,5,6,7,8,9,10,12,11]) : void 0, import.meta.url));
-const NotificationsPage = reactExports.lazy(() => __vitePreload(() => import("./module-notifications-DSBQjJ5x.js").then((n) => n.N), true ? __vite__mapDeps([15,1,2,3,4,5,6,7,8,9,10]) : void 0, import.meta.url));
-const FontsPage = reactExports.lazy(() => __vitePreload(() => import("./module-fonts-library-Chp9igv3.js"), true ? __vite__mapDeps([16,1,2,3,4,5,6,7,8,9,13,12,11,10,0]) : void 0, import.meta.url));
-const AIPage = reactExports.lazy(() => __vitePreload(() => import("./module-ai-BZ3ITL62.js"), true ? __vite__mapDeps([17,3,1,2,4,5,6,7,8,9,12,11,10,13,14]) : void 0, import.meta.url));
+const DemoImportPage = reactExports.lazy(() => __vitePreload(() => import("./module-demo-import-D6KpqMih.js").then((n) => n.m), true ? __vite__mapDeps([12,1,2,11,6,3,4,5,7,8,9,10]) : void 0, import.meta.url));
+const ToolsPage = reactExports.lazy(() => __vitePreload(() => import("./module-tools-_vr-GGOA.js").then((n) => n.T), true ? __vite__mapDeps([13,3,1,2,4,5,6,7,8,9,12,11,10]) : void 0, import.meta.url));
+const InfoPage = reactExports.lazy(() => __vitePreload(() => import("./module-info-98M0iGsD.js").then((n) => n.I), true ? __vite__mapDeps([14,1,2,3,4,5,6,7,8,9,10,12,11]) : void 0, import.meta.url));
+const NotificationsPage = reactExports.lazy(() => __vitePreload(() => import("./module-notifications-bODWc2It.js").then((n) => n.N), true ? __vite__mapDeps([15,1,2,3,4,5,6,7,8,9,10]) : void 0, import.meta.url));
+const FontsPage = reactExports.lazy(() => __vitePreload(() => import("./module-fonts-library-Bu5vaEyU.js"), true ? __vite__mapDeps([16,1,2,3,4,5,6,7,8,9,13,12,11,10,0]) : void 0, import.meta.url));
+const AIPage = reactExports.lazy(() => __vitePreload(() => import("./module-ai-CEIVTlx0.js"), true ? __vite__mapDeps([17,3,1,2,4,5,6,7,8,9,12,11,10,13,14]) : void 0, import.meta.url));
 function createRouter() {
   const ext = getExtensions();
   const children = [
@@ -1034,6 +1070,7 @@ const Toaster = ({ ...props }) => {
   );
 };
 const ReactQueryDevtools = null;
+installOutboundTracking();
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

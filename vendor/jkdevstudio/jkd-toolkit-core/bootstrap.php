@@ -104,6 +104,10 @@ add_action(
         /** @var \JkdToolkit\Config\ConfigManager $config */
         $config = $container->make(\JkdToolkit\Config\ConfigManager::class);
 
+        // A development copy's vendor links into the toolkit sources; never let
+        // WordPress update or replace it (its backup cleanup deletes through links).
+        \JkdToolkit\Support\DevLinkGuard::register();
+
         // ----- Foundational services -------------------------------------
 
         $container->singleton(

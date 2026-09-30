@@ -28,7 +28,7 @@ export function SidebarPromoBanner() {
   const features = (banner.features ?? []).slice(0, 5);
 
   return (
-    <section className="space-y-3 p-4" aria-label={__('Upgrade to Pro', 'jkd-toolkit')}>
+    <section data-utm-content="sidebar-banner" className="space-y-3 p-4" aria-label={__('Upgrade to Pro', 'jkd-toolkit')}>
       {banner.image && (
         <img
           src={banner.image}

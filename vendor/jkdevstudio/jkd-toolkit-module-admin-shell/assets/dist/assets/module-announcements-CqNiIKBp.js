@@ -1,8 +1,8 @@
 import { r as reactExports, a as reactDomExports, j as jsxRuntimeExports } from "./vendor-react-CBbdtnf2.js";
 import { _ as __ } from "./host-runtime-BroS_2SK.js";
-import { d as cn, E as EmptyState, B as Button, b as apiFetchData, u as useAppStore } from "./module-upgrade-DPWVP9sQ.js";
-import { B as Badge } from "./module-dashboard-CyZnQrGa.js";
-import { a8 as Megaphone, V as RefreshCw, X, j as ChevronDown, ax as ExternalLink } from "./vendor-icons-BSdmf035.js";
+import { d as cn, E as EmptyState, B as Button, b as apiFetchData, u as useAppStore } from "./module-upgrade-DYH5-6RU.js";
+import { B as Badge } from "./module-dashboard-BXgWrf74.js";
+import { a8 as Megaphone, V as RefreshCw, X, j as ChevronDown, ax as ExternalLink } from "./vendor-icons-DuB5vqh7.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-CSqY8G1x.js";
 const ADMIN_BAR_OFFSET = "var(--wp-admin--admin-bar--height, 32px)";
 function portalTarget() {
@@ -305,10 +305,9 @@ function WhatsNewLauncher() {
       Button,
       {
         type: "button",
-        variant: "secondary",
+        variant: "brand",
         size: "icon",
         onClick: () => setOpen(true),
-        className: "text-muted-foreground hover:text-foreground",
         "aria-label": hasUnread ? __("What's new (unread updates)", "jkd-toolkit") : __("What's new", "jkd-toolkit"),
         title: __("What's New", "jkd-toolkit"),
         children: [
@@ -317,7 +316,7 @@ function WhatsNewLauncher() {
             "span",
             {
               "aria-hidden": true,
-              className: "absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background"
+              className: "absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-destructive ring-2 ring-background"
             }
           )
         ]

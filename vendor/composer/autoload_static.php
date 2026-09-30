@@ -273,6 +273,7 @@ class ComposerStaticInitd6d24dcae70ea03f546c2a6c32288aed
         'JkdToolkit\\Support\\Contracts\\LicenseGateInterface' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Support/Contracts/LicenseGateInterface.php',
         'JkdToolkit\\Support\\Contracts\\ModuleInterface' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Support/Contracts/ModuleInterface.php',
         'JkdToolkit\\Support\\Contracts\\NotificationsManagerInterface' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Support/Contracts/NotificationsManagerInterface.php',
+        'JkdToolkit\\Support\\DevLinkGuard' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Support/DevLinkGuard.php',
         'JkdToolkit\\Support\\ErrorResult' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Support/ErrorResult.php',
         'JkdToolkit\\Support\\Filesystem' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Support/Filesystem.php',
         'JkdToolkit\\Support\\LitePlugin' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-core/src/Support/LitePlugin.php',

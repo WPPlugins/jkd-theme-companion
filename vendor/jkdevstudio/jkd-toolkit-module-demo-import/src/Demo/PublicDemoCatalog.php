@@ -117,6 +117,12 @@ final class PublicDemoCatalog extends PublicHubReader
             $thumbnail = $local ?? (string) $entry['image'];
         }
 
+        $icon = '';
+        if (!empty($entry['thumbnail']) && is_string($entry['thumbnail'])) {
+            $local = $this->thumbnails()->fetch(($slug !== '' ? $type . '-' . $slug : md5($entry['thumbnail'])) . '-icon', $entry['thumbnail']);
+            $icon  = $local ?? (string) $entry['thumbnail'];
+        }
+
         $plugins = [];
         foreach ((array) ($entry['required_plugins'] ?? []) as $rp) {
             if (is_array($rp) && !empty($rp['slug'])) {
@@ -142,6 +148,7 @@ final class PublicDemoCatalog extends PublicHubReader
             'subtitle'         => (string) ($entry['subtitle'] ?? ''),
             'category'         => (string) ($entry['category'] ?? ''),
             'thumbnail'        => $thumbnail,
+            'icon'             => $icon,
             'url'              => '',
             'preview_url'      => (string) ($entry['preview_url'] ?? ''),
             'required_plugins' => $plugins,

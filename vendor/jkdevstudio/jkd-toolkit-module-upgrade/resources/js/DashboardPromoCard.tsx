@@ -23,7 +23,7 @@ export function DashboardPromoCard() {
   const label = cta?.label || __('Upgrade to Pro', 'jkd-toolkit');
 
   return (
-    <Card className="h-full">
+    <Card className="h-full" data-utm-content="dashboard-card">
       <CardContent className="space-y-4">
         <div className="flex items-start gap-2.5">
           <KeyRound size={24} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
