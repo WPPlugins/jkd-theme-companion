@@ -14,7 +14,10 @@ namespace JkdToolkit\Services;
  *   - sends `If-None-Match` with the stored ETag - a 304 skips the body
  *     transfer entirely and reuses the local file;
  *   - falls back to a sha256 of the downloaded body - identical bytes skip the
- *     disk write (the public URL never churns).
+ *     disk write.
+ *
+ * The file path is stable, so the returned URL carries `?v=<hash>`: without it a
+ * browser that saw the old thumbnail kept showing it after the file changed.
  *
  * Best-effort: returns null on any failure (or in a non-WP context) so callers
  * fall back to the short-lived remote URL. Validators live in one wp_option
@@ -57,7 +60,8 @@ final class ThumbnailCache
         $dir      = trailingslashit($uploads['basedir']) . $this->subdir;
         $filename = $slug . '.' . $ext;
         $dest     = trailingslashit($dir) . $filename;
-        $publicUrl = trailingslashit($uploads['baseurl']) . $this->subdir . '/' . $filename;
+        $baseUrl   = trailingslashit($uploads['baseurl']) . $this->subdir . '/' . $filename;
+        $publicUrl = self::versioned($baseUrl, (string) ($current['hash'] ?? ''));
 
         $headers = [];
         if (!empty($current['etag']) && is_file($dest)) {
@@ -85,21 +89,28 @@ final class ThumbnailCache
         $hash = hash('sha256', $body);
         $etag = trim((string) wp_remote_retrieve_header($response, 'etag'));
 
+        $freshUrl = self::versioned($baseUrl, $hash);
+
         // Identical bytes - refresh the validators but skip the disk write.
         if (is_file($dest) && ($current['hash'] ?? '') === $hash) {
             $this->store($slug, $etag, $hash, $ext);
-            return $publicUrl;
+            return $freshUrl;
         }
 
         if (!wp_mkdir_p($dir)) {
             return null;
         }
-        if (file_put_contents($dest, $body) === false) {
+        if (!\JkdToolkit\Support\Filesystem::write($dest, $body)) {
             return null;
         }
 
         $this->store($slug, $etag, $hash, $ext);
-        return $publicUrl;
+        return $freshUrl;
+    }
+
+    private static function versioned(string $url, string $hash): string
+    {
+        return $hash === '' ? $url : $url . '?v=' . substr($hash, 0, 12);
     }
 
     /**

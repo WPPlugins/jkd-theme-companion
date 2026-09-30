@@ -1,6 +1,7 @@
 import { j as jsxRuntimeExports, r as reactExports, L as Link, e as useNavigate } from "./vendor-react-CBbdtnf2.js";
-import { _ as __, d as cn, e as cva, u as useAppStore, i as isCompanionActive, g as getExtensions, b as apiFetchData, f as useCompanionInstall, s as sprintf, p as proName, B as Button, r as resolveIcon, h as _x, C as Card, c as CardContent, j as _n, R as RailToggle } from "./module-upgrade-Dd7HpzqW.js";
-import { X, aJ as Lock, j as ChevronDown, aR as Circle, az as BookOpen, aK as GraduationCap, r as LifeBuoy, aL as MessagesSquare, ar as History, aa as Globe, aS as Users, q as Star, aT as Bug, ax as ExternalLink, L as LoaderCircle, o as TriangleAlert, C as Crown, a as PackagePlus, aF as KeyRound, aj as Image, A as ArrowRight, a1 as SlidersHorizontal, u as ShieldAlert, s as ShieldCheck } from "./vendor-icons-DEry0Tua.js";
+import { _ as __, g as getExtensions, s as sprintf, a as _x, b as _n } from "./host-runtime-BroS_2SK.js";
+import { d as cn, e as cva, u as useAppStore, i as isCompanionActive, b as apiFetchData, f as useCompanionInstall, p as proName, B as Button, r as resolveIcon, g as useLicenseGate, S as Skeleton, C as Card, c as CardContent, R as RailToggle } from "./module-upgrade-DPWVP9sQ.js";
+import { X, aJ as Lock, j as ChevronDown, aR as Circle, az as BookOpen, aK as GraduationCap, r as LifeBuoy, aL as MessagesSquare, ar as History, aa as Globe, aS as Users, q as Star, aT as Bug, ax as ExternalLink, L as LoaderCircle, o as TriangleAlert, C as Crown, a as PackagePlus, aF as KeyRound, aj as Image, A as ArrowRight, a1 as SlidersHorizontal, aU as ArrowUpRight, u as ShieldAlert, s as ShieldCheck } from "./vendor-icons-BSdmf035.js";
 import { S as Slot } from "./vendor-radix-CO8qP6_5.js";
 import { a as useQuery } from "./vendor-query-CSqY8G1x.js";
 const alertVariants = cva(
@@ -915,6 +916,80 @@ function QuickActionsCard() {
     )
   ] });
 }
+const GRID = "m-0 grid list-none grid-cols-1 gap-3 p-0 @2xl/page:grid-cols-2 @4xl/page:grid-cols-4";
+const THUMB = "aspect-[59/30]";
+function MoreFromStudio() {
+  var _a;
+  const { isActive } = useLicenseGate();
+  const enabled = !!((_a = window.__JKD_TOOLKIT__) == null ? void 0 : _a.license) && isActive;
+  const { data, isPending } = useQuery({
+    queryKey: ["dashboardFeatured"],
+    queryFn: () => apiFetchData("dashboard/featured", void 0, "Failed to load featured themes."),
+    enabled,
+    staleTime: Infinity
+  });
+  if (!enabled) return null;
+  if (isPending) return /* @__PURE__ */ jsxRuntimeExports.jsx(MoreFromStudioSkeleton, {});
+  if (!(data == null ? void 0 : data.length)) return null;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "space-y-3", "aria-label": __("More from jkdevstudio", "jkd-toolkit"), children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-base font-medium leading-snug text-foreground", children: __("More from jkdevstudio", "jkd-toolkit") }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: GRID, children: data.map((t) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "jkd-slab m-0 flex flex-col overflow-hidden rounded-lg bg-background", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "a",
+        {
+          href: t.url,
+          target: "_blank",
+          rel: "noopener noreferrer",
+          className: `group relative block overflow-hidden bg-muted ${THUMB}`,
+          children: [
+            t.image && /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "img",
+              {
+                src: t.image,
+                alt: "",
+                loading: "lazy",
+                className: "block size-full object-cover transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              }
+            ),
+            t.category && /* @__PURE__ */ jsxRuntimeExports.jsx(Badge, { variant: "secondary", size: "sm", className: "absolute left-2.5 top-2.5", children: t.category })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 flex-col gap-3 p-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "m-0 line-clamp-2 text-sm font-medium text-foreground", children: t.name }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-auto flex items-center gap-2", children: [
+          t.pricing_url && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { variant: "brand", size: "sm", asChild: true, children: /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: t.pricing_url, target: "_blank", rel: "noopener noreferrer", children: __("See pricing", "jkd-toolkit") }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { variant: "outline", size: "icon-sm", asChild: true, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "a",
+            {
+              href: t.url,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              "aria-label": sprintf(__("View %s", "jkd-toolkit"), t.name),
+              title: __("View theme", "jkd-toolkit"),
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowUpRight, { "aria-hidden": true })
+            }
+          ) })
+        ] })
+      ] })
+    ] }, t.id)) })
+  ] });
+}
+function MoreFromStudioSkeleton() {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "space-y-3", "aria-busy": "true", "aria-label": __("More from jkdevstudio", "jkd-toolkit"), children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-5 w-44" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: GRID, children: Array.from({ length: 4 }, (_, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "jkd-slab m-0 flex flex-col overflow-hidden rounded-lg bg-background", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: `rounded-none ${THUMB}` }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-3 p-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-4 w-3/4" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-8 w-24" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "size-8" })
+        ] })
+      ] })
+    ] }, i)) })
+  ] });
+}
 function LicenseGraceCard() {
   var _a;
   const license = (_a = window.__JKD_TOOLKIT__) == null ? void 0 : _a.license;
@@ -1076,7 +1151,8 @@ function DashboardPage() {
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-base font-medium leading-snug text-foreground", children: __("License", "jkd-toolkit") }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-full max-w-[400px]", children: hasLicense ? /* @__PURE__ */ jsxRuntimeExports.jsx(LicenseStatusCard, {}) : Promo ? /* @__PURE__ */ jsxRuntimeExports.jsx(Promo, {}) : null })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(QuickActionsCard, {})
+    /* @__PURE__ */ jsxRuntimeExports.jsx(QuickActionsCard, {}),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(MoreFromStudio, {})
   ] });
 }
 const DashboardPage$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({

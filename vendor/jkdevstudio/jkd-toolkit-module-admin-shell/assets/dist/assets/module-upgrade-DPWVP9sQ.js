@@ -1,8 +1,9 @@
 var _a, _b;
 import { j as jsxRuntimeExports, R as React, c as ReactDOM, r as reactExports, u as useParams, L as Link, d as useLocation, N as Navigate, e as useNavigate } from "./vendor-react-CBbdtnf2.js";
-import { L as LoaderCircle, P as PackageX, D as Download, a as PackagePlus, A as ArrowRight, C as Crown, T as TextAlignJustify, b as TextAlignEnd, c as TextAlignCenter, d as TextAlignStart, S as Save, e as Copy, f as Trash2, g as SquarePen, M as Minus, h as Plus, i as ChevronRight, j as ChevronDown, X, k as Archive, l as Menu, m as Search, n as CircleX, o as TriangleAlert, I as Info, p as CircleCheckBig, q as Star, H as Heart, r as LifeBuoy, s as ShieldCheck, t as ShieldX, u as ShieldAlert, v as CalendarClock, w as Clock, x as Calendar, y as MapPin, z as Phone, R as Rss, B as Twitch, E as Dribbble, G as Github, F as Linkedin, Y as Youtube, J as Twitter, K as Instagram, N as Facebook, O as Bot, Q as Settings2, U as ArrowDownUp, V as RefreshCw, W as GitCompareArrows, Z as Upload, _ as LayoutGrid, $ as Library, a0 as Box, a1 as SlidersHorizontal, a2 as SlidersVertical, a3 as Paintbrush, a4 as WandSparkles, a5 as Share2, a6 as Mail, a7 as ShoppingCart, a8 as Megaphone, a9 as Eye, aa as Globe, ab as Folder, ac as Tag, ad as Newspaper, ae as FileText, af as Navigation, ag as PanelBottom, ah as PanelTop, ai as PanelsTopLeft, aj as Image, ak as Type, al as Sparkles, am as Brush, an as Palette, ao as Map, ap as ShoppingBag, aq as Rocket, ar as History, as as RotateCcw, at as Bell, au as Layers, av as ArrowLeftRight, aw as Puzzle, ax as ExternalLink, ay as MessageCircle, az as BookOpen, aA as Stethoscope, aB as Wrench, aC as Plug, aD as ScrollText, aE as CircleArrowDown, aF as KeyRound, aG as LayoutDashboard, aH as Settings, aI as Check, aJ as Lock, aK as GraduationCap, aL as MessagesSquare, aM as Ellipsis, aN as ArrowLeft, aO as PanelRight, aP as House } from "./vendor-icons-DEry0Tua.js";
+import { s as sprintf, _ as __, g as getExtensions, r as registerExtension } from "./host-runtime-BroS_2SK.js";
+import { L as LoaderCircle, P as PackageX, D as Download, a as PackagePlus, A as ArrowRight, C as Crown, T as TextAlignJustify, b as TextAlignEnd, c as TextAlignCenter, d as TextAlignStart, S as Save, e as Copy, f as Trash2, g as SquarePen, M as Minus, h as Plus, i as ChevronRight, j as ChevronDown, X, k as Archive, l as Menu, m as Search, n as CircleX, o as TriangleAlert, I as Info, p as CircleCheckBig, q as Star, H as Heart, r as LifeBuoy, s as ShieldCheck, t as ShieldX, u as ShieldAlert, v as CalendarClock, w as Clock, x as Calendar, y as MapPin, z as Phone, R as Rss, B as Twitch, E as Dribbble, G as Github, F as Linkedin, Y as Youtube, J as Twitter, K as Instagram, N as Facebook, O as Bot, Q as Settings2, U as ArrowDownUp, V as RefreshCw, W as GitCompareArrows, Z as Upload, _ as LayoutGrid, $ as Library, a0 as Box, a1 as SlidersHorizontal, a2 as SlidersVertical, a3 as Paintbrush, a4 as WandSparkles, a5 as Share2, a6 as Mail, a7 as ShoppingCart, a8 as Megaphone, a9 as Eye, aa as Globe, ab as Folder, ac as Tag, ad as Newspaper, ae as FileText, af as Navigation, ag as PanelBottom, ah as PanelTop, ai as PanelsTopLeft, aj as Image, ak as Type, al as Sparkles, am as Brush, an as Palette, ao as Map, ap as ShoppingBag, aq as Rocket, ar as History, as as RotateCcw, at as Bell, au as Layers, av as ArrowLeftRight, aw as Puzzle, ax as ExternalLink, ay as MessageCircle, az as BookOpen, aA as Stethoscope, aB as Wrench, aC as Plug, aD as ScrollText, aE as CircleArrowDown, aF as KeyRound, aG as LayoutDashboard, aH as Settings, aI as Check, aJ as Lock, aK as GraduationCap, aL as MessagesSquare, aM as Ellipsis, aN as ArrowLeft, aO as PanelRight, aP as House } from "./vendor-icons-BSdmf035.js";
 import { u as useMutation, a as useQuery } from "./vendor-query-CSqY8G1x.js";
-import { B as Badge } from "./module-dashboard-D1O-RxPt.js";
+import { B as Badge } from "./module-dashboard-CyZnQrGa.js";
 import { S as Slot, R as Root3, T as Trigger, P as Portal, C as Content2, A as Arrow2, a as Provider, b as Root2, I as Item2, c as Indicator, d as Root2$1, e as Item, H as Header, f as Trigger2, g as Content2$1, h as Root2$2, i as Trigger$1, j as Portal$1, k as Content2$2 } from "./vendor-radix-CO8qP6_5.js";
 import { c as clsx, t as twMerge } from "./vendor-style-utils-BlsH02dj.js";
 import { c as create } from "./vendor-state-BlEJknwa.js";
@@ -88,46 +89,6 @@ const __vitePreload = function preload(baseModule, deps, importerUrl) {
     return baseModule().catch(handlePreloadError);
   });
 };
-const wp = typeof window !== "undefined" ? window.wp : void 0;
-const i18n = (wp == null ? void 0 : wp.i18n) ?? {};
-const __ = i18n.__ ?? ((text) => text);
-const _x = i18n._x ?? ((text) => text);
-const _n = i18n._n ?? ((single, plural, number) => number === 1 ? single : plural);
-i18n._nx ?? ((single, plural, number) => number === 1 ? single : plural);
-const sprintf = i18n.sprintf ?? ((format, ...args) => {
-  let i = 0;
-  return format.replace(/%(\d+\$)?[sd]/g, (_m, pos) => {
-    const idx = pos ? parseInt(pos, 10) - 1 : i++;
-    return String(args[idx] ?? "");
-  });
-});
-i18n.setLocaleData ?? (() => void 0);
-i18n.isRTL ?? (() => false);
-i18n.hasTranslation ?? (() => false);
-const registry = {
-  routes: [],
-  topLevelRoutes: [],
-  railSections: [],
-  quickActionTiles: [],
-  navItems: []
-};
-function registerExtension(part) {
-  if (part.routes) registry.routes.push(...part.routes);
-  if (part.topLevelRoutes) registry.topLevelRoutes.push(...part.topLevelRoutes);
-  if (part.railSections) registry.railSections.push(...part.railSections);
-  if (part.quickActionTiles) registry.quickActionTiles.push(...part.quickActionTiles);
-  if (part.navItems) registry.navItems.push(...part.navItems);
-  if (part.promoBar) registry.promoBar = part.promoBar;
-  if (part.dashboardPromoCard) registry.dashboardPromoCard = part.dashboardPromoCard;
-  if (part.sidebarCta) registry.sidebarCta = part.sidebarCta;
-  if (part.themeOptionsSchemaNav) registry.themeOptionsSchemaNav = part.themeOptionsSchemaNav;
-  if (part.lockedFeatureCta) registry.lockedFeatureCta = part.lockedFeatureCta;
-  if (part.lockCopy) registry.lockCopy = part.lockCopy;
-  if (part.lockRoute) registry.lockRoute = part.lockRoute;
-}
-function getExtensions() {
-  return registry;
-}
 const EMPTY_WELCOME = { screenshot: "", name: "", description: "", start_url: "#/theme-options" };
 const useAppStore = create((set) => ({
   nonce: "",
@@ -422,6 +383,14 @@ function GateShell({
     /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground", children: description }),
     children && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-5 flex flex-col items-center gap-1", children })
   ] });
+}
+function useLicenseGate() {
+  return {
+    isActive: true,
+    status: "active",
+    loading: false,
+    error: null
+  };
 }
 function proName() {
   var _a2;
@@ -3426,46 +3395,42 @@ export {
   Accordion as A,
   Button as B,
   Card as C,
-  AccordionTrigger as D,
+  SCOPE_FONTS as D,
   EmptyState as E,
   FeatureGate as F,
-  AccordionContent as G,
-  getSubPageScopes as H,
-  SCOPE_DASHBOARD as I,
-  SCOPE_FONTS as J,
-  SCOPE_DEMO_IMPORT as K,
-  useActiveSubPage as L,
-  BrandHeader as M,
-  Toaster as N,
+  SCOPE_DEMO_IMPORT as G,
+  useActiveSubPage as H,
+  BrandHeader as I,
+  Toaster as J,
   PageHeader as P,
   RailToggle as R,
   Skeleton as S,
   Tooltip as T,
-  __ as _,
+  __vitePreload as _,
   apiFetch as a,
   apiFetchData as b,
   CardContent as c,
   cn$1 as d,
   cva as e,
   useCompanionInstall as f,
-  getExtensions as g,
-  _x as h,
+  useLicenseGate as g,
+  resolveUpgradeUrl as h,
   isCompanionActive as i,
-  _n as j,
-  jkdToast as k,
-  resolveUpgradeUrl as l,
-  TooltipTrigger as m,
-  TooltipContent as n,
-  CardHeader as o,
+  jkdToast as j,
+  TooltipTrigger as k,
+  TooltipContent as l,
+  CardHeader as m,
+  CardTitle as n,
+  CardDescription as o,
   proName as p,
-  CardTitle as q,
+  CardFooter as q,
   resolveIcon as r,
-  sprintf as s,
-  CardDescription as t,
+  apiFetchRaw as s,
+  TooltipProvider as t,
   useAppStore as u,
-  CardFooter as v,
-  __vitePreload as w,
-  apiFetchRaw as x,
-  TooltipProvider as y,
-  AccordionItem as z
+  AccordionItem as v,
+  AccordionTrigger as w,
+  AccordionContent as x,
+  getSubPageScopes as y,
+  SCOPE_DASHBOARD as z
 };

@@ -58,7 +58,7 @@ final class SvgSupport
      */
     public static function process(string $path): array|\WP_Error
     {
-        $svg = (string) file_get_contents($path);
+        $svg = (string) \JkdToolkit\Support\Filesystem::read($path);
         if (trim($svg) === '') {
             return new \WP_Error('jkd_svg_empty', 'The SVG file was empty.');
         }
@@ -86,7 +86,7 @@ final class SvgSupport
         self::strip($dom);
 
         $clean = $dom->saveXML();
-        if (!is_string($clean) || $clean === '' || file_put_contents($path, $clean) === false) {
+        if (!is_string($clean) || $clean === '' || !\JkdToolkit\Support\Filesystem::write($path, $clean)) {
             return new \WP_Error('jkd_svg_unwritable', 'The sanitized SVG could not be written back.');
         }
 

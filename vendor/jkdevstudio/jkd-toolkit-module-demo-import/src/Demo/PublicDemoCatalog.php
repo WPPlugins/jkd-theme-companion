@@ -150,7 +150,11 @@ final class PublicDemoCatalog extends PublicHubReader
             // Consumed by DemoImportService::normalizeCatalogEntry (gallery) and
             // the base resolve_pack handler (install).
             'free'             => $free,
-            'installable'      => $free,
+            // Hub's own answer wins: a free demo with no package yet is not
+            // installable, and `pending` must reach the card as "coming soon" -
+            // dropped here, it read as a Pro padlock even on a licensed site.
+            'installable'      => array_key_exists('installable', $entry) ? (bool) $entry['installable'] : $free,
+            'lock_reason'      => (string) ($entry['lock_reason'] ?? ''),
         ];
     }
 
@@ -211,7 +215,7 @@ final class PublicDemoCatalog extends PublicHubReader
             return is_readable($path) ? $path : null;
         }
 
-        return file_put_contents($path, $body) !== false ? $path : null;
+        return \JkdToolkit\Support\Filesystem::write($path, $body) ? $path : null;
     }
 
     private function thumbnails(): ThumbnailCache

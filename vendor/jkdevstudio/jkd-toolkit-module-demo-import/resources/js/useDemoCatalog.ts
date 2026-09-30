@@ -47,6 +47,15 @@ export interface CatalogEntry {
 
 export type DemoCatalog = Record<CatalogType, CatalogEntry[]>;
 
+/**
+ * Nothing to install yet: Hub says `pending`, or the entry has neither a picture
+ * nor a live demo nor a package - an empty card that is a placeholder in all
+ * but name.
+ */
+export function isComingSoon(e: CatalogEntry): boolean {
+  return e.lock_reason === 'pending' || (!e.thumbnail && !e.preview_url && !e.installable);
+}
+
 const EMPTY_CATALOG: DemoCatalog = { demos: [], pages: [] };
 
 /**

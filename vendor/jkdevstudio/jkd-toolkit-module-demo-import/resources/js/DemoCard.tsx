@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useEnvatoLimit } from '@/components/access/useEnvatoLimit';
 import { PluginLogoRow, IntegrationLogoRow } from './PluginLogo';
-import type { CatalogEntry } from './useDemoCatalog';
+import { isComingSoon, type CatalogEntry } from './useDemoCatalog';
 import placeholderImage from './assets/placeholder.svg';
 
 /**
@@ -35,6 +35,7 @@ export function DemoCard({
   // download (Pro + license). A premium PREVIEW without access is not installable -
   // shown to everyone, but locked behind Pro. Fall back to the url/requires_download
   // heuristic for any older payload that predates the explicit flag.
+  const comingSoon = isComingSoon(entry);
   const installable =
     entry.installable ?? (Boolean(entry.url) || entry.requires_download === true);
 
@@ -83,7 +84,7 @@ export function DemoCard({
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
             <h3 className="min-w-0 truncate text-lg font-semibold text-foreground">{entry.name}</h3>
-            {entry.lock_reason === 'pending' && (
+            {comingSoon && (
               // The package has no file uploaded yet, so it is missing for
               // everyone - a note beside the name, not a dead button.
               <span className="shrink-0 text-sm text-muted-foreground">
@@ -121,7 +122,7 @@ export function DemoCard({
         {/* `pending` has no package yet, so there is nothing to install and no
             upsell to make - the note beside the name says it, and only Live
             demo remains. */}
-        {entry.lock_reason === 'pending' ? null : entry.locked ? (
+        {comingSoon ? null : entry.locked ? (
           // Not a Pro padlock: the license is valid and this design is simply
           // newer than the version it covers. So the card offers the way to get
           // it rather than a dead disabled button - a locked design is the best

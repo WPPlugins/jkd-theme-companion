@@ -308,6 +308,7 @@ export function ExportBuilder() {
       setIncludeFonts(false);
       setReqPlugins(new Set());
       setReqIntegrations(new Set());
+      if (media === 'all') setMedia('used');
     }
   };
 
@@ -511,10 +512,13 @@ export function ExportBuilder() {
             onValueChange={(v) => v && setMedia(v as MediaMode)}
             className="justify-start"
           >
-            <ToggleGroupItem value="all" className="gap-1.5">
-              <Images size={14} aria-hidden />
-              {__('All media', 'jkd-toolkit')}
-            </ToggleGroupItem>
+            {/* The whole library is site data - a Page pack never carries it. */}
+            {!singleSelect && (
+              <ToggleGroupItem value="all" className="gap-1.5">
+                <Images size={14} aria-hidden />
+                {__('All media', 'jkd-toolkit')}
+              </ToggleGroupItem>
+            )}
             <ToggleGroupItem value="used" className="gap-1.5">
               <Sparkles size={14} aria-hidden />
               {__('Only used', 'jkd-toolkit')}

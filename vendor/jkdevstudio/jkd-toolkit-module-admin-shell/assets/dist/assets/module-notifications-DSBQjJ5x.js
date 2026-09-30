@@ -1,9 +1,10 @@
 import { j as jsxRuntimeExports } from "./vendor-react-CBbdtnf2.js";
-import { u as useAppStore, a as apiFetch, b as apiFetchData, _ as __, P as PageHeader, B as Button, C as Card, c as CardContent, S as Skeleton, E as EmptyState } from "./module-upgrade-Dd7HpzqW.js";
-import { B as Badge } from "./module-dashboard-D1O-RxPt.js";
-import { E as ErrorState } from "./module-preferences-QdQWHA5P.js";
+import { _ as __ } from "./host-runtime-BroS_2SK.js";
+import { u as useAppStore, a as apiFetch, b as apiFetchData, P as PageHeader, B as Button, C as Card, c as CardContent, S as Skeleton, E as EmptyState } from "./module-upgrade-DPWVP9sQ.js";
+import { B as Badge } from "./module-dashboard-CyZnQrGa.js";
+import { E as ErrorState } from "./module-preferences-DNSD2Xz_.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-CSqY8G1x.js";
-import { aQ as CheckCheck, aI as Check } from "./vendor-icons-DEry0Tua.js";
+import { aQ as CheckCheck, aI as Check } from "./vendor-icons-BSdmf035.js";
 function useNotifications() {
   const queryClient = useQueryClient();
   const enabled = useAppStore((s) => s.availableModules["notifications"] !== false);

@@ -1,11 +1,15 @@
 import { j as jsxRuntimeExports, r as reactExports, f as useSearchParams, L as Link, u as useParams } from "./vendor-react-CBbdtnf2.js";
-import { a as apiFetch, d as cn, T as Tooltip, m as TooltipTrigger, n as TooltipContent, _ as __, B as Button, u as useAppStore, S as Skeleton, s as sprintf, j as _n, k as jkdToast, P as PageHeader, E as EmptyState, b as apiFetchData, C as Card, o as CardHeader, q as CardTitle, t as CardDescription, c as CardContent } from "./module-upgrade-Dd7HpzqW.js";
-import { u as useEnvatoLimit, E as EnvatoLimitNotice, R as RequirementsAlert } from "./module-integrations-Bsp7Kn5E.js";
+import { _ as __, s as sprintf, b as _n } from "./host-runtime-BroS_2SK.js";
+import { u as useEnvatoLimit, E as EnvatoLimitNotice, R as RequirementsAlert } from "./module-integrations-BlQO_VUF.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-CSqY8G1x.js";
-import { E as ErrorState, L as Label, a as Separator, I as Input } from "./module-preferences-QdQWHA5P.js";
-import { B as Badge, P as Progress, A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-D1O-RxPt.js";
-import { aC as Plug, aX as CircleCheck, C as Crown, aJ as Lock, D as Download, ax as ExternalLink, X, aI as Check, aY as CornerDownRight, L as LoaderCircle, o as TriangleAlert, aR as Circle, i as ChevronRight, V as RefreshCw, j as ChevronDown, aZ as ChevronUp, I as Info, a_ as Images, al as Sparkles, a$ as Ban, Z as Upload, b0 as CloudUpload, n as CircleX } from "./vendor-icons-DEry0Tua.js";
+import { a as apiFetch, d as cn, T as Tooltip, k as TooltipTrigger, l as TooltipContent, B as Button, u as useAppStore, S as Skeleton, j as jkdToast, P as PageHeader, E as EmptyState, b as apiFetchData, C as Card, m as CardHeader, n as CardTitle, o as CardDescription, c as CardContent } from "./module-upgrade-DPWVP9sQ.js";
+import { E as ErrorState, L as Label, a as Separator, I as Input } from "./module-preferences-DNSD2Xz_.js";
+import { B as Badge, P as Progress, A as Alert, a as AlertTitle, b as AlertDescription } from "./module-dashboard-CyZnQrGa.js";
+import { aC as Plug, aY as CircleCheck, C as Crown, aJ as Lock, D as Download, ax as ExternalLink, X, aI as Check, aZ as CornerDownRight, L as LoaderCircle, o as TriangleAlert, aR as Circle, i as ChevronRight, V as RefreshCw, j as ChevronDown, a_ as ChevronUp, I as Info, a$ as Images, al as Sparkles, b0 as Ban, Z as Upload, b1 as CloudUpload, n as CircleX } from "./vendor-icons-BSdmf035.js";
 import { p as Root, q as Trigger, r as Content, s as Close, t as Title, D as Description, u as Portal, O as Overlay, v as Checkbox$1, w as CheckboxIndicator, x as Root2, L as List, y as Trigger$1, z as Content$1, B as Root2$1, E as Item2, F as Root2$2, G as Trigger$2, J as Icon, V as Value, K as Portal$1, M as Content2, N as Viewport, Q as Item, U as ItemIndicator, W as ItemText, X as ScrollUpButton, Y as ScrollDownButton } from "./vendor-radix-CO8qP6_5.js";
+function isComingSoon(e) {
+  return e.lock_reason === "pending" || !e.thumbnail && !e.preview_url && !e.installable;
+}
 const EMPTY_CATALOG = { demos: [], pages: [] };
 function useDemoCatalog() {
   return useQuery({
@@ -125,6 +129,7 @@ function DemoCard({
   const { upgradeUrl } = useEnvatoLimit();
   const deps = entry.required_plugins ?? [];
   const integrations = entry.required_integrations ?? [];
+  const comingSoon = isComingSoon(entry);
   const installable = entry.installable ?? (Boolean(entry.url) || entry.requires_download === true);
   const MAX_MARKS = 3;
   const shownDeps = deps.slice(0, MAX_MARKS);
@@ -158,7 +163,7 @@ function DemoCard({
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex min-w-0 items-center gap-2", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "min-w-0 truncate text-lg font-semibold text-foreground", children: entry.name }),
-          entry.lock_reason === "pending" && // The package has no file uploaded yet, so it is missing for
+          comingSoon && // The package has no file uploaded yet, so it is missing for
           // everyone - a note beside the name, not a dead button.
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "shrink-0 text-sm text-muted-foreground", children: __("(coming soon)", "jkd-toolkit") }),
           (deps.length > 0 || integrations.length > 0) && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex shrink-0 items-center gap-1", children: [
@@ -179,7 +184,7 @@ function DemoCard({
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-4", children: [
-      entry.lock_reason === "pending" ? null : entry.locked ? (
+      comingSoon ? null : entry.locked ? (
         // Not a Pro padlock: the license is valid and this design is simply
         // newer than the version it covers. So the card offers the way to get
         // it rather than a dead disabled button - a locked design is the best
@@ -663,6 +668,7 @@ function useDemoPack() {
     reset
   };
 }
+const studioMark = "data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20width='64'%20height='64'%20viewBox='0%200%2064%2064'%20fill='none'%3e%3crect%20width='64'%20height='64'%20fill='%2318181B'/%3e%3cpath%20transform='translate(14%2014.5)%20scale(0.72)'%20fill='%23FFFFFF'%20d='M50%2039.2931C50%2046.8632%2043.9169%2053%2036.413%2053H0V0H50V39.2931ZM11.413%2020.6517H27.1739V32.1655H11.413V41.4862H31.1759C35.2689%2041.4862%2038.587%2038.1314%2038.587%2033.9931V11.5138H11.413V20.6517Z'/%3e%3c/svg%3e";
 function pluginManualReason(plugin) {
   switch (plugin.source) {
     case "companion":
@@ -721,7 +727,10 @@ function RequirementsPane({
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             PluginLogo,
             {
-              plugin: known.get(p.slug) ?? { slug: p.slug, name: p.name },
+              plugin: (
+                // The theme's own Pro plugin has no directory icon; it is ours.
+                p.source === "companion" ? { slug: p.slug, name: p.name, logo: studioMark } : known.get(p.slug) ?? { slug: p.slug, name: p.name }
+              ),
               wporg: p.source === "wordpress.org",
               size: "sm"
             }
@@ -1368,11 +1377,8 @@ function CatalogGallery({ type, title, subtitle, emptyMessage }) {
   const lockedCount = reactExports.useMemo(() => entries.filter((e) => e.locked).length, [entries]);
   const visible = reactExports.useMemo(() => {
     const filtered = activeCategory === ALL ? entries : entries.filter((e) => entryCategories(e).includes(activeCategory));
-    return [...filtered].sort((a, b) => {
-      const aPending = a.lock_reason === "pending" ? 1 : 0;
-      const bPending = b.lock_reason === "pending" ? 1 : 0;
-      return aPending - bPending || a.name.localeCompare(b.name);
-    });
+    const rank = (e) => !isComingSoon(e) ? 0 : e.thumbnail ? 1 : 2;
+    return [...filtered].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   }, [entries, activeCategory]);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "@container/page space-y-6", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -2075,6 +2081,7 @@ function ExportBuilder() {
       setIncludeFonts(false);
       setReqPlugins(/* @__PURE__ */ new Set());
       setReqIntegrations(/* @__PURE__ */ new Set());
+      if (media === "all") setMedia("used");
     }
   };
   const visibleTypes = reactExports.useMemo(() => {
@@ -2225,7 +2232,7 @@ function ExportBuilder() {
             onValueChange: (v) => v && setMedia(v),
             className: "justify-start",
             children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs(ToggleGroupItem, { value: "all", className: "gap-1.5", children: [
+              !singleSelect && /* @__PURE__ */ jsxRuntimeExports.jsxs(ToggleGroupItem, { value: "all", className: "gap-1.5", children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx(Images, { size: 14, "aria-hidden": true }),
                 __("All media", "jkd-toolkit")
               ] }),

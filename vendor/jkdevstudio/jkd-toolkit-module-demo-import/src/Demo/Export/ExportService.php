@@ -260,6 +260,11 @@ final class ExportService
             $includeSettings = $includeWidgets = $includeThemeOptions = $includeCustomizer = false;
             $includeMenus    = $includeTemplates = $includeFonts = false;
             $requiredPlugins = $requiredIntegrations = [];
+            // The whole media library is site data too: one page shipped with
+            // every file on the site.
+            if ($mediaMode === 'all') {
+                $mediaMode = 'used';
+            }
         }
 
         $postIds = array_values(array_unique(array_filter(
@@ -1190,9 +1195,11 @@ final class ExportService
     }
 
     /**
-     * Ids of `password` controls. Their stored value is a SecretService ciphertext
-     * bound to THIS site's key, so it is both useless on the target site and a
-     * credential that must never travel inside a pack (packs are published).
+     * Ids of secret controls (`ControlDefinition::isSecret()`). A `password` value
+     * is a SecretService ciphertext bound to THIS site's key, a `password` inside a
+     * repeater row is stored as plaintext, and a `sensitive` control is whatever the
+     * theme said must stay private - none of it may travel in a pack (packs are
+     * published).
      *
      * Theme Options is a Pro-bundle module, so resolve it defensively: in a build
      * without it there are no registered controls and nothing to strip.
@@ -1214,7 +1221,7 @@ final class ExportService
 
         $ids = [];
         foreach ($definitions as $id => $definition) {
-            if (\JkdToolkit\Modules\ThemeOptions\ControlDefinition::holdsSecret($definition->type, $definition->extra)) {
+            if ($definition->isSecret()) {
                 $ids[] = (string) $id;
             }
         }
@@ -1222,11 +1229,23 @@ final class ExportService
         return $ids;
     }
 
-    /** Customizer container (`<slug>_settings.customizer`). @return array<string,mixed> */
+    /** Customizer container (`<slug>_settings.customizer`), secrets stripped. @return array<string,mixed> */
     private function customizerEntry(): array
     {
-        $row = $this->settingsRow();
-        return is_array($row['customizer'] ?? null) ? $row['customizer'] : [];
+        $row        = $this->settingsRow();
+        $customizer = is_array($row['customizer'] ?? null) ? $row['customizer'] : [];
+
+        $container = \JkdToolkit\Bootstrap::container();
+        if ($container !== null && $container->has(\JkdToolkit\Services\CustomizerService::class)) {
+            $fields = $container->make(\JkdToolkit\Services\CustomizerService::class)->fields();
+            foreach ($fields as $id => $field) {
+                if (\JkdToolkit\Services\CustomizerService::holdsSecret($field)) {
+                    unset($customizer[$id]);
+                }
+            }
+        }
+
+        return $customizer;
     }
 
     /** The theme's single settings row. @return array<string,mixed> */

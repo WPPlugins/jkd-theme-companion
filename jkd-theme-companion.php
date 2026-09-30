@@ -4,7 +4,7 @@ defined('ABSPATH') || exit;
 /**
  * Plugin Name: JKD Theme Companion
  * Description: Free companion for WordPress themes by jkdevstudio. Adds demo import, integrations, the fonts library, import/export, translations and update feeds.
- * Version: 1.3.5
+ * Version: 1.3.6
  * Requires at least: 6.0
  * Requires PHP: 8.1
  * Author: jkdevstudio
@@ -104,10 +104,8 @@ add_action('admin_menu', static function (): void {
     // Studio mark as a base64 data URI for the menu icon (falls back to a
     // dashicon if the asset is missing).
     $icon    = 'dashicons-screenoptions';
-    $menuSvg = __DIR__ . '/assets/jkd-toolkit-logo-menu.svg';
-    if (is_readable($menuSvg)) {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_get_contents -- bundled, trusted local asset.
-        $icon = 'data:image/svg+xml;base64,' . base64_encode((string) file_get_contents($menuSvg));
+    if (is_readable(__DIR__ . '/assets/jkd-toolkit-logo-menu.svg')) {
+        $icon = plugins_url('assets/jkd-toolkit-logo-menu.svg', __FILE__);
     }
     add_menu_page(
         __('JKD Theme Companion', 'jkd-theme-companion'),
@@ -217,23 +215,17 @@ function jkd_theme_companion_themes(int $limit = 6): array
 
 function jkd_theme_companion_standalone_page(): void
 {
-    $logo = '';
-    $svg  = __DIR__ . '/assets/jkd-toolkit-logo.svg';
-    if (is_readable($svg)) {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_get_contents -- bundled, trusted local asset.
-        $logo = (string) file_get_contents($svg);
-    }
+    $logo = is_readable(__DIR__ . '/assets/jkd-toolkit-logo.svg')
+        ? plugins_url('assets/jkd-toolkit-logo.svg', __FILE__)
+        : '';
     ?>
     <div class="wrap">
         <h1 class="wp-heading-inline screen-reader-text"><?php esc_html_e('JKD Theme Companion', 'jkd-theme-companion'); ?></h1>
         <hr class="wp-header-end">
         <div class="jkd-theme-companion-standalone">
-            <?php
-            // Trusted bundled SVG asset, echoed verbatim (wp_kses would lowercase
-            // the viewBox and break scaling).
-            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-            echo '<span class="jkd-theme-companion-standalone__mark">' . $logo . '</span>';
-            ?>
+            <?php if ($logo !== '') : ?>
+                <span class="jkd-theme-companion-standalone__mark"><img src="<?php echo esc_url($logo); ?>" alt=""></span>
+            <?php endif; ?>
             <h2 class="jkd-theme-companion-standalone__title"><?php esc_html_e('JKD Theme Companion', 'jkd-theme-companion'); ?></h2>
             <p class="jkd-theme-companion-standalone__text">
                 <?php

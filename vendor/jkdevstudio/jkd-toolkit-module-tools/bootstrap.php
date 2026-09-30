@@ -37,7 +37,7 @@ add_action(
                 static function (array $sections) use ($storage): array {
                     $sections['theme_options'] = [
                         'label'  => __('Theme Options', 'jkd-toolkit'),
-                        'export' => static fn(): array => $storage->getAll(),
+                        'export' => static fn(): array => $storage->exportable(),
                         'import' => static fn(array $data) => $storage->save($data),
                     ];
                     return $sections;

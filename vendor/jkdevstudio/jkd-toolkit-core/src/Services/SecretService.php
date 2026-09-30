@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Services;
 
+use JkdToolkit\Support\Base64;
+
 /**
  * Symmetric encryption for secret Theme Options values (API keys, tokens).
  *
@@ -41,7 +43,7 @@ final class SecretService
 
         $nonce  = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
         $cipher = sodium_crypto_secretbox($plaintext, $nonce, $this->key());
-        $out    = self::MAGIC . base64_encode($nonce . $cipher);
+        $out    = self::MAGIC . Base64::encode($nonce . $cipher);
 
         $this->wipe($plaintext);
 
@@ -59,8 +61,8 @@ final class SecretService
             return null;
         }
 
-        $raw = base64_decode(substr($stored, strlen(self::MAGIC)), true);
-        if ($raw === false || strlen($raw) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) {
+        $raw = Base64::decode(substr($stored, strlen(self::MAGIC)));
+        if ($raw === null || strlen($raw) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) {
             return null;
         }
 

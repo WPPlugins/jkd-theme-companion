@@ -212,6 +212,14 @@ export default function InfoPage() {
 
               {/* Actions live with the Environment data they act on. */}
               <div className="flex flex-wrap items-center gap-2">
+                {hasDiagnostics && (
+                  <Button asChild variant="brand">
+                    <Link to="/tools?tab=diagnostics">
+                      <Stethoscope />
+                      {__('Run diagnostics', 'jkd-toolkit')}
+                    </Link>
+                  </Button>
+                )}
                 <CopyButton
                   value={() => buildReport(data!.blocks)}
                   label={__('Copy system info', 'jkd-toolkit')}
@@ -225,14 +233,6 @@ export default function InfoPage() {
                     })
                   }
                 />
-                {hasDiagnostics && (
-                  <Button asChild variant="secondary">
-                    <Link to="/tools?tab=diagnostics">
-                      <Stethoscope />
-                      {__('Run diagnostics', 'jkd-toolkit')}
-                    </Link>
-                  </Button>
-                )}
               </div>
             </CardContent>
           </Card>

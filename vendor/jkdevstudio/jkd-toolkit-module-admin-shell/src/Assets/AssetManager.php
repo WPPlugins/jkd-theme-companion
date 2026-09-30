@@ -689,7 +689,7 @@ HTML;
 
     public static function manifestPath(): string
     {
-        return Bootstrap::packageDir('jkd-toolkit-module-admin-shell') . 'assets/dist/.vite/manifest.json';
+        return Bootstrap::packageDir('jkd-toolkit-module-admin-shell') . 'assets/dist/manifest.json';
     }
 
     /**
@@ -710,13 +710,7 @@ HTML;
         $manifestPath = self::manifestPath();
 
         if ($manifestPath && file_exists($manifestPath)) {
-            $contents = file_get_contents($manifestPath);
-            if ($contents !== false) {
-                $decoded = json_decode($contents, true);
-                if (is_array($decoded)) {
-                    $this->manifest = $decoded;
-                }
-            }
+            $this->manifest = \JkdToolkit\Support\Filesystem::readJson($manifestPath) ?? [];
         }
 
         $this->manifestLoaded = true;

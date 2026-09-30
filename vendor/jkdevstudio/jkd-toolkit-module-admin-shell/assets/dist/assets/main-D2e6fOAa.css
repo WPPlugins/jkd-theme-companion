@@ -97,6 +97,10 @@
 
 [dir="rtl"] .left-1\/2{right:50%!important}
 
+[dir="ltr"] .left-2\.5{left:calc(var(--spacing) * 2.5)!important}
+
+[dir="rtl"] .left-2\.5{right:calc(var(--spacing) * 2.5)!important}
+
 [dir="ltr"] .left-3{left:calc(var(--spacing) * 3)!important}
 
 [dir="rtl"] .left-3{right:calc(var(--spacing) * 3)!important}
@@ -290,6 +294,8 @@
 
 .aspect-\[16\/10\]{aspect-ratio:16/10!important}
 
+.aspect-\[59\/30\]{aspect-ratio:59/30!important}
+
 .aspect-square{aspect-ratio:1!important}
 
 .size-2{width:calc(var(--spacing) * 2)!important;height:calc(var(--spacing) * 2)!important}
@@ -476,6 +482,8 @@
 
 .w-40{width:calc(var(--spacing) * 40)!important}
 
+.w-44{width:calc(var(--spacing) * 44)!important}
+
 .w-64{width:calc(var(--spacing) * 64)!important}
 
 .w-72{width:calc(var(--spacing) * 72)!important}
@@ -601,6 +609,8 @@
 .translate-y-\[calc\(-50\%_-_2px\)\]{--tw-translate-y:calc(-50% - 2px)!important;translate:var(--tw-translate-x) var(--tw-translate-y)!important}
 
 .scale-95{--tw-scale-x:95%!important;--tw-scale-y:95%!important;--tw-scale-z:95%!important;scale:var(--tw-scale-x) var(--tw-scale-y)!important}
+
+.scale-105{--tw-scale-x:105%!important;--tw-scale-y:105%!important;--tw-scale-z:105%!important;scale:var(--tw-scale-x) var(--tw-scale-y)!important}
 
 .rotate-45{rotate:45deg!important}
 
@@ -787,6 +797,8 @@
 .rounded-lg{border-radius:var(--radius)!important}
 
 .rounded-md{border-radius:calc(var(--radius) - 2px)!important}
+
+.rounded-none{border-radius:0!important}
 
 .rounded-sm{border-radius:calc(var(--radius) - 4px)!important}
 
@@ -1804,6 +1816,8 @@
 .group-focus-within\:text-foreground:is(:where(.group):focus-within *){color:hsl(var(--foreground))!important}
 
 @media (hover:hover){
+.group-hover\:scale-105:is(:where(.group):hover *){--tw-scale-x:105%!important;--tw-scale-y:105%!important;--tw-scale-z:105%!important;scale:var(--tw-scale-x) var(--tw-scale-y)!important}
+
 .group-hover\:bg-gray-200:is(:where(.group):hover *){background-color:#c7cac7!important}
 
 .group-hover\:text-foreground:is(:where(.group):hover *){color:hsl(var(--foreground))!important}
@@ -2491,7 +2505,10 @@
 .nth-last-2\:-mt-1:nth-last-child(2){margin-top:calc(var(--spacing) * -1)!important}
 
 @media (prefers-reduced-motion:reduce){
-.motion-reduce\:transition-none{transition-property:none!important}}
+.motion-reduce\:transition-none{transition-property:none!important}
+
+@media (hover:hover){
+.motion-reduce\:group-hover\:scale-100:is(:where(.group):hover *){--tw-scale-x:100%!important;--tw-scale-y:100%!important;--tw-scale-z:100%!important;scale:var(--tw-scale-x) var(--tw-scale-y)!important}}}
 
 @media (min-width:40rem){
 .sm\:absolute{position:absolute!important}
@@ -2622,6 +2639,8 @@
 .\@lg\/page\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 
 @container page (min-width:42rem){
+.\@2xl\/page\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+
 .\@2xl\/page\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 
 .\@2xl\/page\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))!important}}

@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { jkdToast } from '@/lib/toast';
 import { useAppStore } from '@/store/appStore';
 import { EnvatoLimitNotice } from '@/components/access/EnvatoLimitScreen';
-import { useDemoCatalog } from '../useDemoCatalog';
+import { useDemoCatalog, isComingSoon } from '../useDemoCatalog';
 import type { CatalogType, CatalogEntry } from '../useDemoCatalog';
 import { DemoCard } from '../DemoCard';
 import { DemoImportModal } from '../DemoImportModal';
@@ -144,13 +144,10 @@ export function CatalogGallery({ type, title, subtitle, emptyMessage }: CatalogG
   const visible = useMemo(() => {
     const filtered =
       activeCategory === ALL ? entries : entries.filter((e) => entryCategories(e).includes(activeCategory));
-    // `pending` has no package yet - nothing to install, so it sinks below
-    // everything installable instead of breaking up the usable grid.
-    return [...filtered].sort((a, b) => {
-      const aPending = a.lock_reason === 'pending' ? 1 : 0;
-      const bPending = b.lock_reason === 'pending' ? 1 : 0;
-      return aPending - bPending || a.name.localeCompare(b.name);
-    });
+    // Coming-soon entries sink below everything installable instead of breaking
+    // up the usable grid; the ones without even a picture go last of all.
+    const rank = (e: CatalogEntry) => (!isComingSoon(e) ? 0 : e.thumbnail ? 1 : 2);
+    return [...filtered].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   }, [entries, activeCategory]);
 
   return (

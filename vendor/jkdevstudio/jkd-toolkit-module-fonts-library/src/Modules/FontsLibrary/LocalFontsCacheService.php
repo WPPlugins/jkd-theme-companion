@@ -202,7 +202,7 @@ final class LocalFontsCacheService
                 if ($bytes === false) {
                     continue;
                 }
-                file_put_contents($absPath, $bytes); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.ABSPATHDetected -- writes into a controlled cache dir, not web-root.
+                \JkdToolkit\Support\Filesystem::write($absPath, $bytes);
             }
 
             $rewritten = str_replace($face['url'], $this->baseUrl . '/' . $relPath, $face['raw']);
@@ -215,7 +215,7 @@ final class LocalFontsCacheService
         // partially cached family already renders the weights it has instead of
         // waiting for the whole set.
         $cssRelPath = $familySlug . '/' . $familySlug . '.css';
-        file_put_contents($familyDir . '/' . $familySlug . '.css', implode("\n", $blocks));
+        \JkdToolkit\Support\Filesystem::write($familyDir . '/' . $familySlug . '.css', implode("\n", $blocks));
 
         $complete = $done === $total;
 
@@ -259,7 +259,7 @@ final class LocalFontsCacheService
             && ($existing['url'] ?? null) === $remoteCssUrl;
 
         if ($sameRequest && is_file($sourcePath)) {
-            $cached = file_get_contents($sourcePath);
+            $cached = \JkdToolkit\Support\Filesystem::read($sourcePath) ?? false;
             if (is_string($cached) && $cached !== '') {
                 return $cached;
             }
@@ -270,7 +270,7 @@ final class LocalFontsCacheService
             return null;
         }
 
-        file_put_contents($sourcePath, $css); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.ABSPATHDetected -- controlled cache dir.
+        \JkdToolkit\Support\Filesystem::write($sourcePath, $css);
 
         return $css;
     }
@@ -339,7 +339,7 @@ final class LocalFontsCacheService
             return null;
         }
 
-        $css = file_get_contents($path); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local cache file.
+        $css = \JkdToolkit\Support\Filesystem::read($path) ?? false;
 
         return $css === false ? null : $css;
     }

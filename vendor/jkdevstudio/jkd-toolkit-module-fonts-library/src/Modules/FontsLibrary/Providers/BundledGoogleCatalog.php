@@ -42,7 +42,7 @@ final class BundledGoogleCatalog
             return [];
         }
 
-        $decoded = json_decode((string) file_get_contents($this->path), true);
+        $decoded = \JkdToolkit\Support\Filesystem::readJson($this->path);
         if (!is_array($decoded)) {
             return [];
         }
@@ -85,7 +85,7 @@ final class BundledGoogleCatalog
         if (!is_file($this->axesPath) || !is_readable($this->axesPath)) {
             return [];
         }
-        $decoded = json_decode((string) file_get_contents($this->axesPath), true);
+        $decoded = \JkdToolkit\Support\Filesystem::readJson($this->axesPath);
         return is_array($decoded) ? $decoded : [];
     }
 

@@ -155,7 +155,7 @@ final class DemoFontsInstaller
     /** A server answering with an error page still returns 200 and a file; check the bytes. */
     private function isFontFile(string $path): bool
     {
-        $head = file_get_contents($path, false, null, 0, 4); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading 4 bytes of a local temp file.
+        $head = substr((string) \JkdToolkit\Support\Filesystem::read($path), 0, 4);
 
         return is_string($head) && in_array($head, self::SIGNATURES, true);
     }

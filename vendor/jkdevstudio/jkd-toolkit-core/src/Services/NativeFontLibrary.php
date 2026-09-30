@@ -247,10 +247,11 @@ final class NativeFontLibrary
             return null;
         }
 
-        $name = $base . '.' . $ext;
-        $ok   = is_file($tmp)
-            && in_array((string) file_get_contents($tmp, false, null, 0, 4), self::SIGNATURES, true)
-            && copy($tmp, $dir . '/' . $name);
+        $name  = $base . '.' . $ext;
+        $fs    = \JkdToolkit\Support\Filesystem::get();
+        $bytes = $fs !== null && is_file($tmp) ? (string) $fs->get_contents($tmp) : '';
+        $ok    = in_array(substr($bytes, 0, 4), self::SIGNATURES, true)
+            && $fs->copy($tmp, $dir . '/' . $name, true);
         wp_delete_file($tmp);
 
         return $ok ? $name : null;

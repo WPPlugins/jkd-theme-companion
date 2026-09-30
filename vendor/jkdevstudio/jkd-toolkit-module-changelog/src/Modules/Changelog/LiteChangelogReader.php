@@ -62,7 +62,7 @@ final class LiteChangelogReader
             return [];
         }
 
-        $contents = (string) file_get_contents($readme);
+        $contents = (string) \JkdToolkit\Support\Filesystem::read($readme);
 
         return $contents === '' ? [] : self::parseReadme($contents);
     }

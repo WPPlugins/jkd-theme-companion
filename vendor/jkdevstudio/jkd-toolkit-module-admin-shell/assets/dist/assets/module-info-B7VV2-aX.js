@@ -1,10 +1,11 @@
 import { r as reactExports, j as jsxRuntimeExports, L as Link } from "./vendor-react-CBbdtnf2.js";
-import { _ as __, B as Button, d as cn, T as Tooltip, m as TooltipTrigger, n as TooltipContent, b as apiFetchData, x as apiFetchRaw, C as Card, o as CardHeader, q as CardTitle, c as CardContent, S as Skeleton, k as jkdToast, s as sprintf, u as useAppStore, y as TooltipProvider, P as PageHeader } from "./module-upgrade-Dd7HpzqW.js";
-import { B as Badge } from "./module-dashboard-D1O-RxPt.js";
-import { E as ErrorState } from "./module-preferences-QdQWHA5P.js";
-import { aI as Check, e as Copy, aD as ScrollText, a9 as Eye, D as Download, au as Layers, b1 as Server, aA as Stethoscope, I as Info } from "./vendor-icons-DEry0Tua.js";
+import { _ as __, s as sprintf } from "./host-runtime-BroS_2SK.js";
+import { B as Button, d as cn, T as Tooltip, k as TooltipTrigger, l as TooltipContent, b as apiFetchData, s as apiFetchRaw, C as Card, m as CardHeader, n as CardTitle, c as CardContent, S as Skeleton, j as jkdToast, u as useAppStore, t as TooltipProvider, P as PageHeader } from "./module-upgrade-DPWVP9sQ.js";
+import { B as Badge } from "./module-dashboard-CyZnQrGa.js";
+import { E as ErrorState } from "./module-preferences-DNSD2Xz_.js";
+import { aI as Check, e as Copy, aD as ScrollText, a9 as Eye, D as Download, au as Layers, b2 as Server, aA as Stethoscope, I as Info } from "./vendor-icons-BSdmf035.js";
 import { a as useQuery } from "./vendor-query-CSqY8G1x.js";
-import { D as Dialog, d as DialogTrigger, e as DialogContent, f as DialogHeader, g as DialogTitle, h as DialogDescription } from "./module-demo-import-D4ejlxea.js";
+import { D as Dialog, d as DialogTrigger, e as DialogContent, f as DialogHeader, g as DialogTitle, h as DialogDescription } from "./module-demo-import-_qsWW0UM.js";
 async function copyToClipboard(text) {
   var _a;
   try {
@@ -417,6 +418,10 @@ function InfoPage() {
             block.rows.map((row, idx) => /* @__PURE__ */ jsxRuntimeExports.jsx(Row, { row }, `${block.id}-${idx}`))
           ] }, block.id)),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [
+            hasDiagnostics && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "brand", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Link, { to: "/tools?tab=diagnostics", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Stethoscope, {}),
+              __("Run diagnostics", "jkd-toolkit")
+            ] }) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               CopyButton,
               {
@@ -428,11 +433,7 @@ function InfoPage() {
                   message: ok ? __("System info copied.", "jkd-toolkit") : __("Could not copy to clipboard.", "jkd-toolkit")
                 })
               }
-            ),
-            hasDiagnostics && /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { asChild: true, variant: "secondary", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Link, { to: "/tools?tab=diagnostics", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Stethoscope, {}),
-              __("Run diagnostics", "jkd-toolkit")
-            ] }) })
+            )
           ] })
         ] })
       ] })

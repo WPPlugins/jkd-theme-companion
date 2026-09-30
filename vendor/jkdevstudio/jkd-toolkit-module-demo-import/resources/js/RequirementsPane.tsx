@@ -10,6 +10,7 @@ import {
   type DependentPlugin,
 } from './PluginLogo';
 import type { PackPreflight, PreflightPlugin, PreflightIntegration } from './useDemoPack';
+import studioMark from './assets/studio-mark.svg';
 
 /** Why a row is left for the user to handle themselves. */
 function pluginManualReason(plugin: PreflightPlugin): string {
@@ -93,7 +94,12 @@ export function RequirementsPane({
             {pluginRows.map((p) => (
               <div key={p.slug} className="flex items-center gap-2 text-sm">
                 <PluginLogo
-                  plugin={known.get(p.slug) ?? { slug: p.slug, name: p.name }}
+                  plugin={
+                    // The theme's own Pro plugin has no directory icon; it is ours.
+                    p.source === 'companion'
+                      ? { slug: p.slug, name: p.name, logo: studioMark }
+                      : known.get(p.slug) ?? { slug: p.slug, name: p.name }
+                  }
                   wporg={p.source === 'wordpress.org'}
                   size="sm"
                 />

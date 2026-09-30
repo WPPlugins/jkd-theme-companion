@@ -39,8 +39,7 @@ final class ThemeOptions
                 if (!is_readable($source)) {
                     return $manager;
                 }
-                $json = file_get_contents($source);
-                $data = is_string($json) ? json_decode($json, true) : null;
+                $data = \JkdToolkit\Support\Filesystem::readJson($source);
             }
 
             if (is_array($data)) {

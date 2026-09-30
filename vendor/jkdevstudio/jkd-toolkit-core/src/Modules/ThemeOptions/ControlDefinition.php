@@ -186,11 +186,21 @@ class ControlDefinition
             return null;
         }
 
-        if ($this->sensitive || self::holdsSecret($this->type, $this->extra)) {
+        if ($this->isSecret()) {
             return null;
         }
 
         return is_string($this->exposeToJs) ? $this->exposeToJs : $this->id;
+    }
+
+    /**
+     * Whether this control's value must never leave the site: a credential type
+     * (directly or nested) or a control the theme flagged `sensitive`. Read by the
+     * front-end exposure collector, the backup export and the demo-pack export.
+     */
+    public function isSecret(): bool
+    {
+        return $this->sensitive || self::holdsSecret($this->type, $this->extra);
     }
 
     /**

@@ -165,9 +165,9 @@ class AdminPage
         }
 
         if (str_ends_with(strtolower($diskPath), '.svg')) {
-            $svg = file_get_contents($diskPath);
-            if ($svg !== false) {
-                return 'data:image/svg+xml;base64,' . base64_encode($svg);
+            $svg = \JkdToolkit\Support\Filesystem::read($diskPath);
+            if ($svg !== null) {
+                return 'data:image/svg+xml;base64,' . \JkdToolkit\Support\Base64::encode($svg);
             }
         }
 
@@ -179,9 +179,9 @@ class AdminPage
         $iconPath = Bootstrap::packageDir('jkd-toolkit-module-admin-shell') . 'assets/images/jkd-toolkit-mono.svg';
 
         if ($iconPath !== '' && file_exists($iconPath)) {
-            $svg = file_get_contents($iconPath);
-            if ($svg !== false) {
-                return 'data:image/svg+xml;base64,' . base64_encode($svg);
+            $svg = \JkdToolkit\Support\Filesystem::read($iconPath);
+            if ($svg !== null) {
+                return 'data:image/svg+xml;base64,' . \JkdToolkit\Support\Base64::encode($svg);
             }
         }
 

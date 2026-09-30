@@ -66,7 +66,7 @@ final class DemoCli
      * : Comma-separated post IDs. Defaults to every exportable post.
      *
      * [--media=<mode>]
-     * : used | all | none. Default: all.
+     * : used | all | none. Default: all (a page pack treats `all` as `used`).
      *
      * [--blocks=<list>]
      * : Comma-separated data blocks to include, or `all` (default):
@@ -121,7 +121,7 @@ final class DemoCli
             ? (string) $assoc['file']
             : getcwd() . '/' . $pack['filename'];
 
-        if (file_put_contents($file, $pack['json']) === false) {
+        if (!\JkdToolkit\Support\Filesystem::write($file, $pack['json'])) {
             WP_CLI::error('Could not write ' . $file);
             return;
         }

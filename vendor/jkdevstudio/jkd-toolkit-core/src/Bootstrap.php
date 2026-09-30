@@ -223,6 +223,47 @@ final class Bootstrap
                 self::$vendors[] = ['dir' => $dir, 'url' => $url];
             }
         }
+
+        self::restackAutoloaders(array_column(self::$vendors, 'dir'));
+    }
+
+    /**
+     * Put the newest vendor's Composer autoloader first in the SPL stack.
+     *
+     * Composer registers every loader with prepend=true, and the coordinator
+     * requires the autoloads newest-first, so the OLDEST ends up answering first.
+     * Classes loaded during boot came from the newest (its bootstrap files ran
+     * before any other loader existed), but everything loaded later - the asset
+     * manager, a REST controller, a service built on first use - came from the
+     * oldest copy, running against the newest core. An old Companion on a new
+     * theme then enqueued a stale manifest path and every page was blank.
+     *
+     * Lives here, not in the coordinator, because the coordinator that runs is
+     * whichever consumer loaded first (a plugin, before the theme), so an old
+     * Companion's copy would keep the bug alive; this class always comes from the
+     * newest vendor, and every coordinator ever shipped calls registerVendors().
+     *
+     * @param list<string> $dirs Vendor dirs, newest first.
+     */
+    private static function restackAutoloaders(array $dirs): void
+    {
+        if (!method_exists(\Composer\Autoload\ClassLoader::class, 'getRegisteredLoaders')) {
+            return;
+        }
+
+        $loaders = [];
+        foreach (\Composer\Autoload\ClassLoader::getRegisteredLoaders() as $vendorDir => $loader) {
+            $loaders[rtrim((string) (realpath($vendorDir) ?: $vendorDir), '/\\')] = $loader;
+        }
+
+        // Oldest first, each re-registered on top, so the newest finishes on top.
+        foreach (array_reverse($dirs) as $dir) {
+            $key = rtrim((string) (realpath($dir) ?: $dir), '/\\');
+            if (isset($loaders[$key])) {
+                $loaders[$key]->unregister();
+                $loaders[$key]->register(true);
+            }
+        }
     }
 
     /**

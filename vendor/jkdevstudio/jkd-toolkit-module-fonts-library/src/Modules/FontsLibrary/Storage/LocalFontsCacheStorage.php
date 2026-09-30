@@ -41,7 +41,7 @@ final class LocalFontsCacheStorage
         if (!is_file($path)) {
             return [];
         }
-        $raw = file_get_contents($path);
+        $raw = \JkdToolkit\Support\Filesystem::read($path) ?? false;
         if ($raw === false) {
             return [];
         }
@@ -91,7 +91,7 @@ final class LocalFontsCacheStorage
     private function writeManifest(array $manifest): void
     {
         $this->ensureDirExists();
-        file_put_contents(
+        \JkdToolkit\Support\Filesystem::write(
             $this->manifestPath(),
             (string) json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
         );

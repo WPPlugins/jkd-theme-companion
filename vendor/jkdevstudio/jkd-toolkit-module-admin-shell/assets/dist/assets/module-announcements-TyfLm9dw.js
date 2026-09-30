@@ -1,7 +1,8 @@
 import { r as reactExports, a as reactDomExports, j as jsxRuntimeExports } from "./vendor-react-CBbdtnf2.js";
-import { d as cn, _ as __, E as EmptyState, B as Button, b as apiFetchData, u as useAppStore } from "./module-upgrade-Dd7HpzqW.js";
-import { B as Badge } from "./module-dashboard-D1O-RxPt.js";
-import { a8 as Megaphone, V as RefreshCw, X, j as ChevronDown, ax as ExternalLink } from "./vendor-icons-DEry0Tua.js";
+import { _ as __ } from "./host-runtime-BroS_2SK.js";
+import { d as cn, E as EmptyState, B as Button, b as apiFetchData, u as useAppStore } from "./module-upgrade-DPWVP9sQ.js";
+import { B as Badge } from "./module-dashboard-CyZnQrGa.js";
+import { a8 as Megaphone, V as RefreshCw, X, j as ChevronDown, ax as ExternalLink } from "./vendor-icons-BSdmf035.js";
 import { b as useQueryClient, a as useQuery, u as useMutation } from "./vendor-query-CSqY8G1x.js";
 const ADMIN_BAR_OFFSET = "var(--wp-admin--admin-bar--height, 32px)";
 function portalTarget() {

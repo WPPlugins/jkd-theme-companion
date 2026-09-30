@@ -2081,6 +2081,17 @@ final class PackImportService
             $target = $remapper->id((int) $node['id'], IdMap::ATTACHMENTS, $surface);
             if ($target !== null) {
                 $node['id'] = $target;
+                // The id is what the builder picked; the url beside it is only a
+                // copy, and it can be stale in the source (a page copied from
+                // another subsite keeps that site's upload path). A prefix swap of
+                // such a path lands on a file that never existed, so the url is
+                // read back from the imported attachment instead.
+                // ponytail: always the full-size url; a builder that stores a sized
+                // url here gets the original, which still renders.
+                $url = wp_get_attachment_url($target);
+                if (is_string($url) && $url !== '') {
+                    $node['url'] = $url;
+                }
             }
         }
 
@@ -3128,7 +3139,7 @@ final class PackImportService
     {
         $local = apply_filters('jkd-toolkit/demo_import/resolve_pack', null, $slug, $type, $entry);
         if (is_string($local) && $local !== '' && is_readable($local)) {
-            $data = json_decode((string) file_get_contents($local), true);
+            $data = \JkdToolkit\Support\Filesystem::readJson($local);
             return is_array($data) && $this->isSupportedPack($data) ? $data : null;
         }
 
