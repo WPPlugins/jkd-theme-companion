@@ -29,8 +29,8 @@
       "_vendor-query-CSqY8G1x.js"
     ]
   },
-  "_module-demo-import-_qsWW0UM.js": {
-    "file": "assets/module-demo-import-_qsWW0UM.js",
+  "_module-demo-import-YONZlcRB.js": {
+    "file": "assets/module-demo-import-YONZlcRB.js",
     "name": "module-demo-import",
     "isDynamicEntry": true,
     "imports": [
@@ -45,8 +45,8 @@
       "_vendor-radix-CO8qP6_5.js"
     ]
   },
-  "_module-info-B7VV2-aX.js": {
-    "file": "assets/module-info-B7VV2-aX.js",
+  "_module-info-Cp4-Qy8g.js": {
+    "file": "assets/module-info-Cp4-Qy8g.js",
     "name": "module-info",
     "isDynamicEntry": true,
     "imports": [
@@ -57,7 +57,7 @@
       "_module-preferences-DNSD2Xz_.js",
       "_vendor-icons-BSdmf035.js",
       "_vendor-query-CSqY8G1x.js",
-      "_module-demo-import-_qsWW0UM.js"
+      "_module-demo-import-YONZlcRB.js"
     ]
   },
   "_module-integrations-BlQO_VUF.js": {
@@ -106,15 +106,15 @@
     "file": "assets/module-theme-options-l0sNRNKZ.js",
     "name": "module-theme-options"
   },
-  "_module-tools-BG1NmlS-.js": {
-    "file": "assets/module-tools-BG1NmlS-.js",
+  "_module-tools-CGN0Xc-P.js": {
+    "file": "assets/module-tools-CGN0Xc-P.js",
     "name": "module-tools",
     "isDynamicEntry": true,
     "imports": [
       "_module-upgrade-DPWVP9sQ.js",
       "_vendor-react-CBbdtnf2.js",
       "_host-runtime-BroS_2SK.js",
-      "_module-demo-import-_qsWW0UM.js",
+      "_module-demo-import-YONZlcRB.js",
       "_vendor-query-CSqY8G1x.js",
       "_module-dashboard-CyZnQrGa.js",
       "_vendor-icons-BSdmf035.js"
@@ -185,7 +185,7 @@
     "src": "node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2"
   },
   "packages/base/module-fonts-library/resources/js/FontsPage.tsx": {
-    "file": "assets/module-fonts-library-_woofYTk.js",
+    "file": "assets/module-fonts-library-Chp9igv3.js",
     "name": "module-fonts-library",
     "src": "packages/base/module-fonts-library/resources/js/FontsPage.tsx",
     "isDynamicEntry": true,
@@ -193,13 +193,13 @@
       "_vendor-react-CBbdtnf2.js",
       "_host-runtime-BroS_2SK.js",
       "_module-upgrade-DPWVP9sQ.js",
-      "_module-tools-BG1NmlS-.js",
+      "_module-tools-CGN0Xc-P.js",
       "_vendor-query-CSqY8G1x.js",
       "_module-dashboard-CyZnQrGa.js",
       "_module-preferences-DNSD2Xz_.js",
       "_module-announcements-TyfLm9dw.js",
       "_vendor-icons-BSdmf035.js",
-      "_module-demo-import-_qsWW0UM.js",
+      "_module-demo-import-YONZlcRB.js",
       "_module-integrations-BlQO_VUF.js",
       "_vendor-radix-CO8qP6_5.js",
       "_vendor-style-utils-BlsH02dj.js",
@@ -207,7 +207,7 @@
     ]
   },
   "packages/pro/module-ai/resources/js/AIPage.tsx": {
-    "file": "assets/module-ai-DUWNE2yH.js",
+    "file": "assets/module-ai-BZ3ITL62.js",
     "name": "module-ai",
     "src": "packages/pro/module-ai/resources/js/AIPage.tsx",
     "isDynamicEntry": true,
@@ -215,11 +215,11 @@
       "_module-upgrade-DPWVP9sQ.js",
       "_vendor-react-CBbdtnf2.js",
       "_host-runtime-BroS_2SK.js",
-      "_module-demo-import-_qsWW0UM.js",
-      "_module-tools-BG1NmlS-.js",
+      "_module-demo-import-YONZlcRB.js",
+      "_module-tools-CGN0Xc-P.js",
       "_module-dashboard-CyZnQrGa.js",
       "_module-preferences-DNSD2Xz_.js",
-      "_module-info-B7VV2-aX.js",
+      "_module-info-Cp4-Qy8g.js",
       "_vendor-query-CSqY8G1x.js",
       "_vendor-icons-BSdmf035.js",
       "_vendor-radix-CO8qP6_5.js",
@@ -259,15 +259,15 @@
       "_module-integrations-BlQO_VUF.js",
       "jkd-toolkit-empty-module",
       "jkd-toolkit-empty-module",
-      "_module-demo-import-_qsWW0UM.js",
-      "_module-tools-BG1NmlS-.js",
-      "_module-info-B7VV2-aX.js",
+      "_module-demo-import-YONZlcRB.js",
+      "_module-tools-CGN0Xc-P.js",
+      "_module-info-Cp4-Qy8g.js",
       "_module-notifications-DSBQjJ5x.js",
       "packages/base/module-fonts-library/resources/js/FontsPage.tsx",
       "packages/pro/module-ai/resources/js/AIPage.tsx"
     ],
     "css": [
-      "assets/main-D2e6fOAa.css"
+      "assets/main-CUzCZzAf.css"
     ],
     "assets": [
       "assets/Geist-Variable-CrgPqtmy.woff2"

@@ -1889,6 +1889,17 @@ function TypeGroup({
 }) {
   const [open, setOpen] = reactExports.useState(true);
   const ids = group.items.map((i) => i.id);
+  const anchor = reactExports.useRef(null);
+  const shift = reactExports.useRef(false);
+  const pick = (index) => {
+    if (!singleSelect && shift.current && anchor.current !== null) {
+      const [from, to] = [anchor.current, index].sort((a, b) => a - b);
+      onToggleAll(ids.slice(from, to + 1), !selected.has(ids[index]));
+    } else {
+      onToggleItem(ids[index]);
+    }
+    anchor.current = index;
+  };
   const selectedCount = ids.filter((id) => selected.has(id)).length;
   const allSelected = selectedCount === ids.length && ids.length > 0;
   const someSelected = selectedCount > 0 && !allSelected;
@@ -1939,14 +1950,16 @@ function TypeGroup({
         }
       )
     ] }),
-    open && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "max-h-56 space-y-px overflow-y-auto border-t border-border px-3 py-1.5", children: group.items.map((item) => {
+    open && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "max-h-56 space-y-px overflow-y-auto border-t border-border px-3 py-1.5", children: group.items.map((item, index) => {
       const isSelected = selected.has(item.id);
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(
         "label",
         {
           className: "flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1 hover:bg-muted/60",
+          onClickCapture: (e) => shift.current = e.shiftKey,
+          onMouseDown: (e) => e.shiftKey && e.preventDefault(),
           children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Checkbox, { checked: isSelected, onCheckedChange: () => onToggleItem(item.id) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Checkbox, { checked: isSelected, onCheckedChange: () => pick(index) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               "span",
               {
@@ -2209,17 +2222,20 @@ function ExportBuilder() {
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Label, { children: singleSelect ? __("Page", "jkd-toolkit") : __("Content", "jkd-toolkit") }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-2", children: visibleTypes.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "rounded-lg border border-dashed border-muted-foreground/25 px-3 py-4 text-sm text-muted-foreground", children: __("This site has no pages to export yet.", "jkd-toolkit") }) : visibleTypes.map((group) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-          TypeGroup,
-          {
-            group,
-            selected,
-            onToggleItem: toggleItem,
-            onToggleAll: toggleAll,
-            singleSelect
-          },
-          group.type
-        )) })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
+          visibleTypes.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "rounded-lg border border-dashed border-muted-foreground/25 px-3 py-4 text-sm text-muted-foreground", children: __("This site has no pages to export yet.", "jkd-toolkit") }) : visibleTypes.map((group) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+            TypeGroup,
+            {
+              group,
+              selected,
+              onToggleItem: toggleItem,
+              onToggleAll: toggleAll,
+              singleSelect
+            },
+            group.type
+          )),
+          !singleSelect && visibleTypes.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: __("Hold Shift and click to select a range.", "jkd-toolkit") })
+        ] })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Separator, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1.5", children: [
@@ -2533,24 +2549,8 @@ function SettingRow({
 }
 function DemoSettings() {
   const { query, saveMutation } = useDemoSettings();
-  const queryClient = useQueryClient();
-  const catalog = useDemoCatalog();
   const [form, setForm] = reactExports.useState({ php_time_limit: 0, batch_size: 20 });
   const [saveSuccess, setSaveSuccess] = reactExports.useState(false);
-  const hasHubDemos = Object.values(catalog.data ?? {}).some(
-    (list) => list.some((e) => e.requires_download)
-  );
-  const refreshStock = useMutation({
-    mutationFn: () => apiFetch("demo/refresh", { method: "POST" }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["demo-catalog"] });
-      jkdToast({ type: "success", message: __("Demo stock refreshed.", "jkd-toolkit") });
-    },
-    onError: (e) => jkdToast({
-      type: "error",
-      message: e instanceof Error ? e.message : __("Could not refresh demos.", "jkd-toolkit")
-    })
-  });
   reactExports.useEffect(() => {
     if (query.data) {
       setForm(query.data);
@@ -2572,36 +2572,20 @@ function DemoSettings() {
       {
         title: __("Settings", "jkd-toolkit"),
         description: __("Tune how demo content is imported on your server.", "jkd-toolkit"),
-        actions: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-          hasHubDemos && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            Button,
-            {
-              type: "button",
-              variant: "secondary",
-              size: "sm",
-              onClick: () => refreshStock.mutate(),
-              disabled: refreshStock.isPending,
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, { size: 15, "aria-hidden": true, className: cn(refreshStock.isPending && "animate-spin") }),
-                __("Refresh demos", "jkd-toolkit")
-              ]
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            Button,
-            {
-              type: "button",
-              variant: "primary",
-              size: "sm",
-              onClick: onSave,
-              disabled: saveMutation.isPending || isUnchanged || query.isLoading,
-              children: saveMutation.isPending ? __("Saving...", "jkd-toolkit") : saveSuccess ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { size: 14 }),
-                __("Saved", "jkd-toolkit")
-              ] }) : __("Save settings", "jkd-toolkit")
-            }
-          )
-        ] })
+        actions: /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Button,
+          {
+            type: "button",
+            variant: "primary",
+            size: "sm",
+            onClick: onSave,
+            disabled: saveMutation.isPending || isUnchanged || query.isLoading,
+            children: saveMutation.isPending ? __("Saving...", "jkd-toolkit") : saveSuccess ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { size: 14 }),
+              __("Saved", "jkd-toolkit")
+            ] }) : __("Save settings", "jkd-toolkit")
+          }
+        )
       }
     ),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { className: "max-w-card-action", children: [

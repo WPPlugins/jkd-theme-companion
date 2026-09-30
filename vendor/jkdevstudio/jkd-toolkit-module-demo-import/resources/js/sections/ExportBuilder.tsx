@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ChevronRight, CornerDownRight, Download, Loader2, Sparkles, Images, Ban, Info } from 'lucide-react';
@@ -65,6 +65,21 @@ function TypeGroup({
 }) {
   const [open, setOpen] = useState(true);
   const ids = group.items.map((i) => i.id);
+  // Shift-click selects a range: from the last item clicked in THIS group to
+  // the one clicked now, all set to the clicked item's new state. The shift key
+  // is read on the label's click (the checkbox's own change event carries none).
+  const anchor = useRef<number | null>(null);
+  const shift = useRef(false);
+
+  const pick = (index: number) => {
+    if (!singleSelect && shift.current && anchor.current !== null) {
+      const [from, to] = [anchor.current, index].sort((a, b) => a - b);
+      onToggleAll(ids.slice(from, to + 1), !selected.has(ids[index]));
+    } else {
+      onToggleItem(ids[index]);
+    }
+    anchor.current = index;
+  };
   const selectedCount = ids.filter((id) => selected.has(id)).length;
   const allSelected = selectedCount === ids.length && ids.length > 0;
   const someSelected = selectedCount > 0 && !allSelected;
@@ -116,14 +131,17 @@ function TypeGroup({
 
       {open && (
         <div className="max-h-56 space-y-px overflow-y-auto border-t border-border px-3 py-1.5">
-          {group.items.map((item) => {
+          {group.items.map((item, index) => {
             const isSelected = selected.has(item.id);
             return (
               <label
                 key={item.id}
                 className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1 hover:bg-muted/60"
+                onClickCapture={(e) => (shift.current = e.shiftKey)}
+                // Shift-click would otherwise select the label text in between.
+                onMouseDown={(e) => e.shiftKey && e.preventDefault()}
               >
-                <Checkbox checked={isSelected} onCheckedChange={() => onToggleItem(item.id)} />
+                <Checkbox checked={isSelected} onCheckedChange={() => pick(index)} />
                 <span
                   className={cn(
                     'truncate text-sm',
@@ -497,6 +515,11 @@ export function ExportBuilder() {
                   singleSelect={singleSelect}
                 />
               ))
+            )}
+            {!singleSelect && visibleTypes.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {__('Hold Shift and click to select a range.', 'jkd-toolkit')}
+              </p>
             )}
           </div>
         </div>

@@ -4,7 +4,7 @@ Tags: demo import, starter content, fonts, google fonts, theme setup
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.6
+Stable tag: 1.3.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,10 @@ Adobe's font service.
 **Privacy policy:** [adobe.com/privacy/policy.html](https://www.adobe.com/privacy/policy.html)
 
 == Changelog ==
+
+= 1.3.7 =
+* Fixed: a demo that was replaced on the hub is downloaded again instead of the old copy.
+* Shift+click selects a range of content groups when you export a demo.
 
 = 1.3.6 =
 * Fixed: the plugin's pages were blank after installing it from WordPress.org.

@@ -36,8 +36,6 @@ final class PublicDemoCatalog extends PublicHubReader
     private const TRANSIENT = 'jkd_toolkit_public_demos';
     private const TYPES     = ['demos', 'pages'];
     private const ASSETS    = 'jkd_toolkit_public_demos_assets';
-    /** How long a downloaded pack file is reused before it is fetched again. */
-    private const PACK_MAX_AGE = 12 * HOUR_IN_SECONDS;
 
     private ?ThumbnailCache $thumbnails = null;
 
@@ -159,11 +157,14 @@ final class PublicDemoCatalog extends PublicHubReader
     }
 
     /**
-     * Fetch a FRESH single-use download_url for a free entry straight from the
-     * Hub (the cached catalogue's url would be expired). Returns null for a
-     * premium / unknown entry or any failure.
+     * The live catalogue entry for a free pack - its FRESH single-use
+     * download_url (the cached catalogue's would be expired) plus what the Hub
+     * says about the file, to tell whether a cached copy is still current. Null
+     * for a premium / unknown entry or any failure.
+     *
+     * @return array{url: string, sha256: string|null, size: int|null}|null
      */
-    private function freshDownloadUrl(string $type, string $slug): ?string
+    private function freshEntry(string $type, string $slug): ?array
     {
         $sourceId = (string) $this->config->get('source_id', '');
         if ($sourceId === '') {
@@ -175,7 +176,15 @@ final class PublicDemoCatalog extends PublicHubReader
         foreach ($list as $entry) {
             if (is_array($entry) && sanitize_key((string) ($entry['id'] ?? '')) === $slug) {
                 $url = $entry['download_url'] ?? '';
-                return is_string($url) && $url !== '' ? $url : null;
+                if (!is_string($url) || $url === '') {
+                    return null;
+                }
+
+                return [
+                    'url'    => $url,
+                    'sha256' => is_string($entry['sha256'] ?? null) && $entry['sha256'] !== '' ? strtolower($entry['sha256']) : null,
+                    'size'   => isset($entry['size']) && is_numeric($entry['size']) ? (int) $entry['size'] : null,
+                ];
             }
         }
 
@@ -191,20 +200,19 @@ final class PublicDemoCatalog extends PublicHubReader
     {
         $path = rtrim(get_temp_dir(), '/\\') . '/jkd-toolkit-demo-' . md5($type . ':' . $slug) . '.json';
 
-        // A pack is several MB. Re-importing, rolling back and importing again -
-        // which is exactly what setting a site up looks like - pulled the whole
-        // file every time. Half a day is the compromise: long enough that a
-        // session of imports downloads once, short enough that a demo republished
-        // in the morning is picked up the same day.
-        if (is_readable($path) && (time() - (int) @filemtime($path)) < self::PACK_MAX_AGE) {
+        // A pack is several MB, and setting a site up means import, roll back,
+        // import again - so a copy is reused while it is still the file the Hub
+        // serves. Checked against the live entry, not by age: a pack replaced on
+        // the Hub must not keep installing the old file for half a day.
+        $entry = $this->freshEntry($type, $slug);
+        if (\JkdToolkit\Demo\PackCache::isCurrent($path, $entry)) {
             return $path;
         }
-
-        $url = $this->freshDownloadUrl($type, $slug);
-        if ($url === null || !function_exists('wp_remote_get')) {
+        if ($entry === null || !function_exists('wp_remote_get')) {
             // A stale copy still beats no import at all.
             return is_readable($path) ? $path : null;
         }
+        $url = $entry['url'];
 
         $response = wp_remote_get($url, ['timeout' => 30]);
         if (is_wp_error($response) || (int) wp_remote_retrieve_response_code($response) !== 200) {

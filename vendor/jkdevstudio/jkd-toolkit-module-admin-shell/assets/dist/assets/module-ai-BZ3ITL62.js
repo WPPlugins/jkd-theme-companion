@@ -1,11 +1,11 @@
 import { d as cn, b as apiFetchData, C as Card, c as CardContent, S as Skeleton, m as CardHeader, n as CardTitle, o as CardDescription, B as Button, A as Accordion, v as AccordionItem, w as AccordionTrigger, x as AccordionContent, j as jkdToast, u as useAppStore, P as PageHeader, F as FeatureGate, _ as __vitePreload } from "./module-upgrade-DPWVP9sQ.js";
 import { j as jsxRuntimeExports, f as useSearchParams, r as reactExports } from "./vendor-react-CBbdtnf2.js";
 import { _ as __ } from "./host-runtime-BroS_2SK.js";
-import { u as useTabParam, T as Tabs, a as TabsList, b as TabsTrigger, c as TabsContent } from "./module-demo-import-_qsWW0UM.js";
-import { L as LicenseGate } from "./module-tools-BG1NmlS-.js";
+import { u as useTabParam, T as Tabs, a as TabsList, b as TabsTrigger, c as TabsContent } from "./module-demo-import-YONZlcRB.js";
+import { L as LicenseGate } from "./module-tools-CGN0Xc-P.js";
 import { u as useProLock, A as Alert, c as ProChip, B as Badge } from "./module-dashboard-CyZnQrGa.js";
 import { L as Label, S as Switch, I as Input } from "./module-preferences-DNSD2Xz_.js";
-import { C as CopyButton } from "./module-info-B7VV2-aX.js";
+import { C as CopyButton } from "./module-info-Cp4-Qy8g.js";
 import { a as useQuery, b as useQueryClient, u as useMutation } from "./vendor-query-CSqY8G1x.js";
 import { i as ChevronRight, L as LoaderCircle, f as Trash2, aI as Check, aF as KeyRound, b6 as ServerCog, o as TriangleAlert, aJ as Lock } from "./vendor-icons-BSdmf035.js";
 import "./vendor-radix-CO8qP6_5.js";

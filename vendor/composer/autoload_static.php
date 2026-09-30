@@ -117,6 +117,7 @@ class ComposerStaticInitd6d24dcae70ea03f546c2a6c32288aed
         'JkdToolkit\\Demo\\Export\\ExportService' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-demo-import/src/Demo/Export/ExportService.php',
         'JkdToolkit\\Demo\\Export\\MediaDependencyResolver' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-demo-import/src/Demo/Export/MediaDependencyResolver.php',
         'JkdToolkit\\Demo\\MediaImporter' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-demo-import/src/Demo/MediaImporter.php',
+        'JkdToolkit\\Demo\\PackCache' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-demo-import/src/Demo/PackCache.php',
         'JkdToolkit\\Demo\\Pack\\PackImportService' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-demo-import/src/Demo/Pack/PackImportService.php',
         'JkdToolkit\\Demo\\Pages\\PagesModule' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-demo-import-pages/src/Demo/Pages/PagesModule.php',
         'JkdToolkit\\Demo\\PreflightService' => __DIR__ . '/..' . '/jkdevstudio/jkd-toolkit-module-demo-import/src/Demo/PreflightService.php',

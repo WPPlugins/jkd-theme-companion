@@ -51,6 +51,7 @@ return array(
     'JkdToolkit\\Demo\\Export\\ExportService' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-demo-import/src/Demo/Export/ExportService.php',
     'JkdToolkit\\Demo\\Export\\MediaDependencyResolver' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-demo-import/src/Demo/Export/MediaDependencyResolver.php',
     'JkdToolkit\\Demo\\MediaImporter' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-demo-import/src/Demo/MediaImporter.php',
+    'JkdToolkit\\Demo\\PackCache' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-demo-import/src/Demo/PackCache.php',
     'JkdToolkit\\Demo\\Pack\\PackImportService' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-demo-import/src/Demo/Pack/PackImportService.php',
     'JkdToolkit\\Demo\\Pages\\PagesModule' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-demo-import-pages/src/Demo/Pages/PagesModule.php',
     'JkdToolkit\\Demo\\PreflightService' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-demo-import/src/Demo/PreflightService.php',

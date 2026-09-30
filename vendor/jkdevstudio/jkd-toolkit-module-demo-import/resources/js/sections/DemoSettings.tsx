@@ -1,19 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { __ } from '@wordpress/i18n';
-import { Check, RefreshCw } from 'lucide-react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Check } from 'lucide-react';
 import { PageHeader } from '@/components/ui/page-header';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
 import { jkdToast } from '@/lib/toast';
-import { apiFetch } from '@/api/client';
-import type { ApiResponse } from '@/types/api';
 import { useDemoSettings } from '../useDemoSettings';
-import { useDemoCatalog } from '../useDemoCatalog';
 import type { DemoSettings as DemoSettingsValues } from '../useDemoSettings';
 
 /**
@@ -53,29 +48,8 @@ function SettingRow({
  */
 export function DemoSettings() {
   const { query, saveMutation } = useDemoSettings();
-  const queryClient = useQueryClient();
-  const catalog = useDemoCatalog();
   const [form, setForm] = useState<DemoSettingsValues>({ php_time_limit: 0, batch_size: 20 });
   const [saveSuccess, setSaveSuccess] = useState(false);
-
-  // The Hub demo stock (and its refresh control) only exists once Hub-served
-  // demos are present - payload presence, no edition check.
-  const hasHubDemos = Object.values(catalog.data ?? {}).some((list) =>
-    (list as Array<{ requires_download?: boolean }>).some((e) => e.requires_download)
-  );
-
-  const refreshStock = useMutation({
-    mutationFn: () => apiFetch<ApiResponse<{ refreshed: boolean }>>('demo/refresh', { method: 'POST' }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['demo-catalog'] });
-      jkdToast({ type: 'success', message: __('Demo stock refreshed.', 'jkd-toolkit') });
-    },
-    onError: (e) =>
-      jkdToast({
-        type: 'error',
-        message: e instanceof Error ? e.message : __('Could not refresh demos.', 'jkd-toolkit'),
-      }),
-  });
 
   // Seed the form once the server value arrives.
   useEffect(() => {
@@ -104,26 +78,13 @@ export function DemoSettings() {
         title={__('Settings', 'jkd-toolkit')}
         description={__('Tune how demo content is imported on your server.', 'jkd-toolkit')}
         actions={
-          <>
-            {hasHubDemos && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => refreshStock.mutate()}
-                disabled={refreshStock.isPending}
-              >
-                <RefreshCw size={15} aria-hidden className={cn(refreshStock.isPending && 'animate-spin')} />
-                {__('Refresh demos', 'jkd-toolkit')}
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={onSave}
-              disabled={saveMutation.isPending || isUnchanged || query.isLoading}
-            >
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={onSave}
+            disabled={saveMutation.isPending || isUnchanged || query.isLoading}
+          >
             {saveMutation.isPending ? (
               __('Saving...', 'jkd-toolkit')
             ) : saveSuccess ? (
@@ -134,8 +95,7 @@ export function DemoSettings() {
             ) : (
               __('Save settings', 'jkd-toolkit')
             )}
-            </Button>
-          </>
+          </Button>
         }
       />
 
