@@ -25,7 +25,7 @@ use JkdToolkit\Modules\FontsLibrary\DTO\FontVariant;
 class WordPressFontsProvider implements FontProviderInterface
 {
     public function slug(): string  { return 'wordpress'; }
-    public function label(): string { return 'WordPress Fonts Library'; }
+    public function label(): string { return __('WordPress Fonts Library', 'jkd-toolkit'); }
 
     public function needsAuth(): bool { return false; }
     public function isConfigured(): bool { return true; }
@@ -72,15 +72,13 @@ class WordPressFontsProvider implements FontProviderInterface
                 if (!is_array($fd)) {
                     continue;
                 }
-                $weightRaw = $fd['fontWeight'] ?? '400';
-                $weight    = is_numeric($weightRaw) ? (int) $weightRaw : 400;
-                $style     = (string) ($fd['fontStyle'] ?? 'normal');
-                $key       = $weight . ':' . $style;
+                $variant = self::variant($fd);
+                $key     = $variant->label();
                 if (isset($seen[$key])) {
                     continue;
                 }
                 $seen[$key] = true;
-                $variants[] = new FontVariant($weight, $style, '');
+                $variants[] = $variant;
             }
             if ($variants === []) {
                 $variants[] = new FontVariant(400, 'normal', '');
@@ -96,5 +94,22 @@ class WordPressFontsProvider implements FontProviderInterface
         }
 
         return $out;
+    }
+
+    /**
+     * One installed face as a FontVariant. WordPress accepts any CSS weight
+     * (350, 950) and `oblique`; FontVariant takes only 100..900 in hundreds and
+     * normal/italic, so the weight snaps to the nearest hundred and oblique reads
+     * as italic.
+     *
+     * @param array<string, mixed> $fontFace The face post's decoded content.
+     */
+    private static function variant(array $fontFace): FontVariant
+    {
+        $weightRaw = $fontFace['fontWeight'] ?? '400';
+        $weight    = is_numeric($weightRaw) ? max(100, min(900, (int) round((float) $weightRaw / 100) * 100)) : 400;
+        $style     = strtolower(trim((string) ($fontFace['fontStyle'] ?? 'normal')));
+
+        return new FontVariant($weight, ($style === 'italic' || str_starts_with($style, 'oblique')) ? 'italic' : 'normal', '');
     }
 }

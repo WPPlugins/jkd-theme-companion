@@ -33,7 +33,7 @@ class FontEnqueueService
     /**
      * @param \Closure(): array{load_locally: bool, preload: bool}|null $settingsProvider
      *        Returns the local-cache settings on demand. Null disables local caching
-     *        regardless of the cache service being injected (legacy callers / tests).
+     *        regardless of the cache service being injected (tests).
      */
     public function __construct(
         private readonly FontUsageStorage $usageStorage,
@@ -252,7 +252,7 @@ class FontEnqueueService
      */
     public function cacheFamilyInBackground(string $slug, string $familyName, string $remoteUrl, array $subsets): void
     {
-        if ($this->cache === null) {
+        if ($this->cache === null || !$this->loadLocally()) {
             return;
         }
 
@@ -273,13 +273,18 @@ class FontEnqueueService
      * sliced work as the render path, but has no service instance to hand - and
      * duplicating the URL building there is how the two would come to disagree
      * about which subsets a family was cached for. Returns null when local
-     * caching is not in play (the family is served remotely, so there is nothing
-     * to download).
+     * caching is not in play ("Load fonts locally" is off, or the family is not
+     * a Google one): the family is served remotely, so there is nothing to
+     * download.
      *
      * @return array{done:int,total:int,remaining:int,complete:bool}|null
      */
     public static function cacheOneFamily(\JkdToolkit\Core\Container $container, string $slug, float $budgetSeconds): ?array
     {
+        if (!$container->make(self::class)->loadLocally()) {
+            return null;
+        }
+
         $library = $container->make(FontLibraryService::class);
         $family  = $library->list()[$slug] ?? null;
         if ($family === null || $family->source !== 'google') {

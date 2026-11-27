@@ -11,8 +11,8 @@ use WP_CLI;
  * `wp jkd-toolkit status` - thin adapter over {@see InfoService}, the same method
  * the `get-status` ability delegates to.
  *
- * The one command worth having in a deploy script: theme, version, edition and
- * licence state in a single JSON line, without an authenticated HTTP round trip.
+ * The one command worth having in a deploy script: theme, versions and server
+ * limits in a single JSON line, without an authenticated HTTP round trip.
  */
 final class StatusCli
 {

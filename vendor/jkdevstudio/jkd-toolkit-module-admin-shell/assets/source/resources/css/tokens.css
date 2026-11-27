@@ -1,0 +1,203 @@
+/* ─── shadcn/ui design tokens ────────────────────────────────────────
+ * Defined on `bodybody[class*="page_jkd-toolkit"]` (the body class WP adds ONLY on
+ * our admin page) and duplicated on `#jkd-toolkit-app` so:
+ *   1. The SPA itself sees them
+ *   2. Radix Portals (Select / Popover / DropdownMenu / Dialog / Tooltip)
+ *      that render OUTSIDE #jkd-toolkit-app but inside <body> still inherit them
+ *   3. WP admin pages without `body[class*="page_jkd-toolkit"]` body class never see
+ *      these tokens - zero pollution of other plugins / WP screens.
+ *
+ * `--border` and `--input` are tuned visibly darker than shadcn default so
+ * transparent inputs/selects show crisp clean borders on white cards.
+ *
+ * Accent colour is the studio brand, NOT the visitor's WordPress admin colour
+ * scheme - the SPA has to read as the same product as the Hub admin on every
+ * site. Native WP screens we render into (Customizer controls, Custom Fields
+ * metaboxes, the block inspector) still follow the WP scheme on purpose. */
+@layer base {
+  :root,
+  bodybody[class*="page_jkd-toolkit"],
+  #jkd-toolkit-app {
+    /* shadcn neutral baseColor - light theme defaults, unmodified. */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+    /* Studio brand indigo - the SINGLE recolour knob for every accent surface.
+     * Mirrors the Hub admin's `--hub-accent` (#4F46E5). Everything else in this
+     * file derives from it, so changing this one triplet retints the whole SPA. */
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 93%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 93%;
+    --muted-foreground: 0 0% 45.1%;
+    --accent: 0 0% 93%;
+    --accent-foreground: 0 0% 9%;
+    /* Muted, slightly darker matte red - the stock shadcn 60% red read too
+     * loud across buttons/toasts/badges. Lower saturation + lightness gives a
+     * calmer destructive that still reads clearly as "danger". */
+    --destructive: 3 58% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 243 75% 59%;
+    --radius: 0.5rem;
+    /* shadcn nova references var(--radius-md) etc. in `rounded-[min(...)]`
+     * arbitrary classes. Without these aliases the function falls back to
+     * an unintended unit, producing inconsistent radii across primitives. */
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+
+    /* Brand ramp. --brand-600 derives from --primary so the accent has exactly
+     * one source; the remaining stops are the fixed shades around it. Do NOT
+     * reach for the Tailwind `indigo` palette instead - that key is
+     * deliberately overridden with a desaturated purple in tailwind.config.js. */
+    --brand-50: #EEF2FF;
+    --brand-100: #E0E7FF;
+    --brand-200: #C7D2FE;
+    --brand-300: #A5B4FC;
+    --brand-400: #818CF8;
+    --brand-500: #6366F1;
+    --brand-600: hsl(var(--primary));
+    --brand-700: #4338CA;
+    --brand-800: #3730A3;
+    --brand-900: #312E81;
+
+    /* Accent aliases consumed by the raw CSS partials (range slider, focus
+     * rings, success toast, the Unlock-Pro beam). These used to mirror the
+     * user's WordPress admin colour scheme, which made the SPA look different
+     * on every site; they now follow the studio brand like the Hub admin. */
+    --jkd-toolkit-accent: hsl(var(--primary));
+    --jkd-toolkit-accent-rgb: 79, 70, 229;
+
+    /* ─── Slab edges ────────────────────────────────────────────────────
+     * The Hub admin builds every surface from a 1px border plus a hard,
+     * blur-free bottom edge in the SAME colour. `.jkd-slab` (edge.css) paints
+     * it; these are the palette a variant picks from via `--slab-edge`.
+     * Depth (how tall the bottom edge sits) is a separate knob, --slab-depth. */
+    --edge: #D1D5DB;
+    --edge-soft: #E5E7EB;
+    /* Decoration on a GREY ground. `--edge` is picked to read against white; on
+       `bg-muted` it sits barely a step from the fill and the surface goes flat
+       again. Anything on grey - a segmented track, a raised tab inside one -
+       takes this instead. */
+    --edge-muted: #9CA3AF;
+    --edge-strong: #111827;
+    --edge-focus: #111827;
+    --edge-brand: #312E81;
+    --edge-danger: #991B1B;
+    --edge-success: #064E3B;
+    /* Alert tones - a five-value set per tone, NOT taken from the Tailwind
+       ramps. Those ramps (`blue`, `slate`, `emerald`, ...) are deliberately
+       desaturated for prose and chrome, and an alert built from them lands in
+       the worst spot: a `-100` fill is a grey-blue box, and a `-500`/`-600`
+       edge next to it is almost black, so the border and the hard edge read as
+       shadow rather than as the alert's own colour. Alerts get their own
+       lighter, cleaner tints instead - one hue per tone, four steps down it:
+
+         fill   the ground, high and airy so the panel stays light
+         edge   border AND hard bottom edge; a mid tint of the SAME hue - it
+                has to read as tinted, never as a dark outline
+         icon   the severity signal, the most saturated step
+         title  darkest step, carries the hierarchy
+         text   body prose, one step lighter than the title
+
+       All five sit on one hue, so the surface still reads as one material; the
+       hierarchy comes from the steps, not from leaving the prose neutral grey.
+       Body text keeps >= 7:1 against its own fill. Badges keep their own set. */
+    --alert-info-fill: #EDF4FC;
+    --alert-info-icon: #2A6BA8;
+    --alert-info-title: #143D64;
+    --alert-info-text: #235076;
+    --alert-success-fill: #EAF6F0;
+    --alert-success-icon: #1F7A57;
+    --alert-success-title: #0E4430;
+    --alert-success-text: #1A5B41;
+    --alert-warning-fill: #FDF3E9;
+    --alert-warning-icon: #B0530F;
+    --alert-warning-title: #6B3007;
+    --alert-warning-text: #8A420F;
+    --alert-error-fill: #FDF0F0;
+    --alert-error-icon: #C53030;
+    --alert-error-title: #7B1D1D;
+    --alert-error-text: #982626;
+    --alert-brand-fill: #EEF0FE;
+    --alert-brand-icon: hsl(var(--primary));
+    --alert-brand-title: #2F2C7A;
+    --alert-brand-text: #3E39A8;
+    --edge-alert-success: #96CFB2;
+    --edge-alert-error: #F0A8A8;
+    --edge-alert-warning: #F0BE92;
+    --edge-alert-info: #A3C6E8;
+    --edge-alert-brand: #B4BAFA;
+    /* Soft buttons - the tone-matched actions that sit INSIDE an alert. Fill is
+       one step denser than the alert's own, so the button reads as a control on
+       the panel; the edge is the alert's edge, and the label the alert's title
+       step. They must NOT come off the Tailwind ramps: those are desaturated
+       here, so an `amber-100` button on an orange alert came out visibly a
+       different colour from the border drawn around it. */
+    --btn-danger-soft-fill: #FADDDD;
+    --btn-success-soft-fill: #D8EDE2;
+    --btn-warning-soft-fill: #F9E3CC;
+    --btn-info-soft-fill: #DCEAF7;
+    /* The dark button. Its fill sits a step above black so the edge under it can
+       be darker still - with the fill at `--foreground` (near black) the edge had
+       nothing to be darker than, and the button read flat, unlike the primary
+       beside it. */
+    --btn-dark-fill: #2A2A2E;
+    --edge-dark: #000000;
+    /* The neutral alert takes its own edge rather than `--edge-muted`: that one
+       is calibrated for small decoration on grey (segmented tracks, raised
+       tabs) and around a whole panel it reads a full shade heavier than the
+       tinted alerts standing next to it. */
+    --edge-alert-neutral: #C9CDD3;
+    /* Badge tones - the same three-step contract as the alerts above, and for
+       the same reason. A badge used to be `bg-{ramp}-100 text-{ramp}-700` off
+       the project's DESATURATED ramps with an edge borrowed from stock Tailwind,
+       so the info badge came out a grey box with near-black text and a bright
+       sky-blue border, and the warning badge a dark-orange chip ringed in salmon
+       pink. Three values, one hue, no ramps:
+
+         fill  the chip ground - one step denser than the alert fill, because a
+               22px pill shows far less colour than a full-width panel
+         text  the alert's darkest step; a badge is 11-12px and needs the contrast
+         edge  border AND hard bottom edge, a mid tint of the SAME hue
+
+       Retune a badge here, never at a call site. */
+    --badge-info-fill: #DDEAF8;
+    --badge-info-text: #143D64;
+    --badge-success-fill: #DAF0E6;
+    --badge-success-text: #0E4430;
+    --badge-warning-fill: #FBE7D5;
+    --badge-warning-text: #6B3007;
+    --badge-error-fill: #FBE0E0;
+    --badge-error-text: #7B1D1D;
+    --badge-brand-fill: #E4E8FD;
+    --badge-brand-text: #2F2C7A;
+    --edge-badge-success: #83C6A4;
+    --edge-badge-error: #EC9797;
+    --edge-badge-warning: #EBB07E;
+    --edge-badge-info: #8FBBE2;
+    --edge-badge-brand: #A9B1F8;
+    /* Font-source badges (Fonts Library) keep provider-identity fills off the
+       sky / purple ramps, so they need their own edge steps - see sourceBadge.ts. */
+    --edge-badge-google: #6C97A4;
+    --edge-badge-custom: #D8B4FE;
+  }
+}
+
+/* ─── Geist Sans Font ──────────────────────────────────────────────── */
+@layer base {
+  @font-face {
+    font-family: 'Geist Sans';
+    src: url('../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+}

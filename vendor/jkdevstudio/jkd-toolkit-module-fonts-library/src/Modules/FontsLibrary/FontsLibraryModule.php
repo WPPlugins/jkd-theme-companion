@@ -19,7 +19,7 @@ use JkdToolkit\Support\Contracts\ModuleInterface;
  * ProviderRegistry and exposes the `jkd-toolkit/fonts/providers/register` filter so
  * Pro provider packages (module-fonts-typekit) and other extenders can register
  * their own providers. REST routes are registered
- * separately via FontsRoutes (wired in Routes.php) so this module only owns
+ * separately via FontsRoutes (wired in bootstrap.php) so this module only owns
  * the domain wiring.
  */
 class FontsLibraryModule implements ModuleInterface

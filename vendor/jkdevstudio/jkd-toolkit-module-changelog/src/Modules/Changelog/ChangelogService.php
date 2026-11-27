@@ -6,6 +6,7 @@ namespace JkdToolkit\Modules\Changelog;
 
 use JkdToolkit\Config\ConfigManager;
 use JkdToolkit\Services\PublicHubReader;
+use JkdToolkit\Support\Hub;
 
 /**
  * Reads the PUBLIC Hub changelog for the active product (theme + companion),
@@ -18,7 +19,7 @@ use JkdToolkit\Services\PublicHubReader;
  * state) lives in {@see PublicHubReader}; this only supplies the URL and the
  * release normalizer.
  *
- * @see https://hub.jkdevstudio.com/api/v1 (jkd-hub-public-api)
+ * @see https://hub.jkdevstudio.com/api/v1
  */
 final class ChangelogService extends PublicHubReader
 {
@@ -48,12 +49,6 @@ final class ChangelogService extends PublicHubReader
         return $this->load(true);
     }
 
-    /** Drop the cached changelog (used by the runtime uninstall pass). */
-    public function forget(): void
-    {
-        delete_transient(self::TRANSIENT);
-    }
-
     /**
      * @return list<array<string, mixed>>
      */
@@ -65,7 +60,7 @@ final class ChangelogService extends PublicHubReader
         }
 
         return $this->cachedGet(
-            ConfigManager::HUB_URL . '/api/v1/releases/' . rawurlencode($sourceId) . '/changelog',
+            Hub::URL . '/api/v1/releases/' . rawurlencode($sourceId) . '/changelog',
             self::TRANSIENT,
             self::TTL,
             static fn(array $decoded): array => ChangelogModule::extractReleases($decoded),

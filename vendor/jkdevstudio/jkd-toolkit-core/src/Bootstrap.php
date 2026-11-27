@@ -16,26 +16,26 @@ use JkdToolkit\Core\UninstallRegistry;
  * Bootstrap does NOT own service/module wiring directly. Each package's
  * bootstrap.php attaches to the `jkd-toolkit/register_modules` action and
  * registers its own services + modules. The same Bootstrap drives both
- * theme and Companion plugin consumers; whichever calls init() first wins,
- * and PHP's require_once dedupe (via canonical realpath of symlinked
- * Composer packages) ensures each module's bootstrap.php executes exactly
- * once regardless of how many vendor trees contain it.
+ * theme and Companion plugin consumers; the first init() call wins, and
+ * {@see self::beginModule()} makes each module's wiring run exactly once
+ * regardless of how many vendor trees contain it.
  *
  * Lifecycle:
- *   1. Consumer (theme functions.php or Companion plugin entry) requires its
- *      vendor/autoload.php. Composer's autoload.files runs every
+ *   1. Each consumer's loader requires coordinator.php and registers a
+ *      candidate (its vendor/autoload.php).
+ *   2. On after_setup_theme:1 the coordinator requires every candidate's
+ *      autoload.php newest-first. Composer's autoload.files runs every
  *      jkdevstudio/jkd-toolkit-module-X/bootstrap.php - each registers a
  *      callback on the `jkd-toolkit/register_modules` action.
- *   2. Consumer calls Bootstrap::init($slug). Bootstrap creates
- *      Container + ModuleManager, loads ConfigManager, halts on invalid
- *      config.
- *   3. Fires `jkd-toolkit/register_modules` - every package's bootstrap.php
+ *   3. The coordinator calls Bootstrap::init() with the newest candidate.
+ *      Bootstrap creates Container + ModuleManager, loads ConfigManager,
+ *      halts on invalid config.
+ *   4. Fires `jkd-toolkit/register_modules` - every package's bootstrap.php
  *      callback registers DI bindings + modules.
- *   4. ModuleManager::boot() runs register() then boot() on each module.
+ *   5. ModuleManager::boot() runs register() then boot() on each module.
  *
- * The slug arg seeds ConfigManager's lookup; in practice ConfigManager
- * re-reads `<theme_root>/jkd.config.php` anyway, so the value is
- * mainly diagnostic.
+ * The slug arg is not read: ConfigManager loads `<theme_root>/jkd.config.php`
+ * itself.
  */
 final class Bootstrap
 {
@@ -70,17 +70,16 @@ final class Bootstrap
      * and Companion plugin can both call this from their entrypoints without
      * coordination.
      *
-     * @param string $slug      Theme slug (mostly diagnostic - ConfigManager
-     *                          re-reads jkd.config.php from the active
-     *                          template directory anyway).
+     * @param string $slug      Theme slug. Not read: ConfigManager loads
+     *                          jkd.config.php from the active template
+     *                          directory itself.
      * @param string $vendorDir Absolute filesystem path to the consumer's
      *                          Composer vendor/ directory (trailing slash).
-     *                          Used by AdminPage / AssetManager to load
-     *                          shipped templates, manifests, and bundled
-     *                          icons.
+     *                          The fallback for packageDir() when no
+     *                          registered vendor holds the package.
      * @param string $vendorUrl Public URL corresponding to vendorDir
-     *                          (trailing slash). Used to build src=/href=
-     *                          attributes for module-shipped assets.
+     *                          (trailing slash). The fallback for
+     *                          packageUrl().
      * @param string $bootContext Consumer boot context, threaded into
      *                          ConfigManager. 'lite' suppresses the
      *                          missing-config admin notice so JKD Theme Companion (a
@@ -167,6 +166,26 @@ final class Bootstrap
             return false;
         }
         return self::claimModule($id);
+    }
+
+    /**
+     * Module slugs the theme switched off through `jkd-toolkit/disabled_modules`
+     * (the `available_modules` keys, e.g. `fonts_library`, `theme_options`).
+     * Read during `jkd-toolkit/register_modules`, so the filter has to be added
+     * from functions.php, not from a later hook.
+     *
+     * @return list<string>
+     */
+    public static function disabledModules(): array
+    {
+        $list = function_exists('apply_filters') ? apply_filters('jkd-toolkit/disabled_modules', []) : [];
+
+        return is_array($list) ? array_values(array_filter($list, 'is_string')) : [];
+    }
+
+    public static function moduleDisabled(string $slug): bool
+    {
+        return in_array($slug, self::disabledModules(), true);
     }
 
     public static function container(): ?Container
@@ -271,12 +290,17 @@ final class Bootstrap
      * consumer vendor for the one that actually contains the package; falls back
      * to the elected vendor. `packageDir('jkd-toolkit-module-admin-shell')` ->
      * `<vendorDir>jkdevstudio/jkd-toolkit-module-admin-shell/`.
+     *
+     * The newest vendor that has the package wins. With $widest the vendor that
+     * carries the most of the toolkit wins instead ({@see vendorsByReach()}):
+     * the built admin app is the one thing whose CONTENT differs per consumer,
+     * so it is read from the consumer that built in the most pages.
      */
-    public static function packageDir(string $package): string
+    public static function packageDir(string $package, bool $widest = false): string
     {
         $rel = 'jkdevstudio/' . $package . '/';
 
-        foreach (self::$vendors as $v) {
+        foreach ($widest ? self::vendorsByReach() : self::$vendors as $v) {
             if ($v['dir'] !== '' && is_dir($v['dir'] . $rel)) {
                 return $v['dir'] . $rel;
             }
@@ -291,11 +315,11 @@ final class Bootstrap
      * by filesystem presence), so cross-vendor assets never 404; falls back to
      * the elected vendor URL.
      */
-    public static function packageUrl(string $package): string
+    public static function packageUrl(string $package, bool $widest = false): string
     {
         $rel = 'jkdevstudio/' . $package . '/';
 
-        foreach (self::$vendors as $v) {
+        foreach ($widest ? self::vendorsByReach() : self::$vendors as $v) {
             if ($v['url'] !== '' && $v['dir'] !== '' && is_dir($v['dir'] . $rel)) {
                 return $v['url'] . $rel;
             }
@@ -305,9 +329,35 @@ final class Bootstrap
     }
 
     /**
-     * Cleanup entry point - called by the consumer (theme `switch_theme`,
-     * Companion plugin `register_uninstall_hook`) when JkdToolkit state should be
-     * purged from the WordPress install.
+     * The registered vendors, the one that carries the most of the toolkit
+     * first: a Pro plugin's, then the companion's, then a theme's. Read off the
+     * vendor itself (which bridge package it holds) and not off the coordinator's
+     * candidate list, because the coordinator that ran may come from an older
+     * consumer and say nothing about it. Ties keep the newest-first order.
+     *
+     * @return list<array{dir: string, url: string}>
+     */
+    private static function vendorsByReach(): array
+    {
+        $reach = static function (string $dir): int {
+            $bridge = $dir . 'jkdevstudio/jkd-toolkit-module-';
+
+            return $dir === '' ? 0 : (is_dir($bridge . 'pro-bridge') ? 2 : (is_dir($bridge . 'lite-bridge') ? 1 : 0));
+        };
+
+        $vendors = self::$vendors;
+        usort($vendors, static fn(array $a, array $b): int => $reach($b['dir']) <=> $reach($a['dir']));
+
+        return $vendors;
+    }
+
+    /**
+     * Cleanup entry point - called from the PLUGIN consumers' uninstall hooks
+     * (the companion and the Pro plugin, `register_uninstall_hook`) when
+     * JkdToolkit state should be purged. A theme has no uninstall hook: when it
+     * is deleted it is no longer the active theme, so its code does not run.
+     * `switch_theme` is not a trigger either - it would wipe the data on a
+     * temporary switch.
      *
      * Loads ConfigManager (needed for the slug used by per-source_id
      * option keys), fires `jkd-toolkit/register_uninstall` so each package's
@@ -317,8 +367,7 @@ final class Bootstrap
      *
      * Scope of cleanup:
      *   - WP options written by the toolkit.
-     *   - WP transients (Hub cache, item info, cron locks, demo locks).
-     *   - WP cron events (license, health).
+     *   - WP transients and cron events that other packages register for cleanup.
      *
      * Out of scope (left to the consumer):
      *   - Pages / posts / media imported via demo-import.
@@ -338,7 +387,7 @@ final class Bootstrap
         $config->load();
 
         // Respect the "Remove all data on uninstall" preference (base, default
-        // OFF). When off, deleting the theme/plugin preserves JkdToolkit data so a
+        // OFF). When off, deleting the plugin preserves JkdToolkit data so a
         // reinstall restores the setup. The explicit Danger Zone reset is a
         // separate path that always purges, regardless of this flag.
         $namespace = (string) ($config->get('source_id') ?: $config->get('slug', 'jkd-toolkit'));
@@ -347,6 +396,18 @@ final class Bootstrap
             return;
         }
 
+        self::purge($config);
+    }
+
+    /**
+     * Run every module's cleanup, then delete the preferences row. That row goes
+     * LAST: it holds the switch uninstall reads, and no module owns it.
+     * Shared by uninstall and Preferences > Reset Data.
+     *
+     * @return list<string> the cleanup callbacks that ran
+     */
+    public static function purge(ConfigManager $config): array
+    {
         $registry = new UninstallRegistry();
 
         if (function_exists('do_action')) {
@@ -354,6 +415,13 @@ final class Bootstrap
         }
 
         $registry->fire();
+
+        $namespace = (string) ($config->get('source_id') ?: $config->get('slug', 'jkd-toolkit'));
+        if (function_exists('delete_option')) {
+            delete_option($namespace . '_preferences');
+        }
+
+        return $registry->keys();
     }
 
     /**

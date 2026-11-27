@@ -34,10 +34,34 @@ final class Filesystem
         return $wp_filesystem instanceof \WP_Filesystem_Base ? $wp_filesystem : null;
     }
 
+    /**
+     * Direct filesystem for local reads. A local read needs no credentials, and
+     * the FTP/SSH classes resolve paths against the remote root.
+     */
+    private static function reader(): ?\WP_Filesystem_Base
+    {
+        static $direct = null;
+
+        global $wp_filesystem;
+        if ($wp_filesystem instanceof \WP_Filesystem_Direct) {
+            return $wp_filesystem;
+        }
+
+        if ($direct === null && !class_exists('WP_Filesystem_Direct') && defined('ABSPATH')) {
+            require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+            require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+        }
+        if ($direct === null && class_exists('WP_Filesystem_Direct')) {
+            $direct = new \WP_Filesystem_Direct(null);
+        }
+
+        return $direct ?? self::get();
+    }
+
     /** A file's contents, or null when it is missing or unreadable. */
     public static function read(string $path): ?string
     {
-        $fs = self::get();
+        $fs = self::reader();
         if ($fs === null || !$fs->exists($path)) {
             return null;
         }
@@ -47,13 +71,32 @@ final class Filesystem
         return is_string($contents) ? $contents : null;
     }
 
-    /** Write a whole file, replacing it. */
+    /**
+     * Write a whole file, replacing it - atomically.
+     *
+     * The bytes go to a temp file in the SAME directory, then a rename swaps it in.
+     * Written in place, a request killed mid-write (a time limit, a full disk)
+     * left half a file under the real name, and a reader such as the demo pack
+     * cache then trusted it for a day.
+     */
     public static function write(string $path, string $contents): bool
     {
         $fs = self::get();
+        if ($fs === null) {
+            return false;
+        }
 
-        return $fs !== null
-            && $fs->put_contents($path, $contents, defined('FS_CHMOD_FILE') ? FS_CHMOD_FILE : 0644);
+        $tmp = $path . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        if (!$fs->put_contents($tmp, $contents, defined('FS_CHMOD_FILE') ? FS_CHMOD_FILE : 0644)) {
+            $fs->delete($tmp);
+            return false;
+        }
+        if (!$fs->move($tmp, $path, true)) {
+            $fs->delete($tmp);
+            return false;
+        }
+
+        return true;
     }
 
     /**

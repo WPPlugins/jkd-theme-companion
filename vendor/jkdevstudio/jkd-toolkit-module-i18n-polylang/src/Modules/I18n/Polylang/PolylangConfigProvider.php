@@ -17,7 +17,6 @@ use JkdToolkit\Modules\I18n\TranslationSources;
  *
  * The file write (WP_Filesystem) is thin glue; the testable core is
  * {@see mergeCopyMetas()} and the XML/signature in {@see ConfigXmlWriter}.
- * Live behaviour is covered by the deferred Polylang smoke test.
  */
 class PolylangConfigProvider
 {
@@ -81,12 +80,30 @@ class PolylangConfigProvider
         $sources   = $this->sources->collect();
         $signature = $this->xml->signature($sources);
 
-        if (get_option(self::SIGNATURE_OPTION) === $signature) {
+        $stored = get_option(self::SIGNATURE_OPTION);
+        if (is_array($stored) && ($stored['sources'] ?? null) === $signature) {
             return;
         }
 
-        if ($this->writeFile($this->xml->toXml($sources))) {
-            update_option(self::SIGNATURE_OPTION, $signature, false);
+        $contents = $this->xml->toXml($sources);
+        if ($this->writeFile($contents)) {
+            // The file hash lets uninstall remove the file only while it is still ours.
+            update_option(self::SIGNATURE_OPTION, ['sources' => $signature, 'file' => md5($contents)], false);
+        }
+    }
+
+    /**
+     * Uninstall: drop the signature and the generated wpml-config.xml, unless
+     * someone changed the file since the toolkit wrote it.
+     */
+    public static function uninstall(): void
+    {
+        $stored = get_option(self::SIGNATURE_OPTION);
+        delete_option(self::SIGNATURE_OPTION);
+
+        $file = self::targetDir() . '/wpml-config.xml';
+        if (is_array($stored) && is_file($file) && md5_file($file) === ($stored['file'] ?? null)) {
+            wp_delete_file($file);
         }
     }
 
@@ -101,7 +118,7 @@ class PolylangConfigProvider
             return false;
         }
 
-        $dir = $this->targetDir();
+        $dir = self::targetDir();
         if (!$wp_filesystem->is_dir($dir) && !$wp_filesystem->mkdir($dir)) {
             return false;
         }
@@ -109,7 +126,7 @@ class PolylangConfigProvider
         return (bool) $wp_filesystem->put_contents($dir . '/wpml-config.xml', $contents);
     }
 
-    private function targetDir(): string
+    private static function targetDir(): string
     {
         if (defined('PLL_LOCAL_DIR')) {
             return rtrim((string) PLL_LOCAL_DIR, '/');

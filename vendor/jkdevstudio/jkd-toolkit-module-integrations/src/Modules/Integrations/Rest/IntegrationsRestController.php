@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Modules\Integrations\Rest;
 
-use JkdToolkit\Api\AbstractRestController;
+use JkdToolkit\Api\AppRestController;
 use JkdToolkit\Support\ErrorResult;
 use JkdToolkit\Modules\Integrations\IntegrationsModule;
 use JkdToolkit\Modules\Integrations\IntegrationsRegistrar;
+use JkdToolkit\Modules\Integrations\ManagedPluginInstaller;
 use JkdToolkit\Modules\PluginInstaller\PluginInstaller;
 use JkdToolkit\Services\PublicCatalogClient;
 use JkdToolkit\Support\Contracts\LicenseGateInterface;
@@ -31,7 +32,7 @@ use WP_REST_Response;
  * wp.org plugin must not install external code. Hub catalogue integrations are
  * GATED here and install only through the Pro authorized layer (license).
  */
-class IntegrationsRestController extends AbstractRestController
+class IntegrationsRestController extends AppRestController
 {
     private const REFRESH_THROTTLE = 'jkd_toolkit_integrations_refresh_throttle';
     private const THROTTLE_WINDOW  = 120;
@@ -39,7 +40,7 @@ class IntegrationsRestController extends AbstractRestController
     public function __construct(
         private readonly IntegrationsModule $integrations,
         private readonly IntegrationsRegistrar $registrar,
-        private readonly ?PluginInstaller $installer = null,
+        private readonly ?ManagedPluginInstaller $installer = null,
         private readonly ?PublicCatalogClient $catalog = null,
         ?LicenseGateInterface $licenseGate = null,
     ) {
@@ -65,7 +66,14 @@ class IntegrationsRestController extends AbstractRestController
         if ($slug !== '' && $this->registrar->isWithheld($slug)) {
             return new \WP_Error(
                 'envato_license_limit',
-                'This integration is not included with an Envato license. Upgrade your license, or buy one directly from us, to use it.',
+                __('This integration is not included with an Envato license. Upgrade your license, or buy one directly from us, to use it.', 'jkd-toolkit'),
+                ['status' => 403],
+            );
+        }
+        if ($slug !== '' && $this->integrations->isUnsupported($slug)) {
+            return new \WP_Error(
+                'integration_unsupported',
+                __('This integration does not work with your theme.', 'jkd-toolkit'),
                 ['status' => 403],
             );
         }
@@ -97,7 +105,7 @@ class IntegrationsRestController extends AbstractRestController
         if (!current_user_can('install_plugins')) {
             return $this->errorResponse(new ErrorResult(
                 code: 'cannot_install',
-                message: 'You are not allowed to install plugins on this site.',
+                message: __('You are not allowed to install plugins on this site.', 'jkd-toolkit'),
                 httpStatus: 403,
             ));
         }
@@ -114,7 +122,7 @@ class IntegrationsRestController extends AbstractRestController
             || ($descriptor->install['source'] ?? null) !== \JkdToolkit\Modules\Integrations\IntegrationDescriptor::INSTALL_SOURCE_WP_ORG) {
             return $this->errorResponse(new ErrorResult(
                 code: 'not_installable',
-                message: 'This integration cannot be installed here - it requires the Pro plugin and a license.',
+                message: __('This integration needs the Pro plugin and a license to install.', 'jkd-toolkit'),
                 httpStatus: 403,
             ));
         }
@@ -123,7 +131,7 @@ class IntegrationsRestController extends AbstractRestController
         if (!$result['success']) {
             return $this->errorResponse(new ErrorResult(
                 code: 'install_failed',
-                message: $result['error'] ?? 'Install failed.',
+                message: $result['error'] ?? __('Install failed.', 'jkd-toolkit'),
                 httpStatus: 500,
             ));
         }
@@ -148,7 +156,7 @@ class IntegrationsRestController extends AbstractRestController
         if (!current_user_can('delete_plugins')) {
             return $this->errorResponse(new ErrorResult(
                 code: 'cannot_delete',
-                message: 'You are not allowed to delete plugins on this site.',
+                message: __('You are not allowed to delete plugins on this site.', 'jkd-toolkit'),
                 httpStatus: 403,
             ));
         }
@@ -174,7 +182,7 @@ class IntegrationsRestController extends AbstractRestController
         if (get_transient(self::REFRESH_THROTTLE) !== false) {
             return $this->errorResponse(new ErrorResult(
                 code: 'throttled',
-                message: 'You just refreshed - please wait a moment before trying again.',
+                message: __('You just refreshed. Wait a moment, then try again.', 'jkd-toolkit'),
                 httpStatus: 429,
             ));
         }
@@ -192,7 +200,8 @@ class IntegrationsRestController extends AbstractRestController
     {
         return $this->errorResponse(new ErrorResult(
             code: 'integration_not_found',
-            message: "Integration '{$slug}' not found.",
+            /* translators: %s: integration slug. */
+            message: sprintf(__('Integration %s not found.', 'jkd-toolkit'), $slug),
             httpStatus: 404,
         ));
     }

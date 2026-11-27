@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace JkdToolkit\Services;
 
 /**
- * Minimal logger contract for HubClient and other services.
+ * Minimal logger contract for services that log.
  *
  * Using a local interface (rather than PSR-3) keeps the plugin dependency-free
  * while still enabling test doubles without extending the final LogService class.

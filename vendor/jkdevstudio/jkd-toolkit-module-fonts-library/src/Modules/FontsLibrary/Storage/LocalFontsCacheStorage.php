@@ -9,8 +9,9 @@ namespace JkdToolkit\Modules\FontsLibrary\Storage;
  *
  * Stores `manifest.json` inside the cache directory
  * (`wp-content/uploads/<theme-slug>/fonts/cache/`). Each family entry tracks the
- * rewritten CSS file path, the woff2 file paths, and the fetch timestamp -
- * all relative to the cache directory.
+ * rewritten CSS file path and the woff2 file paths (both relative to the cache
+ * directory), the subset selection and source URL it was built for, whether
+ * every face has landed, and the fetch timestamp.
  *
  * Pure filesystem; HTTP and CSS parsing live in LocalFontsCacheService.
  */
@@ -33,7 +34,7 @@ final class LocalFontsCacheStorage
     }
 
     /**
-     * @return array<string, array{css: string, files: list<string>, fetched_at: int}>
+     * @return array<string, array{css: string, files: list<string>, subsets: list<string>, url: string, complete: bool, total: int, fetched_at: int}>
      */
     public function getManifest(): array
     {
@@ -50,7 +51,7 @@ final class LocalFontsCacheStorage
     }
 
     /**
-     * @param array{css: string, files: list<string>, fetched_at: int} $entry
+     * @param array{css: string, files: list<string>, subsets: list<string>, url: string, complete: bool, total: int, fetched_at: int} $entry
      */
     public function registerFamily(string $familySlug, array $entry): void
     {
@@ -60,7 +61,7 @@ final class LocalFontsCacheStorage
     }
 
     /**
-     * @return array{css: string, files: list<string>, fetched_at: int}|null
+     * @return array{css: string, files: list<string>, subsets: list<string>, url: string, complete: bool, total: int, fetched_at: int}|null
      */
     public function getFamilyEntry(string $familySlug): ?array
     {

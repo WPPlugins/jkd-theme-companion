@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Demo\Remap;
 
+use JkdToolkit\Demo\Export\MediaDependencyResolver;
+
 /**
  * Translates every SOURCE-site id embedded in imported content into its target-site
  * id. The single choke point through which {@see IdMap} is read.
@@ -45,6 +47,9 @@ namespace JkdToolkit\Demo\Remap;
  */
 final class IdRemapper
 {
+    /** A block's opening delimiter: (1) name, (2) JSON attrs, (3) the self-closing slash. */
+    public const BLOCK_DELIMITER = '/<!--\s+wp:([a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)?)\s+(\{.*?\})\s+(\/?)-->/s';
+
     /**
      * Declared id-bearing block attributes.
      *
@@ -78,8 +83,14 @@ final class IdRemapper
             ['path' => 'query.taxQuery.*.*', 'ns' => IdMap::TERMS],
             ['path' => 'query.taxQuery.include.*.*', 'ns' => IdMap::TERMS],
             ['path' => 'query.taxQuery.exclude.*.*', 'ns' => IdMap::TERMS],
+            // Users are never mapped (every post goes to the site owner), so an
+            // author filter always drops instead of matching a stranger's posts.
+            ['path' => 'query.author', 'ns' => self::USERS],
         ],
-        'core/latest-posts'       => [['path' => 'categories.*.id', 'ns' => IdMap::TERMS]],
+        'core/latest-posts'       => [
+            ['path' => 'categories.*.id', 'ns' => IdMap::TERMS],
+            ['path' => 'selectedAuthor', 'ns' => self::USERS],
+        ],
         'core/page-list'          => [['path' => 'parentPageID', 'ns' => IdMap::POSTS]],
         // Not an id, but the same failure: a template part scoped to the SOURCE theme
         // renders nothing under any other one.
@@ -88,6 +99,9 @@ final class IdRemapper
 
     /** Pseudo-namespace: the attribute holds a theme stylesheet, rewritten to the running one. */
     private const STYLESHEET = 'stylesheet';
+
+    /** Pseudo-namespace with no ids in it: a user id never maps, so it always drops. */
+    private const USERS = 'users';
 
     /** `kind` attribute value => id namespace. */
     private const KINDS = [
@@ -119,7 +133,19 @@ final class IdRemapper
         array $extraBlockRefs = [],
         private readonly string $stylesheet = '',
     ) {
-        $this->blockRefs = array_merge(self::BLOCK_REFS, $extraBlockRefs);
+        $this->blockRefs = self::blockRefSpecs($extraBlockRefs);
+    }
+
+    /**
+     * The built-in references plus the declared ones, as the importer applies them.
+     * The export reads the same list, so both sides agree on what a reference is.
+     *
+     * @param  array<string, list<array<string,string>>> $extraBlockRefs
+     * @return array<string, list<array<string,string>>>
+     */
+    public static function blockRefSpecs(array $extraBlockRefs = []): array
+    {
+        return array_merge(self::BLOCK_REFS, $extraBlockRefs);
     }
 
     /**
@@ -317,6 +343,13 @@ final class IdRemapper
         if (isset($index['media'][$base])) {
             return $index['media'][$base] . $this->remapQueryUrls($suffix);
         }
+        // An optimizer's WebP/AVIF copy of an imported image: point at the imported
+        // original, which exists here, rather than at a copy that does not.
+        foreach (MediaDependencyResolver::sidecarOriginals($base) as $original) {
+            if (isset($index['media'][$original])) {
+                return $index['media'][$original] . $this->remapQueryUrls($suffix);
+            }
+        }
 
         foreach ($index['prefixes'] as $prefix => $target) {
             if (!str_starts_with($key, $prefix)) {
@@ -455,10 +488,8 @@ final class IdRemapper
             return $html;
         }
 
-        $pattern = '/<!--\s+wp:([a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)?)\s+(\{.*?\})\s+(\/?)-->/s';
-
         $result = preg_replace_callback(
-            $pattern,
+            self::BLOCK_DELIMITER,
             function (array $m) use ($surface): string {
                 $name = $this->qualifyBlockName($m[1]);
                 $specs = $this->blockRefs[$name] ?? null;
@@ -665,8 +696,7 @@ final class IdRemapper
     /**
      * Remap a single leaf value. Sets $changed when it touched anything, so the
      * caller can tell "dropped to null" apart from "was never an id".
-     */
-    /**
+     *
      * The target for one id leaf, in the type it was stored as: a picker attribute
      * declared as `string` that comes back an int fails WordPress's attribute type
      * check and renders its default, which empties a correctly remapped field.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Modules\Announcements;
 
-use JkdToolkit\Config\ConfigManager;
 use JkdToolkit\Services\PublicHubReader;
+use JkdToolkit\Support\Hub;
 
 /**
  * Reads the global "What's New" / Announcements feed served at the public
@@ -48,14 +48,36 @@ final class AnnouncementsService extends PublicHubReader
      */
     private function load(bool $force): array
     {
-        return $this->cachedGet(
-            ConfigManager::HUB_URL . self::ENDPOINT,
+        $items = $this->cachedGet(
+            Hub::URL . self::ENDPOINT,
             self::TRANSIENT,
             self::TTL,
             static fn(array $decoded): array => self::normalize($decoded),
             [],
             $force,
         );
+
+        // Cleaned on every read, cached copies included: the SPA renders `body`
+        // as HTML and puts `url` in a link, so neither trusts the Hub alone.
+        return array_map([self::class, 'clean'], is_array($items) ? $items : []);
+    }
+
+    /**
+     * @param array<string, mixed> $item
+     * @return array<string, mixed>
+     */
+    private static function clean(array $item): array
+    {
+        $url = isset($item['url']) ? esc_url_raw((string) $item['url'], ['http', 'https']) : '';
+
+        return [
+            'id'    => (int) ($item['id'] ?? 0),
+            'date'  => sanitize_text_field((string) ($item['date'] ?? '')),
+            'title' => sanitize_text_field((string) ($item['title'] ?? '')),
+            'body'  => wp_kses_post((string) ($item['body'] ?? '')),
+            'tag'   => isset($item['tag']) ? sanitize_text_field((string) $item['tag']) : null,
+            'url'   => $url !== '' ? $url : null,
+        ];
     }
 
     /**
@@ -68,22 +90,7 @@ final class AnnouncementsService extends PublicHubReader
             ? $decoded['items']
             : [];
 
-        return array_values(array_filter(array_map(
-            static fn($item): ?array => is_array($item) ? [
-                'id'    => isset($item['id']) ? (int) $item['id'] : 0,
-                'date'  => (string) ($item['date'] ?? ''),
-                'title' => (string) ($item['title'] ?? ''),
-                'body'  => (string) ($item['body'] ?? ''),
-                'tag'   => isset($item['tag']) ? (string) $item['tag'] : null,
-                'url'   => isset($item['url']) ? (string) $item['url'] : null,
-            ] : null,
-            $items,
-        )));
-    }
-
-    /** Drop the cached feed (used by the runtime uninstall pass). */
-    public function forget(): void
-    {
-        delete_transient(self::TRANSIENT);
+        // Cleaned on read in load(), which covers cached copies too.
+        return array_values(array_filter($items, 'is_array'));
     }
 }

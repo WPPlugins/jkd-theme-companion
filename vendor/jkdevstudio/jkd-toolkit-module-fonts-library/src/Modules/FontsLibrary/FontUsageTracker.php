@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Modules\FontsLibrary;
 
+use JkdToolkit\Modules\FontsLibrary\DTO\FontFamily;
 use JkdToolkit\Modules\FontsLibrary\Storage\FontUsageStorage;
 use JkdToolkit\Modules\ThemeOptions\ThemeOptionsManager;
 
@@ -106,19 +107,10 @@ class FontUsageTracker
                 $family = $family['family'] ?? null;
             }
             if (is_string($family) && trim($family) !== '') {
-                $slugs[] = $this->familyToSlug($family);
+                $slugs[] = FontFamily::slugify($family);
             }
         }
 
         return array_values(array_unique($slugs));
-    }
-
-    /**
-     * Convert a human-readable family name to a URL-safe slug.
-     * Mirrors the slug convention used by FontCatalogService.
-     */
-    private function familyToSlug(string $family): string
-    {
-        return strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', trim($family)) ?? '');
     }
 }

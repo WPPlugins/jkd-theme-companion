@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Services\Rest;
 
-use JkdToolkit\Api\AbstractRestController;
+use JkdToolkit\Api\AppRestController;
 use JkdToolkit\Services\InfoService;
 use JkdToolkit\Support\Contracts\LicenseGateInterface;
 use WP_REST_Request;
@@ -15,10 +15,10 @@ use WP_REST_Response;
  *
  *  GET /info - environment + status blocks (extensible via jkd-toolkit/info/blocks).
  *
- * BASE tier: admin-only (manage_options) via checkNonce, never license-gated -
+ * BASE tier: admin-only (edit_theme_options) via checkNonce, never license-gated -
  * the gate is module presence, not an active license.
  */
-class InfoRestController extends AbstractRestController
+class InfoRestController extends AppRestController
 {
     public function __construct(
         private readonly InfoService $info,

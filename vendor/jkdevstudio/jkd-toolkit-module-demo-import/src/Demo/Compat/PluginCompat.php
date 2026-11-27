@@ -68,11 +68,55 @@ final class PluginCompat
      * travelled in their meta is the demo site's - so the layout arrives unstyled
      * until something regenerates it. Clearing the cache makes Elementor build each
      * file again on the next view.
+     *
+     * A demo built on Flexbox Containers renders as empty pages on a site where that
+     * Elementor feature is switched off - every section is a `container` element,
+     * and Elementor skips an element type it has not registered. So the feature is
+     * switched on when an imported page uses it, and the CSS goes out as files
+     * (Elementor's default, the one the demo was built and measured with). Both are
+     * left as they are by a rollback: neither removes anything from the site.
+     *
+     * @param array<string, mixed> $job
      */
-    public static function afterImport(): void
+    public static function afterImport(mixed $job = []): void
     {
-        if (class_exists('\Elementor\Plugin') && isset(\Elementor\Plugin::$instance->files_manager)) {
-            \Elementor\Plugin::$instance->files_manager->clear_cache();
+        if (!class_exists('\Elementor\Plugin')) {
+            return;
         }
+
+        $elementor = \Elementor\Plugin::$instance;
+        $documents = self::elementorDocuments((array) ($job['id_map']['posts'] ?? []));
+
+        if ($documents !== []) {
+            update_option('elementor_css_print_method', 'external');
+        }
+
+        $containers = array_filter($documents, static fn(string $d): bool => str_contains($d, '"elType":"container"'));
+        if ($containers !== [] && isset($elementor->experiments) && !$elementor->experiments->is_feature_active('container')) {
+            update_option('elementor_experiment-container', 'active');
+        }
+
+        if (isset($elementor->files_manager)) {
+            $elementor->files_manager->clear_cache();
+        }
+    }
+
+    /**
+     * The Elementor documents among the imported posts.
+     *
+     * @param  array<string, int> $postIds source id => imported id
+     * @return list<string>
+     */
+    private static function elementorDocuments(array $postIds): array
+    {
+        $out = [];
+        foreach ($postIds as $id) {
+            $data = get_post_meta((int) $id, '_elementor_data', true);
+            if (is_string($data) && $data !== '') {
+                $out[] = $data;
+            }
+        }
+
+        return $out;
     }
 }

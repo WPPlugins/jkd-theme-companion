@@ -80,11 +80,14 @@ class MediaImporter
         if (function_exists('wp_http_validate_url') && wp_http_validate_url($url) === false) {
             return new \WP_Error(
                 'jkd_url_blocked',
-                sprintf('This site will not fetch %s - WordPress blocks requests to local addresses.', $url)
+                /* translators: %s: the file address. */
+                sprintf(__('This site will not fetch %s - WordPress blocks requests to local addresses.', 'jkd-toolkit'), $url)
             );
         }
 
-        $tmp = download_url($url);
+        // WordPress's own default is 300s per file: one dead host stalled a step
+        // far past every PHP time limit, and the request died mid-item.
+        $tmp = download_url($url, 60);
 
         if (is_wp_error($tmp)) {
             return $tmp;
@@ -155,7 +158,8 @@ class MediaImporter
         if ($maxBytes > 0 && $size > $maxBytes) {
             return new \WP_Error(
                 'jkd_file_too_large',
-                sprintf('The file is %s bytes, over the %s byte import limit.', $size, $maxBytes)
+                /* translators: 1: file size in bytes, 2: the limit in bytes. */
+                sprintf(__('The file is %1$s bytes, over the %2$s byte import limit.', 'jkd-toolkit'), $size, $maxBytes)
             );
         }
 

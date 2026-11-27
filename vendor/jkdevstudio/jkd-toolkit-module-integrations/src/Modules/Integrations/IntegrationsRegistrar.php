@@ -11,9 +11,9 @@ use InvalidArgumentException;
  * Registry of all integrations declared via the
  * `jkd-toolkit/integrations/register` filter.
  *
- * Instance-scoped (NOT a singleton - owned by IntegrationsModule). Holds
- * normalized `IntegrationDescriptor`s keyed by slug. Last-write-wins on
- * duplicate slugs with a `_doing_it_wrong()` notice.
+ * Bound once in the container and shared by IntegrationsModule and the REST
+ * controller. Holds normalized `IntegrationDescriptor`s keyed by slug.
+ * Last-write-wins on duplicate slugs with a `_doing_it_wrong()` notice.
  *
  * The filter signature is:
  *
@@ -165,21 +165,14 @@ class IntegrationsRegistrar
 
         $requires = $this->normalizeRequires($slug, $entry['requires'] ?? []);
 
-        // Public-catalog integrations (from the base PublicCatalogClient) carry a
-        // FREE `download_url` or are Pro-`gated`; they have NO theme-declared
-        // `install` descriptor (the base layer installs from the URL, and the
-        // installed state is tracked by the stored plugin file).
-        $gated       = !empty($entry['gated']);
+        // Public-catalog integrations (from the base PublicCatalogClient) are
+        // Pro-`gated` and have NO theme-declared `install` descriptor.
+        $gated    = !empty($entry['gated']);
         // Set ONLY by the Pro Hub overlay, from Hub's per-row answer. See
         // IntegrationDescriptor::$withheld for why it is not `gated`.
-        $withheld    = !empty($entry['withheld']);
-        $downloadUrl = null;
-        if (isset($entry['download_url']) && is_string($entry['download_url']) && $entry['download_url'] !== '') {
-            $downloadUrl = function_exists('esc_url_raw') ? esc_url_raw($entry['download_url']) : $entry['download_url'];
-        }
-        $isPublicCatalog = $gated || $downloadUrl !== null;
+        $withheld = !empty($entry['withheld']);
 
-        $install = $isPublicCatalog
+        $install = $gated
             ? null
             : $this->normalizeInstall($slug, $type, $entry['install'] ?? null);
 
@@ -227,7 +220,6 @@ class IntegrationsRegistrar
             guidelinesUrl: isset($entry['guidelines_url']) ? (string) $entry['guidelines_url'] : null,
             thumbnail: $thumbnail,
             gated: $gated,
-            downloadUrl: $downloadUrl,
             version: $version,
             declarationFile: $declarationFile,
             requiresToolkit: $requiresToolkit,

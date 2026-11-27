@@ -14,9 +14,9 @@ use Closure;
  * coerced types. Consumed by `IntegrationsModule::getStatus()` to render
  * cards and by `IntegrationsInstaller` to drive the install/activate flow.
  *
- * The detect closure must be timing-safe (class_exists / defined /
- * did_action - never file_exists or is_plugin_active on plugin paths) so
- * that it can run at init:20 without slowing the request hot path.
+ * The detect closure runs when the status list is built (REST, abilities,
+ * WP-CLI, demo import), not at init:20; keep it cheap (class_exists /
+ * defined / did_action) where a sharper probe is not needed.
  */
 final class IntegrationDescriptor
 {
@@ -42,7 +42,6 @@ final class IntegrationDescriptor
         public readonly ?string $guidelinesUrl = null,
         public readonly ?string $thumbnail = null,
         public readonly bool $gated = false,
-        public readonly ?string $downloadUrl = null,
         // The integration's own current version, detected natively from its
         // plugin `Version` header at registration. The Hub-reported latest
         // version is overlaid separately by the Pro update layer.
@@ -141,16 +140,16 @@ final class IntegrationDescriptor
     }
 
     /**
-     * A Hub public-catalog integration (from PublicCatalogSource). In base/Lite
-     * these are ALWAYS gated - a wp.org plugin cannot install external code, so
-     * Hub integrations install only through the Pro authorized layer. It carries
-     * no theme-declared `install` descriptor; its installed state (in Pro) is
-     * tracked by the stored plugin file rather than a detect() closure. Free
-     * wp.org-hosted integrations are a SEPARATE thing the consumer declares via
-     * Integrations::registerWpPlugin() (install.source = wp_org, installable in Lite).
+     * A Hub public-catalog integration (from PublicCatalogSource). These are
+     * ALWAYS gated - a wp.org plugin cannot install external code, so Hub
+     * integrations install only through the Pro authorized layer, which un-gates
+     * the slugs it confirms. It carries no theme-declared `install` descriptor.
+     * Free wp.org-hosted integrations are a SEPARATE thing the consumer declares
+     * via Integrations::registerWpPlugin() (install.source = wp_org, installable
+     * in Lite).
      */
     public function isPublicCatalog(): bool
     {
-        return $this->downloadUrl !== null || $this->gated;
+        return $this->gated;
     }
 }

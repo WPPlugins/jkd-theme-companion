@@ -1,0 +1,250 @@
+Third-party libraries bundled in this admin app (assets/dist).
+The original sources of the app itself are in ../source/.
+
+* @floating-ui/core 1.7.5, Copyright (c) 2021-present Floating UI contributors
+  License: MIT
+  Source: https://github.com/floating-ui/floating-ui
+
+* @floating-ui/dom 1.7.6, Copyright (c) 2021-present Floating UI contributors
+  License: MIT
+  Source: https://github.com/floating-ui/floating-ui
+
+* @floating-ui/react-dom 2.1.8, Copyright (c) 2021-present Floating UI contributors
+  License: MIT
+  Source: https://github.com/floating-ui/floating-ui
+
+* @floating-ui/utils 0.2.11, Copyright (c) 2021-present Floating UI contributors
+  License: MIT
+  Source: https://github.com/floating-ui/floating-ui
+
+* @radix-ui/number 1.1.1, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/primitive 1.1.3, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-accordion 1.2.12, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-arrow 1.1.7, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-checkbox 1.3.3, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-collapsible 1.1.12, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-collection 1.1.7, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-compose-refs 1.1.2, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-context 1.1.2, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-dialog 1.1.15, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-direction 1.1.1, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-dismissable-layer 1.1.11, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-focus-guards 1.1.3, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-focus-scope 1.1.7, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-id 1.1.1, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-label 2.1.7, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-popover 1.1.15, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-popper 1.2.8, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-portal 1.1.9, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-presence 1.1.5, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-primitive 2.1.3, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-radio-group 1.3.8, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-roving-focus 1.1.11, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-select 2.2.6, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-separator 1.1.7, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-slot 1.2.3, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-switch 1.2.6, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-tabs 1.1.13, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-toggle 1.1.10, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-toggle-group 1.1.11, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-tooltip 1.2.8, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-use-callback-ref 1.1.1, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-use-controllable-state 1.2.2, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-use-escape-keydown 1.1.1, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-use-layout-effect 1.1.1, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-use-previous 1.1.1, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-use-size 1.1.1, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @radix-ui/react-visually-hidden 1.2.3, Copyright (c) 2022 WorkOS
+  License: MIT
+  Source: https://github.com/radix-ui/primitives
+
+* @tanstack/query-core 5.90.20, Copyright (c) 2021-present Tanner Linsley
+  License: MIT
+  Source: https://github.com/TanStack/query
+
+* @tanstack/react-query 5.90.21, Copyright (c) 2021-present Tanner Linsley
+  License: MIT
+  Source: https://github.com/TanStack/query
+
+* aria-hidden 1.2.6, Copyright (c) 2017 Anton Korzunov
+  License: MIT
+  Source: https://github.com/theKashey/aria-hidden
+
+* clsx 2.1.1, Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
+  License: MIT
+  Source: https://github.com/lukeed/clsx
+
+* geist 1.7.0, Copyright (c) 2023 Vercel, in collaboration with basement.studio
+  License: SIL OPEN FONT LICENSE
+  Source: https://github.com/vercel/geist-font
+
+* get-nonce 1.0.1, Copyright (c) 2020 Anton Korzunov
+  License: MIT
+  Source: git@github.com:theKashey/get-nonce
+
+* lucide-react 0.577.0, Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2026 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2026.
+  License: ISC
+  Source: https://github.com/lucide-icons/lucide
+
+* react 18.3.1, Copyright (c) Facebook, Inc. and its affiliates.
+  License: MIT
+  Source: https://github.com/facebook/react
+
+* react-dom 18.3.1, Copyright (c) Facebook, Inc. and its affiliates.
+  License: MIT
+  Source: https://github.com/facebook/react
+
+* react-remove-scroll 2.7.2, Copyright (c) 2017 Anton Korzunov
+  License: MIT
+  Source: https://github.com/theKashey/react-remove-scroll
+
+* react-remove-scroll-bar 2.3.8, Anton Korzunov <thekashey@gmail.com>
+  License: MIT
+  Source: https://github.com/theKashey/react-remove-scroll-bar
+
+* react-router 7.13.1, Copyright (c) React Training LLC 2015-2019
+  License: MIT
+  Source: https://github.com/remix-run/react-router
+
+* react-style-singleton 2.2.3, Copyright (c) 2017 Anton Korzunov
+  License: MIT
+  Source: https://github.com/theKashey/react-style-singleton
+
+* scheduler 0.23.2, Copyright (c) Facebook, Inc. and its affiliates.
+  License: MIT
+  Source: https://github.com/facebook/react
+
+* sonner 2.0.7, Copyright (c) 2023 Emil Kowalski
+  License: MIT
+  Source: https://github.com/emilkowalski/sonner
+
+* tailwind-merge 3.5.0, Copyright (c) 2021 Dany Castillo
+  License: MIT
+  Source: https://github.com/dcastil/tailwind-merge
+
+* tslib 2.8.1, Copyright (c) Microsoft Corporation.
+  License: 0BSD
+  Source: https://github.com/Microsoft/tslib
+
+* use-callback-ref 1.3.3, Copyright (c) 2017 Anton Korzunov
+  License: MIT
+  Source: https://github.com/theKashey/use-callback-ref/
+
+* use-sidecar 1.1.3, Copyright (c) 2017 Anton Korzunov
+  License: MIT
+  Source: https://github.com/theKashey/use-sidecar
+
+* zustand 5.0.11, Copyright (c) 2019 Paul Henschel
+  License: MIT
+  Source: https://github.com/pmndrs/zustand

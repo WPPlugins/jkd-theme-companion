@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Api\Rest;
 
-use JkdToolkit\Api\AbstractRestController;
+use JkdToolkit\Api\AppRestController;
 use JkdToolkit\Support\ErrorResult;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -25,11 +25,11 @@ use WP_REST_Response;
  * its own store. A cache re-sync keeps the last good data on a fetch error, so a
  * partial run leaves valid (stale) data, never empty.
  *
- * Capability-gated (manage_options via checkNonce), not license-gated. Safe
+ * Capability-gated (edit_theme_options via checkNonce), not license-gated. Safe
  * under double-submit: a transient lock blocks a concurrent run and a short
  * throttle blocks rapid re-clicks (a 429 toast tells the user to wait).
  */
-class CachesRestController extends AbstractRestController
+class CachesRestController extends AppRestController
 {
     // Public because the `caches-invalidate` Ability runs the same pass. Two
     // copies of these keys would mean two locks that cannot see each other, and

@@ -76,14 +76,14 @@ add_action(
                     'permission_callback' => [$controller, 'checkNonce'],
                 ]);
 
-                // Danger Zone - purge all toolkit data (manage_options gated).
+                // Danger Zone - purge all toolkit data (site admins only).
                 register_rest_route($ns, '/reset-framework', [
                     'methods'             => 'POST',
                     'callback'            => [$controller, 'resetFramework'],
-                    'permission_callback' => [$controller, 'checkNonce'],
+                    'permission_callback' => [$controller, 'checkSiteAdmin'],
                 ]);
 
-                // Cache invalidation (manage_options gated, no license check).
+                // Cache invalidation (edit_theme_options gated, no license check).
                 $caches = $container->make(\JkdToolkit\Api\Rest\CachesRestController::class);
                 register_rest_route($ns, '/caches/invalidate', [
                     'methods'             => 'POST',
@@ -104,8 +104,9 @@ add_action(
         // Advanced preferences. Registered unconditionally (no license gate):
         //   - cache_ttl: how long cached responses live (hours). Read by the
         //     caching layer when present; harmless when absent.
-        //   - cleanup_on_uninstall: whether removing the theme / companion also
-        //     purges every option, transient and cron event. Read at uninstall
+        //   - cleanup_on_uninstall: whether deleting the companion or Pro plugin
+        //     also purges every option, transient and cron event (a deleted theme
+        //     runs no code, so it cannot clean up). Read at uninstall
         //     time by Bootstrap::uninstall(). Default OFF (preserve) so a
         //     reinstall keeps the user's setup; the Danger Zone reset always
         //     purges regardless of this flag.
@@ -115,7 +116,7 @@ add_action(
                 'type'        => 'integer',
                 'group'       => 'Advanced',
                 'label'       => __('Cache duration', 'jkd-toolkit'),
-                'description' => __('How long demos, news and product info are kept before a fresh check.', 'jkd-toolkit'),
+                'description' => __('How long demos and product info are kept before a fresh check.', 'jkd-toolkit'),
                 'default'     => 12,   // hours
                 'min'         => 6,
                 'max'         => 24,
@@ -128,7 +129,7 @@ add_action(
                 'type'        => 'bool',
                 'group'       => 'Advanced',
                 'label'       => __('Remove everything when uninstalling', 'jkd-toolkit'),
-                'description' => __('Deletes your saved settings when the theme or plugin is removed.', 'jkd-toolkit'),
+                'description' => __('Deletes all saved settings when you delete the plugin. Deleting the theme keeps them.', 'jkd-toolkit'),
                 'default'     => false,
             ];
             // Demo-only, reflected-input switch. When ON (frontend only), the theme

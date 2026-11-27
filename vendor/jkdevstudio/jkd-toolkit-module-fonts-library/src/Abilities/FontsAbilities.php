@@ -10,7 +10,7 @@ use JkdToolkit\Modules\FontsLibrary\FontLibraryService;
  * Registers Fonts Library operations as core Abilities. Thin adapters over
  * {@see FontLibraryService}: list (read), add (install a family into the
  * library) and remove (delete a family - destructive). MCP exposure is owned by
- * module-ai's explicit ability list.
+ * module-mcp's explicit ability list (FrameworkTools).
  */
 final class FontsAbilities
 {
@@ -24,7 +24,7 @@ final class FontsAbilities
             'category'            => 'jkd-toolkit',
             'input_schema'        => ['type' => 'object', 'properties' => (object) [], 'additionalProperties' => false],
             'output_schema'       => ['type' => 'object', 'properties' => ['fonts' => ['type' => 'array']]],
-            'permission_callback' => static fn(): bool => current_user_can('manage_options'),
+            'permission_callback' => static fn(): bool => current_user_can('edit_theme_options'),
             'execute_callback'    => fn(array $input = []): array => ['fonts' => $this->service->listDetailed()],
             'meta'                => ['show_in_rest' => true],
         ]);
@@ -45,7 +45,7 @@ final class FontsAbilities
                 'additionalProperties' => false,
             ],
             'output_schema'       => ['type' => 'object', 'properties' => ['font' => ['type' => 'object']]],
-            'permission_callback' => static fn(): bool => current_user_can('manage_options'),
+            'permission_callback' => static fn(): bool => current_user_can('edit_theme_options'),
             'execute_callback'    => fn(array $input): array => $this->add($input),
             'meta'                => ['show_in_rest' => true],
         ]);
@@ -61,7 +61,7 @@ final class FontsAbilities
                 'additionalProperties' => false,
             ],
             'output_schema'       => ['type' => 'object', 'properties' => ['removed' => ['type' => 'boolean']]],
-            'permission_callback' => static fn(): bool => current_user_can('manage_options'),
+            'permission_callback' => static fn(): bool => current_user_can('edit_theme_options'),
             'execute_callback'    => fn(array $input): array => $this->remove((string) ($input['slug'] ?? '')),
             'meta'                => ['show_in_rest' => true],
         ]);

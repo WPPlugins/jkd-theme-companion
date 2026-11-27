@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace JkdToolkit\Assets;
 
 use JkdToolkit\Admin\AvailableModulesRegistry;
+use JkdToolkit\Admin\DismissalService;
 use JkdToolkit\Admin\LinksResolver;
-use JkdToolkit\Admin\UpgradeCtaDismissalService;
 use JkdToolkit\Bootstrap;
 use JkdToolkit\Config\ConfigManager;
 use JkdToolkit\Core\HookManager;
-use JkdToolkit\Modules\ThemeOptions\IconPackRegistry;
+use JkdToolkit\Controls\IconPackRegistry;
 use JkdToolkit\Services\ItemInfoService;
 
 class AssetManager
@@ -23,7 +23,7 @@ class AssetManager
         private readonly ?ItemInfoService  $itemInfo = null,
         private readonly ?IconPackRegistry $iconPackRegistry = null,
         private readonly ?LinksResolver    $linksResolver = null,
-        private readonly ?UpgradeCtaDismissalService $upgradeDismissal = null,
+        private readonly ?DismissalService $dismissal = null,
     ) {}
 
     public function register(HookManager $hooks): void
@@ -124,7 +124,7 @@ HTML;
             wp_set_script_translations(
                 'jkd-toolkit-app',
                 'jkd-toolkit',
-                Bootstrap::packageDir('jkd-toolkit-module-admin-shell') . 'languages'
+                Bootstrap::packageDir('jkd-toolkit-module-admin-shell', true) . 'languages'
             );
         }
 
@@ -165,7 +165,7 @@ HTML;
             // Hub origin exposed so the License OAuth postMessage listener can
             // verify event.origin before trusting any payload from the activation
             // popup. Empty string when the License module is absent.
-            'hub_url'       => $hasLicenseModule ? \JkdToolkit\Config\ConfigManager::HUB_URL : '',
+            'hub_url'       => $hasLicenseModule ? \JkdToolkit\Support\Hub::URL : '',
             'plugin_url'    => $this->shellAssetsUrl(),
             'version'       => \JkdToolkit\Runtime::version(''),
             'source_id'     => $this->config->get('source_id', ''),
@@ -191,40 +191,31 @@ HTML;
             // tree. The React sidebar uses it to hide nav entries whose backing
             // PHP module isn't loaded.
             'available_modules' => $availableModules,
+            // Modules the theme switched off: hidden everywhere, never shown locked.
+            'disabled_modules' => Bootstrap::disabledModules(),
             'itemInfo'      => $this->itemInfo?->getAll() ?? [],
-            // Resource link set powering the Dashboard Quick Access widget.
+            // Resource link set powering the Dashboard Resources list.
             'resourceLinks' => $resourceLinks,
             // Per-page Knowledge Base URLs (page-key => url) from the
             // `knowledge_base` config block. Empty map when unconfigured.
-            'knowledgeBase' => $this->linksResolver?->resolveKnowledgeBase() ?? [],
+            'knowledgeBase' => $this->resolveKnowledgeBase(),
             // Unified 3-tier feature list driving the Free vs Pro table and the
             // Upgrade-page list. Marketing layer, so emitted only when the License
             // module is absent (null otherwise).
-            'features'      => $hasLicenseModule ? null : $this->resolveFeatures(),
-            // FooterCard widget - the credit tagline is empty; only the theme's
-            // own social icon list (top-level `socials` key) is shown.
-            'footerCard' => [
-                'tagline' => '',
-                'socials' => $this->sanitizeSocials($this->config->get('socials', [])),
-            ],
+            'features'      => $hasLicenseModule ? null : $this->offer()->features(),
             // Only packs with real icon data - the React-only `lucide` pack has no
             // front-end representation, so it is never offered in the picker.
             'icon_packs'    => $this->iconPackRegistry?->getRenderablePacks() ?? [],
             // Global Upgrade-to-Pro CTA - single source for every Upgrade surface.
             // Marketing layer, so emitted only when the License module is absent
-            // (null otherwise). Also carries the per-user dismissed_until
-            // timestamp so the SPA can hide the Promo Bar without a round-trip.
-            'upgradeCta'    => $hasLicenseModule ? null : $this->resolveUpgradeCta(),
-            'upgradeCtaDismissedUntil' => $hasLicenseModule
-                ? null
-                : $this->upgradeDismissal?->dismissedUntil(get_current_user_id()),
-            // One-click install + activate URL for the Lite companion. Marketing
-            // layer (License module absent) only; an admin-post round-trip
-            // installs it from wp.org by slug and activates it.
-            'lite_install_url' => $hasLicenseModule ? '' : \JkdToolkit\Support\LitePlugin::installActivateUrl(),
-            // Theme-defined FAQ (each row {q, a}). Marketing layer, so emitted
+            // (null otherwise).
+            'upgradeCta'    => $hasLicenseModule ? null : $this->offer()->cta(),
+            // Keys of the promo surfaces the current user dismissed; shipped in
+            // every edition so any dismissible surface can hide without a round-trip.
+            'dismissed'     => $this->dismissal?->dismissed(get_current_user_id()) ?? [],
+            // Upgrade FAQ from UpgradeOffer::faq() (each row {q, a}). Marketing layer, so emitted
             // only when the License module is absent (null otherwise).
-            'faq'           => $hasLicenseModule ? null : $this->resolveFaq(),
+            'faq'           => $hasLicenseModule ? null : $this->offer()->faq(),
             // Lite companion state - the Upgrade page uses it to switch its CTA
             // (Install / Activate / Already installed); emitted in every edition.
             // install_url is the one-click install+activate round-trip ('' without
@@ -233,7 +224,7 @@ HTML;
             'lite'          => [
                 'state'        => \JkdToolkit\Support\LitePlugin::state(),
                 'install_url'  => \JkdToolkit\Support\LitePlugin::installActivateUrl(),
-                'fallback_url' => \JkdToolkit\Support\LitePlugin::fallbackUrl(),
+                'fallback_url' => $this->liteFallbackUrl(),
             ],
             // Pro Companion plugin presence on disk so the dashboard CTAs can
             // prioritise activating an already-present Pro plugin. Emitted in
@@ -248,7 +239,7 @@ HTML;
             // Purchase URL (upgrade_cta.url) surfaced on the License page as a
             // secondary "Buy a license" CTA. Emitted in every edition; empty when
             // no URL is configured (which hides the CTA).
-            'purchaseUrl'   => $this->resolvePurchaseUrl(),
+            'purchaseUrl'   => $this->offer()->purchaseUrl(),
             // Locked Pro-feature teasers from the `jkd-toolkit/pro_teasers` filter.
             // Marketing layer, so emitted only when the License module is absent
             // (null otherwise).
@@ -267,11 +258,13 @@ HTML;
                 'jkd-toolkit/dashboard/edition_badge',
                 !$hasLicenseModule
                     ? (!empty($availableModules['lite_bridge'])
-                        ? ['label' => 'Lite', 'variant' => 'secondary']
-                        : ['label' => 'Free', 'variant' => 'secondary'])
+                        ? ['label' => 'Lite', 'variant' => 'lite']
+                        : ['label' => 'Free', 'variant' => 'info'])
                     : ($edition === 'pro' ? ['label' => 'Pro', 'variant' => 'brand'] : null)
             ),
             'is_dev'        => defined('JKD_TOOLKIT_DEV') && JKD_TOOLKIT_DEV,
+            // Site-admin-only actions (manage_options) hide their control for others.
+            'site_admin'    => current_user_can('manage_options'),
         ];
 
         // Let modules enrich the bootstrap payload without the base shell
@@ -283,135 +276,42 @@ HTML;
     }
 
     /**
-     * The purchase URL surfaced on the License page (`upgrade_cta.url`).
-     * Returns '' when no URL is configured (the SPA then hides the CTA).
-     */
-    private function resolvePurchaseUrl(): string
-    {
-        $url = $this->config->get('upgrade_cta.url', null);
-
-        return is_string($url) ? trim($url) : '';
-    }
-
-    private function resolveUpgradeCta(): array
-    {
-        $url = $this->config->get('upgrade_cta.url', null);
-        $url = is_string($url) ? trim($url) : null;
-
-        $rawBanner = $this->config->get('upgrade_cta.banner', []);
-        $rawBanner = is_array($rawBanner) ? $rawBanner : [];
-        $rawFeatures = $rawBanner['features'] ?? [];
-        if (!is_array($rawFeatures)) {
-            $rawFeatures = [];
-        }
-        $features = [];
-        foreach (array_slice(array_values($rawFeatures), 0, 5) as $feat) {
-            if (is_string($feat) && trim($feat) !== '') {
-                $features[] = trim($feat);
-            }
-        }
-
-        $directUrl = $this->config->get('upgrade_cta.direct_url', null);
-        $directUrl = is_string($directUrl) ? trim($directUrl) : null;
-
-        return [
-            'enabled'    => (bool) $this->config->get('upgrade_cta.enabled', true),
-            'label'      => (string) $this->config->get('upgrade_cta.label', 'Upgrade to Pro'),
-            'icon'       => (string) $this->config->get('upgrade_cta.icon', 'Crown'),
-            'url'        => $url === '' ? '' : ($url ?? null),
-            'direct_url' => $directUrl === '' ? null : $directUrl,
-            'price'      => trim((string) $this->config->get('upgrade_cta.price', '')),
-            'message'    => trim((string) $this->config->get('upgrade_cta.message', '')),
-            'banner'     => [
-                'title'    => trim((string) ($rawBanner['title'] ?? '')),
-                'subtitle' => trim((string) ($rawBanner['subtitle'] ?? '')),
-                'image'    => trim((string) ($rawBanner['image'] ?? '')),
-                'features' => $features,
-            ],
-        ];
-    }
-
-    /**
-     * Resolve the unified 3-tier feature list for the bootstrap payload.
+     * The per-page Knowledge Base URL map, from the `kb_<page>` keys of the
+     * `links` config block. Only a fixed allowlist of page keys is honoured;
+     * non-string / empty values are dropped. Emitted as
+     * `window.__JKD_TOOLKIT__.knowledgeBase`, which drives the link under the
+     * subtitle of each listed page.
      *
-     * Reads the top-level `features` config array. Each row carries a `feature`
-     * label plus a per-tier value for `base`/`lite`/`pro` (bool renders as a
-     * check/cross, non-empty string as a label) and a `brief` flag for the
-     * compact Upgrade-page list. The `jkd-toolkit/upgrade/features` filter lets
-     * themes/modules add or replace rows.
-     *
-     * @return list<array{feature:string,base:bool|string,lite:bool|string,pro:bool|string,brief:bool}>
+     * @return array<string, string>
      */
-    private function resolveFeatures(): array
+    private function resolveKnowledgeBase(): array
     {
-        $raw = $this->config->get('features', []);
-        if (!is_array($raw)) {
-            $raw = [];
-        }
-        $out = [];
-        foreach ($raw as $row) {
-            if (!is_array($row)) {
-                continue;
-            }
-            $feature = trim((string) ($row['feature'] ?? ''));
-            if ($feature === '') {
-                continue;
-            }
-            $out[] = [
-                'feature' => $feature,
-                'base'    => $this->normalizeTierValue($row['base'] ?? false),
-                'lite'    => $this->normalizeTierValue($row['lite'] ?? false),
-                'pro'     => $this->normalizeTierValue($row['pro'] ?? true),
-                'brief'   => !empty($row['brief']),
-            ];
-        }
-        if (function_exists('apply_filters')) {
-            $out = apply_filters('jkd-toolkit/upgrade/features', $out, $this->config);
-        }
-        return is_array($out) ? array_values($out) : [];
-    }
-
-    /**
-     * Resolve the theme-defined FAQ config into a frontend-ready list.
-     * Each row is {q, a}; rows missing either side are dropped.
-     *
-     * @return list<array{q:string,a:string}>
-     */
-    private function resolveFaq(): array
-    {
-        $raw = $this->config->get('faq', []);
-        if (!is_array($raw)) {
+        $links = $this->config->get('links', []);
+        if (!is_array($links)) {
             return [];
         }
+
+        $allowed = ['license', 'tools', 'version_control', 'integrations', 'ai', 'fonts_library', 'demo_import', 'envato_limits'];
         $out = [];
-        foreach ($raw as $row) {
-            if (!is_array($row)) {
-                continue;
+        foreach ($allowed as $key) {
+            $val = $links['kb_' . $key] ?? null;
+            if (is_string($val) && trim($val) !== '') {
+                $out[$key] = trim($val);
             }
-            $q = trim((string) ($row['q'] ?? ''));
-            $a = trim((string) ($row['a'] ?? ''));
-            if ($q === '' || $a === '') {
-                continue;
-            }
-            $out[] = ['q' => $q, 'a' => $a];
         }
         return $out;
     }
 
-    /** bool stays bool (check/cross); non-empty string stays string (label). */
-    private function normalizeTierValue($value): bool|string
+    /** The upsell data (CTA, Free vs Pro rows, FAQ, purchase URL) the free Theme Page reads too. */
+    private function offer(): \JkdToolkit\Support\UpgradeOffer
     {
-        if (is_string($value)) {
-            $trimmed = trim($value);
-            return $trimmed === '' ? false : $trimmed;
-        }
-        return (bool) $value;
+        return new \JkdToolkit\Support\UpgradeOffer($this->config);
     }
 
     /**
      * Resolve the renew-support CTA config into a frontend-ready shape.
      *
-     * Mirrors resolveUpgradeCta() but simpler: the License page Renew button
+     * Mirrors UpgradeOffer::cta() but simpler: the License page Renew button
      * hides when `url` is empty/null; `message` is the copy for the "premium
      * support expired" block. Emitted in every edition.
      *
@@ -487,15 +387,13 @@ HTML;
     }
 
     /**
-     * Resolve the locked Pro-feature teaser list for the sidebar, collected from
-     * the `jkd-toolkit/pro_teasers` filter. The frontend renders each as a dimmed,
-     * padlocked nav item routing to the shared upgrade screen, and de-dupes any
-     * teaser whose slug also resolves as a present module.
+     * Resolve the locked Pro-feature teaser list, collected from the
+     * `jkd-toolkit/pro_teasers` filter. The SPA reads it on the shared upgrade
+     * screen (ProFeatureScreen), which falls back to a teaser's label when it has
+     * no built-in details for the locked feature.
      *
      * Entry shape: { id, label?, icon?, order?, accessible?, requires?, subItems? }.
-     * `accessible` makes the entry clickable with no padlock while its `subItems`
-     * stay locked. `requires` is the module slug used to de-dupe the teaser when
-     * the real module is present.
+     * Every key is normalized and shipped; only `id` and `label` are read today.
      *
      * @return list<array{id:string,label:string,icon:string,order:int,accessible:bool,requires:?string,subItems:list<array{label:string,icon:?string}>}>
      */
@@ -568,27 +466,22 @@ HTML;
 
     /**
      * Resolve the native-WordPress theme update signal from the `update_themes`
-     * site transient (no Hub call).
+     * site transient (no Hub call). Always "no update" on the marketplace tier.
      *
      * @return array{update_available:bool,current_version:string,new_version:string}|null
      */
     private function resolveThemeUpdate(): ?array
     {
-        if (!function_exists('get_site_transient') || !function_exists('wp_get_theme')) {
+        if (!function_exists('wp_get_theme')) {
             return null;
         }
 
-        $stylesheet = function_exists('get_template') ? get_template() : '';
-        $current    = (string) wp_get_theme()->get('Version');
-
-        $newVersion = '';
-        $updates    = get_site_transient('update_themes');
-        if (is_object($updates) && isset($updates->response) && is_array($updates->response)) {
-            $entry = $updates->response[$stylesheet] ?? null;
-            if (is_array($entry) && !empty($entry['new_version'])) {
-                $newVersion = (string) $entry['new_version'];
-            }
-        }
+        $template   = function_exists('get_template') ? (string) get_template() : '';
+        $current    = (string) wp_get_theme($template)->get('Version');
+        // The marketplace tier gets no updates through the toolkit, so none is advertised.
+        $newVersion = \JkdToolkit\License::isMarketplaceTier()
+            ? ''
+            : \JkdToolkit\Support\UpdateTransient::newVersion('update_themes', $template);
 
         $available = $newVersion !== '' && $current !== '' && version_compare($current, $newVersion, '<');
 
@@ -597,39 +490,6 @@ HTML;
             'current_version'  => $current,
             'new_version'      => $available ? $newVersion : $current,
         ];
-    }
-
-    /**
-     * Normalize the configured social-link list for the FooterCard widget.
-     *
-     * Drops entries missing url/platform and lower-cases the platform key
-     * so the frontend can match against a fixed icon set. Unknown
-     * platforms are passed through - the widget falls back to a generic
-     * link icon.
-     *
-     * @param  mixed $raw
-     * @return list<array{platform:string,url:string,label:string}>
-     */
-
-    private function sanitizeSocials(mixed $raw): array
-    {
-        if (!is_array($raw)) {
-            return [];
-        }
-        $out = [];
-        foreach ($raw as $entry) {
-            if (!is_array($entry)) {
-                continue;
-            }
-            $platform = isset($entry['platform']) && is_string($entry['platform']) ? strtolower(trim($entry['platform'])) : '';
-            $url      = isset($entry['url']) && is_string($entry['url']) ? trim($entry['url']) : '';
-            if ($platform === '' || $url === '') {
-                continue;
-            }
-            $label = isset($entry['label']) && is_string($entry['label']) ? trim($entry['label']) : ucfirst($platform);
-            $out[] = ['platform' => $platform, 'url' => $url, 'label' => $label];
-        }
-        return $out;
     }
 
     /**
@@ -676,20 +536,47 @@ HTML;
     }
 
     /**
-     * Public URL of this package's assets/ directory. Reads vendorUrl from
-     * Bootstrap so the URL stays correct whether the package is symlinked or
-     * installed into a vendor/ tree. `__FILE__` can't be used because it is
-     * realpath-resolved and a symlinked vendor path collapses outside wp-content.
+     * Manual path for when the one-click Lite install fails: the native
+     * plugin-install screen while the companion is missing, the Plugins screen
+     * (where it can be activated by hand) once it is on disk. '' without the
+     * capability.
+     */
+    private function liteFallbackUrl(): string
+    {
+        $slug = \JkdToolkit\Support\LitePlugin::SLUG;
+        if (\JkdToolkit\Support\LitePlugin::state() === \JkdToolkit\Support\LitePlugin::STATE_MISSING) {
+            if (!current_user_can('install_plugins')) {
+                return '';
+            }
+
+            return html_entity_decode(
+                wp_nonce_url(admin_url('update.php?action=install-plugin&plugin=' . $slug), 'install-plugin_' . $slug),
+                ENT_QUOTES
+            );
+        }
+
+        return current_user_can('activate_plugins') ? admin_url('plugins.php') : '';
+    }
+
+    /**
+     * Public URL of this package's assets/ directory. Reads
+     * Bootstrap::packageUrl() so the URL stays correct whether the package is
+     * symlinked or installed into a vendor/ tree. `__FILE__` can't be used because
+     * it is realpath-resolved and a symlinked vendor path collapses outside wp-content.
+     *
+     * The assets come from the consumer that carries the most of the toolkit
+     * (Pro plugin, else the companion, else the bundled theme), not from the
+     * newest vendor.
      */
     private function shellAssetsUrl(): string
     {
-        $base = Bootstrap::packageUrl('jkd-toolkit-module-admin-shell');
+        $base = Bootstrap::packageUrl('jkd-toolkit-module-admin-shell', true);
         return $base === '' ? '' : $base . 'assets/';
     }
 
     public static function manifestPath(): string
     {
-        return Bootstrap::packageDir('jkd-toolkit-module-admin-shell') . 'assets/dist/manifest.json';
+        return Bootstrap::packageDir('jkd-toolkit-module-admin-shell', true) . 'assets/dist/manifest.json';
     }
 
     /**
@@ -717,14 +604,37 @@ HTML;
     }
 
     /**
-     * Vite dev server (HMR) is in use when the JKD_TOOLKIT_DEV constant is true.
-     * Otherwise the built manifest is used.
+     * Vite dev server (HMR) is in use when the JKD_TOOLKIT_DEV constant is true
+     * AND the dev server answers on 127.0.0.1:5173. Otherwise the built manifest
+     * is used.
      */
     private function isViteDevMode(): bool
     {
-        if (defined('JKD_TOOLKIT_DEV') && JKD_TOOLKIT_DEV) {
-            return true;
+        if (!defined('JKD_TOOLKIT_DEV') || !JKD_TOOLKIT_DEV) {
+            return false;
         }
-        return false;
+        // JKD_TOOLKIT_DEV alone pointed the admin at localhost:5173 even when Vite
+        // was not running, which left a blank admin. Use the dev server only when
+        // it answers; otherwise fall back to the built dist assets.
+        // `jkd-toolkit/admin/vite_running` answers for the probe (true / false); null
+        // keeps the probe. Tests use it, so they do not depend on a local Vite.
+        $forced = apply_filters('jkd-toolkit/admin/vite_running', null);
+        if (is_bool($forced)) {
+            return $forced;
+        }
+        static $running = null;
+        if ($running === null) {
+            // A refused connection warns even under `@` and lands in error_get_last(),
+            // which makes wp-admin add the `php-error` body class and shift the menu.
+            // A handler that returns true keeps the warning out of error_get_last().
+            set_error_handler(static fn(): bool => true);
+            $socket = fsockopen('127.0.0.1', 5173, $errno, $errstr, 0.15);
+            restore_error_handler();
+            $running = is_resource($socket);
+            if ($running) {
+                fclose($socket);
+            }
+        }
+        return $running;
     }
 }

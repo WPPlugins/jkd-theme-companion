@@ -4,18 +4,12 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Demo;
 
+use JkdToolkit\Demo\Pack\PackImportService;
+
 /**
  * Read-only readiness check, run against a resolved PACK before the import starts.
  *
- * ## Why this was rewritten
- *
- * The previous version was dead code that looked alive. `findDemo()` read
- * `config->get('demos')`, which `ConfigManager` defaults to `[]` and which no theme
- * declares any more (demos are Hub-served), so it answered "Demo not found" for every
- * real demo. Its `whitelistSlugs()` returned `[]`, so `installable` was always false.
- * The dependency gate did nothing at all, silently.
- *
- * ## What it checks now
+ * ## What it checks
  *
  * Requirements come from the PACK (`required_plugins`, `required_integrations`), which is the only place they
  * actually live. On top of that it checks the things that make an import fail
@@ -27,8 +21,14 @@ namespace JkdToolkit\Demo;
  *     "this demo needs 84 MB and you have 20 MB" before writing anything.
  *   - **Allowed mime types.** A multisite network's `upload_filetypes` is stricter
  *     than single-site. Same swallow-and-continue path.
- *   - **Max upload size.** Multisite adds `fileupload_maxk` (default 1500 KB), so a
- *     2 MB hero image fails on a stock network.
+ *   - **A writable uploads folder**, a filesystem that needs no FTP password (or the
+ *     required plugins cannot be installed), an image editor for the theme's
+ *     crops, and a PHP time limit long enough for one batch.
+ *
+ * There is deliberately NO max-upload-size check. `upload_max_filesize` and
+ * multisite's `fileupload_maxk` limit what a browser uploads; a sideload is
+ * neither a PHP upload nor run through `check_upload_size()` (hooked only on
+ * `wp_handle_upload_prefilter`), so the warning named files that imported fine.
  *
  * Purely informational: it never installs, activates or writes anything. The
  * import's `requirements` step does that, following each row's `action`.
@@ -60,7 +60,11 @@ final class PreflightService
         $environment = array_merge(
             $this->checkUploadSpace($pack),
             $this->checkMimeTypes($pack),
-            $this->checkMaxUploadSize($pack),
+            $this->checkUploadsWritable($pack),
+            $this->checkFilesystem($pack),
+            $this->checkImageEditor($pack),
+            $this->checkTimeLimit(),
+            $this->checkTheme($pack),
         );
 
         $blocked = array_filter($environment, static fn(array $e): bool => $e['level'] === 'error');
@@ -80,7 +84,7 @@ final class PreflightService
 
     /**
      * @param  array<string,mixed> $pack
-     * @return list<array{slug:string,name:string,required:bool,status:string,installable:bool}>
+     * @return list<array{slug:string,name:string,source:string,required:bool,status:string,installable:bool,action:string}>
      */
     private function checkPlugins(array $pack): array
     {
@@ -142,12 +146,41 @@ final class PreflightService
     /**
      * The pack's required integrations with their state on this site, read through
      * the Integrations module when it is present (this module must not depend on
-     * it). An integration this site does not know is left to the user.
+     * it). One this site cannot get (`action` = manual) is left out.
      *
      * @param  array<string,mixed> $pack
      * @return list<array{slug:string,name:string,thumbnail:?string,requires:list<array{slug:string,name:string,status:string}>,status:string,action:string}>
      */
     private function checkIntegrations(array $pack): array
+    {
+        // An integration this site cannot get never holds the import up: it is
+        // left out here and skipped by the import (unavailableIntegrations()).
+        return array_values(array_filter(
+            $this->integrationRows($pack),
+            static fn(array $row): bool => $row['action'] !== 'manual',
+        ));
+    }
+
+    /**
+     * Slugs of the pack's integrations this site cannot install or turn on - the
+     * import skips them silently, the way it skips one the user unticked.
+     *
+     * @param  array<string,mixed> $pack
+     * @return list<string>
+     */
+    public function unavailableIntegrations(array $pack): array
+    {
+        return array_values(array_map(
+            static fn(array $row): string => $row['slug'],
+            array_filter($this->integrationRows($pack), static fn(array $row): bool => $row['action'] === 'manual'),
+        ));
+    }
+
+    /**
+     * @param  array<string,mixed> $pack
+     * @return list<array{slug:string,name:string,thumbnail:?string,requires:list<array{slug:string,name:string,status:string}>,status:string,action:string}>
+     */
+    private function integrationRows(array $pack): array
     {
         $required = (array) ($pack['required_integrations'] ?? []);
         if ($required === []) {
@@ -189,10 +222,13 @@ final class PreflightService
                         : [],
                 )),
                 'status'    => $status,
-                'action'    => match ($status) {
-                    'active'                               => 'none',
-                    'unknown', 'gated', 'toolkit_outdated' => 'manual',
-                    default                                => 'install',
+                // `unknown` only means "not available" when the Integrations module
+                // answered; without it nothing can be told, so the import tries.
+                'action'    => match (true) {
+                    $status === 'active'                                        => 'none',
+                    in_array($status, ['gated', 'toolkit_outdated', 'unsupported'], true),
+                    $status === 'unknown' && $known !== []                      => 'manual',
+                    default                                                     => 'install',
                 },
             ];
         }
@@ -345,49 +381,129 @@ final class PreflightService
     }
 
     /**
-     * Is any single file over the per-upload ceiling? Multisite adds
-     * `fileupload_maxk`, whose stock value is 1500 KB - small enough that a normal
-     * hero image fails.
+     * Can WordPress write into the uploads folder at all? When it cannot, every
+     * image fails, one at a time.
      *
      * @param  array<string,mixed> $pack
      * @return list<array{id:string,level:string,message:string}>
      */
-    private function checkMaxUploadSize(array $pack): array
+    private function checkUploadsWritable(array $pack): array
     {
-        if (!function_exists('wp_max_upload_size')) {
+        if (empty($pack['media']) || !function_exists('wp_upload_dir')) {
             return [];
         }
 
-        $max = (int) wp_max_upload_size();
-        if ($max <= 0) {
-            return [];
-        }
-
-        $oversized = 0;
-        $largest   = 0;
-        foreach ((array) ($pack['media'] ?? []) as $item) {
-            $size = is_array($item) ? (int) ($item['filesize'] ?? 0) : 0;
-            if ($size > $max) {
-                $oversized++;
-                $largest = max($largest, $size);
-            }
-        }
-
-        if ($oversized === 0) {
+        $uploads = wp_upload_dir();
+        if (empty($uploads['error'])) {
             return [];
         }
 
         return [[
-            'id'      => 'max_upload_size',
+            'id'      => 'uploads_writable',
+            'level'   => 'error',
+            'message' => __('WordPress cannot save files to the uploads folder, so no image can be imported. Ask your host to make it writable.', 'jkd-toolkit'),
+        ]];
+    }
+
+    /**
+     * Installing a required plugin goes through the WordPress filesystem layer,
+     * and on a host where that asks for FTP details there is no form to ask on.
+     *
+     * @param  array<string,mixed> $pack
+     * @return list<array{id:string,level:string,message:string}>
+     */
+    private function checkFilesystem(array $pack): array
+    {
+        if (empty($pack['required_plugins']) && empty($pack['required_integrations'])) {
+            return [];
+        }
+        if (!function_exists('get_filesystem_method') && defined('ABSPATH')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+        if (!function_exists('get_filesystem_method') || get_filesystem_method() === 'direct') {
+            return [];
+        }
+
+        return [[
+            'id'      => 'filesystem',
+            'level'   => 'warning',
+            'message' => __('This site asks for FTP details to install plugins, so the import cannot install the ones this demo needs. Install them from the Plugins screen first.', 'jkd-toolkit'),
+        ]];
+    }
+
+    /**
+     * Without an image editor WordPress keeps only the original of each image, and
+     * the theme's cropped sizes are never made.
+     *
+     * @param  array<string,mixed> $pack
+     * @return list<array{id:string,level:string,message:string}>
+     */
+    private function checkImageEditor(array $pack): array
+    {
+        if (empty($pack['media']) || !function_exists('wp_image_editor_supports')) {
+            return [];
+        }
+        if (wp_image_editor_supports(['mime_type' => 'image/jpeg'])) {
+            return [];
+        }
+
+        return [[
+            'id'      => 'image_editor',
+            'level'   => 'warning',
+            'message' => __('This server cannot resize images, so images import at full size only. Ask your host to enable the GD or Imagick PHP extension.', 'jkd-toolkit'),
+        ]];
+    }
+
+    /**
+     * A batch yields after about 20 seconds, then finishes the item it is on - a
+     * download alone can take a minute. Under 30 seconds the host stops requests
+     * mid-item.
+     *
+     * @return list<array{id:string,level:string,message:string}>
+     */
+    private function checkTimeLimit(): array
+    {
+        $limit = (int) ini_get('max_execution_time');
+        if ($limit <= 0 || $limit >= 30) {
+            return [];
+        }
+
+        return [[
+            'id'      => 'time_limit',
             'level'   => 'warning',
             'message' => sprintf(
-                /* translators: 1: count of files, 2: largest file size, 3: the site's upload limit. */
-                __('%1$d media file(s) exceed this site\'s upload limit and will be skipped (largest is %2$s, limit is %3$s).', 'jkd-toolkit'),
-                $oversized,
-                size_format($largest),
-                size_format($max),
+                /* translators: %d: seconds. */
+                __('The server stops each request after %d seconds, which can cut the import short. Ask your host to raise the PHP time limit to 60 seconds or more.', 'jkd-toolkit'),
+                $limit,
             ),
         ]];
+    }
+
+    /**
+     * Templates and Styles only render under the theme they were made for. The import
+     * binds them to the running theme, so under another theme they arrive and never
+     * show. A child theme of the demo's theme runs them, hence the parent comparison.
+     *
+     * @param  array<string,mixed> $pack
+     * @return list<array{id:string,level:string,message:string}>
+     */
+    private function checkTheme(array $pack): array
+    {
+        $template = (string) ($pack['site']['template'] ?? '');
+        if ($template === '' || !function_exists('get_template') || $template === get_template()) {
+            return [];
+        }
+        foreach ((array) ($pack['content'] ?? []) as $entry) {
+            if (is_array($entry) && in_array($entry['post_type'] ?? '', PackImportService::THEME_TYPES, true)) {
+                return [[
+                    'id'      => 'theme',
+                    'level'   => 'warning',
+                    'message' => __('This demo was made for another theme. Its templates and styles will not show with your current theme.', 'jkd-toolkit'),
+                ]];
+            }
+        }
+
+        return [];
     }
 
     /** @param array<string,mixed> $pack */

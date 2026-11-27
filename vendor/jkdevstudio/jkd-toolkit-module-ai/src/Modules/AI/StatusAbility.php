@@ -11,10 +11,10 @@ use JkdToolkit\Services\InfoService;
  *
  * The ability is a thin adapter over the existing {@see InfoService::get()} -
  * one declaration that the Abilities API exposes over REST
- * (`wp-abilities/v1/abilities/jkd-toolkit/get-status/run`) and that module-ai's MCP
- * server re-exposes as a tool via its explicit ability list. Read-only, admin-gated.
+ * (`wp-abilities/v1/abilities/jkd-toolkit/get-status/run`) and that module-mcp
+ * re-exposes as a tool through its FrameworkTools list. Read-only, admin-gated.
  *
- * Registration is driven from bootstrap.php via the core AbilityRegistry, which
+ * Registration is driven from bootstrap.php via the core-app AbilityRegistry, which
  * owns the shared `jkd-toolkit` category and fires this on `wp_abilities_api_init`.
  */
 final class StatusAbility
@@ -38,7 +38,7 @@ final class StatusAbility
                     'blocks' => ['type' => 'array'],
                 ],
             ],
-            'permission_callback' => static fn(): bool => current_user_can('manage_options'),
+            'permission_callback' => static fn(): bool => current_user_can('edit_theme_options'),
             'execute_callback'    => fn(array $input = []): array => $this->info->get(),
             'meta'                => ['show_in_rest' => true],
         ]);

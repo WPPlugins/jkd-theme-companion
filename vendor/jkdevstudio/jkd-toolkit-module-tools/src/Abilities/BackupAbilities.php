@@ -16,7 +16,7 @@ use JkdToolkit\Services\BackupService;
  * mismatched one would quietly overwrite a site with another theme's values.
  * That is also why it carries a warning in the MCP card and starts turned off.
  *
- * MCP exposure is owned by module-ai's explicit ability list.
+ * MCP exposure is owned by module-mcp's FrameworkTools list.
  */
 final class BackupAbilities
 {
@@ -34,7 +34,7 @@ final class BackupAbilities
                 'additionalProperties' => false,
             ],
             'output_schema'       => ['type' => 'object', 'properties' => ['export' => ['type' => 'object']]],
-            'permission_callback' => static fn(): bool => current_user_can('manage_options'),
+            'permission_callback' => static fn(): bool => current_user_can('edit_theme_options'),
             'execute_callback'    => fn(array $input = []): array => ['export' => $this->export($input['sections'] ?? null)],
             'meta'                => ['show_in_rest' => true],
         ]);
@@ -62,6 +62,7 @@ final class BackupAbilities
                     'error'            => ['type' => 'string'],
                 ],
             ],
+            // Same as POST /backup/import: a restore overwrites site settings.
             'permission_callback' => static fn(): bool => current_user_can('manage_options'),
             'execute_callback'    => fn(array $input): array => $this->import(
                 is_array($input['payload'] ?? null) ? $input['payload'] : [],
@@ -94,12 +95,12 @@ final class BackupAbilities
         // data that is not there.
         if (!is_array($sections) || $sections === []) {
             $sections = array_values(array_filter(
-                array_keys($this->service->availableSections()),
+                $this->service->availableSections(),
                 static fn(string $s): bool => isset($payload[$s]),
             ));
         }
 
-        $result = $this->service->import($payload, array_values(array_map('strval', $sections)));
+        $result = $this->service->import($payload, BackupService::licensed(array_values(array_map('strval', $sections)), self::licenseActive()));
 
         return [
             'imported'         => true,
@@ -117,8 +118,13 @@ final class BackupAbilities
     private function export(?array $sections): array
     {
         if (!is_array($sections) || $sections === []) {
-            $sections = array_keys($this->service->availableSections());
+            $sections = $this->service->availableSections();
         }
-        return $this->service->export(array_values(array_map('strval', $sections)));
+        return $this->service->export(BackupService::licensed(array_values(array_map('strval', $sections)), self::licenseActive()));
+    }
+
+    private static function licenseActive(): bool
+    {
+        return class_exists(\JkdToolkit\License::class) && \JkdToolkit\License::isActive();
     }
 }

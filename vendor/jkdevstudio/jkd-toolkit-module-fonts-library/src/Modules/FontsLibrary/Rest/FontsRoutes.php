@@ -22,7 +22,7 @@ class FontsRoutes
         // routes ship in module-fonts-uploads behind an active license, and the
         // SPA renders locked placeholders for the Pro providers/tabs.
         $permission = static function () {
-            return current_user_can('manage_options');
+            return current_user_can('edit_theme_options');
         };
 
         register_rest_route($namespace, '/fonts/catalog', [

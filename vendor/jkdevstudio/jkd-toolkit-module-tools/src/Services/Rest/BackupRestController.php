@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Services\Rest;
 
-use JkdToolkit\Api\AbstractRestController;
+use JkdToolkit\Api\AppRestController;
 use JkdToolkit\Services\BackupService;
 use JkdToolkit\Support\Contracts\LicenseGateInterface;
 use JkdToolkit\Support\ErrorResult;
@@ -14,10 +14,10 @@ use WP_REST_Response;
 /**
  * REST endpoints owned by the Tools module - Backup.
  *
- *  GET  /backup/export - sections=theme_options,settings,integrations
+ *  GET  /backup/export - ?sections=<comma list>, default every registered section
  *  POST /backup/import - validate + apply a JSON payload
  */
-class BackupRestController extends AbstractRestController
+class BackupRestController extends AppRestController
 {
     public function __construct(
         private readonly BackupService $backup,
@@ -27,7 +27,7 @@ class BackupRestController extends AbstractRestController
     }
 
     /**
-     * GET /backup/export - produces { _meta, theme_options, settings, integrations }.
+     * GET /backup/export - produces { _meta, <section>: data, ... }.
      */
     public function export(WP_REST_Request $request): WP_REST_Response
     {
@@ -37,7 +37,7 @@ class BackupRestController extends AbstractRestController
         if (empty($sections)) {
             return $this->errorResponse(new ErrorResult(
                 code: 'no_sections',
-                message: 'Select at least one section to export.',
+                message: __('Select at least one section to export.', 'jkd-toolkit'),
                 httpStatus: 422,
             ));
         }
@@ -57,7 +57,7 @@ class BackupRestController extends AbstractRestController
         if (empty($payload) || !is_array($payload)) {
             return $this->errorResponse(new ErrorResult(
                 code: 'invalid_body',
-                message: 'Request body must be a valid JSON object.',
+                message: __('This file is not a valid backup.', 'jkd-toolkit'),
                 httpStatus: 422,
             ));
         }
@@ -92,24 +92,13 @@ class BackupRestController extends AbstractRestController
         return $this->successResponse($result);
     }
 
-    /** Free sections that are never license-gated. */
-    private const FREE_SECTIONS = ['theme_options', 'customizer'];
-
     /**
-     * Drop premium sections unless the license is active. The free sections
-     * always survive; every other section requires an active license.
-     *
      * @param array<int, string> $sections
      * @return array<int, string>
      */
     private function licenseFilter(array $sections): array
     {
-        $licensed = $this->licenseGate !== null && $this->licenseGate->isActive();
-
-        return array_values(array_filter(
-            $sections,
-            static fn(string $s): bool => in_array($s, self::FREE_SECTIONS, true) || $licensed
-        ));
+        return BackupService::licensed($sections, $this->licenseGate !== null && $this->licenseGate->isActive());
     }
 
     /**

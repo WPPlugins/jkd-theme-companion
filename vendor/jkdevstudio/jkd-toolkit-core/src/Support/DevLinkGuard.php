@@ -14,8 +14,8 @@ namespace JkdToolkit\Support;
  * (651 files, 2026-09-30, from an automatic update on a test site).
  *
  * Hooked on `upgrader_source_selection`, which every upgrade path passes before
- * anything is backed up or cleared: automatic updates, Update now, a rollback
- * (install over an existing copy) and WP-CLI.
+ * anything is backed up or cleared: automatic updates, Update now, a reinstall
+ * over an existing copy and WP-CLI.
  */
 final class DevLinkGuard
 {

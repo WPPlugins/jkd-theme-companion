@@ -7,17 +7,17 @@ namespace JkdToolkit\Modules\AI;
 use JkdToolkit\Support\Contracts\ModuleInterface;
 
 /**
- * AI + MCP marker module.
+ * AI page marker module.
  *
  * Its presence lights up the `ai` slug in AvailableModulesRegistry (the SPA /ai
- * page + nav). The real work is split across feature-detected adapters wired in
- * bootstrap.php:
- *   - StatusAbility    - registers the `jkd-toolkit/get-status` core Ability
- *                        (-> REST wp-abilities/v1 + MCP tool).
- *   - JkdToolkitMcpServer  - stands up the JkdToolkit MCP server (wordpress/mcp-adapter).
+ * page + nav). bootstrap.php wires the rest:
+ *   - StatusAbility - registers the `jkd-toolkit/get-status` core Ability
+ *                     (-> REST wp-abilities/v1, and an MCP tool when module-mcp
+ *                     is present).
+ *   - StatusCli     - `wp jkd-toolkit status`.
  *
- * Everything degrades cleanly when the AI/MCP pieces are absent, so
- * register()/boot() stay empty (all wiring is in bootstrap.php).
+ * The MCP server lives in module-mcp. register()/boot() stay empty (all wiring
+ * is in bootstrap.php).
  */
 class AIModule implements ModuleInterface
 {

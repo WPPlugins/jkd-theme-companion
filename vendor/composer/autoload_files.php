@@ -7,6 +7,7 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'ce6fd5c0a67284db14f0bd967e7d9de6' => $vendorDir . '/jkdevstudio/jkd-toolkit-core/bootstrap.php',
+    'c1017518b636815afdb7f79405dbe87c' => $vendorDir . '/jkdevstudio/jkd-toolkit-core-app/bootstrap.php',
     'd1e0137fbc4dd99f7204997a4b1dff40' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-admin-shell/bootstrap.php',
     '0a88ee690f10b2ac8b354f0522f81a4e' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-i18n/bootstrap.php',
     '727be6fbd83ec88505439c65705ff73c' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-demo-import/bootstrap.php',
@@ -14,6 +15,7 @@ return array(
     '18ea7f190b1e9e5239547b566cc9e736' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-ai/bootstrap.php',
     'e28e303b200de8fa7ed6ee9cd1d880ef' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-announcements/bootstrap.php',
     '04e468807f308d5f659218109085d62e' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-changelog/bootstrap.php',
+    'dea2bf9ecf17433e9c165d44812f6e54' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-dashboard/bootstrap.php',
     '8efb81d286db64d81a5323f717d28983' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-demo-import-pages/bootstrap.php',
     '212dd02af5d5e7ea4c606588266813e4' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-fonts-library/bootstrap.php',
     '5281b5a9946aaa4491078197c445f6e0' => $vendorDir . '/jkdevstudio/jkd-toolkit-module-i18n-polylang/bootstrap.php',

@@ -34,46 +34,6 @@ class AdminPage
     {
         $hooks->action('admin_menu', [$this, 'addMenuPage']);
         $hooks->action('admin_enqueue_scripts', [$this, 'renderMenuIconStyle']);
-        // Suppress every external `admin_notices` / `all_admin_notices` handler
-        // on JkdToolkit admin screens - see {@see suppressForeignNotices()}. Runs
-        // at priority 0 so it executes before any plugin/theme-added callback
-        // can fire on the same hook.
-        $hooks->action('in_admin_header', [$this, 'suppressForeignNotices'], 0);
-    }
-
-    /**
-     * Strip every notice handler bound to `admin_notices` /
-     * `all_admin_notices` / `user_admin_notices` / `network_admin_notices`
-     * before WordPress fires them on a JkdToolkit SPA screen.
-     *
-     * JkdToolkit draws its own chrome inside `#jkd-toolkit-app` (own notice
-     * surface via the in-SPA `<NoticeBar/>`). Foreign notices from third-party
-     * plugins/themes spill above that chrome; with no metadata to triage them
-     * the only safe move is a blanket clear on our own screens.
-     *
-     * Scope is strictly limited to JkdToolkit pages (`isJkdToolkitScreen()`);
-     * every other wp-admin screen keeps its native notice surface intact.
-     */
-    public function suppressForeignNotices(): void
-    {
-        if (!$this->isJkdToolkitScreen()) {
-            return;
-        }
-        remove_all_actions('admin_notices');
-        remove_all_actions('all_admin_notices');
-        remove_all_actions('user_admin_notices');
-        remove_all_actions('network_admin_notices');
-    }
-
-    private function isJkdToolkitScreen(): bool
-    {
-        if (!function_exists('get_current_screen')) {
-            return false;
-        }
-
-        $screen = get_current_screen();
-
-        return $screen !== null && str_contains((string) $screen->id, 'page_jkd-toolkit');
     }
 
     public function addMenuPage(): void
@@ -98,7 +58,7 @@ class AdminPage
         add_menu_page(
             $label,
             $menuLabel,
-            'manage_options',
+            'edit_theme_options',
             'jkd-toolkit',
             [$this, 'renderPage'],
             $this->resolvedMenuIcon(),
@@ -124,7 +84,7 @@ class AdminPage
      * Resolve the `menu_icon` config value into the form `add_menu_page()` accepts.
      *
      * Accepted inputs (in priority order):
-     *   - empty string                 -> bundled monochrome JkdToolkit SVG as data URI.
+     *   - empty string                 -> 'dashicons-admin-appearance'.
      *   - 'dashicons-<slug>'           -> returned verbatim (WP handles dashicons natively).
      *   - 'data:image/svg+xml;...'     -> returned verbatim.
      *   - absolute http(s) or // URL   -> returned verbatim.
@@ -141,12 +101,17 @@ class AdminPage
     {
         $value = trim($value);
 
-        // 1. Theme passed no override - fall back to the bundled JkdToolkit mark.
+        // 1. Theme passed no icon.
         if ($value === '') {
-            return $this->inlineBundledIcon();
+            return 'dashicons-admin-appearance';
         }
 
         // 2. Pass-through forms WP understands directly.
+        if (str_starts_with($value, 'data:image/svg+xml;base64,')) {
+            $svg = \JkdToolkit\Support\Base64::decode(substr($value, 26));
+
+            return $svg !== null ? self::svgDataUri($svg) : $value;
+        }
         if (
             str_starts_with($value, 'dashicons-')
             || str_starts_with($value, 'data:')
@@ -167,25 +132,38 @@ class AdminPage
         if (str_ends_with(strtolower($diskPath), '.svg')) {
             $svg = \JkdToolkit\Support\Filesystem::read($diskPath);
             if ($svg !== null) {
-                return 'data:image/svg+xml;base64,' . \JkdToolkit\Support\Base64::encode($svg);
+                return self::svgDataUri($svg);
             }
         }
 
         return trailingslashit(get_template_directory_uri()) . $relative;
     }
 
-    private function inlineBundledIcon(): string
+    /**
+     * The SVG as a data URI, sized to the 20x20 menu box.
+     *
+     * WordPress draws an SVG menu icon 20px wide at its own aspect ratio
+     * (`background-size: 20px auto`), so a tall mark (Grafton's is 25x45) ran 36px
+     * high over the neighbouring items wherever the mask style did not land. A square
+     * 20x20 root with the viewBox fitted inside caps it, whatever the file declares.
+     */
+    public static function svgDataUri(string $svg): string
     {
-        $iconPath = Bootstrap::packageDir('jkd-toolkit-module-admin-shell') . 'assets/images/jkd-toolkit-mono.svg';
-
-        if ($iconPath !== '' && file_exists($iconPath)) {
-            $svg = \JkdToolkit\Support\Filesystem::read($iconPath);
-            if ($svg !== null) {
-                return 'data:image/svg+xml;base64,' . \JkdToolkit\Support\Base64::encode($svg);
+        if (preg_match('/<svg\b[^>]*>/i', $svg, $m, PREG_OFFSET_CAPTURE) === 1) {
+            [$tag, $at] = $m[0];
+            $fitted     = $tag;
+            // Without a viewBox the drawing would not scale into the new box, only crop.
+            if (preg_match('/\sviewBox\s*=/i', $fitted) !== 1
+                && preg_match('/\swidth\s*=\s*["\']?([\d.]+)/i', $fitted, $w) === 1
+                && preg_match('/\sheight\s*=\s*["\']?([\d.]+)/i', $fitted, $h) === 1) {
+                $fitted = substr_replace($fitted, ' viewBox="0 0 ' . $w[1] . ' ' . $h[1] . '"', 4, 0);
             }
+            $fitted = (string) preg_replace('/\s(?:width|height)\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $fitted);
+            $fitted = substr_replace($fitted, ' width="20" height="20"', 4, 0);
+            $svg    = substr_replace($svg, $fitted, $at, strlen($tag));
         }
 
-        return 'dashicons-admin-generic';
+        return 'data:image/svg+xml;base64,' . \JkdToolkit\Support\Base64::encode($svg);
     }
 
     public function renderPage(): void

@@ -22,7 +22,7 @@ use JkdToolkit\Modules\FontsLibrary\Storage\LocalFontsCacheStorage;
  *
  * Wired into FontEnqueueService: when `fonts.local_cache.load_locally` is true,
  * each family's CSS URL is funneled through fetchAndStore() (idempotent - skips
- * if already in the manifest) and then served from the local URL.
+ * when the manifest already holds it complete) and then served from the local URL.
  *
  * **The work is SLICED, not just idempotent.** A Google family across five
  * subsets, nine weights and two styles is ~90 files; downloading them in one
@@ -37,10 +37,6 @@ use JkdToolkit\Modules\FontsLibrary\Storage\LocalFontsCacheStorage;
 final class LocalFontsCacheService
 {
     /**
-     * @param \Closure(string $url): string|false $downloader Returns raw bytes or false on failure.
-     * @param string $baseUrl Public URL pointing at the cache directory (no trailing slash).
-     */
-    /**
      * Seconds of downloading one call may do before handing the rest back.
      *
      * Five is a page render's share: enough to finish a small family in one go,
@@ -50,6 +46,10 @@ final class LocalFontsCacheService
      */
     public const DEFAULT_BUDGET = 5.0;
 
+    /**
+     * @param \Closure(string $url): string|false $downloader Returns raw bytes or false on failure.
+     * @param string $baseUrl Public URL pointing at the cache directory (no trailing slash).
+     */
     public function __construct(
         private readonly LocalFontsCacheStorage $storage,
         private readonly \Closure $downloader,

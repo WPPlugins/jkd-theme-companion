@@ -1,0 +1,13 @@
+{
+    "_description": "JkdToolkit base tier - the freemium base theme require fragment (fundamentals only). Functional features are NOT in the free theme: a freemium site adds them via the JKD Theme Companion companion (builds/lite.json), a direct-purchase site via the Pro Companion (builds/pro.json).",
+    "_consumer_type": "wordpress-theme",
+    "_distribution": "Composer-installed into the theme vendor/ by `bin/jkd-toolkit install --bundle free` (no encapsulation).",
+    "_packages": "5 fundamentals with no Hub or licensing dependency and no admin app: core, customizer, onboarding (core welcome notice), plugin-installer, theme-page (the PHP page under Appearance with the Upgrade tab). The admin app (admin-shell + dashboard) arrives with a companion: JKD Theme Companion or Pro. Source lives under packages/base/*.",
+    "require": {
+        "jkdevstudio/jkd-toolkit-core": "@dev",
+        "jkdevstudio/jkd-toolkit-module-customizer": "@dev",
+        "jkdevstudio/jkd-toolkit-module-onboarding": "@dev",
+        "jkdevstudio/jkd-toolkit-module-plugin-installer": "@dev",
+        "jkdevstudio/jkd-toolkit-module-theme-page": "@dev"
+    }
+}

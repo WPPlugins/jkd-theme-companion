@@ -10,6 +10,7 @@ use JkdToolkit\Demo\Remap\IdMap;
 use JkdToolkit\Demo\Remap\IdRemapper;
 use JkdToolkit\Demo\Remap\RemapWarnings;
 use JkdToolkit\Modules\Integrations\IntegrationsStorage;
+use JkdToolkit\Controls\Sanitizers\WriteReport;
 use JkdToolkit\Modules\ThemeOptions\ThemeOptionsStorage;
 use JkdToolkit\Services\NativeFontLibrary;
 
@@ -20,10 +21,11 @@ use JkdToolkit\Services\NativeFontLibrary;
  * The engine behind the demo gallery's Install modal. Two public surfaces:
  *   - analyze()      - download + inspect a pack, returning the selectable "data
  *                      groups" the modal renders as checkboxes (one per post
- *                      type, plus Media and Site settings).
+ *                      type, plus Media, Site settings, Widget Areas, Theme
+ *                      Options, Customizer and Fonts when the pack has them).
  *   - processBatch() - the step machine the React modal drives one POST at a
- *                      time: init -> terms -> media -> content -> rewrite ->
- *                      settings -> done. Each call returns the job state (status,
+ *                      time: init -> requirements -> terms -> media -> content ->
+ *                      rewrite -> settings -> done. Each call returns the job state (status,
  *                      step, done/total, a one-line `log`).
  *
  *                      The ORDER is load-bearing. Terms come first because a post's
@@ -34,9 +36,9 @@ use JkdToolkit\Services\NativeFontLibrary;
  *                      dissolves the dependency cycle outright - and surfaces a
  *                      quota / mime failure before a single post is written.
  *
- * Job state, the rollback ledger and the import-history option share the same
- * keys as DemoImportService, so `/demo/rollback` and `/demo/progress` work
- * unchanged for pack imports too.
+ * Job state, the rollback ledger and the import-history option live here;
+ * DemoImportService reads and writes them through {@see loadJob()} / {@see saveJob()}
+ * for `/demo/progress`, `/demo/cancel` and `/demo/rollback`.
  *
  * Hooks fired (theme integration surface):
  *   - jkd-toolkit/demo_import/before_init    ($slug)
@@ -50,17 +52,23 @@ use JkdToolkit\Services\NativeFontLibrary;
  *     where $objectType is 'post' | 'term' and $maps carries the attachments /
  *     posts / terms id maps
  *
- * Filters: .../resolve_pack, .../time_budget, .../max_attachment_bytes
+ * Filters: .../hub_catalog, .../resolve_pack, .../time_budget, .../batch_size,
+ * .../ensure_integration, .../id_options, .../id_meta_keys, .../id_list_keys,
+ * .../block_refs, .../remap_values, .../owned_meta_keys, .../install_fonts
+ * (.../max_attachment_bytes is read by MediaImporter)
  */
 final class PackImportService
 {
     /** Resolved once per request: every imported post is filed under it. */
     private ?int $ownerId = null;
 
+    /** Why the last resolvePack() returned null, in the user's terms. */
+    private string $packError = '';
+
     private const JOB_KEY_PREFIX     = 'JkdToolkit_import_job_';
     private const HISTORY_KEY_PREFIX = 'JkdToolkit_import_history_';
-    private const LOCK_KEY           = 'JkdToolkit_demo_import_lock';
-    private const PACK_CACHE_PREFIX  = 'JkdToolkit_pack_cache_';
+    public const LOCK_KEY            = 'JkdToolkit_demo_import_lock';
+    public const PACK_CACHE_PREFIX   = 'JkdToolkit_pack_cache_';
 
     /**
      * Lock lifetime. Refreshed on EVERY step, so a long import cannot outlive it -
@@ -85,17 +93,14 @@ final class PackImportService
      */
     private const SOURCE_URL_META = '_jkd_demo_source_url';
 
-    /** The ONLY pack schema this importer honours. @see isSupportedPack() */
-    private const SUPPORTED_SCHEMA = 2;
-
     /**
-     * The block-theme post types. A demo's `header.html` is meant to REPLACE the
-     * theme's, so these always overwrite - duplicating one as `header-2` yields a
-     * template WordPress never resolves.
+     * The block-theme post types core scopes to ONE theme through the `wp_theme` term. A demo's
+     * `header.html` is meant to REPLACE the theme's, so these always overwrite -
+     * duplicating one as `header-2` yields a template WordPress never resolves.
+     * Patterns and block menus are referenced by id, so they follow the user's
+     * strategy: forcing them would replace a customer's own pattern of the same name.
      */
-    private const TEMPLATE_TYPES = [
-        'wp_template', 'wp_template_part', 'wp_global_styles', 'wp_block', 'wp_navigation',
-    ];
+    public const THEME_TYPES = ['wp_template', 'wp_template_part', 'wp_global_styles'];
 
     /**
      * Types whose slug is not an identity the user would recognise as a "conflict".
@@ -106,20 +111,29 @@ final class PackImportService
     /** Full content-type set - the fallback when no registry is injected. */
     private const CATALOG_TYPES = ['demos', 'pages'];
 
+    /**
+     * A run that ended in one of these may have left content behind that only its
+     * ledger knows about, so the next `init` carries the ledger forward. A Stop
+     * (`cancelled`) and a mid-run failure leave exactly what a crash leaves.
+     */
+    private const INHERIT_STATUSES = ['running', 'interrupted', 'cancelled', 'failed'];
+
+    /** The steps that run on the pack `init` stored. */
+    private const STEPS_AFTER_INIT = ['requirements', 'terms', 'media', 'content', 'rewrite', 'settings', 'done'];
+
     /** Content-only site options the importer is allowed to apply. Mirrors the
      *  export whitelist - identity / URLs / permalinks are never touched. */
     private const SETTINGS_KEYS = [
         'show_on_front', 'page_on_front', 'page_for_posts',
         'posts_per_page', 'default_category', 'default_comment_status',
-        'sticky_posts',
+        'sticky_posts', 'wp_page_for_privacy_policy',
     ];
 
     /**
-     * Options outside WordPress's own set whose value is an id into the pack,
-     * as `option name => id namespace`.
+     * Options whose value is an id into the pack, as `option name => id namespace`.
      *
-     * EMPTY by design: the toolkit ships no third-party option names. A theme or
-     * plugin that stores such a pointer declares it through
+     * Only WordPress's own: the toolkit ships no third-party option names here. A
+     * theme or plugin that stores such a pointer declares it through
      * `jkd-toolkit/demo_import/id_options`, and the export reads the SAME filter,
      * so the pair is declared once and both sides agree.
      */
@@ -128,6 +142,25 @@ final class PackImportService
         'site_icon' => IdMap::ATTACHMENTS,
         'site_logo' => IdMap::ATTACHMENTS,
     ];
+
+    /**
+     * Classic widget keys that hold an id, as `id_base => [key => id namespace]`.
+     * WordPress's own widgets only; a theme or plugin widget declares its keys
+     * through `jkd-toolkit/demo_import/widget_refs`.
+     */
+    public const WIDGET_REFS = [
+        'media_image'   => ['attachment_id' => IdMap::ATTACHMENTS],
+        'media_audio'   => ['attachment_id' => IdMap::ATTACHMENTS],
+        'media_video'   => ['attachment_id' => IdMap::ATTACHMENTS],
+        'media_gallery' => ['ids' => IdMap::ATTACHMENTS],
+        'nav_menu'      => ['nav_menu' => IdMap::TERMS],
+    ];
+
+    /** A widget id, `<id_base>-<number>`. The id_base names an option, so it stays plain. */
+    public const WIDGET_ID = '/^([a-z0-9_-]{1,100})-(\d+)$/i';
+
+    /** Widget instance keys that hold markup: a block widget, Text, Custom HTML. */
+    private const WIDGET_MARKUP_KEYS = ['content', 'text'];
 
     private readonly \JkdToolkit\Demo\PreflightService $preflight;
 
@@ -138,12 +171,15 @@ final class PackImportService
      */
     private const TRAIL_ITEM_CAP = 20;
 
+    /** Consecutive media failures with the same cause that stop the media step. */
+    private const MEDIA_FAIL_STREAK = 5;
+
     public function __construct(
         private readonly ConfigManager        $config,
         // Optional; null when the Theme Options module is absent.
         private readonly ?ThemeOptionsStorage $themeOptionsStorage = null,
         private readonly ?IntegrationsStorage $integrationsStorage = null,
-        // Active content types (core registers `demos`; add-ons add the rest).
+        // Active content types (this module registers `demos`; add-ons add the rest).
         // Null falls back to the full set for bare unit-test construction.
         private readonly ?\JkdToolkit\Demo\DemoTypeRegistry $typeRegistry = null,
         ?\JkdToolkit\Demo\PreflightService $preflight = null,
@@ -152,6 +188,9 @@ final class PackImportService
         // Null in a build without the plugin installer: requirements are then
         // reported, never installed.
         private readonly ?\JkdToolkit\Demo\RequirementInstaller $requirements = null,
+        // Null when the Customizer module is absent: the pack's customizer block
+        // then has no module to own it and is not written.
+        private readonly ?\JkdToolkit\Services\CustomizerService $customizer = null,
     ) {
         $this->preflight = $preflight ?? new \JkdToolkit\Demo\PreflightService();
     }
@@ -189,12 +228,12 @@ final class PackImportService
     private function jobContext(array $job): array
     {
         $context = [
-            'slug' => (string) ($job['slug'] ?? ''),
-            'type' => (string) ($job['type'] ?? ''),
+            'slug' => (string) ($job['demo_slug'] ?? ''),
+            'type' => (string) ($job['demo_type'] ?? ''),
         ];
 
-        if (isset($job['processed'], $job['total'])) {
-            $context['progress'] = (int) $job['processed'] . '/' . (int) $job['total'];
+        if (isset($job['done'], $job['total'])) {
+            $context['progress'] = (int) $job['done'] . '/' . (int) $job['total'];
         }
 
         $imported = array_filter(
@@ -260,24 +299,26 @@ final class PackImportService
      * a transient so the subsequent `init` step does not re-download it.
      *
      * @return array{
+     *   error?: string,
      *   site: array{name:string,url:string},
-     *   groups: list<array{id:string,kind:string,post_type?:string,label:string,count:int}>
+     *   groups: list<array{id:string,kind:string,post_type?:string,label:string,count:int}>,
+     *   preflight?: array<string,mixed>
      * }
      */
     public function analyze(string $slug, string $type): array
     {
         $entry = $this->findEntry($slug, $type);
         if ($entry === null) {
-            return ['error' => "Entry not found: {$slug}", 'site' => ['name' => '', 'url' => ''], 'groups' => []];
+            return ['error' => __('This demo is no longer available. Reload the page and try again.', 'jkd-toolkit'), 'site' => ['name' => '', 'url' => ''], 'groups' => []];
         }
 
         $pack = $this->resolvePack($slug, $type, $entry);
         if ($pack === null) {
-            return ['error' => 'The pack could not be downloaded or is not a valid toolkit pack.', 'site' => ['name' => '', 'url' => ''], 'groups' => []];
+            return ['error' => $this->packFailure(), 'site' => ['name' => '', 'url' => ''], 'groups' => []];
         }
         $pack = $this->scopePack($pack, $type);
 
-        $this->cachePack($slug, $pack);
+        $this->cachePack($slug, $type, $pack);
 
         return [
             'site'   => [
@@ -297,8 +338,7 @@ final class PackImportService
      * is not a schema this importer honours.
      *
      * Public because preflight needs the pack: a demo's requirements live INSIDE it,
-     * not in config (the old preflight read `config->get('demos')`, which is always
-     * empty now, so it found nothing and gated nothing).
+     * not in config.
      *
      * @return array<string,mixed>|null
      */
@@ -309,10 +349,10 @@ final class PackImportService
             return null;
         }
 
-        $pack = $this->readCachedPack($slug) ?? $this->resolvePack($slug, $type, $entry);
+        $pack = $this->readCachedPack($slug, $type) ?? $this->resolvePack($slug, $type, $entry);
         if ($pack !== null) {
             $pack = $this->scopePack($pack, $type);
-            $this->cachePack($slug, $pack);
+            $this->cachePack($slug, $type, $pack);
         }
 
         return $pack;
@@ -334,7 +374,8 @@ final class PackImportService
             return $pack;
         }
 
-        $global = array_merge(['nav_menu_item'], self::TEMPLATE_TYPES);
+        // Synced patterns stay: the page's own blocks render them. Menus are the site's.
+        $global = array_merge(['nav_menu_item', 'wp_navigation'], self::THEME_TYPES);
 
         $pack['content'] = array_values(array_filter(
             (array) ($pack['content'] ?? []),
@@ -347,6 +388,26 @@ final class PackImportService
         $pack['required_integrations'] = [];
 
         return $pack;
+    }
+
+    /**
+     * The post types a selection asks for, or null for everything. The Menus group
+     * is sent as `nav_menu_item` and stands for block navigation too.
+     *
+     * @param  array<string,mixed> $selection
+     * @return list<string>|null
+     */
+    private function wantedTypes(array $selection): ?array
+    {
+        if (!isset($selection['content']) || !is_array($selection['content'])) {
+            return null;
+        }
+        $types = array_map('strval', $selection['content']);
+        if (in_array('nav_menu_item', $types, true)) {
+            $types[] = 'wp_navigation';
+        }
+
+        return $types;
     }
 
     /**
@@ -370,25 +431,31 @@ final class PackImportService
             $pt = (string) ($entry['post_type'] ?? 'post');
             $byType[$pt] = ($byType[$pt] ?? 0) + 1;
         }
+        // Menu items and block navigation are one thing to the user - a menu - and
+        // neither works without the other, so they are one group.
+        if (isset($byType['wp_navigation'])) {
+            $byType['nav_menu_item'] = ($byType['nav_menu_item'] ?? 0) + $byType['wp_navigation'];
+            unset($byType['wp_navigation']);
+        }
         foreach ($byType as $postType => $count) {
             $groups[] = [
                 'id'        => 'content:' . $postType,
                 'kind'      => 'content',
                 'post_type' => $postType,
-                'label'     => $this->postTypeLabel($postType, $packLabels),
+                'label'     => $postType === 'nav_menu_item' ? __('Menus', 'jkd-toolkit') : $this->postTypeLabel($postType, $packLabels),
                 'count'     => $count,
             ];
         }
 
         $mediaCount = count(array_filter((array) ($pack['media'] ?? []), 'is_array'));
         if ($mediaCount > 0) {
-            $groups[] = ['id' => 'media', 'kind' => 'media', 'label' => 'Media', 'count' => $mediaCount];
+            $groups[] = ['id' => 'media', 'kind' => 'media', 'label' => __('Media', 'jkd-toolkit'), 'count' => $mediaCount];
         }
 
         $settings = $pack['settings'] ?? [];
         $settingsCount = is_array($settings) ? count($settings) : 0;
         if ($settingsCount > 0) {
-            $groups[] = ['id' => 'settings', 'kind' => 'settings', 'label' => 'Site settings', 'count' => $settingsCount];
+            $groups[] = ['id' => 'settings', 'kind' => 'settings', 'label' => __('Site settings', 'jkd-toolkit'), 'count' => $settingsCount];
         }
 
         // Standalone site-data blocks - each a separately-selectable group.
@@ -397,7 +464,7 @@ final class PackImportService
             ? count($widgets['sidebars_widgets'])
             : 0;
         if ($widgetCount > 0) {
-            $groups[] = ['id' => 'widgets', 'kind' => 'widgets', 'label' => 'Widget Areas', 'count' => $widgetCount];
+            $groups[] = ['id' => 'widgets', 'kind' => 'widgets', 'label' => __('Widget Areas', 'jkd-toolkit'), 'count' => $widgetCount];
         }
 
         // Theme Options is a `pro`-bundle module. In a Lite build it is absent, so
@@ -406,21 +473,21 @@ final class PackImportService
         $themeOptions = $pack['theme_options'] ?? [];
         $toCount      = is_array($themeOptions) ? count($themeOptions) : 0;
         if ($toCount > 0 && $this->themeOptionsStorage !== null) {
-            $groups[] = ['id' => 'theme_options', 'kind' => 'theme_options', 'label' => 'Theme Options', 'count' => $toCount];
+            $groups[] = ['id' => 'theme_options', 'kind' => 'theme_options', 'label' => __('Theme Options', 'jkd-toolkit'), 'count' => $toCount];
         }
 
         $customizer = $pack['customizer'] ?? [];
         $czCount    = is_array($customizer) ? count($customizer) : 0;
         if ($czCount > 0) {
-            $groups[] = ['id' => 'customizer', 'kind' => 'customizer', 'label' => 'Customizer Settings', 'count' => $czCount];
+            $groups[] = ['id' => 'customizer', 'kind' => 'customizer', 'label' => __('Customizer Settings', 'jkd-toolkit'), 'count' => $czCount];
         }
 
         // The font library the typography values name. Deselecting it leaves the
         // demo's fonts pointing at families this site does not have.
         $fonts      = $pack['fonts'] ?? [];
-        $fontCount  = is_array($fonts) ? count((array) ($fonts['library'] ?? [])) : 0;
+        $fontCount  = is_array($fonts) ? count((array) ($fonts['library'] ?? [])) + count((array) ($fonts['native'] ?? [])) : 0;
         if ($fontCount > 0) {
-            $groups[] = ['id' => 'fonts', 'kind' => 'fonts', 'label' => 'Fonts', 'count' => $fontCount];
+            $groups[] = ['id' => 'fonts', 'kind' => 'fonts', 'label' => __('Fonts', 'jkd-toolkit'), 'count' => $fontCount];
         }
 
         return $groups;
@@ -446,19 +513,17 @@ final class PackImportService
             return ['conflicts' => [], 'count' => 0];
         }
 
-        $pack = $this->readCachedPack($slug) ?? $this->resolvePack($slug, $type, $entry);
+        $pack = $this->readCachedPack($slug, $type) ?? $this->resolvePack($slug, $type, $entry);
         if ($pack === null) {
             return ['conflicts' => [], 'count' => 0];
         }
         $pack = $this->scopePack($pack, $type);
         // Keep the freshly downloaded pack hot so the init step does not re-fetch.
-        $this->cachePack($slug, $pack);
+        $this->cachePack($slug, $type, $pack);
 
         $packLabels = $this->packPostTypeLabels($pack);
 
-        $wantTypes = isset($selection['content']) && is_array($selection['content'])
-            ? array_map('strval', $selection['content'])
-            : null;
+        $wantTypes = $this->wantedTypes($selection);
 
         $conflicts = [];
         foreach ((array) ($pack['content'] ?? []) as $e) {
@@ -473,7 +538,7 @@ final class PackImportService
             if (
                 $slugV === ''
                 || in_array($pt, self::NO_CONFLICT_TYPES, true)
-                || in_array($pt, self::TEMPLATE_TYPES, true)
+                || in_array($pt, self::THEME_TYPES, true)
             ) {
                 continue;
             }
@@ -501,15 +566,144 @@ final class PackImportService
     // -------------------------------------------------------------------------
 
     /**
+     * The `init` selection for a set of group ids, as `analyze()` reports them.
+     *
+     * @param  list<array<string,mixed>> $groups
+     * @param  list<string>              $wanted
+     * @return array<string,mixed>
+     */
+    public static function selection(array $groups, array $wanted): array
+    {
+        $content = [];
+        foreach ($groups as $group) {
+            if (($group['kind'] ?? '') === 'content'
+                && in_array((string) $group['id'], $wanted, true)
+                && isset($group['post_type'])
+            ) {
+                $content[] = (string) $group['post_type'];
+            }
+        }
+
+        $selection = ['content' => $content];
+        foreach (['media', 'settings', 'widgets', 'theme_options', 'customizer', 'fonts'] as $block) {
+            $selection[$block] = in_array($block, $wanted, true);
+        }
+
+        return $selection;
+    }
+
+    /** The machine's steps, in the order they run. */
+    public const STEPS = ['init', 'requirements', 'terms', 'media', 'content', 'rewrite', 'settings', 'done'];
+
+    /**
+     * The step the running import needs next, or null when no import is running.
+     * A step reports `done < total` until its cursor reaches the end, so it is
+     * asked for again until then; a finished step hands over to the next one.
+     */
+    public function nextStep(): ?string
+    {
+        $job = $this->loadJob();
+        if (($job['status'] ?? '') !== 'running') {
+            return null;
+        }
+
+        $step  = (string) ($job['step'] ?? 'init');
+        $index = array_search($step, self::STEPS, true);
+        if ($index === false) {
+            return null;
+        }
+        if ((int) ($job['done'] ?? 0) < (int) ($job['total'] ?? 0)) {
+            return $step;
+        }
+
+        return self::STEPS[$index + 1] ?? null;
+    }
+
+    /**
      * Process one step of a pack import.
      *
      * @param string               $slug      Catalogue entry slug.
      * @param string               $type      Catalogue type (demos / pages / ...).
      * @param string               $step      init|requirements|terms|media|content|rewrite|settings|done.
-     * @param array<string,mixed>  $selection On `init`: { content: string[], media: bool, settings: bool }.
+     * @param array<string,mixed>  $selection On `init`: { content: string[], media, settings, widgets,
+     *                                       theme_options, customizer, fonts, requirements: bool,
+     *                                       strategy, skip_integrations, clear_widgets, thumbnails }.
      * @return array<string,mixed>
      */
     public function processBatch(string $slug, string $type, string $step, array $selection = []): array
+    {
+        // One step at a time per site. The SPA resends a step whose response it
+        // lost, and a slow step is still running when the resend arrives: two
+        // requests then walked the same cursor, each saving the job over the other,
+        // and the loser's posts and files landed in no ledger. The second request
+        // is told to wait instead.
+        $claim = $this->claimStep($step);
+        if ($claim === null) {
+            return [
+                'status' => 'busy',
+                'step'   => $step,
+                'log'    => __('The previous step is still running...', 'jkd-toolkit'),
+                'done'   => 0,
+                'total'  => 0,
+            ];
+        }
+
+        try {
+            return $this->runStep($slug, $type, $step, $selection);
+        } finally {
+            // Only our own claim: a request that outlived the TTL must not delete
+            // the lock a later request took over.
+            wp_cache_delete($this->stepLockKey(), 'options');
+            if ((string) get_option($this->stepLockKey(), '') === $claim) {
+                delete_option($this->stepLockKey());
+            }
+        }
+    }
+
+    /** How long a step lock is honoured before a new request may take it over. */
+    public const STEP_LOCK_TTL = 300;
+
+    public function stepLockKey(): string
+    {
+        return $this->jobKey() . '_step_lock';
+    }
+
+    /**
+     * Take the per-step lock and return the claim, or null while another request holds it. A lock
+     * older than {@see STEP_LOCK_TTL} belongs to a request that died without its
+     * `finally` (a fatal, a killed worker) and is taken over.
+     */
+    private function claimStep(string $step): ?string
+    {
+        $key   = $this->stepLockKey();
+        // "<time>:<random>:<step>" - the time ages the lock, the random part tells
+        // this request's claim apart from one that replaced it, and the step is
+        // what a request that died leaves behind: the job row still names the
+        // step before it, which had finished.
+        $claim = time() . ':' . wp_generate_password(8, false) . ':' . sanitize_key($step);
+        if (add_option($key, $claim, '', false)) {
+            return $claim;
+        }
+
+        wp_cache_delete($key, 'options');
+        $held = (int) get_option($key, 0);
+        if ($held > 0 && time() - $held < self::STEP_LOCK_TTL) {
+            return null;
+        }
+
+        // shortcut: add_option() checks then inserts, and a takeover is a plain
+        // write, so two requests landing in the same instant can both pass. The
+        // lock only has to stop a resend arriving seconds later; INSERT IGNORE via
+        // $wpdb closes it if it ever has to be strict.
+        update_option($key, $claim, false);
+        return $claim;
+    }
+
+    /**
+     * @param array<string,mixed> $selection
+     * @return array<string,mixed>
+     */
+    private function runStep(string $slug, string $type, string $step, array $selection): array
     {
         $this->raiseTimeLimit();
 
@@ -532,25 +726,41 @@ final class PackImportService
             }
         }
 
-        if (($job['status'] ?? '') === 'cancelled') {
+        // A cancelled run answers its own remaining steps. `init` starts a NEW run:
+        // answered with the old row, every import after a Stop read "stopped".
+        if ($step !== 'init' && ($job['status'] ?? '') === 'cancelled') {
             delete_transient(self::LOCK_KEY);
             unset($job['parsed']);
             return $job;
         }
 
+        // Every later step reads the pack `init` stored. Without it (its write
+        // failed, or the run was marked interrupted, which drops it) each step
+        // imported nothing and `done` reported "Import complete."
+        if (in_array($step, self::STEPS_AFTER_INIT, true) && (($job['status'] ?? '') !== 'running' || !isset($job['parsed']))) {
+            delete_transient(self::LOCK_KEY);
+            return ['status' => 'failed', 'errors' => ['This import stopped and lost its place. Start it again.']];
+        }
+
         $startedAt = microtime(true);
 
-        $result = match ($step) {
-            'init'         => $this->stepInit($slug, $type, $selection, $job),
-            'requirements' => $this->stepRequirements($job),
-            'terms'        => $this->stepTerms($job),
-            'media'    => $this->stepMedia($job),
-            'content'  => $this->stepContent($job),
-            'rewrite'  => $this->stepRewrite($job),
-            'settings' => $this->stepSettings($job),
-            'done'     => $this->stepDone($job),
-            default    => throw new \InvalidArgumentException(esc_html("Unknown step: {$step}")),
-        };
+        try {
+            $result = $this->withCatalogueHtml($job, $step, fn(): array => match ($step) {
+                'init'         => $this->stepInit($slug, $type, $selection, $job),
+                'requirements' => $this->stepRequirements($job),
+                'terms'        => $this->stepTerms($job),
+                'media'    => $this->stepMedia($job),
+                'content'  => $this->stepContent($job),
+                'rewrite'  => $this->stepRewrite($job),
+                'settings' => $this->stepSettings($job),
+                'done'     => $this->stepDone($job),
+                default    => throw new \InvalidArgumentException(esc_html("Unknown step: {$step}")),
+            });
+        } catch (ImportCancelled $e) {
+            // Stop import landed while this step ran; saveJob() kept the cancel.
+            delete_transient(self::LOCK_KEY);
+            $result = $this->loadJob();
+        }
 
         $this->trailStep($step, $result, microtime(true) - $startedAt, $job);
 
@@ -563,6 +773,39 @@ final class PackImportService
 
         unset($result['parsed']);
         return $result;
+    }
+
+    /**
+     * Run a step with WordPress's HTML filter (kses) lifted for a pack from the
+     * theme's own catalogue. A user without `unfiltered_html` (a site Administrator
+     * on multisite) otherwise has SVG, iframes, `<style>` and parts of the Styles
+     * JSON stripped from every post the import writes, and the run still ends green.
+     * A file or URL pack keeps the filter: lifting it there would let a site admin
+     * plant a script that runs in the network admin's browser.
+     *
+     * @param array<string,mixed>        $job
+     * @param callable(): array<string,mixed> $run
+     * @return array<string,mixed>
+     */
+    private function withCatalogueHtml(array $job, string $step, callable $run): array
+    {
+        $lift = $step !== 'init' && !empty($job['trusted']) && self::ksesActive();
+        if ($lift) {
+            kses_remove_filters();
+        }
+        try {
+            return $run();
+        } finally {
+            if ($lift) {
+                kses_init_filters();
+            }
+        }
+    }
+
+    /** True when WordPress filters the HTML this request saves (the user lacks `unfiltered_html`). */
+    private static function ksesActive(): bool
+    {
+        return function_exists('kses_remove_filters') && has_filter('content_save_pre', 'wp_filter_post_kses') !== false;
     }
 
     /**
@@ -583,13 +826,24 @@ final class PackImportService
             return;
         }
 
-        $context = $this->jobContext($result + ['slug' => $before['slug'] ?? '', 'type' => $before['type'] ?? '']);
+        $context = $this->jobContext($result + ['demo_slug' => $before['demo_slug'] ?? '', 'demo_type' => $before['demo_type'] ?? '']);
         $context['step']    = $step;
         $context['seconds'] = round($seconds, 3);
+        if ($step === 'init') {
+            // What the rest of the log cannot tell: whether the user's posts were
+            // overwritten or copied, and how big the run is.
+            $context['strategy'] = (string) ($result['strategy'] ?? '');
+            $context['pack']     = [
+                'content' => count((array) ($result['parsed']['content'] ?? [])),
+                'media'   => count((array) ($result['parsed']['media'] ?? [])),
+            ];
+        }
 
         $status = (string) ($result['status'] ?? '');
         if ($status === 'failed') {
-            $this->trail('error', 'step failed', $context);
+            $errors = is_array($result['errors'] ?? null) ? $result['errors'] : [];
+            $last   = $errors !== [] ? $this->trailText(end($errors)) : (string) ($result['error'] ?? $result['log'] ?? '');
+            $this->trail('error', 'step failed', $context + ['error' => mb_substr($last, 0, 500), 'stage' => $step, 'report' => 'demo_import_failed']);
         } else {
             $this->trail('info', 'step ' . $step, $context + ['status' => $status]);
         }
@@ -625,21 +879,19 @@ final class PackImportService
     {
         $entry = $this->findEntry($slug, $type);
         if ($entry === null) {
-            return $this->saveJob($this->failedJob($slug, "Entry not found: {$slug}"));
+            return $this->refuseInit($previous, $slug, __('This demo is no longer available. Reload the page and try again.', 'jkd-toolkit'));
         }
 
         do_action('jkd-toolkit/demo_import/before_init', $slug);
 
-        $pack = $this->readCachedPack($slug) ?? $this->resolvePack($slug, $type, $entry);
+        $pack = $this->readCachedPack($slug, $type) ?? $this->resolvePack($slug, $type, $entry);
         if ($pack === null) {
-            return $this->saveJob($this->failedJob($slug, 'The pack could not be downloaded.'));
+            return $this->refuseInit($previous, $slug, $this->packFailure());
         }
         $pack = $this->scopePack($pack, $type);
 
         // Normalize the selection. An empty selection means "everything".
-        $wantTypes    = isset($selection['content']) && is_array($selection['content'])
-            ? array_map('strval', $selection['content'])
-            : null;
+        $wantTypes    = $this->wantedTypes($selection);
         $wantMedia    = !array_key_exists('media', $selection) || (bool) $selection['media'];
         $wantSettings = !array_key_exists('settings', $selection) || (bool) $selection['settings'];
         $wantWidgets  = !array_key_exists('widgets', $selection) || (bool) $selection['widgets'];
@@ -685,6 +937,8 @@ final class PackImportService
             'run_token'    => $token,
             'demo_slug'    => $slug,
             'demo_type'    => $type,
+            // A catalogue pack is the theme author's own content; a file or URL is not.
+            'trusted'      => empty($entry['adhoc']),
             'strategy'     => $strategy,
             // Kept verbatim so /demo/progress can hand it back: the progress
             // checklist is built from the selection, and only the tab that
@@ -700,7 +954,7 @@ final class PackImportService
             // front end until something regenerates them.
             'thumbnails'   => !array_key_exists('thumbnails', $selection) || (bool) $selection['thumbnails'],
             'step'         => 'init',
-            'log'          => 'Preparing import...',
+            'log'          => __('Preparing import...', 'jkd-toolkit'),
             'done'         => 0,
             'total'        => 0,
             'cursor'       => 0,
@@ -718,7 +972,22 @@ final class PackImportService
                 'fonts'         => $fonts,
                 'theme_mods'    => $wantCustom && is_array($pack['theme_mods'] ?? null) ? $pack['theme_mods'] : [],
                 'required_plugins'      => $wantRequired ? array_values((array) ($pack['required_plugins'] ?? [])) : [],
-                'required_integrations' => $wantRequired ? array_values((array) ($pack['required_integrations'] ?? [])) : [],
+                // The importer may turn down integrations the pack declares: a demo
+                // built with ten of them should not force all ten on a site that
+                // wants three. A skipped one is neither installed nor turned on;
+                // content of a post type only it registers is then skipped too.
+                'required_integrations' => $wantRequired ? array_values(array_filter(
+                    (array) ($pack['required_integrations'] ?? []),
+                    fn($e): bool => !in_array(
+                        sanitize_key(is_array($e) ? (string) ($e['slug'] ?? '') : (string) $e),
+                        array_merge(
+                            array_map('sanitize_key', array_map('strval', (array) ($selection['skip_integrations'] ?? []))),
+                            // Ones this site cannot get are skipped, never failed.
+                            $this->preflight->unavailableIntegrations($pack),
+                        ),
+                        true
+                    )
+                )) : [],
             ],
             'pending_attachment_parents' => [],
             'id_map'       => $inherited['id_map'],
@@ -738,6 +1007,28 @@ final class PackImportService
     }
 
     /**
+     * Answer an `init` that could not start, without losing the last run.
+     *
+     * The previous row may be a run that never finished - its ledger is the only
+     * record of what it wrote. Saving the refusal over it (what used to happen when
+     * a download failed) made that content unreachable to rollback, and the next
+     * `init` had nothing left to inherit. So the refusal is only stored when there
+     * is nothing to keep.
+     *
+     * @param  array<string,mixed> $previous
+     * @return array<string,mixed>
+     */
+    private function refuseInit(array $previous, string $slug, string $error): array
+    {
+        $failed = $this->failedJob($slug, $error);
+        if (in_array((string) ($previous['status'] ?? ''), self::INHERIT_STATUSES, true)) {
+            return $failed;
+        }
+
+        return $this->saveJob($failed);
+    }
+
+    /**
      * Carry a crashed run's bookkeeping into the new one.
      *
      * @param  array<string,mixed> $previous
@@ -746,12 +1037,16 @@ final class PackImportService
     private function inheritFromCrashedRun(array $previous, string $slug): array
     {
         $empty = [
-            'id_map' => ['posts' => [], 'attachments' => [], 'terms' => [], 'comments' => [], 'urls' => [], 'users' => []],
+            'id_map' => ['posts' => [], 'attachments' => [], 'terms' => [], 'comments' => [], 'urls' => []],
             'ledger' => ['posts' => [], 'attachments' => [], 'terms' => [], 'comments' => [], 'options' => [], 'overwritten' => []],
         ];
 
         $status = (string) ($previous['status'] ?? '');
-        if (!in_array($status, ['running', 'interrupted'], true)) {
+        if (!in_array($status, self::INHERIT_STATUSES, true)) {
+            // That run can no longer be rolled back, so its snapshots go with it.
+            foreach (array_keys((array) ($previous['ledger']['overwritten'] ?? [])) as $postId) {
+                delete_option(self::snapshotKey($this->jobKey(), (int) $postId));
+            }
             return $empty;
         }
 
@@ -804,7 +1099,7 @@ final class PackImportService
     {
         $prevStep    = (string) ($job['step'] ?? '');
         $job['step'] = 'requirements';
-        $job['log']  = 'Installing required plugins...';
+        $job['log']  = __('Installing required plugins...', 'jkd-toolkit');
 
         $items = $this->requirementItems($job);
 
@@ -833,7 +1128,8 @@ final class PackImportService
             $entry = $items[$i];
             $slug  = $entry['slug'];
             $name  = $entry['name'];
-            $job['log'] = sprintf('Setting up %s...', $name);
+            /* translators: %s: plugin or integration name. */
+            $job['log'] = sprintf(__('Setting up %s...', 'jkd-toolkit'), $name);
 
             $result = $entry['kind'] === 'plugin'
                 ? $this->ensurePlugin($slug, $entry['source'], $mayInstall, $mayActivate)
@@ -841,12 +1137,19 @@ final class PackImportService
 
             // A dependency that keeps "coming up" without ever being active would
             // retry forever; after a few rounds the integration is reported instead.
-            if ($result['status'] === 'pending' && $pending >= 3) {
-                $result = ['status' => 'failed', 'error' => 'A plugin it depends on did not stay active.'];
+            // Counted per item: a shared counter failed every later integration
+            // once earlier ones had used up the budget.
+            $itemPending = ($job['requirements_pending_slug'] ?? '') === $entry['kind'] . ':' . $slug
+                ? (int) ($job['requirements_pending_item'] ?? 0)
+                : 0;
+            if ($result['status'] === 'pending' && $itemPending >= 3) {
+                $result = ['status' => 'failed', 'error' => __('A plugin it depends on did not stay active.', 'jkd-toolkit')];
             }
 
             if ($result['status'] === 'pending') {
-                $job['requirements_pending'] = ++$pending;
+                $job['requirements_pending']      = ++$pending;
+                $job['requirements_pending_slug'] = $entry['kind'] . ':' . $slug;
+                $job['requirements_pending_item'] = $itemPending + 1;
                 $job['total']                = $total + $pending;
                 $job['done']                 = $i + $pending;
                 $job['cursor']               = $i;
@@ -932,7 +1235,7 @@ final class PackImportService
     private function ensurePlugin(string $slug, string $source, bool $mayInstall, bool $mayActivate): array
     {
         if ($this->requirements === null || !$this->requirements->isAvailable()) {
-            return ['status' => 'failed', 'error' => 'Plugins cannot be installed from here. Install it yourself.'];
+            return ['status' => 'failed', 'error' => __('Plugins cannot be installed from here. Install it yourself.', 'jkd-toolkit')];
         }
 
         $file = $this->requirements->pluginFile($slug);
@@ -940,20 +1243,20 @@ final class PackImportService
             return ['status' => 'active', 'error' => null];
         }
         if (!$mayActivate) {
-            return ['status' => 'failed', 'error' => 'You are not allowed to activate plugins on this site.'];
+            return ['status' => 'failed', 'error' => __('You are not allowed to activate plugins on this site.', 'jkd-toolkit')];
         }
         if ($file === null && $source === 'external') {
-            return ['status' => 'failed', 'error' => 'It is not on wordpress.org. Install it yourself.'];
+            return ['status' => 'failed', 'error' => __('It is not on wordpress.org. Install it yourself.', 'jkd-toolkit')];
         }
         if ($file === null && !$mayInstall) {
-            return ['status' => 'failed', 'error' => 'Ask a network administrator to install it.'];
+            return ['status' => 'failed', 'error' => __('Ask a network administrator to install it.', 'jkd-toolkit')];
         }
 
         $result = $this->requirements->activate($slug);
 
         return $result['status'] === 'active'
             ? ['status' => 'activated', 'error' => null]
-            : ['status' => 'failed', 'error' => (string) ($result['error'] ?? 'It could not be activated.')];
+            : ['status' => 'failed', 'error' => (string) ($result['error'] ?? __('It could not be activated.', 'jkd-toolkit'))];
     }
 
     /**
@@ -962,19 +1265,19 @@ final class PackImportService
     private function ensureIntegration(string $slug, bool $mayInstall, bool $mayActivate): array
     {
         if (!$mayActivate) {
-            return ['status' => 'failed', 'error' => 'You are not allowed to activate plugins on this site.'];
+            return ['status' => 'failed', 'error' => __('You are not allowed to activate plugins on this site.', 'jkd-toolkit')];
         }
 
         $result = apply_filters('jkd-toolkit/demo_import/ensure_integration', null, $slug, $mayInstall);
         if (!is_array($result)) {
-            return ['status' => 'failed', 'error' => 'Integrations are not available on this site.'];
+            return ['status' => 'failed', 'error' => __('Integrations are not available on this site.', 'jkd-toolkit')];
         }
 
         return match ($result['status'] ?? '') {
             'active'    => ['status' => 'active', 'error' => null],
             'activated' => ['status' => 'activated', 'error' => null],
             'pending' => ['status' => 'pending', 'error' => null],
-            default   => ['status' => 'failed', 'error' => (string) ($result['error'] ?? 'It could not be set up.')],
+            default   => ['status' => 'failed', 'error' => (string) ($result['error'] ?? __('It could not be set up.', 'jkd-toolkit'))],
         };
     }
 
@@ -983,10 +1286,9 @@ final class PackImportService
     // -------------------------------------------------------------------------
 
     /**
-     * Insert the selected content entries. Terms are embedded per entry
-     * (taxonomy / slug / name) and created on demand. post_parent is resolved in
-     * a second pass once every old->new id is mapped. Featured images are
-     * deferred to the rewrite step (attachment ids are not mapped yet).
+     * Insert the selected content entries and file them under their terms through
+     * id_map.terms (the terms step ran first). post_parent and the featured image
+     * are set in the rewrite step, once every source post id is mapped.
      *
      * @param array<string,mixed> $job
      * @return array<string,mixed>
@@ -1003,7 +1305,14 @@ final class PackImportService
         $entries      = array_values((array) ($job['parsed']['content'] ?? []));
         $total        = count($entries);
         $job['total'] = $total;
-        $job['log']   = 'Importing content...';
+        $job['log']   = __('Importing content...', 'jkd-toolkit');
+
+        // Said where it happens: the filter only runs where this request has a user
+        // without `unfiltered_html` (the CLI's batch processes run with none).
+        if ($total > 0 && empty($job['trusted']) && empty($job['kses_noted']) && self::ksesActive()) {
+            $job['errors'][]   = __('Your account on this site cannot add embeds, SVG images or inline styles, so the import left out any this file had. A network admin can import it in full.', 'jkd-toolkit');
+            $job['kses_noted'] = true;
+        }
 
         if ($total === 0) {
             $job['done']   = 0;
@@ -1032,6 +1341,11 @@ final class PackImportService
             $oldId = (int) ($entry['id'] ?? 0);
             $type  = (string) ($entry['post_type'] ?? 'post') ?: 'post';
             $slug  = (string) ($entry['slug'] ?? '');
+            // Core names a theme's Styles post after the theme; the pack carries the
+            // SOURCE theme's name, like the `wp_theme` term.
+            if ($type === 'wp_global_styles' && function_exists('get_stylesheet')) {
+                $slug = 'wp-global-styles-' . urlencode(get_stylesheet());
+            }
 
             // Idempotent resume: this entry already imported in a prior batch.
             if ($oldId > 0 && isset($job['id_map']['posts'][(string) $oldId])) {
@@ -1045,7 +1359,8 @@ final class PackImportService
             if (function_exists('post_type_exists') && !post_type_exists($type)) {
                 if (!isset($job['unregistered_types'][$type])) {
                     $job['errors'][] = sprintf(
-                        'Skipped the "%s" content because the plugin that adds it is not active. Activate that plugin, then import again.',
+                        /* translators: %s: content type name. */
+                        __('Skipped the "%s" content because the plugin that adds it is not active. Activate that plugin, then import again.', 'jkd-toolkit'),
                         $type,
                     );
                 }
@@ -1068,7 +1383,7 @@ final class PackImportService
             // as `header-2` would produce a template WordPress never resolves. For the
             // block-theme types, overwrite is the only coherent outcome, whatever the
             // user chose for their ordinary content.
-            $entryStrategy = in_array($type, self::TEMPLATE_TYPES, true) ? 'overwrite' : $strategy;
+            $entryStrategy = in_array($type, self::THEME_TYPES, true) ? 'overwrite' : $strategy;
 
             $args = [
                 'post_title'     => (string) ($entry['title'] ?? ''),
@@ -1102,7 +1417,15 @@ final class PackImportService
                 // or a rollback will delete the demo's posts, report success, and
                 // leave their original Home page gone forever - which is worse than
                 // having no rollback at all, because it invites them to trust it.
-                $this->snapshotOverwrittenPost($job, $existingId);
+                if (!$this->snapshotOverwrittenPost($job, $existingId)) {
+                    /* translators: %s: post slug. */
+                    $job['errors'][] = sprintf(__('Kept your version of [%s]: a backup of it could not be saved, so it was not replaced.', 'jkd-toolkit'), $slug);
+                    continue;
+                }
+                // Persisted BEFORE the post is touched. Held only in memory, the
+                // snapshot died with a request killed between this update and the
+                // per-item save below - and the user's page was gone for good.
+                $job = $this->saveJob($job);
 
                 $args['ID'] = $existingId;
 
@@ -1118,8 +1441,12 @@ final class PackImportService
                 $args['page_template'] = 'default';
                 $res = wp_update_post(wp_slash($args), true);
                 if (is_wp_error($res) || (int) $res === 0) {
-                    $job['errors'][] = 'Overwrite failed [' . $slug . ']: '
-                        . (is_wp_error($res) ? $res->get_error_message() : 'unknown');
+                    $job['errors'][] = sprintf(
+                        /* translators: 1: post slug, 2: the reason. */
+                        __('Overwrite failed [%1$s]: %2$s', 'jkd-toolkit'),
+                        $slug,
+                        is_wp_error($res) ? $res->get_error_message() : __('unknown', 'jkd-toolkit'),
+                    );
                     continue;
                 }
                 $newId     = $existingId;
@@ -1131,8 +1458,12 @@ final class PackImportService
                 }
                 $newId = wp_insert_post(wp_slash($args), true);
                 if (is_wp_error($newId) || (int) $newId === 0) {
-                    $job['errors'][] = 'Insert failed [' . $slug . ']: '
-                        . (is_wp_error($newId) ? $newId->get_error_message() : 'unknown');
+                    $job['errors'][] = sprintf(
+                        /* translators: 1: post slug, 2: the reason. */
+                        __('Insert failed [%1$s]: %2$s', 'jkd-toolkit'),
+                        $slug,
+                        is_wp_error($newId) ? $newId->get_error_message() : __('unknown', 'jkd-toolkit'),
+                    );
                     continue;
                 }
                 $newId = (int) $newId;
@@ -1195,18 +1526,6 @@ final class PackImportService
     }
 
     /**
-     * The local user to credit, by LOGIN - never by id.
-     *
-     * A numeric user id is meaningless across sites. On MULTISITE it is worse than
-     * meaningless: `wp_users` is network-wide but membership is per-site, so a user
-     * who exists on the network but is not a member of THIS site would still be
-     * found - and the post would be authored by someone who cannot edit it, whose
-     * author archive 404s, and who does not appear on the site's Users screen.
-     *
-     * Never returns 0 (that renders "unknown author") and never ADDS the user to the
-     * site - granting a membership is not an importer's business.
-     */
-    /**
      * The owner every imported post is filed under.
      *
      * A demo ships bylines like "James Parker", and the obvious reading is to
@@ -1226,7 +1545,7 @@ final class PackImportService
         }
 
         $current = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
-        if ($current > 0 && function_exists('user_can') && user_can($current, 'manage_options')) {
+        if ($current > 0 && function_exists('user_can') && user_can($current, 'edit_theme_options')) {
             return $this->ownerId = $current;
         }
 
@@ -1323,7 +1642,7 @@ final class PackImportService
         $terms        = array_values((array) ($job['parsed']['terms'] ?? []));
         $job['total'] = count($terms);
         $job['done']  = 0;
-        $job['log']   = 'Importing categories and tags...';
+        $job['log']   = __('Importing categories and tags...', 'jkd-toolkit');
 
         foreach ($terms as $term) {
             $job['done']++;
@@ -1357,7 +1676,8 @@ final class PackImportService
             // discarding them in silence.
             if (!taxonomy_exists($taxonomy)) {
                 $job['errors'][] = sprintf(
-                    'Skipped term "%s": the "%s" taxonomy is not registered on this site.',
+                    /* translators: 1: term slug, 2: taxonomy name. */
+                    __('Skipped term "%1$s": the "%2$s" taxonomy is not registered on this site.', 'jkd-toolkit'),
                     $slug,
                     $taxonomy
                 );
@@ -1391,13 +1711,15 @@ final class PackImportService
                 // had before the import.
                 $newId = (int) $existing->term_id;
             } else {
-                $created = wp_insert_term($name, $taxonomy, [
+                // wp_insert_term() unslashes the name and description.
+                $created = wp_insert_term(wp_slash($name), $taxonomy, [
                     'slug'        => $slug,
                     'parent'      => $parent,
-                    'description' => (string) ($term['description'] ?? ''),
+                    'description' => wp_slash((string) ($term['description'] ?? '')),
                 ]);
                 if (is_wp_error($created)) {
-                    $job['errors'][] = 'Term failed [' . $slug . ']: ' . $created->get_error_message();
+                    /* translators: 1: term slug, 2: the reason. */
+                    $job['errors'][] = sprintf(__('Term failed [%1$s]: %2$s', 'jkd-toolkit'), $slug, $created->get_error_message());
                     continue;
                 }
                 $newId = (int) $created['term_id'];
@@ -1473,7 +1795,7 @@ final class PackImportService
         $media        = array_values((array) ($job['parsed']['media'] ?? []));
         $total        = count($media);
         $job['total'] = $total;
-        $job['log']   = 'Importing media...';
+        $job['log']   = __('Importing media...', 'jkd-toolkit');
 
         if ($total === 0) {
             $job['done']   = 0;
@@ -1528,18 +1850,47 @@ final class PackImportService
             if ($newId === 0) {
                 $sideloaded = MediaImporter::sideload($url, $item);
                 if (is_wp_error($sideloaded)) {
-                    $job['errors'][]       = ['url' => $url, 'message' => $sideloaded->get_error_message()];
+                    $message               = $sideloaded->get_error_message();
+                    $job['errors'][]       = ['url' => $url, 'message' => $message];
                     $job['failed_media'][] = $url;
+
+                    // The same failure over and over is the server, not the files
+                    // (no disk space, the demo host down, outbound requests
+                    // blocked). Carrying on would fail every remaining image one
+                    // timeout at a time and then call the import a success.
+                    $kind   = self::issueKind($message);
+                    $streak = (array) ($job['media_streak'] ?? []);
+                    $count  = ($streak['kind'] ?? null) === $kind ? (int) ($streak['count'] ?? 0) + 1 : 1;
+                    $job['media_streak'] = ['kind' => $kind, 'count' => $count];
+
+                    if ($count >= self::MEDIA_FAIL_STREAK) {
+                        if ($skipSizes) {
+                            remove_filter('intermediate_image_sizes_advanced', '__return_empty_array');
+                        }
+                        $job['cursor']   = $i + 1;
+                        $job['done']     = $i + 1;
+                        $job['status']   = 'failed';
+                        $job['log']      = sprintf(
+                            /* translators: %s: the download error. */
+                            __('Images stopped importing: %s Anything already imported is kept. Fix the cause, then start the import again to continue.', 'jkd-toolkit'),
+                            rtrim($message, '.') . '.',
+                        );
+                        $job['errors'][] = $job['log'];
+                        delete_transient(self::LOCK_KEY);
+                        return $this->saveJob($job);
+                    }
                     continue;
                 }
                 $newId = (int) $sideloaded;
 
                 // The provenance stamp that makes the dedupe above possible.
-                update_post_meta($newId, self::SOURCE_URL_META, $url);
+                update_post_meta($newId, self::SOURCE_URL_META, wp_slash($url));
 
                 $job['ledger']['attachments'][] = $newId;
                 $job['imported']['media']++;
             }
+
+            unset($job['media_streak']);
 
             if ($oldId > 0) {
                 $job['id_map']['attachments'][(string) $oldId] = $newId;
@@ -1656,7 +2007,7 @@ final class PackImportService
 
         $total        = count($entries);
         $job['total'] = $total;
-        $job['log']   = 'Finalizing links and images...';
+        $job['log']   = __('Finalizing links and images...', 'jkd-toolkit');
 
         if ($total === 0) {
             $job['done']   = 0;
@@ -1840,7 +2191,7 @@ final class PackImportService
      * `maybe_unserialize()` builds any object a serialized string names. A pack is a
      * downloaded file, so its meta is decoded into arrays and scalars only.
      */
-    private static function unserializeSafely(mixed $value): mixed
+    public static function unserializeSafely(mixed $value): mixed
     {
         if (!is_string($value) || !is_serialized($value)) {
             return $value;
@@ -1854,7 +2205,7 @@ final class PackImportService
     /**
      * Meta keys whose value is a BARE id, as `key regex => id namespace`.
      *
-     * EMPTY by design, like {@see ID_OPTIONS}: a bare number carries no evidence
+     * EMPTY by design: a bare number carries no evidence
      * of what it points at, so only the code that WROTE it can say. A theme or
      * plugin declares its own through `jkd-toolkit/demo_import/id_meta_keys`;
      * everything structural (a media node, a named id list, a Custom Field) is
@@ -1871,6 +2222,7 @@ final class PackImportService
      * holds it here.
      *
      * @param array<string,mixed> $job
+     * @param list<string>        $packKeys the meta keys the pack entry carried
      */
     private function rewriteIdMeta(array &$job, int $postId, IdRemapper $remapper, string $surface, array $packKeys): void
     {
@@ -1975,9 +2327,9 @@ final class PackImportService
                 continue;
             }
 
-            delete_post_meta($postId, (string) $key);
+            delete_post_meta($postId, wp_slash((string) $key));
             foreach ($rows as $row) {
-                add_post_meta($postId, (string) $key, wp_slash($row));
+                add_post_meta($postId, wp_slash((string) $key), wp_slash($row));
             }
 
             $job['imported']['rewritten']++;
@@ -2033,11 +2385,10 @@ final class PackImportService
      * Keys inside a document whose value is a LIST of ids, and the namespace
      * each belongs to. The NAME is the signal - a key called `..._post_ids` says
      * what it holds, while a bare numeric list could be anything - so the match
-     * is on an explicit suffix, never on the shape of the value. The two suffixes
-     * are WordPress vocabulary, not a plugin's; `jkd-toolkit/demo_import/id_list_keys`
-     * adds any others.
+     * is on an explicit suffix, never on the shape of the value. These suffixes
+     * name no plugin; `jkd-toolkit/demo_import/id_list_keys` adds any others.
      */
-    private const ID_LIST_KEYS = [
+    public const ID_LIST_KEYS = [
         '/(^|_)term_ids$/'    => IdMap::TERMS,
         '/(^|_)posts?_ids$/'  => IdMap::POSTS,
         '/(^|_)exclude_ids$/' => IdMap::POSTS,
@@ -2086,7 +2437,7 @@ final class PackImportService
                 // another subsite keeps that site's upload path). A prefix swap of
                 // such a path lands on a file that never existed, so the url is
                 // read back from the imported attachment instead.
-                // ponytail: always the full-size url; a builder that stores a sized
+                // shortcut: always the full-size url; a builder that stores a sized
                 // url here gets the original, which still renders.
                 $url = wp_get_attachment_url($target);
                 if (is_string($url) && $url !== '') {
@@ -2229,9 +2580,9 @@ final class PackImportService
                         $rows[]  = $new ?? $value;
                     }
                     if ($changed) {
-                        delete_term_meta($newId, (string) $key);
+                        delete_term_meta($newId, wp_slash((string) $key));
                         foreach ($rows as $row) {
-                            add_term_meta($newId, (string) $key, wp_slash($row));
+                            add_term_meta($newId, wp_slash((string) $key), wp_slash($row));
                         }
                     }
                 }
@@ -2339,7 +2690,7 @@ final class PackImportService
         $job['step']  = 'settings';
         $job['total'] = 1;
         $job['done']  = 0;
-        $job['log']   = 'Applying site settings...';
+        $job['log']   = __('Applying site settings...', 'jkd-toolkit');
 
         $settings = (array) ($job['parsed']['settings'] ?? []);
 
@@ -2376,6 +2727,7 @@ final class PackImportService
             switch ($key) {
                 case 'page_on_front':
                 case 'page_for_posts':
+                case 'wp_page_for_privacy_policy':
                     $target = $this->remapPostId($job, (int) $value);
                     if ($target === null) {
                         continue 2;
@@ -2425,6 +2777,7 @@ final class PackImportService
         // Fonts first: a family that could only go into WordPress's own Font Library
         // changes the picker values written next.
         $this->installFonts($job, (array) ($job['parsed']['fonts'] ?? []));
+        $this->installNativeLibrary($job, (array) ($job['parsed']['fonts']['native'] ?? []));
         $this->applyThemeOptions($job, (array) ($job['parsed']['theme_options'] ?? []));
         $this->applyCustomizer($job, (array) ($job['parsed']['customizer'] ?? []));
         $this->applyThemeMods($job, (array) ($job['parsed']['theme_mods'] ?? []));
@@ -2449,7 +2802,7 @@ final class PackImportService
      * gate - writing the values behind its back would put unsanitized, unreadable
      * data into a site that has no module to own it.
      *
-     * The write goes through `ThemeOptionsStorage::save()` (which sanitizes per
+     * The write goes through `ThemeOptionsStorage::write()` (which sanitizes per
      * control type) rather than a raw `update_option`, and merges RECURSIVELY:
      * options are nested by group, so a shallow array_merge would replace a whole
      * subtree - dropping every sibling key the pack did not mention.
@@ -2474,7 +2827,8 @@ final class PackImportService
 
         $options = $this->remapSettingValues($job, $options, 'theme_options');
 
-        $this->themeOptionsStorage->save($this->mergeDeep($current, $options));
+        // A programmatic write: a demo value for a read-only control is applied too.
+        $this->themeOptionsStorage->write($this->mergeDeep($current, $options), WriteReport::MODE_COERCE);
     }
 
     /**
@@ -2631,14 +2985,16 @@ final class PackImportService
 
     /**
      * Merge the pack's Customizer values into `<slug>_settings.customizer` - the
-     * Customizer's own container, independent of Theme Options.
+     * Customizer's own container, independent of Theme Options - through the
+     * Customizer's sanitizer. A field the pack names but this theme does not
+     * declare is skipped, and a value the field cannot hold is replaced.
      *
      * @param array<string,mixed> $job
      * @param array<string,mixed> $customizer
      */
     private function applyCustomizer(array &$job, array $customizer): void
     {
-        if ($customizer === []) {
+        if ($customizer === [] || $this->customizer === null) {
             return;
         }
         $key = $this->settingsOptionKey();
@@ -2649,11 +3005,7 @@ final class PackImportService
 
         $customizer = $this->remapSettingValues($job, $customizer, 'customizer');
 
-        $row               = get_option($key);
-        $row               = is_array($row) ? $row : [];
-        $current           = is_array($row['customizer'] ?? null) ? $row['customizer'] : [];
-        $row['customizer'] = array_merge($current, $customizer);
-        update_option($key, $row);
+        $this->customizer->write($customizer, WriteReport::MODE_COERCE);
     }
 
     /**
@@ -2703,12 +3055,38 @@ final class PackImportService
             if ($ok) {
                 $job['native_fonts'][strtolower($family)] = true;
             } elseif (($entry['source'] ?? '') !== 'system') {
-                $job['errors'][] = sprintf('Could not install the "%s" font. Pick another font where the demo uses it.', $family);
+                /* translators: %s: font family name. */
+                $job['errors'][] = sprintf(__('Could not install the "%s" font. Pick another font where the demo uses it.', 'jkd-toolkit'), $family);
             }
         }
 
         if (!empty($job['native_fonts'])) {
             $this->pointContentAtNativeFonts($job);
+        }
+    }
+
+    /**
+     * The demo's own WordPress Font Library (shipped with its Styles). Straight into
+     * the native library, never the toolkit's: Styles load these families by file
+     * URL, and `installFaces()` keeps each file's name so those URLs resolve here.
+     *
+     * @param array<string,mixed> $job
+     * @param array<string,mixed> $native slug => {family, faces}
+     */
+    private function installNativeLibrary(array &$job, array $native): void
+    {
+        if ($native === [] || !class_exists(NativeFontLibrary::class)) {
+            return;
+        }
+
+        $library = new NativeFontLibrary();
+        foreach ($native as $entry) {
+            $family = is_array($entry) ? trim((string) ($entry['family'] ?? '')) : '';
+            $faces  = is_array($entry) ? (array) ($entry['faces'] ?? []) : [];
+            if ($family !== '' && $faces !== [] && !$library->installFaces($family, $faces)) {
+                /* translators: %s: font family name. */
+                $job['errors'][] = sprintf(__('Could not install the "%s" font. Pick another font where the demo uses it.', 'jkd-toolkit'), $family);
+            }
         }
     }
 
@@ -2776,15 +3154,6 @@ final class PackImportService
     }
 
     /**
-     * Import block-widget areas. Instances are renumbered onto free `widget_block`
-     * slots (so existing widgets are never clobbered) and the imported sidebars are
-     * repointed to the new ids - then the target areas are overwritten with that
-     * list. `sidebars_widgets` + `widget_block` are snapshotted for rollback.
-     *
-     * @param array<string,mixed> $job
-     * @param array<string,mixed> $widgets
-     */
-    /**
      * Move every widget out of every area into Inactive Widgets.
      *
      * A new WordPress install puts Search, Recent Posts, Archives and friends into
@@ -2816,45 +3185,65 @@ final class PackImportService
         update_option('sidebars_widgets', $sidebars);
     }
 
+    /**
+     * Import widget areas, block and classic alike. Each instance is renumbered
+     * onto a free slot in its type's option (`widget_<id_base>`, so existing
+     * widgets are never clobbered) and the imported sidebars are repointed to the
+     * new ids - then the target areas are overwritten with that list, and what they
+     * held moves to Inactive Widgets. `sidebars_widgets` and every touched
+     * `widget_<id_base>` are snapshotted for rollback.
+     *
+     * @param array<string,mixed> $job
+     * @param array<string,mixed> $widgets
+     */
     private function applyWidgets(array &$job, array $widgets): void
     {
-        $sidebars  = $widgets['sidebars_widgets'] ?? null;
-        $instances = $widgets['widget_block'] ?? null;
+        $sidebars = $widgets['sidebars_widgets'] ?? null;
         if (!is_array($sidebars) || $sidebars === []) {
             return;
         }
 
         $this->snapshotOption($job, 'sidebars_widgets');
-        $this->snapshotOption($job, 'widget_block');
-
-        $blocks = get_option('widget_block');
-        $blocks = is_array($blocks) ? $blocks : ['_multiwidget' => 1];
-
-        // Next free instance number, so imported widgets never collide.
-        $next = 1;
-        foreach (array_keys($blocks) as $k) {
-            if (is_numeric($k)) {
-                $next = max($next, (int) $k + 1);
-            }
-        }
 
         $warnings = new RemapWarnings();
         $remapper = $this->remapper($job, $warnings);
+        $refs     = (array) apply_filters('jkd-toolkit/demo_import/widget_refs', self::WIDGET_REFS);
 
-        $numberMap = [];
-        foreach ((array) $instances as $oldNumber => $instance) {
-            if ((!is_int($oldNumber) && !ctype_digit((string) $oldNumber)) || !is_array($instance)) {
-                continue;
+        $options = [];
+        $next    = [];
+        $newId   = [];
+        foreach ($sidebars as $blockIds) {
+            foreach ((array) $blockIds as $widgetId) {
+                $widgetId = (string) $widgetId;
+                if (isset($newId[$widgetId]) || !preg_match(self::WIDGET_ID, $widgetId, $m)) {
+                    continue;
+                }
+                [, $base, $oldNumber] = $m;
+                $stored   = $widgets['widget_' . $base] ?? null;
+                $instance = is_array($stored) ? ($stored[$oldNumber] ?? null) : null;
+                if (!is_array($instance)) {
+                    continue;
+                }
+
+                $option = 'widget_' . $base;
+                if (!isset($options[$option])) {
+                    $this->snapshotOption($job, $option);
+                    $current          = get_option($option);
+                    $options[$option] = is_array($current) ? $current : [];
+                    // Next free instance number, so imported widgets never collide.
+                    $next[$option] = 2;
+                    foreach (array_keys($options[$option]) as $k) {
+                        if (is_numeric($k)) {
+                            $next[$option] = max($next[$option], (int) $k + 1);
+                        }
+                    }
+                }
+
+                $number                     = $next[$option]++;
+                $options[$option][$number]  = $this->remapWidget($instance, (array) ($refs[$base] ?? []), $remapper, 'widget:' . $widgetId);
+                $newId[$widgetId]           = $base . '-' . $number;
             }
-            // A block widget is block markup: the same ids and URLs as a post body.
-            if (is_string($instance['content'] ?? null)) {
-                $instance['content'] = $remapper->content($instance['content'], 'widget:block-' . $oldNumber);
-            }
-            $blocks[$next]                       = $instance;
-            $numberMap[(string) (int) $oldNumber] = $next;
-            $next++;
         }
-        $blocks['_multiwidget'] = 1;
 
         $sidebarsOption = get_option('sidebars_widgets');
         $sidebarsOption = is_array($sidebarsOption) ? $sidebarsOption : [];
@@ -2866,14 +3255,9 @@ final class PackImportService
                 continue;
             }
             $remapped = [];
-            foreach ($blockIds as $blockId) {
-                $blockId = (string) $blockId;
-                if (!str_starts_with($blockId, 'block-')) {
-                    continue;
-                }
-                $oldNumber = (string) (int) substr($blockId, 6);
-                if (isset($numberMap[$oldNumber])) {
-                    $remapped[] = 'block-' . $numberMap[$oldNumber];
+            foreach ($blockIds as $widgetId) {
+                if (isset($newId[(string) $widgetId])) {
+                    $remapped[] = $newId[(string) $widgetId];
                 }
             }
             // The demo's area replaces the site's, empty ones included - a fresh
@@ -2886,11 +3270,51 @@ final class PackImportService
         }
         $sidebarsOption['wp_inactive_widgets'] = array_values(array_unique($inactive));
 
-        update_option('widget_block', $blocks);
+        foreach ($options as $option => $instances) {
+            $instances['_multiwidget'] = 1;
+            update_option($option, $instances);
+        }
         update_option('sidebars_widgets', $sidebarsOption);
 
         $job['imported']['widgets'] = (int) ($job['imported']['widgets'] ?? 0) + count($sidebars);
         $job                        = $this->recordWarnings($job, $warnings);
+    }
+
+    /**
+     * One widget instance onto this site's ids. Markup keys (a block widget, Text,
+     * Custom HTML) go through the content remap; keys declared in `$refs` hold ids
+     * of a known namespace; every other string gets the URL remap.
+     *
+     * @param array<string,mixed>  $instance
+     * @param array<string,string> $refs     key => IdMap namespace
+     * @return array<string,mixed>
+     */
+    private function remapWidget(array $instance, array $refs, IdRemapper $remapper, string $surface): array
+    {
+        foreach ($instance as $key => $value) {
+            if (is_string($value) && in_array($key, self::WIDGET_MARKUP_KEYS, true)) {
+                $instance[$key] = $remapper->content($value, $surface);
+            } elseif (isset($refs[$key]) && !empty($value)) {
+                // A gallery keeps a list, or a comma string; a single picker an id.
+                $list   = is_array($value) ? $value : (is_string($value) && str_contains($value, ',') ? explode(',', $value) : null);
+                $mapped = [];
+                foreach ($list ?? [$value] as $id) {
+                    $target = is_numeric($id) ? $remapper->id((int) $id, (string) $refs[$key], $surface) : null;
+                    if ($target !== null) {
+                        $mapped[] = $target;
+                    }
+                }
+                $instance[$key] = match (true) {
+                    is_array($value)  => $mapped,
+                    $list !== null    => implode(',', $mapped),
+                    default           => $mapped[0] ?? 0,
+                };
+            } else {
+                $instance[$key] = $this->remapUrlsDeep($value, $remapper);
+            }
+        }
+
+        return $instance;
     }
 
     private function settingsOptionKey(): string
@@ -2900,36 +3324,82 @@ final class PackImportService
     }
 
     /**
-     * Effective per-call batch size: theme `demo_import.settings.batch_size`
-     * config overlaid by the user's saved override (`<slug>_settings.demo_import`),
-     * clamped to >= 1. Drives the resume-safe step batching above.
+     * A one-line, honest summary of what did not make it, in the customer's terms.
+     *
+     * Two kinds, told apart because they are not equally bad. An error is an item
+     * that did not arrive (an image that 404'd, a blocked file type). A warning is a
+     * reference the import DROPPED on purpose: a widget or block pointed at a post
+     * the demo does not include, and keeping the id would point it at an unrelated
+     * post on this site. The page just shows one item fewer - reading it as "could
+     * not be added" scared people over nothing.
+     *
+     * @param list<mixed> $errors The job's errors, grouped into the top causes.
      */
-    /**
-     * A one-line, honest summary of what did not make it.
-     */
-    private function issueSummary(int $errorCount, int $warningCount): string
+    private function issueSummary(int $errorCount, int $warningCount, array $errors = []): string
     {
         $parts = [];
         if ($errorCount > 0) {
-            /* translators: %d: number of items that failed to import. */
-            $parts[] = sprintf(_n('%d item failed', '%d items failed', $errorCount, 'jkd-toolkit'), $errorCount);
+            /* translators: %d: number of images or posts that did not import. */
+            $parts[] = sprintf(_n('%d item could not be imported', '%d items could not be imported', $errorCount, 'jkd-toolkit'), $errorCount);
         }
         if ($warningCount > 0) {
-            /* translators: %d: number of references (images, links) that could not be resolved. */
-            $label   = _n(
-                '%d link or image could not be added',
-                '%d links or images could not be added',
-                $warningCount,
-                'jkd-toolkit'
-            );
-            $parts[] = sprintf($label, $warningCount);
+            /* translators: %d: number of links to posts the demo does not include. */
+            $parts[] = sprintf(_n('%d link to a post outside this demo was left out', '%d links to posts outside this demo were left out', $warningCount, 'jkd-toolkit'), $warningCount);
         }
 
-        return sprintf(
-            /* translators: %s: a list like "3 items failed, 12 references could not be resolved". */
-            __('Import finished with issues: %s.', 'jkd-toolkit'),
-            implode(', ', $parts)
-        );
+        $sentence = ucfirst(implode(__(', and ', 'jkd-toolkit'), $parts)) . '.';
+
+        if ($errorCount === 0) {
+            return $sentence . ' ' . __('Everything else is in place.', 'jkd-toolkit');
+        }
+
+        $causes = $this->topCauses($errors);
+        if ($causes === '') {
+            return $sentence;
+        }
+
+        /* translators: %s: the most frequent errors with their counts. */
+        return $sentence . ' ' . sprintf(__('Most common: %s', 'jkd-toolkit'), $causes);
+    }
+
+    /**
+     * The three most frequent errors, each with how often it happened.
+     *
+     * "40 items could not be imported" says nothing about WHY; the list, capped at
+     * 100 rows in the job, is read by nobody. Grouping by message (URLs and numbers
+     * folded out, so 40 timeouts read as one cause) turns it into the one line a
+     * customer can act on or paste into a support ticket.
+     *
+     * @param list<mixed> $errors
+     */
+    private function topCauses(array $errors): string
+    {
+        $groups = [];
+        foreach ($errors as $error) {
+            $message = is_array($error) ? (string) ($error['message'] ?? '') : (is_string($error) ? $error : '');
+            if ($message === '') {
+                continue;
+            }
+            $kind = self::issueKind($message);
+            $groups[$kind] ??= ['message' => $message, 'count' => 0];
+            $groups[$kind]['count']++;
+        }
+
+        usort($groups, static fn(array $a, array $b): int => $b['count'] <=> $a['count']);
+
+        return implode('; ', array_map(
+            static fn(array $g): string => rtrim(mb_substr($g['message'], 0, 160), '.') . ' (' . $g['count'] . ')',
+            array_slice($groups, 0, 3),
+        ));
+    }
+
+    /**
+     * What an error message says once the URL and the numbers are taken out, so
+     * the same failure on different files compares equal.
+     */
+    private static function issueKind(string $message): string
+    {
+        return trim((string) preg_replace(['#https?://\S+#', '/\d+/'], ['', '#'], $message));
     }
 
     /**
@@ -2957,17 +3427,7 @@ final class PackImportService
      */
     private function raiseTimeLimit(): void
     {
-        $configured = $this->config->get('demo_import.settings', []);
-        $limit      = is_array($configured) ? (int) ($configured['php_time_limit'] ?? 0) : 0;
-
-        $key = $this->settingsOptionKey();
-        if ($key !== '') {
-            $row = get_option($key);
-            if (is_array($row) && isset($row['demo_import']['php_time_limit'])) {
-                $limit = (int) $row['demo_import']['php_time_limit'];
-            }
-        }
-
+        $limit = $this->importSettings()['php_time_limit'];
         if ($limit <= 0) {
             return;
         }
@@ -2991,23 +3451,31 @@ final class PackImportService
      * their original Home page permanently replaced by the demo's. A rollback that
      * lies is worse than no rollback.
      *
+     * Returns false when the backup could not be stored, so the post must not be
+     * replaced.
+     *
      * @param array<string,mixed> $job
      */
-    private function snapshotOverwrittenPost(array &$job, int $postId): void
+    private function snapshotOverwrittenPost(array &$job, int $postId): bool
     {
         $job['ledger']['overwritten'] = (array) ($job['ledger']['overwritten'] ?? []);
 
         // Write-once: a second overwrite pass must not snapshot the DEMO's version.
         if (isset($job['ledger']['overwritten'][(string) $postId])) {
-            return;
+            return true;
         }
 
         $post = get_post($postId);
         if ($post === null) {
-            return;
+            return true;
         }
 
-        $job['ledger']['overwritten'][(string) $postId] = [
+        // The snapshot gets its own row, written once; the ledger keeps only the
+        // marker. Inside the job row - rewritten twice per overwritten post - a
+        // full overwrite of a builder demo re-serialized megabytes per post.
+        $key = self::snapshotKey($this->jobKey(), $postId);
+        delete_option($key);
+        $stored = add_option($key, [
             'post' => [
                 'post_title'   => (string) $post->post_title,
                 'post_name'    => (string) $post->post_name,
@@ -3019,24 +3487,48 @@ final class PackImportService
                 'post_parent'  => (int) $post->post_parent,
             ],
             'meta' => get_post_meta($postId),
-        ];
+        ], '', false);
+        if (!$stored) {
+            return false;
+        }
+        $job['ledger']['overwritten'][(string) $postId] = true;
+
+        return true;
     }
 
+    /** Where the pre-overwrite copy of one post is kept until a rollback or the next run. */
+    public static function snapshotKey(string $jobKey, int $postId): string
+    {
+        return $jobKey . '_snap_' . $postId;
+    }
+
+    /**
+     * Effective per-call batch size: theme `demo_import.settings.batch_size`
+     * config overlaid by the user's saved override (`<slug>_settings.demo_import`),
+     * then the `jkd-toolkit/demo_import/batch_size` filter, clamped to >= 1.
+     */
     private function batchSize(): int
     {
-        $configured = $this->config->get('demo_import.settings', []);
-        $size = is_array($configured) ? (int) ($configured['batch_size'] ?? 20) : 20;
+        $size = $this->importSettings()['batch_size'];
 
-        $key = $this->settingsOptionKey();
-        if ($key !== '') {
-            $row = get_option($key);
-            if (is_array($row) && is_array($row['demo_import'] ?? null) && isset($row['demo_import']['batch_size'])) {
-                $size = (int) $row['demo_import']['batch_size'];
-            }
-        }
-
-        return max(1, $size);
+        return max(1, (int) apply_filters('jkd-toolkit/demo_import/batch_size', $size));
     }
+
+    /**
+     * The Settings tab's import tuning, read the one way the tab itself reads it.
+     *
+     * @return array{php_time_limit:int, batch_size:int}
+     */
+    private function importSettings(): array
+    {
+        return $this->importSettings ??= (new \JkdToolkit\Demo\DemoImportService($this->config))->getSettings();
+    }
+
+    /** @var array{php_time_limit:int, batch_size:int}|null */
+    private ?array $importSettings = null;
+
+    /** The run whose parsed pack is already stored, so it is written once, not per item. */
+    private string $parsedFor = '';
 
     // -------------------------------------------------------------------------
     // Step: done
@@ -3060,8 +3552,10 @@ final class PackImportService
         $job['completed_at'] = time();
         $job['step']         = 'done';
         $job['log']          = $hasIssues
-            ? $this->issueSummary($errorCount, $warningCount)
-            : 'Import complete.';
+            ? $this->issueSummary($errorCount, $warningCount, (array) ($job['errors'] ?? []))
+            : __('Import complete.', 'jkd-toolkit');
+        // Only dropped references: the demo is complete as far as anyone can see.
+        $job['issues_minor'] = $hasIssues && $errorCount === 0;
         unset($job['parsed']);
 
         $slug = (string) ($job['demo_slug'] ?? '');
@@ -3077,10 +3571,16 @@ final class PackImportService
         }
 
         delete_transient(self::LOCK_KEY);
-        $this->forgetCachedPack($slug);
+        $this->forgetCachedPack($slug, (string) ($job['demo_type'] ?? ''));
+        \JkdToolkit\Demo\AdHocPack::forget($slug);
 
         $saved = $this->saveJob($job);
         do_action('jkd-toolkit/demo_import/complete', $saved);
+        // The demo's post types are registered now; without a flush their archives
+        // and single pages 404 until someone re-saves Permalinks. Soft: rules only.
+        if (function_exists('flush_rewrite_rules')) {
+            flush_rewrite_rules(false);
+        }
         return $saved;
     }
 
@@ -3089,84 +3589,107 @@ final class PackImportService
     // -------------------------------------------------------------------------
 
     /**
-     * Download and JSON-decode a pack. Returns null on any network / decode
-     * failure or when the document is not a JkdToolkit pack envelope.
+     * Download and JSON-decode a pack. Null on any failure, with the reason in
+     * {@see $packError}.
      *
      * @return array<string,mixed>|null
      */
     private function downloadPack(string $url): ?array
     {
-        if ($url === '') {
+        $body = \JkdToolkit\Demo\PackCache::download($url);
+        if (is_wp_error($body)) {
+            $this->packError = $body->get_error_message();
             return null;
         }
 
-        $response = wp_remote_get($url, ['timeout' => 30]);
-        if (is_wp_error($response)) {
-            return null;
-        }
-        $body = (string) wp_remote_retrieve_body($response);
         $data = json_decode($body, true);
 
-        return is_array($data) && $this->isSupportedPack($data) ? $data : null;
-    }
-
-    /**
-     * A pack this importer can actually honour.
-     *
-     * Schema 2 is a hard break: `content[].terms` became term IDS into a top-level
-     * `terms[]` block, and without those ids `id_map.terms` cannot be filled at all -
-     * so a v1 pack would import with taxonomy menu items and `default_category`
-     * pointing at the SOURCE site's term ids. Refusing it loudly is the only honest
-     * option; silently half-importing is not.
-     *
-     * @param array<string,mixed> $data
-     */
-    private function isSupportedPack(array $data): bool
-    {
-        return ($data['generator'] ?? '') === 'jkd-toolkit'
-            && (int) ($data['schema'] ?? 0) === self::SUPPORTED_SCHEMA;
+        return is_array($data) ? $data : null;
     }
 
     /**
      * Resolve the pack for an entry. A Hub demo has no public `url`; a handler
      * answers `jkd-toolkit/demo_import/resolve_pack` with the path to a locally
-     * cached copy. Entries with a public `url` fall through to downloadPack().
+     * cached copy, or a WP_Error saying why there is none. Entries with a public
+     * `url` fall through to downloadPack().
+     *
+     * Every failure leaves its reason in {@see $packError}: "could not be
+     * downloaded" alone sent people after the file when the cause was an expired
+     * link, an SSL problem or an uploads folder the server cannot write to.
      *
      * @param array<string,mixed> $entry
      * @return array<string,mixed>|null
      */
     private function resolvePack(string $slug, string $type, array $entry): ?array
     {
+        $this->packError = '';
+
         $local = apply_filters('jkd-toolkit/demo_import/resolve_pack', null, $slug, $type, $entry);
-        if (is_string($local) && $local !== '' && is_readable($local)) {
+        if (is_wp_error($local)) {
+            $this->packError = $local->get_error_message();
+            $data            = null;
+        } elseif (is_string($local) && $local !== '' && is_readable($local)) {
             $data = \JkdToolkit\Support\Filesystem::readJson($local);
-            return is_array($data) && $this->isSupportedPack($data) ? $data : null;
+            if ($data === null) {
+                $this->packError = __('The demo file is damaged. Clear the caches, then try again.', 'jkd-toolkit');
+            }
+        } else {
+            $data = $this->downloadPack((string) ($entry['url'] ?? ''));
         }
 
-        return $this->downloadPack((string) ($entry['url'] ?? ''));
+        if (is_array($data)) {
+            $problem = \JkdToolkit\Demo\PackCache::problem($data);
+            if ($problem === null) {
+                return $data;
+            }
+            $this->packError = $problem;
+        }
+
+        // A pack that never arrives is the failure a support case starts from.
+        $this->trail('error', 'pack download failed', [
+            'slug'   => $slug,
+            'type'   => $type,
+            'error'  => $this->packError,
+            'stage'  => 'download',
+            'report' => 'demo_import_failed',
+        ]);
+
+        return null;
     }
 
-    private function packCacheKey(string $slug): string
+    /** The user-facing sentence for a pack that could not be resolved. */
+    private function packFailure(): string
     {
-        return self::PACK_CACHE_PREFIX . $this->config->get('source_id') . '_' . md5($slug);
+        return $this->packError !== ''
+            ? $this->packError
+            : __('The demo file could not be downloaded.', 'jkd-toolkit');
+    }
+
+    /**
+     * Keyed by type as well as slug: a demo and a page may share a slug, and one
+     * key for both handed the demo's (unscoped) pack to the page's import.
+     */
+    private function packCacheKey(string $slug, string $type): string
+    {
+        return self::PACK_CACHE_PREFIX . $this->config->get('source_id') . '_' . md5($type . ':' . $slug);
     }
 
     /** @param array<string,mixed> $pack */
-    private function cachePack(string $slug, array $pack): void
+    private function cachePack(string $slug, string $type, array $pack): void
     {
-        set_transient($this->packCacheKey($slug), $pack, 15 * MINUTE_IN_SECONDS);
+        set_transient($this->packCacheKey($slug, $type), $pack, 15 * MINUTE_IN_SECONDS);
     }
 
     /** @return array<string,mixed>|null */
-    private function readCachedPack(string $slug): ?array
+    private function readCachedPack(string $slug, string $type): ?array
     {
-        $cached = get_transient($this->packCacheKey($slug));
+        $cached = get_transient($this->packCacheKey($slug, $type));
         return is_array($cached) ? $cached : null;
     }
 
-    private function forgetCachedPack(string $slug): void
+    private function forgetCachedPack(string $slug, string $type): void
     {
-        delete_transient($this->packCacheKey($slug));
+        delete_transient($this->packCacheKey($slug, $type));
     }
 
     // -------------------------------------------------------------------------
@@ -3191,8 +3714,7 @@ final class PackImportService
             }
             foreach ($entries as $entry) {
                 if (is_array($entry) && (string) ($entry['slug'] ?? '') === $slug) {
-                    // Honour the same url alias the catalogue normalizer accepts.
-                    $entry['url'] = (string) ($entry['url'] ?? $entry['content_url'] ?? '');
+                    $entry['url'] = (string) ($entry['url'] ?? '');
                     return $entry;
                 }
             }
@@ -3345,7 +3867,7 @@ final class PackImportService
      */
     private function findExistingPostId(string $slug, string $postType): int
     {
-        $ids = get_posts([
+        $args = [
             'name'             => $slug,
             'post_type'        => $postType,
             'post_status'      => ['publish', 'draft', 'pending', 'private', 'future'],
@@ -3354,7 +3876,19 @@ final class PackImportService
             // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- raw export/import, filters must not mutate content.
             'suppress_filters' => true,
             'no_found_rows'    => true,
-        ]);
+        ];
+        // Templates and Styles belong to one theme. A slug-only match overwrote
+        // another theme's `index`, or missed this theme's Styles post and inserted a
+        // second one, of which core reads only the newest. A theme has ONE Styles
+        // post, whatever it is called.
+        if (in_array($postType, self::THEME_TYPES, true) && function_exists('get_stylesheet')) {
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- one lookup per template entry.
+            $args['tax_query'] = [['taxonomy' => 'wp_theme', 'field' => 'slug', 'terms' => get_stylesheet()]];
+            if ($postType === 'wp_global_styles') {
+                unset($args['name']);
+            }
+        }
+        $ids = get_posts($args);
 
         return is_array($ids) && $ids !== [] ? (int) $ids[0] : 0;
     }
@@ -3455,28 +3989,49 @@ final class PackImportService
         }
     }
 
-    private function jobKey(): string
+    public function jobKey(): string
     {
         return self::JOB_KEY_PREFIX . $this->config->get('source_id');
     }
 
-    private function historyKey(): string
+    /**
+     * The parsed pack lives in its own row. It never changes after `init`, while
+     * the job row is rewritten after every item: carried inside it, the whole
+     * pack (every page's builder document included) was re-serialized hundreds of
+     * times per run, and a re-import slowed to one post per 20 seconds.
+     */
+    public function parsedKey(): string
+    {
+        return $this->jobKey() . '_parsed';
+    }
+
+    public function historyKey(): string
     {
         return self::HISTORY_KEY_PREFIX . $this->config->get('source_id');
     }
 
-    /** @return array<string,mixed> */
-    private function loadJob(): array
+    /**
+     * The one job store (DemoImportService reads and writes through it too).
+     * `$withPack` false skips the parsed pack, which progress polling never needs.
+     *
+     * @return array<string,mixed>
+     */
+    public function loadJob(bool $withPack = true): array
     {
         $job = get_option($this->jobKey(), ['status' => 'idle']);
         if (!is_array($job)) {
             $job = ['status' => 'idle'];
         }
+        $parsed = $withPack ? get_option($this->parsedKey(), null) : null;
+        if (is_array($parsed)) {
+            $job['parsed']   = $parsed;
+            $this->parsedFor = (string) ($job['run_token'] ?? '');
+        }
         // Merge PER KEY, not per block: a job written before `urls` / `overwritten`
         // existed still carries a `ledger`, so a whole-block `??` would leave the new
         // sub-keys undefined.
         $job['id_map'] = array_merge(
-            ['posts' => [], 'attachments' => [], 'terms' => [], 'comments' => [], 'urls' => [], 'users' => []],
+            ['posts' => [], 'attachments' => [], 'terms' => [], 'comments' => [], 'urls' => []],
             is_array($job['id_map'] ?? null) ? $job['id_map'] : [],
         );
         $job['ledger'] = array_merge(
@@ -3498,7 +4053,7 @@ final class PackImportService
      * @param array<string,mixed> $job
      * @return array<string,mixed>
      */
-    private function saveJob(array $job): array
+    public function saveJob(array $job): array
     {
         // Bound the row here rather than at every append site: the job is now written
         // once per ITEM, so an unbounded error list would be re-serialized hundreds of
@@ -3515,7 +4070,46 @@ final class PackImportService
         // declared it interrupted while it was still working.
         $job['updated_at'] = time();
 
-        update_option($this->jobKey(), $job, autoload: false);
+        // Stop import writes `cancelled` from another request while a step runs
+        // here. Written over, the cancel was lost and the run carried on, so the
+        // row is re-read (past this request's option cache) and a cancel of THIS
+        // run wins: the item just done is saved, then the step stops.
+        $cancelled = false;
+        if (($job['status'] ?? '') === 'running' && ($job['run_token'] ?? '') !== '') {
+            wp_cache_delete($this->jobKey(), 'options');
+            $stored    = get_option($this->jobKey(), []);
+            $cancelled = is_array($stored)
+                && ($stored['status'] ?? '') === 'cancelled'
+                && ($stored['run_token'] ?? null) === $job['run_token'];
+            if ($cancelled) {
+                $job['status'] = 'cancelled';
+            }
+        }
+
+        if (($job['status'] ?? '') === 'running' && isset($job['parsed']) && $this->parsedFor !== (string) ($job['run_token'] ?? '')) {
+            // delete + add, not update: update_option() also answers false for an
+            // unchanged value, so only a fresh insert proves the pack was stored.
+            // A pack bigger than the database's max_allowed_packet fails here, and
+            // the run must stop now rather than import an empty pack.
+            delete_option($this->parsedKey());
+            if (add_option($this->parsedKey(), $job['parsed'], '', false)) {
+                $this->parsedFor = (string) ($job['run_token'] ?? '');
+            } else {
+                delete_transient(self::LOCK_KEY);
+                $job['status']   = 'failed';
+                $job['errors'][] = __('This demo is too large for your database to store in one go. Ask your host to raise the MySQL max_allowed_packet setting, then start the import again.', 'jkd-toolkit');
+            }
+        }
+        $row = $job;
+        unset($row['parsed']);
+        if (($job['status'] ?? '') !== 'running') {
+            delete_option($this->parsedKey());
+            $this->parsedFor = '';
+        }
+        update_option($this->jobKey(), $row, autoload: false);
+        if ($cancelled) {
+            throw new ImportCancelled();
+        }
         return $job;
     }
 

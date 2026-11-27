@@ -36,7 +36,7 @@ class FontsProvidersController
             $items[] = [
                 'slug'        => $slug,
                 'label'       => $provider->label(),
-                'enabled'     => true, // membership in registry already filtered by config
+                'enabled'     => true, // the static availability map enables every registered provider
                 'needs_auth'  => $provider->needsAuth(),
                 'configured'  => $provider->isConfigured(),
                 'credentials' => $this->maskedCredentials($slug),
@@ -58,7 +58,7 @@ class FontsProvidersController
     {
         $provider = $this->registry->get($slug);
         if ($provider === null) {
-            return ['status' => 404, 'data' => ['error' => 'Unknown provider']];
+            return ['status' => 404, 'data' => ['error' => __('This font source is not available.', 'jkd-toolkit')]];
         }
         $allowed = self::CREDENTIAL_KEYS[$slug] ?? [];
 
@@ -96,7 +96,7 @@ class FontsProvidersController
     {
         $provider = $this->registry->get($slug);
         if ($provider === null) {
-            return ['status' => 404, 'data' => ['error' => 'Unknown provider']];
+            return ['status' => 404, 'data' => ['error' => __('This font source is not available.', 'jkd-toolkit')]];
         }
         try {
             $provider->fetch();

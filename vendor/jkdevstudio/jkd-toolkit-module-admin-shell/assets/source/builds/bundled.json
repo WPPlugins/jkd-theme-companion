@@ -1,0 +1,17 @@
+{
+    "_description": "JkdToolkit bundled tier - the direct-purchase base theme require fragment: the base fundamentals PLUS the License module, so a buyer can activate a license and install the Pro Companion from the theme. Functional features still come from the Pro Companion (builds/pro.json).",
+    "_consumer_type": "wordpress-theme",
+    "_packages": "10 packages: core, core-app, admin-shell, customizer, dashboard, info, onboarding, plugin-installer + module-license + module-style-kits (the Customizer style-kit preview facade, demo-only and never license-gated). No marketing layer and no theme-page: the bundled theme runs the admin app. Preferences (like the other functional features) is NOT here - a bundled site shows the locked Preferences mirror until the Pro Companion is active.",
+    "require": {
+        "jkdevstudio/jkd-toolkit-core": "@dev",
+        "jkdevstudio/jkd-toolkit-core-app": "@dev",
+        "jkdevstudio/jkd-toolkit-module-admin-shell": "@dev",
+        "jkdevstudio/jkd-toolkit-module-customizer": "@dev",
+        "jkdevstudio/jkd-toolkit-module-dashboard": "@dev",
+        "jkdevstudio/jkd-toolkit-module-info": "@dev",
+        "jkdevstudio/jkd-toolkit-module-license": "@dev",
+        "jkdevstudio/jkd-toolkit-module-onboarding": "@dev",
+        "jkdevstudio/jkd-toolkit-module-plugin-installer": "@dev",
+        "jkdevstudio/jkd-toolkit-module-style-kits": "@dev"
+    }
+}

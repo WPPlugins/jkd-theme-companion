@@ -1,16 +1,16 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./module-announcements-CqNiIKBp.js","./vendor-react-CBbdtnf2.js","./host-runtime-BroS_2SK.js","./module-upgrade-DYH5-6RU.js","./vendor-icons-DuB5vqh7.js","./vendor-query-CSqY8G1x.js","./module-dashboard-BXgWrf74.js","./vendor-radix-kMlXHT5m.js","./vendor-style-utils-BlsH02dj.js","./vendor-state-BlEJknwa.js","./module-preferences-Dqp0z2Pw.js","./module-integrations-CUfXyk59.js","./module-demo-import-D6KpqMih.js","./module-tools-_vr-GGOA.js","./module-info-98M0iGsD.js","./module-notifications-bODWc2It.js","./module-fonts-library-Bu5vaEyU.js","./module-ai-CEIVTlx0.js"])))=>i.map(i=>d[i]);
-import { j as jsxRuntimeExports, g as NavLink, r as reactExports, e as useNavigate, L as Link, d as useLocation, O as Outlet, h as useRouteError, i as isRouteErrorResponse, k as createHashRouter, N as Navigate, R as React, l as clientExports, m as RouterProvider } from "./vendor-react-CBbdtnf2.js";
-import { a as useQuery, b as useQueryClient, u as useMutation, Q as QueryClient, c as QueryClientProvider } from "./vendor-query-CSqY8G1x.js";
-import { r as resolveIcon, d as cn, u as useAppStore, b as apiFetchData, y as getSubPageScopes, z as SCOPE_DASHBOARD, D as SCOPE_FONTS, G as SCOPE_DEMO_IMPORT, _ as __vitePreload, B as Button, H as useActiveSubPage, I as BrandHeader, a as apiFetch, j as jkdToast, S as Skeleton, C as Card, c as CardContent, F as FeatureGate, J as Toaster$1, t as TooltipProvider } from "./module-upgrade-DYH5-6RU.js";
-import { s as sprintf, _ as __, g as getExtensions } from "./host-runtime-BroS_2SK.js";
-import { B as Badge, u as useProLock, A as Alert, a as AlertTitle, b as AlertDescription, C as CompanionAlert, L as LiteAlert, U as UtilityRail } from "./module-dashboard-BXgWrf74.js";
-import { u as useNotifications } from "./module-notifications-bODWc2It.js";
-import { aJ as Lock, m as Search, al as Sparkles, aU as ArrowUpRight, b7 as CloudOff, L as LoaderCircle, l as Menu, X, o as TriangleAlert, V as RefreshCw, aN as ArrowLeft, aV as CircleAlert, I as Info, aI as Check } from "./vendor-icons-DuB5vqh7.js";
-import { O as OverlayModal } from "./module-announcements-CqNiIKBp.js";
-import "./vendor-radix-kMlXHT5m.js";
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./module-announcements-WqdNpcGm.js","./vendor-react-B05Tu29I.js","./host-runtime-Cz65F_L8.js","./module-upgrade-Bw0Che5E.js","./vendor-icons-Dx3hJlRj.js","./vendor-query-BbOu8xYd.js","./module-dashboard-CmCKk8Ox.js","./vendor-radix-WY0W6de4.js","./vendor-style-utils-BlsH02dj.js","./vendor-state-BfDyFebf.js","./module-changelog-3d85E5Qs.js","./module-preferences-BYcf65yk.js","./module-integrations-Hzo-pfYC.js","./module-demo-import-D-MYsvqU.js","./module-tools-BEvoYDTq.js","./module-info-BCLtgEaZ.js","./module-notifications-SapZHzje.js","./module-fonts-library-6BzMaP9_.js","./module-ai-FyiH9uDD.js"])))=>i.map(i=>d[i]);
+import { j as jsxRuntimeExports, e as NavLink, r as reactExports, f as useNavigate, L as Link, d as useLocation, O as Outlet, h as useRouteError, i as isRouteErrorResponse, N as Navigate, k as createHashRouter, R as React, l as clientExports, m as RouterProvider } from "./vendor-react-B05Tu29I.js";
+import { a as useQuery, b as useQueryClient, u as useMutation, Q as QueryClient, c as QueryClientProvider } from "./vendor-query-BbOu8xYd.js";
+import { r as resolveIcon, d as cn, u as useAppStore, b as apiFetchData, w as getSubPageScopes, x as SCOPE_DASHBOARD, y as SCOPE_FONTS, z as SCOPE_DEMO_IMPORT, _ as __vitePreload, B as Button, G as useActiveSubPage, H as BrandHeader, a as apiFetch, j as jkdToast, S as Skeleton, C as Card, c as CardContent, F as FeatureGate, I as Toaster$1, v as TooltipProvider } from "./module-upgrade-Bw0Che5E.js";
+import { s as sprintf, _ as __, g as getExtensions } from "./host-runtime-Cz65F_L8.js";
+import { B as Badge, u as useProLock, A as Alert, a as AlertTitle, b as AlertDescription, C as CompanionAlert, e as ProActivateAlert, U as UtilityRail } from "./module-dashboard-CmCKk8Ox.js";
+import { u as useNotifications } from "./module-notifications-SapZHzje.js";
+import { aT as Lock, t as Search, b2 as ArrowUpRight, au as Sparkles, s as Menu, X, v as TriangleAlert, a5 as RefreshCw, aX as ArrowLeft, b3 as CircleAlert, L as LoaderCircle, I as Info, aR as Check } from "./vendor-icons-Dx3hJlRj.js";
+import { O as OverlayModal } from "./module-announcements-WqdNpcGm.js";
+import "./vendor-radix-WY0W6de4.js";
 import "./vendor-style-utils-BlsH02dj.js";
-import "./vendor-state-BlEJknwa.js";
-import "./module-preferences-Dqp0z2Pw.js";
+import "./vendor-state-BfDyFebf.js";
+import "./module-changelog-3d85E5Qs.js";
 function outboundUrl(href, content) {
   var _a, _b;
   let url;
@@ -46,6 +46,10 @@ function installOutboundTracking() {
   };
   document.addEventListener("click", onClick, true);
   document.addEventListener("auxclick", onClick, true);
+}
+function isNavItemListed(item, availableModules) {
+  if (item.gated) return true;
+  return !(item.requires && availableModules[item.requires] === false);
 }
 const ITEM_PADDING_X = "px-[10px]";
 const ICON_SIZE = 18;
@@ -117,7 +121,8 @@ function renderScopedNavItem(item, ctx) {
               className: "ml-auto flex-shrink-0 min-w-5 justify-center rounded-full border-transparent px-1.5 shadow-none tabular-nums",
               children: item.badge
             }
-          ) : null
+          ) : null,
+          item.trailing ? /* @__PURE__ */ jsxRuntimeExports.jsx(item.trailing, {}) : null
         ] })
       ]
     },
@@ -150,6 +155,7 @@ function SidebarSection({
   ] });
 }
 const themeOptionsGroup = () => __("Theme Options", "jkd-toolkit");
+const customizerGroup = () => __("Customizer", "jkd-toolkit");
 function buildThemeOptionsEntries(schema) {
   const out = [];
   for (const section of schema) {
@@ -203,6 +209,9 @@ function SearchOverlay({
   const listRef = reactExports.useRef(null);
   const navigate = useNavigate();
   const availableModules = useAppStore((s) => s.availableModules);
+  const themeOptionsEmpty = useAppStore((s) => s.themeOptionsEmpty);
+  const disabledModules = useAppStore((s) => s.disabledModules);
+  const customizerPages = useAppStore((s) => s.customizerPages);
   const showLock = false;
   const { data: themeOptions } = useQuery({
     queryKey: ["themeOptions"],
@@ -214,11 +223,13 @@ function SearchOverlay({
     if (!open) setQuery("");
   }, [open]);
   const entries = reactExports.useMemo(() => {
-    var _a, _b;
+    var _a, _b, _c, _d;
     const base = [];
     for (const scope of getSubPageScopes()) {
       const groupLabel = ((_a = scope.header) == null ? void 0 : _a.title) ?? scope.id.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
       for (const item of scope.items) {
+        if (item.requires && disabledModules.includes(item.requires)) continue;
+        if (!isNavItemListed(item, availableModules)) continue;
         const moduleAbsent = !!item.requires && availableModules[item.requires] !== true;
         base.push({
           id: `nav:${scope.id}:${item.id}`,
@@ -230,7 +241,28 @@ function SearchOverlay({
         });
       }
     }
-    const themeOptionsPresent = availableModules.theme_options === true;
+    if (availableModules.upgrade === true) {
+      base.push({
+        id: "upgrade",
+        label: __("Upgrade", "jkd-toolkit"),
+        group: ((_c = (_b = getSubPageScopes().find((sc) => sc.id === SCOPE_DASHBOARD)) == null ? void 0 : _b.header) == null ? void 0 : _c.title) ?? "Dashboard",
+        to: "/upgrade",
+        icon: "Crown",
+        keywords: "pro compare free vs pro pricing"
+      });
+    }
+    for (const page of customizerPages) {
+      base.push({
+        id: `customizer:${page.id}`,
+        label: page.title,
+        group: customizerGroup(),
+        to: "",
+        href: page.url,
+        icon: page.icon || "Paintbrush",
+        keywords: page.description
+      });
+    }
+    const themeOptionsPresent = availableModules.theme_options === true && !themeOptionsEmpty;
     if (themeOptionsPresent) {
       base.push({
         id: "to:advanced",
@@ -241,14 +273,14 @@ function SearchOverlay({
         keywords: "reset import export danger zone advanced maintenance system",
         locked: showLock
       });
-      if ((_b = themeOptions == null ? void 0 : themeOptions.schema) == null ? void 0 : _b.length) {
+      if ((_d = themeOptions == null ? void 0 : themeOptions.schema) == null ? void 0 : _d.length) {
         base.push(
           ...buildThemeOptionsEntries(themeOptions.schema).map((e) => ({ ...e, locked: showLock }))
         );
       }
     }
     return base;
-  }, [themeOptions, availableModules, showLock]);
+  }, [themeOptions, availableModules, themeOptionsEmpty, disabledModules, showLock, customizerPages]);
   const filtered = reactExports.useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return entries.filter((e) => !e.deep);
@@ -268,6 +300,7 @@ function SearchOverlay({
     const order = [
       scopeLabel(SCOPE_DASHBOARD),
       themeOptionsGroup(),
+      customizerGroup(),
       scopeLabel(SCOPE_FONTS),
       scopeLabel(SCOPE_DEMO_IMPORT)
     ];
@@ -307,7 +340,8 @@ function SearchOverlay({
       const entry = flat[activeIndex];
       if (!entry) return;
       onOpenChange(false);
-      navigate(entry.to);
+      if (entry.href) window.location.assign(entry.href);
+      else navigate(entry.to);
     }
   };
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -353,25 +387,25 @@ function SearchOverlay({
               const Icon = resolveIcon(entry.icon ?? "");
               const index = flat.indexOf(entry);
               const active = index === activeIndex;
-              return /* @__PURE__ */ jsxRuntimeExports.jsx("li", { className: "m-0", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                Link,
-                {
-                  to: entry.to,
+              return /* @__PURE__ */ jsxRuntimeExports.jsx("li", { className: "m-0", children: (() => {
+                const rowProps = {
                   onClick: () => onOpenChange(false),
                   onMouseEnter: () => setActiveIndex(index),
                   "data-active": active,
                   className: cn(
                     "flex items-center gap-2.5 rounded-lg px-2 py-1 text-sm text-foreground transition-colors",
                     active && "bg-accent text-accent-foreground"
-                  ),
-                  children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { size: 16, className: "shrink-0 text-muted-foreground", "aria-hidden": true }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "min-w-0 flex-1 truncate", children: entry.label }),
-                    entry.subtitle && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "shrink-0 truncate text-xs text-muted-foreground", children: entry.subtitle }),
-                    entry.locked && /* @__PURE__ */ jsxRuntimeExports.jsx(Lock, { size: 14, className: "shrink-0 text-muted-foreground", "aria-hidden": true })
-                  ]
-                }
-              ) }, entry.id);
+                  )
+                };
+                const body = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { size: 16, className: "shrink-0 text-muted-foreground", "aria-hidden": true }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "min-w-0 flex-1 truncate", children: entry.label }),
+                  entry.subtitle && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "shrink-0 truncate text-xs text-muted-foreground", children: entry.subtitle }),
+                  entry.locked && /* @__PURE__ */ jsxRuntimeExports.jsx(Lock, { size: 14, className: "shrink-0 text-muted-foreground", "aria-hidden": true }),
+                  entry.href && /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowUpRight, { size: 14, className: "shrink-0 text-muted-foreground", "aria-hidden": true })
+                ] });
+                return entry.href ? /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: entry.href, ...rowProps, children: body }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: entry.to, ...rowProps, children: body });
+              })() }, entry.id);
             }) })
           ] }, group))
         ] })
@@ -380,7 +414,7 @@ function SearchOverlay({
   );
 }
 const launchers = /* @__PURE__ */ Object.assign({
-  "/packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx": () => __vitePreload(() => import("./module-announcements-CqNiIKBp.js").then((n) => n.W), true ? __vite__mapDeps([0,1,2,3,4,5,6,7,8,9]) : void 0, import.meta.url)
+  "/packages/base/module-announcements/resources/js/sidebar-actions/WhatsNewLauncher.tsx": () => __vitePreload(() => import("./module-announcements-WqdNpcGm.js").then((n) => n.W), true ? __vite__mapDeps([0,1,2,3,4,5,6,7,8,9]) : void 0, import.meta.url)
 });
 const launcherComponents = Object.entries(launchers).sort(([a], [b]) => a.localeCompare(b)).map(([path, loader]) => ({
   path,
@@ -404,7 +438,7 @@ function ActionButtonsBlock() {
         Button,
         {
           type: "button",
-          variant: "secondary",
+          variant: "field",
           onClick: () => setSearchOpen(true),
           className: "group flex-1 justify-start gap-2 pl-2.5 pr-2 font-normal text-muted-foreground",
           "aria-label": __("Open search", "jkd-toolkit"),
@@ -429,11 +463,7 @@ function Sidebar() {
     "flex items-center gap-2.5 rounded-lg text-sm py-[7px] transition-colors duration-200 relative",
     ITEM_PADDING_X
   );
-  const visibleScopeItems = scope.items.filter((item) => {
-    if (item.gated) return true;
-    if (item.requires && availableModules[item.requires] === false) return false;
-    return true;
-  });
+  const visibleScopeItems = scope.items.filter((item) => isNavItemListed(item, availableModules));
   const orderCtx = { showLock, availableModules };
   const orderedScopeItems = [
     ...visibleScopeItems.filter((item) => isItemAccessible(item, orderCtx)),
@@ -472,6 +502,10 @@ function Sidebar() {
         }
       ) : customizerFallback
     ] }),
+    (() => {
+      const Dock = getExtensions().sidebarDock;
+      return Dock ? /* @__PURE__ */ jsxRuntimeExports.jsx(Dock, {}) : null;
+    })(),
     /* @__PURE__ */ jsxRuntimeExports.jsx(ActionButtonsBlock, {}),
     (() => {
       const Cta = getExtensions().sidebarCta;
@@ -548,35 +582,18 @@ function SidebarContextHeader({
     ] })
   ] });
 }
-function HubOfflineBanner({ onRetry, retrying }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(Alert, { variant: "warning", role: "status", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(CloudOff, {}),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(AlertDescription, { className: "text-sm text-current", children: [
-      __("Hub is currently unreachable. Showing cached data.", "jkd-toolkit"),
-      " ",
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(
-        Button,
-        {
-          variant: "link",
-          onClick: onRetry,
-          disabled: retrying,
-          className: "h-auto p-0 align-baseline text-sm font-medium text-current underline underline-offset-2 hover:decoration-2",
-          children: [
-            retrying && /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "size-3.5 animate-spin", "aria-hidden": true }),
-            retrying ? __("Retrying...", "jkd-toolkit") : __("Retry connection", "jkd-toolkit")
-          ]
-        }
-      )
-    ] })
-  ] });
-}
-function internalPath(url) {
-  return url.startsWith("#/") ? url.slice(1) : null;
+function internalPath(url, current) {
+  const hash = url.indexOf("#/");
+  if (hash < 0) return null;
+  const here = new URL(current);
+  const target = new URL(url.slice(0, hash) || current, current);
+  const same = target.origin === here.origin && target.pathname === here.pathname && target.searchParams.get("page") === here.searchParams.get("page");
+  return same ? url.slice(hash + 1) : null;
 }
 function NoticeBar({ notices, onDismiss }) {
   const { pathname } = useLocation();
   const visible = notices.filter((notice) => {
-    const path = notice.action_url ? internalPath(notice.action_url) : null;
+    const path = notice.action_url ? internalPath(notice.action_url, window.location.href) : null;
     return !path || !(pathname === path || pathname.startsWith(path + "/"));
   });
   if (visible.length === 0) return null;
@@ -584,7 +601,7 @@ function NoticeBar({ notices, onDismiss }) {
     const dismissable = notice.dismissable !== false;
     const Icon = notice.icon ? resolveIcon(notice.icon) : void 0;
     const linkClass = "ml-2 font-medium";
-    const path = notice.action_url ? internalPath(notice.action_url) : null;
+    const path = notice.action_url ? internalPath(notice.action_url, window.location.href) : null;
     const label = notice.action_label || __("View", "jkd-toolkit");
     return /* @__PURE__ */ jsxRuntimeExports.jsx(
       Alert,
@@ -654,10 +671,9 @@ function syncWpAdminMenuActive(scope) {
   if (parentLi) parentLi.classList.add("current");
 }
 function AppLayout() {
-  const { sidebarMobileOpen, setSidebarMobileOpen, railOpen, setRailOpen, hubOffline, retryHubConnection } = useAppStore();
+  const { sidebarMobileOpen, setSidebarMobileOpen, railOpen, setRailOpen } = useAppStore();
   const { notices, loading: noticesLoading, dismiss } = useNotices();
   const { banner: notificationBanners, loading: notificationsLoading, dismissBanner } = useNotifications();
-  const [retrying, setRetrying] = reactExports.useState(false);
   const topNotices = [...notices, ...notificationBanners];
   const handleNoticeDismiss = (id) => {
     if (notificationBanners.some((b) => b.id === id)) {
@@ -667,11 +683,6 @@ function AppLayout() {
     }
   };
   const location = useLocation();
-  const handleRetry = async () => {
-    setRetrying(true);
-    await retryHubConnection();
-    setRetrying(false);
-  };
   reactExports.useEffect(() => {
     setSidebarMobileOpen(false);
     setRailOpen(false);
@@ -689,7 +700,7 @@ function AppLayout() {
     syncWpAdminMenuActive(scope);
   }, [scope]);
   const feedsLoading = noticesLoading || notificationsLoading;
-  const hasTopMessages = hubOffline || topNotices.length > 0;
+  const hasTopMessages = topNotices.length > 0;
   const showRail = !scope.hideRail;
   const PromoBar = getExtensions().promoBar;
   const pageOutlet = /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -740,11 +751,8 @@ function AppLayout() {
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("main", { className: "flex-1 flex flex-col", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 flex-col p-5 space-y-3", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(CompanionAlert, {}),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(LiteAlert, {}),
-            feedsLoading || hasTopMessages ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
-              hubOffline && /* @__PURE__ */ jsxRuntimeExports.jsx(HubOfflineBanner, { onRetry: handleRetry, retrying }),
-              feedsLoading ? /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-9 w-full rounded-lg" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(NoticeBar, { notices: topNotices, onDismiss: handleNoticeDismiss })
-            ] }) : null,
+            /* @__PURE__ */ jsxRuntimeExports.jsx(ProActivateAlert, {}),
+            feedsLoading || hasTopMessages ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-2", children: feedsLoading ? /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-9 w-full rounded-lg" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(NoticeBar, { notices: topNotices, onDismiss: handleNoticeDismiss }) }) : null,
             pageOutlet
           ] }) })
         ] }),
@@ -866,7 +874,7 @@ function RouteErrorBoundary() {
           /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, { "aria-hidden": true }),
           __("Reload", "jkd-toolkit")
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { onClick: () => navigate(-1), size: "sm", variant: "secondary", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(Button, { onClick: () => navigate(-1), size: "sm", variant: "dark", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowLeft, { "aria-hidden": true }),
           __("Go back", "jkd-toolkit")
         ] }),
@@ -878,33 +886,40 @@ function RouteErrorBoundary() {
 function ModuleGate({
   module,
   feature,
-  requiresLicense,
   children
 }) {
   const present = useAppStore((s) => s.availableModules[module] === true);
+  const disabled = useAppStore((s) => s.disabledModules.includes(module));
+  if (disabled) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "/", replace: true });
+  }
   if (!present) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeatureGate, { feature, requiresLicense });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeatureGate, { feature });
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children });
 }
-const DashboardPage = reactExports.lazy(() => __vitePreload(() => import("./module-dashboard-BXgWrf74.js").then((n) => n.D), true ? __vite__mapDeps([6,1,2,3,4,5,7,8,9]) : void 0, import.meta.url));
+const DashboardPage = reactExports.lazy(() => __vitePreload(() => import("./module-dashboard-CmCKk8Ox.js").then((n) => n.D), true ? __vite__mapDeps([6,1,2,3,4,5,7,8,9]) : void 0, import.meta.url));
 const LicensePage = reactExports.lazy(() => __vitePreload(() => import("./_jkd-toolkit-empty-module-Bo67f90Q.js"), true ? [] : void 0, import.meta.url));
-const VersionControlPage = reactExports.lazy(() => __vitePreload(() => import("./_jkd-toolkit-empty-module-Bo67f90Q.js"), true ? [] : void 0, import.meta.url));
-const PreferencesPage = reactExports.lazy(() => __vitePreload(() => import("./module-preferences-Dqp0z2Pw.js").then((n) => n.P), true ? __vite__mapDeps([10,1,2,5,3,4,6,7,8,9]) : void 0, import.meta.url));
-const IntegrationsPage = reactExports.lazy(() => __vitePreload(() => import("./module-integrations-CUfXyk59.js").then((n) => n.I), true ? __vite__mapDeps([11,1,2,6,3,4,5,7,8,9,10]) : void 0, import.meta.url));
+const VersionControlPage = reactExports.lazy(() => __vitePreload(() => import("./module-changelog-3d85E5Qs.js").then((n) => n.V), true ? __vite__mapDeps([10,1,2,6,3,4,5,7,8,9,0]) : void 0, import.meta.url));
+const PreferencesPage = reactExports.lazy(() => __vitePreload(() => import("./module-preferences-BYcf65yk.js").then((n) => n.P), true ? __vite__mapDeps([11,1,2,5,3,4,6,7,8,9,10,0]) : void 0, import.meta.url));
+const IntegrationsPage = reactExports.lazy(() => __vitePreload(() => import("./module-integrations-Hzo-pfYC.js").then((n) => n.I), true ? __vite__mapDeps([12,1,2,3,4,5,6,7,8,9,10,0,11]) : void 0, import.meta.url));
 const ThemeOptionsPage = reactExports.lazy(() => __vitePreload(() => import("./_jkd-toolkit-empty-module-Bo67f90Q.js"), true ? [] : void 0, import.meta.url));
 const ThemeOptionsAdvancedPage = reactExports.lazy(() => __vitePreload(() => import("./_jkd-toolkit-empty-module-Bo67f90Q.js"), true ? [] : void 0, import.meta.url));
-const DemoImportPage = reactExports.lazy(() => __vitePreload(() => import("./module-demo-import-D6KpqMih.js").then((n) => n.m), true ? __vite__mapDeps([12,1,2,11,6,3,4,5,7,8,9,10]) : void 0, import.meta.url));
-const ToolsPage = reactExports.lazy(() => __vitePreload(() => import("./module-tools-_vr-GGOA.js").then((n) => n.T), true ? __vite__mapDeps([13,3,1,2,4,5,6,7,8,9,12,11,10]) : void 0, import.meta.url));
-const InfoPage = reactExports.lazy(() => __vitePreload(() => import("./module-info-98M0iGsD.js").then((n) => n.I), true ? __vite__mapDeps([14,1,2,3,4,5,6,7,8,9,10,12,11]) : void 0, import.meta.url));
-const NotificationsPage = reactExports.lazy(() => __vitePreload(() => import("./module-notifications-bODWc2It.js").then((n) => n.N), true ? __vite__mapDeps([15,1,2,3,4,5,6,7,8,9,10]) : void 0, import.meta.url));
-const FontsPage = reactExports.lazy(() => __vitePreload(() => import("./module-fonts-library-Bu5vaEyU.js"), true ? __vite__mapDeps([16,1,2,3,4,5,6,7,8,9,13,12,11,10,0]) : void 0, import.meta.url));
-const AIPage = reactExports.lazy(() => __vitePreload(() => import("./module-ai-CEIVTlx0.js"), true ? __vite__mapDeps([17,3,1,2,4,5,6,7,8,9,12,11,10,13,14]) : void 0, import.meta.url));
+const DemoImportPage = reactExports.lazy(() => __vitePreload(() => import("./module-demo-import-D-MYsvqU.js").then((n) => n.j), true ? __vite__mapDeps([13,1,2,10,6,3,4,5,7,8,9,0,12,11]) : void 0, import.meta.url));
+const ToolsPage = reactExports.lazy(() => __vitePreload(() => import("./module-tools-BEvoYDTq.js"), true ? __vite__mapDeps([14,3,1,2,4,5,6,7,8,9,10,0,13,12,11]) : void 0, import.meta.url));
+const InfoPage = reactExports.lazy(() => __vitePreload(() => import("./module-info-BCLtgEaZ.js"), true ? __vite__mapDeps([15,1,2,3,4,5,6,7,8,9,10,0,13,12,11]) : void 0, import.meta.url));
+const NotificationsPage = reactExports.lazy(() => __vitePreload(() => import("./module-notifications-SapZHzje.js").then((n) => n.N), true ? __vite__mapDeps([16,1,2,3,4,5,6,7,8,9,10,0]) : void 0, import.meta.url));
+const FontsPage = reactExports.lazy(() => __vitePreload(() => import("./module-fonts-library-6BzMaP9_.js"), true ? __vite__mapDeps([17,1,2,3,4,5,6,7,8,9,10,0,11,13,12]) : void 0, import.meta.url));
+const AIPage = reactExports.lazy(() => __vitePreload(() => import("./module-ai-FyiH9uDD.js"), true ? __vite__mapDeps([18,3,1,2,4,5,6,7,8,9,10,0]) : void 0, import.meta.url));
+function PresentOrHome({ module, children }) {
+  const present = useAppStore((s) => s.availableModules[module] === true);
+  return present ? /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "/", replace: true });
+}
 function createRouter() {
   const ext = getExtensions();
   const children = [
     { index: true, Component: DashboardPage },
-    { path: "license", Component: LicensePage },
+    { path: "license", element: /* @__PURE__ */ jsxRuntimeExports.jsx(PresentOrHome, { module: "license", children: /* @__PURE__ */ jsxRuntimeExports.jsx(LicensePage, {}) }) },
     // Version Control is a mixed-tier surface (Tools model): Changelog is a
     // base/Lite public tab; Rollback + Updates gate to Pro inside the page.
     // The page renders unwrapped so the Changelog tab works in Lite.
@@ -921,8 +936,7 @@ function createRouter() {
     // confirms them against the Hub-cached catalogue (payload presence).
     { path: "integrations", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ModuleGate, { module: "integrations", feature: "integrations", children: /* @__PURE__ */ jsxRuntimeExports.jsx(IntegrationsPage, {}) }) },
     // Demo Import ships in JKD Theme Companion (Demos engine + Pages add-on) with its
-    // own scope + in-app rail (demos / pages / tools / settings). ModuleGate
-    // shows the install-Lite placeholder in a bare free theme; once the module
+    // own scope + in-app rail (demos / pages / tools / settings). Once the module
     // is present every section is usable with no license.
     { path: "demo-import", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "/demo-import/demos", replace: true }) },
     { path: "demo-import/:section", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ModuleGate, { module: "demo_import", feature: "demo-import", children: /* @__PURE__ */ jsxRuntimeExports.jsx(DemoImportPage, {}) }) },
@@ -935,18 +949,17 @@ function createRouter() {
     // The bare `theme-options` route lets the WP submenu deep-link land
     // without 404 - ThemeOptionsPage resolves the first available pageId
     // from the loaded schema and redirects with <Navigate replace>.
-    { path: "theme-options", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ModuleGate, { module: "theme_options", feature: "theme-options", requiresLicense: true, children: /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeOptionsPage, {}) }) },
+    { path: "theme-options", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ModuleGate, { module: "theme_options", feature: "theme-options", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeOptionsPage, {}) }) },
     // "Advanced" system sub-page - a static Theme Options sub-page (Reset
     // All, etc.). Declared before :pageId; React Router ranks the static
     // segment above the dynamic param so it never resolves as a schema page.
-    { path: "theme-options/advanced", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ModuleGate, { module: "theme_options", feature: "theme-options", requiresLicense: true, children: /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeOptionsAdvancedPage, {}) }) },
-    { path: "theme-options/:pageId", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ModuleGate, { module: "theme_options", feature: "theme-options", requiresLicense: true, children: /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeOptionsPage, {}) }) },
-    { path: "theme-options/:pageId/:subPageId", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ModuleGate, { module: "theme_options", feature: "theme-options", requiresLicense: true, children: /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeOptionsPage, {}) }) },
+    { path: "theme-options/advanced", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ModuleGate, { module: "theme_options", feature: "theme-options", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeOptionsAdvancedPage, {}) }) },
+    { path: "theme-options/:pageId", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ModuleGate, { module: "theme_options", feature: "theme-options", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeOptionsPage, {}) }) },
+    { path: "theme-options/:pageId/:subPageId", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ModuleGate, { module: "theme_options", feature: "theme-options", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeOptionsPage, {}) }) },
     // Preferences ships in JKD Theme Companion (Advanced settings + caches + Reset
     // Data); Pro modules register extra settings via `jkd-toolkit/preferences/register`.
-    // ModuleGate shows the install-Lite placeholder in a bare free theme and
-    // the activate-license / install-Companion placeholder in a bundled
-    // install; once the module is present the page is fully usable with no
+    // ModuleGate shows the activate-license / install-Companion placeholder in a
+    // bundled install; once the module is present the page is fully usable with no
     // license. It lives as a nav item inside the Dashboard scope's left
     // sidebar, NOT as its own WP submenu. Legacy /preferences/:tab routes
     // collapse to the bare /preferences.
@@ -956,7 +969,7 @@ function createRouter() {
     // base, while Health-monitor checks are Pro. The page renders
     // unwrapped - individual Pro tabs/cards wrap themselves in <ProGate>.
     { path: "tools", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ModuleGate, { module: "tools", feature: "tools", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ToolsPage, {}) }) },
-    { path: "info", Component: InfoPage },
+    { path: "info", element: /* @__PURE__ */ jsxRuntimeExports.jsx(PresentOrHome, { module: "info", children: /* @__PURE__ */ jsxRuntimeExports.jsx(InfoPage, {}) }) },
     // Notifications - ships in JKD Theme Companion; ModuleGate shows install-Lite /
     // Upgrade / activate-license when the module is absent, real inbox when present.
     { path: "notifications", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ModuleGate, { module: "notifications", feature: "notifications", children: /* @__PURE__ */ jsxRuntimeExports.jsx(NotificationsPage, {}) }) },
@@ -1017,7 +1030,7 @@ class ErrorBoundary extends React.Component {
         /* @__PURE__ */ jsxRuntimeExports.jsx(
           Button,
           {
-            variant: "secondary",
+            variant: "primary",
             size: "sm",
             onClick: () => window.location.reload(),
             children: __("Reload page", "jkd-toolkit")

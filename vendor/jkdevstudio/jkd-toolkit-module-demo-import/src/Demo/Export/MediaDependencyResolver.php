@@ -232,7 +232,13 @@ final class MediaDependencyResolver
             $bare = (string) preg_replace('#(?:-\d+x\d+|-scaled)(\.[a-z0-9]+)$#i', '$1', $url);
             // A size of a big image is named from the ORIGINAL, while the attachment
             // itself is the `-scaled` copy: hero-1024x683.jpg belongs to hero-scaled.jpg.
-            foreach (array_unique([$url, $bare, (string) preg_replace('#(\.[a-z0-9]+)$#i', '-scaled$1', $bare)]) as $candidate) {
+            $candidates = [$url, $bare, (string) preg_replace('#(\.[a-z0-9]+)$#i', '-scaled$1', $bare)];
+            // A WebP/AVIF copy written next to the upload by an optimizer is not an
+            // attachment of its own: the attachment is the original-format file.
+            foreach ($candidates as $candidate) {
+                array_push($candidates, ...self::sidecarOriginals($candidate));
+            }
+            foreach (array_unique($candidates) as $candidate) {
                 $id = attachment_url_to_postid($candidate);
                 if ($id > 0) {
                     $ids[] = $id;
@@ -242,5 +248,20 @@ final class MediaDependencyResolver
         }
 
         return $ids;
+    }
+
+    /**
+     * The original-format names an optimizer's `.webp` / `.avif` copy can stand for:
+     * `11-scaled.webp` -> `11-scaled.jpg`, `.jpeg`, `.png`. Empty for any other file.
+     *
+     * @return list<string>
+     */
+    public static function sidecarOriginals(string $url): array
+    {
+        if (preg_match('#^(.+)\.(?:webp|avif)$#i', $url, $m) !== 1) {
+            return [];
+        }
+
+        return [$m[1] . '.jpg', $m[1] . '.jpeg', $m[1] . '.png'];
     }
 }

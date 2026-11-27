@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Modules\Changelog\Rest;
 
-use JkdToolkit\Api\AbstractRestController;
+use JkdToolkit\Api\AppRestController;
 use JkdToolkit\Modules\Changelog\ChangelogModule;
 use JkdToolkit\Modules\Changelog\ChangelogService;
 use JkdToolkit\Modules\Changelog\LiteChangelogReader;
@@ -22,7 +22,7 @@ use WP_REST_Response;
  * are capability-only (`checkNonce`) and degrade gracefully to an empty set
  * when Hub has no release record yet (or Lite is not active).
  */
-class ChangelogRestController extends AbstractRestController
+class ChangelogRestController extends AppRestController
 {
     public function __construct(
         private readonly ChangelogService $service,

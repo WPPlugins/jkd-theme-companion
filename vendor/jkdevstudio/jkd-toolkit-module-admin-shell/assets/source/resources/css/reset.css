@@ -1,0 +1,368 @@
+/* ─── CSS Reset scoped to JkdToolkit ─────────────────────────────────── */
+#jkd-toolkit-app {
+  font-family: 'Geist Sans', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #374151;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Margin/padding reset wrapped in :where() so specificity is (0,0,0) -
+ * Tailwind utilities (.p-4 / .m-2 / etc.) override the reset by their natural
+ * specificity. Without :where() this rule had (1,0,1) and was silently winning
+ * over every Tailwind padding/margin utility, breaking card layouts entirely. */
+:where(#jkd-toolkit-app, #jkd-toolkit-app *, #jkd-toolkit-app *::before, #jkd-toolkit-app *::after) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  /* Tailwind v4 changed the default border color from gray-200 to
+   * `currentColor`, so any bare `border` / `border-b` (no explicit color token)
+   * now renders near-black. Restore the v3 behavior by defaulting every border
+   * to the design token. `:where()` keeps specificity 0, so `border-{color}`
+   * utilities (and `important:true` ones) still win. */
+  border-color: hsl(var(--border));
+}
+
+/* WP admin paints `body.wp-admin a { color: #2271b1 }` (specificity 0,1,1)
+ * on EVERY link inside the admin area. To defeat this without `!important`,
+ * we use `#jkd-toolkit-app a` (specificity 1,0,1 - ID beats any class-only WP
+ * rule). Tailwind utilities are configured with `important: true` (see
+ * tailwind.config.js), so `text-gray-500`, `text-brand`, etc. carry
+ * `!important` and beat this reset wherever a NavLink/anchor needs an
+ * explicit color. The combination = WP overridden by reset, reset
+ * overridden by utilities, utilities never bleed outside #jkd-toolkit-app. */
+#jkd-toolkit-app a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* WP admin + the browser UA sheet leak heading rules - `h1 { font-size: 2em;
+ * margin: .67em 0; color: #1d2327 }` etc. - that beat the :where() margin reset
+ * (0,0,0) and inflate our layout. Re-assert zeroed margin alongside the
+ * inherited font/color at ID specificity (1,0,1) so no per-heading `m-0` is ever
+ * needed; Tailwind margin utilities (important) still win where a heading
+ * intentionally wants spacing. We never rely on WP's default heading margins. */
+#jkd-toolkit-app :is(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+/* `[data-bare]` opts a single input OUT of the whole native-control block below.
+ * These rules are ID-scoped `!important`, so a caller's own Tailwind classes
+ * cannot take the 35px height, the slab border or the focus edge back off - and
+ * an input that lives INLINE inside another control (the editable readout on a
+ * range slider) must read as the text it replaces, not as a second field
+ * dropping in when clicked.
+ *
+ * `:not(.wp-editor-wrap *)` here and on every native-control rule below keeps our
+ * styling out of the classic WP editor the `editor` control boots (wp.editor /
+ * TinyMCE builds `.wp-core-ui.wp-editor-wrap` inside our root). Core owns that
+ * skin end to end - the toolbar, the Visual/Code tabs and the Code textarea all
+ * break when our font metrics, forced borders and focus ring land on them. The
+ * scoped preflight skips the same subtree (see app.css). */
+#jkd-toolkit-app :is(button, input, select, textarea):not(.wp-editor-wrap *) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/* Tailwind v4 dropped the default `cursor: pointer` on <button>. Restore it for
+ * every button inside the SPA (disabled buttons already get
+ * `pointer-events-none` from the shadcn variants, so no cursor shows there). */
+#jkd-toolkit-app button {
+  cursor: pointer;
+}
+
+/* WP admin ships aggressive native form-control styling - `input { border:1px
+ * solid #8c8f94; background:#fff }`, `input:focus { border-color:#2271b1;
+ * box-shadow:0 0 0 1px #2271b1; outline:2px solid transparent }` etc. - that
+ * silently paints WP's signature blue ring on every focused control inside
+ * our SPA. To guarantee the look matches shadcn primitives, force native
+ * inputs/textareas/selects to use the SAME tokens (border-radius, border-
+ * colour, slab edge) via !important.
+ *
+ * This is where native controls get their slab - NOT the `.jkd-slab` class.
+ * WP's own `input:focus` rules are specificity (0,1,1) and would beat an
+ * unlayered class; only the !important here is reliably out of their reach.
+ * The knobs are the same two `.jkd-slab` uses, so a primitive can still retune
+ * depth or edge colour with a `[--slab-depth:…]` / `[--slab-edge:…]` utility. */
+/* Pin both slab knobs locally. Custom properties inherit, so a control sitting
+   inside a card, an alert or a dialog would otherwise take that surface's tone
+   and depth. Deliberately NOT !important, so a primitive's own
+   `[--slab-edge:…]` utility (which is !important) still wins. */
+#jkd-toolkit-app :is(
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="date"],
+  input[type="time"],
+  input[type="month"],
+  input[type="week"],
+  input[type="datetime-local"],
+  input[type="file"],
+  textarea,
+  select
+):not(.wp-editor-wrap *):not([data-bare]) {
+  --slab-edge: var(--edge);
+  --slab-depth: 2px;
+}
+
+#jkd-toolkit-app :is(
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="date"],
+  input[type="time"],
+  input[type="month"],
+  input[type="week"],
+  input[type="datetime-local"],
+  input[type="file"],
+  textarea,
+  select
+):not(.wp-editor-wrap *):not([data-bare]) {
+  background-color: transparent !important;
+  border: 1px solid var(--slab-edge, var(--edge)) !important;
+  border-radius: var(--radius) !important;
+  color: hsl(var(--foreground)) !important;
+  box-shadow: 0 var(--slab-depth, 2px) 0 0 var(--slab-edge, var(--edge)) !important;
+  outline: 0 !important;
+  -webkit-appearance: none;
+  appearance: none;
+  transition:
+    border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* HARD ENFORCEMENT - height = 35px on every text-like control.
+ *
+ * Why this is in CSS (not Tailwind utility): WP admin's `forms.css` ships
+ * `input[type=text] { line-height: 2; padding: 0 8px; min-height: 30px }`.
+ * On 14px text that line-height alone = 28px content; with our py-1.5
+ * (12px vertical padding) the natural CONTENT height becomes 40px. Tailwind's
+ * `h-[35px] !important` should clip this via `box-sizing: border-box`, but
+ * our box-sizing reset uses `:where()` (specificity 0,0,0) which loses to
+ * any WP-admin rule that sets `box-sizing: content-box` on form controls -
+ * and Tailwind utility h-[35px] then renders as 40px visually.
+ *
+ * Fix: lock height + line-height + vertical padding directly on the native
+ * elements with !important so neither WP-admin nor accidental utility
+ * overrides can inflate them. Excludes textarea (multi-line, min-h-[88px])
+ * and checkbox/radio/range/color (different sizing model). */
+#jkd-toolkit-app :is(
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="date"],
+  input[type="time"],
+  input[type="month"],
+  input[type="week"],
+  input[type="datetime-local"],
+  select
+):not(.wp-editor-wrap *):not([data-bare]) {
+  box-sizing: border-box !important;
+  height: 35px !important;
+  min-height: 35px !important;
+  max-height: 35px !important;
+  line-height: 1 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+#jkd-toolkit-app :is(
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="date"],
+  input[type="time"],
+  input[type="month"],
+  input[type="week"],
+  input[type="datetime-local"],
+  input[type="file"],
+  textarea,
+  select
+):not(.wp-editor-wrap *):not([data-bare]):focus,
+#jkd-toolkit-app :is(
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="date"],
+  input[type="time"],
+  input[type="month"],
+  input[type="week"],
+  input[type="datetime-local"],
+  input[type="file"],
+  textarea,
+  select
+):not(.wp-editor-wrap *):not([data-bare]):focus-visible {
+  border-color: var(--edge-focus) !important;
+  box-shadow: 0 var(--slab-depth, 2px) 0 0 var(--edge-focus) !important;
+  outline: 0 !important;
+}
+
+/* Press sinks the control into its own edge, same as a button. Read-only and
+   disabled controls are not pressable, so they stay flat. */
+#jkd-toolkit-app :is(
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="date"],
+  input[type="time"],
+  input[type="month"],
+  input[type="week"],
+  input[type="datetime-local"],
+  textarea,
+  select
+):not(.wp-editor-wrap *):not([data-bare]):active:not(:disabled):not([readonly]) {
+  box-shadow: 0 calc(var(--slab-depth, 2px) - 1px) 0 0 var(--slab-edge, var(--edge)) !important;
+  transform: translateY(1px);
+}
+
+:where(#jkd-toolkit-app) img {
+  max-width: 100%;
+  height: auto;
+}
+
+:where(#jkd-toolkit-app) :is(ul, ol) {
+  list-style: none;
+}
+
+/* WP admin leaks `li { margin-bottom }` (specificity 0,0,1) which beats the
+ * :where() margin reset above (0,0,0), so every list item picked up an unwanted
+ * bottom margin. Re-assert zero margin on list items at ID specificity (1,0,1)
+ * so no per-<li> `m-0` is ever needed; Tailwind margin utilities (important)
+ * still win wherever a list intentionally wants spacing. */
+#jkd-toolkit-app li {
+  margin: 0;
+}
+
+/* WP admin leaks `p { margin: 1em 0 }` (specificity 0,0,1) which beats the
+ * :where() margin reset above (0,0,0), so every paragraph inside the SPA picked
+ * up unwanted 1em vertical margins and inflated the whole layout. Re-assert zero
+ * margin on paragraphs at ID specificity (1,0,1) so no per-<p> `m-0` is ever
+ * needed; Tailwind margin utilities (important) still win where a paragraph
+ * intentionally wants spacing. */
+#jkd-toolkit-app p {
+  margin: 0;
+}
+
+/* Kill WP admin's `:focus { outline / box-shadow }` rings on ALL non-form-
+ * control elements (links, navlinks, custom buttons). Native form controls
+ * have their own focus block above, which darkens their slab edge instead.
+ *
+ * shadcn primitives are EXEMPT via `:not([data-slot])`, and that exception is
+ * load-bearing. Slab surfaces show focus with an `outline`, because Tailwind's
+ * `ring-*` compiles to box-shadow and would replace the slab's bottom edge -
+ * tabbing to a button would flatten it. But this rule is (1,2,0) !important
+ * (`:not()` takes the specificity of its heaviest argument, `.wp-editor-wrap *`),
+ * which outranks the `.focus-visible\:outline-2:focus-visible` utility at
+ * (0,2,0). Without the exemption it silently swallows every focus outline in
+ * the SPA. Primitives carry `outline-none` at rest, so WP's mouse-focus ring
+ * stays dead for them anyway. */
+#jkd-toolkit-app *:focus:not(input, textarea, select, [role="textbox"], .wp-editor-wrap *, [data-slot]) {
+  outline: 0 !important;
+}
+
+/* WP admin also paints `box-shadow: 0 0 0 1px #2271b1` on focused <a>/<button>
+ * via forms.css > that's the blue overlay visible on Sidebar NavLinks after
+ * clicking them. Kill it on plain :focus (mouse / click).
+ *
+ * shadcn primitives AND anything carrying `.jkd-slab` are exempt: a slab's
+ * bottom edge IS a box-shadow, so this rule erased it for as long as a clicked
+ * button held focus. Keyboard focus is unaffected either way - it uses an
+ * outline, not a shadow. */
+#jkd-toolkit-app a:focus:not(:focus-visible, .wp-editor-wrap *, [data-slot], .jkd-slab),
+#jkd-toolkit-app button:focus:not(:focus-visible, .wp-editor-wrap *, [data-slot], .jkd-slab),
+#jkd-toolkit-app [role="button"]:focus:not(:focus-visible, .wp-editor-wrap *, [data-slot], .jkd-slab) {
+  box-shadow: none !important;
+}
+
+:where(#jkd-toolkit-app) label {
+  cursor: default;
+}
+
+/* ─── Skeleton Shimmer ─────────────────────────────────────────────── */
+@layer utilities {
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      #e5e7eb 0%,
+      #f3f4f6 40%,
+      #e5e7eb 80%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+}
+
+/* ─── Button Press Effect ──────────────────────────────────────────── */
+@layer utilities {
+  .btn-press {
+    transition: transform 100ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .btn-press:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ─── Tabular Nums for stat values ─────────────────────────────────── */
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ─── Progress bar transition ──────────────────────────────────────── */
+@layer utilities {
+  .progress-bar {
+    transition: width 500ms ease-out;
+  }
+}
+
+/* ─── Scrollbar Styling ────────────────────────────────────────────── */
+#jkd-toolkit-app ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+#jkd-toolkit-app ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#jkd-toolkit-app ::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+#jkd-toolkit-app ::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}

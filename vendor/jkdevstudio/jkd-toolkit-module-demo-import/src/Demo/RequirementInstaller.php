@@ -16,8 +16,8 @@ use JkdToolkit\Modules\PluginInstaller\PluginInstaller;
  * requirements step and from `wp jkd-toolkit demo requirements --install` alike;
  * both call the same method rather than each carrying its own upgrader dance.
  *
- * Capability checks belong to the CALLER: the REST route enforces
- * `install_plugins` / `activate_plugins` for the logged-in user, while WP-CLI
+ * Capability checks belong to the CALLER: the import's requirements step checks
+ * `install_plugins` / `activate_plugins` for the current user, while WP-CLI
  * runs as the site owner by definition.
  */
 final class RequirementInstaller
@@ -40,7 +40,7 @@ final class RequirementInstaller
     {
         $slug = sanitize_key($slug);
         if ($slug === '' || $this->installer === null) {
-            return ['slug' => $slug, 'status' => 'not_installed', 'error' => 'No installer is available on this site.'];
+            return ['slug' => $slug, 'status' => 'not_installed', 'error' => __('No installer is available on this site.', 'jkd-toolkit')];
         }
 
         $file = $this->pluginFile($slug);
@@ -48,7 +48,7 @@ final class RequirementInstaller
         if ($file === null) {
             $result = $this->installer->installFromSlug($slug, 'demo_requirement_' . $slug);
             if (!$result['success']) {
-                return ['slug' => $slug, 'status' => 'not_installed', 'error' => (string) ($result['error'] ?? 'Install failed.')];
+                return ['slug' => $slug, 'status' => 'not_installed', 'error' => (string) ($result['error'] ?? __('Install failed.', 'jkd-toolkit'))];
             }
             $file = (string) $result['plugin_file'];
         }

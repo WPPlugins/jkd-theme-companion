@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace JkdToolkit\Modules\Integrations;
 
 use JkdToolkit\License;
-use JkdToolkit\Modules\PluginInstaller\PluginInstaller;
 use JkdToolkit\Support\Contracts\ModuleInterface;
 
 /**
@@ -37,13 +36,20 @@ class IntegrationsModule implements ModuleInterface
     // does not meet - it is built against APIs that are not here. Distinct from
     // `unavailable`, which means the integration's own runtime is missing.
     public const STATE_TOOLKIT_OUTDATED    = 'toolkit_outdated';
+    // The Hub knows this product's integrations and this one is not among them:
+    // it was not built for the active theme. Locked off, whatever the toggle says.
+    public const STATE_UNSUPPORTED         = 'unsupported';
 
     private readonly IntegrationVerifier $verifier;
+
+    /** confirmedSet() per request; the runtime read gate asks for it on every flag read. */
+    private ?array $confirmedMemo = null;
+    private bool $confirmedResolved = false;
 
     public function __construct(
         private readonly IntegrationsRegistrar $registrar,
         private readonly IntegrationsStorage $storage,
-        private readonly ?PluginInstaller $installer = null,
+        private readonly ?ManagedPluginInstaller $installer = null,
         ?IntegrationVerifier $verifier = null,
     ) {
         $this->verifier = $verifier ?? new IntegrationVerifier();
@@ -198,6 +204,7 @@ class IntegrationsModule implements ModuleInterface
     public function rebuildRegistry(): void
     {
         $this->registrar->clear();
+        $this->confirmedResolved = false;
         $this->buildRegistry();
     }
 
@@ -319,38 +326,72 @@ class IntegrationsModule implements ModuleInterface
         $stored  = $this->storage->getAll();
         $result  = [];
 
-        // Hub catalogue confirm set. The Pro Hub layer answers this filter from
-        // the Hub-cached catalogue; with no Pro layer present it returns null.
-        $confirmed    = apply_filters('jkd-toolkit/integrations/hub_confirmed', null);
-        $confirmedSet = is_array($confirmed) ? $confirmed : null;
+        $confirmedSet = $this->confirmedSet();
 
         foreach ($this->registrar->all() as $descriptor) {
-            // Offline derivation. A registered `external` integration the Hub
-            // catalogue does NOT confirm is surfaced as offline (a locally-managed
-            // toggle) instead of being dropped - this lets a theme develop + ship
-            // an integration locally before it exists on the Hub. Once the Hub
-            // confirms the slug it gets the full install/update flow. `built-in`
-            // and public-catalog descriptors are never treated as offline.
-            $offline = false;
-            if ($descriptor->isExternal() && !$descriptor->isPublicCatalog()) {
-                // A consumer wp.org-plugin integration is self-sufficient
-                // (installable from wordpress.org), so it is NEVER subject to Hub
-                // confirmation / offline derivation. Only Hub-source externals go
-                // offline until the Hub catalogue confirms their slug.
-                $isWpOrg = ($descriptor->install['source'] ?? null) === IntegrationDescriptor::INSTALL_SOURCE_WP_ORG;
-                if (!$isWpOrg) {
-                    $confirmedBySlug = $confirmedSet !== null
-                        && array_key_exists($descriptor->slug, $confirmedSet);
-                    $offline = !$confirmedBySlug;
-                }
-            }
-            $result[] = $this->buildEntry($descriptor, $stored, $offline);
+            // A Hub-source external the Hub catalogue does NOT confirm: unsupported
+            // when the Hub has answered for this product (the integration is not
+            // linked to it), offline when the Hub never answered - a locally
+            // managed toggle, so an unreachable Hub never switches a site off.
+            $unconfirmed = $this->needsHubConfirmation($descriptor)
+                && !($confirmedSet !== null && array_key_exists($descriptor->slug, $confirmedSet));
+            $result[] = $this->buildEntry(
+                $descriptor,
+                $stored,
+                $unconfirmed && $confirmedSet === null,
+                $unconfirmed && $confirmedSet !== null,
+            );
         }
 
         // Let the Pro Hub layer overlay extra per-entry data (e.g.
         // update_available + latest_version). No-op in base - the filter is
         // unhooked, so the list passes through unchanged.
         return apply_filters('jkd-toolkit/integrations/status', $result);
+    }
+
+    /**
+     * Whether the Hub says this integration is not made for the active theme.
+     * Read by the toggle, the REST guard, demo import and the runtime read gate
+     * on `integrations.<slug>`, so a locked integration stays off on every path.
+     */
+    public function isUnsupported(string $slug): bool
+    {
+        $descriptor = $this->registrar->get($slug);
+        if ($descriptor === null || !$this->needsHubConfirmation($descriptor)) {
+            return false;
+        }
+        $confirmed = $this->confirmedSet();
+
+        return $confirmed !== null && !array_key_exists($slug, $confirmed);
+    }
+
+    /**
+     * Slugs the Hub links to this product, or null while it has never answered.
+     * The public catalogue (and the Pro catalogue on top) answer this filter.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function confirmedSet(): ?array
+    {
+        if (!$this->confirmedResolved) {
+            $confirmed               = apply_filters('jkd-toolkit/integrations/hub_confirmed', null);
+            $this->confirmedMemo     = is_array($confirmed) ? $confirmed : null;
+            $this->confirmedResolved = true;
+        }
+
+        return $this->confirmedMemo;
+    }
+
+    /**
+     * Only a Hub-distributed external answers to the catalogue. A built-in is
+     * product code, a public-catalogue entry IS the catalogue, and a wp.org
+     * integration installs from wordpress.org on its own.
+     */
+    private function needsHubConfirmation(IntegrationDescriptor $d): bool
+    {
+        return $d->isExternal()
+            && !$d->isPublicCatalog()
+            && ($d->install['source'] ?? null) !== IntegrationDescriptor::INSTALL_SOURCE_WP_ORG;
     }
 
     /**
@@ -371,50 +412,13 @@ class IntegrationsModule implements ModuleInterface
         // the abilities route, MCP and AI tool calling) and WP-CLI both call this
         // method directly and would otherwise walk past a guard the REST door
         // enforces.
-        if ($this->registrar->isWithheld($slug)) {
+        if ($this->registrar->isWithheld($slug) || $this->isUnsupported($slug)) {
             return null;
         }
 
-        // A free public-catalog integration's toggle activates/deactivates ITS
-        // plugin (it has no separate "enabled" flag - presence == active). A
-        // built-in / theme-external integration keeps the stored enabled flag.
-        if ($descriptor->isPublicCatalog() && !$descriptor->gated) {
-            $file = $this->storage->getInstalledFile($slug);
-            if ($file !== '' && $this->installer !== null) {
-                $enabled ? $this->installer->activate($file) : $this->installer->deactivate($file);
-            }
-        } else {
-            $this->storage->setEnabled($slug, $enabled);
-        }
+        $this->storage->setEnabled($slug, $enabled);
 
         return $this->getStatus();
-    }
-
-    /**
-     * Install + activate a FREE public-catalog integration from its Hub download
-     * URL, then remember the resulting plugin file. Returns the upgrader result.
-     *
-     * @return array{success:bool,plugin_file:?string,error:?string}
-     */
-    public function installPublic(string $slug): array
-    {
-        $descriptor = $this->registrar->get($slug);
-        if ($descriptor === null || $this->installer === null || $this->registrar->isWithheld($slug)) {
-            return ['success' => false, 'plugin_file' => null, 'error' => 'Integration not installable.'];
-        }
-        if (!$descriptor->isPublicCatalog() || $descriptor->gated || $descriptor->downloadUrl === null) {
-            return ['success' => false, 'plugin_file' => null, 'error' => 'Integration has no free download.'];
-        }
-
-        $result = $this->installer->installFromUrl($descriptor->downloadUrl, 'integration_' . $slug);
-        if (!$result['success'] || $result['plugin_file'] === null) {
-            return $result;
-        }
-
-        $this->storage->setInstalledFile($slug, $result['plugin_file']);
-        $this->installer->activate($result['plugin_file']);
-
-        return $result;
     }
 
     /**
@@ -430,13 +434,13 @@ class IntegrationsModule implements ModuleInterface
     {
         $descriptor = $this->registrar->get($slug);
         if ($descriptor === null || $this->installer === null) {
-            return ['success' => false, 'plugin_file' => null, 'error' => 'Integration not installable.'];
+            return ['success' => false, 'plugin_file' => null, 'error' => __('This integration cannot be installed.', 'jkd-toolkit')];
         }
 
         $source     = $descriptor->install['source'] ?? null;
         $pluginSlug = $descriptor->install['plugin_slug'] ?? null;
         if ($source !== IntegrationDescriptor::INSTALL_SOURCE_WP_ORG || !is_string($pluginSlug) || $pluginSlug === '') {
-            return ['success' => false, 'plugin_file' => null, 'error' => 'Integration has no wp.org install source.'];
+            return ['success' => false, 'plugin_file' => null, 'error' => __('This integration cannot be installed from WordPress.org.', 'jkd-toolkit')];
         }
 
         $result = $this->installer->installFromSlug($pluginSlug, 'integration_' . $slug);
@@ -444,9 +448,32 @@ class IntegrationsModule implements ModuleInterface
             return $result;
         }
 
-        $this->installer->activate($result['plugin_file']);
+        return $this->activateInstalled($result);
+    }
 
-        return $result;
+    /**
+     * Activate what an install just put on disk. A plugin that installs but
+     * refuses to activate is a failure the caller must see, not a green tick.
+     *
+     * @param  array{success:bool,plugin_file:?string,error:?string} $result
+     * @return array{success:bool,plugin_file:?string,error:?string}
+     */
+    private function activateInstalled(array $result): array
+    {
+        $error = $this->installer->activate((string) $result['plugin_file']);
+        if ($error === null) {
+            return $result;
+        }
+
+        return [
+            'success'     => false,
+            'plugin_file' => $result['plugin_file'],
+            'error'       => sprintf(
+                /* translators: %s: the reason activation failed. */
+                __('The plugin was installed but could not be activated: %s', 'jkd-toolkit'),
+                $error
+            ),
+        ];
     }
 
     /**
@@ -454,7 +481,7 @@ class IntegrationsModule implements ModuleInterface
      * installs from and what it depends on, so the pack can say so on a site that
      * has never heard of it, plus its state here.
      *
-     * @return array<string, array{slug:string,name:string,type:string,source:?string,plugin_slug:?string,requires:list<array{slug:string,name:string,wporg:bool}>,state:string}>
+     * @return array<string, array{slug:string,name:string,type:string,thumbnail:?string,source:?string,plugin_slug:?string,requires:list<array{slug:string,name:string,wporg:bool,status:string}>,state:string,system:bool}>
      */
     public function demoRequirementRows(): array
     {
@@ -553,6 +580,8 @@ class IntegrationsModule implements ModuleInterface
                 return ['status' => 'active', 'error' => null];
             case self::STATE_TOOLKIT_OUTDATED:
                 return $fail('This integration needs a newer version of the toolkit.');
+            case self::STATE_UNSUPPORTED:
+                return $fail('This integration does not work with your theme.');
             case self::STATE_GATED:
                 return $fail('This integration installs with the Pro plugin and an active license.');
             case self::STATE_INACTIVE:
@@ -598,10 +627,12 @@ class IntegrationsModule implements ModuleInterface
                 continue;
             }
             if ($dep['type'] !== 'plugin') {
-                return sprintf('This integration needs the %s theme.', $dep['name']);
+                /* translators: %s: theme name. */
+                return sprintf(__('This integration needs the %s theme.', 'jkd-toolkit'), $dep['name']);
             }
             if ($this->installer === null) {
-                return sprintf('This integration needs %s, which cannot be installed from here.', $dep['name']);
+                /* translators: %s: plugin name. */
+                return sprintf(__('This integration needs %s, which cannot be installed from here.', 'jkd-toolkit'), $dep['name']);
             }
 
             $offsite = array_column($d->offsitePlugins(), null, 'slug');
@@ -609,21 +640,25 @@ class IntegrationsModule implements ModuleInterface
 
             if ($file === null) {
                 if (isset($offsite[$dep['slug']])) {
-                    return sprintf('This integration needs %s. Install it yourself, then run the import again.', $dep['name']);
+                    /* translators: %s: plugin name. */
+                    return sprintf(__('This integration needs %s. Install it yourself, then run the import again.', 'jkd-toolkit'), $dep['name']);
                 }
                 if (!$mayInstall) {
-                    return sprintf('This integration needs %s. Ask a network administrator to install it.', $dep['name']);
+                    /* translators: %s: plugin name. */
+                    return sprintf(__('This integration needs %s. Ask a network administrator to install it.', 'jkd-toolkit'), $dep['name']);
                 }
                 $result = $this->installer->installFromSlug($dep['slug'], 'integration_dep_' . $dep['slug']);
                 if (!$result['success'] || $result['plugin_file'] === null) {
-                    return sprintf('%s could not be installed: %s', $dep['name'], (string) $result['error']);
+                    /* translators: 1: plugin name, 2: the reason. */
+                    return sprintf(__('%1$s could not be installed: %2$s', 'jkd-toolkit'), $dep['name'], (string) $result['error']);
                 }
                 $file = $result['plugin_file'];
             }
 
             $error = $this->installer->activate($file);
             if ($error !== null) {
-                return sprintf('%s could not be activated: %s', $dep['name'], $error);
+                /* translators: 1: plugin name, 2: the reason. */
+                return sprintf(__('%1$s could not be activated: %2$s', 'jkd-toolkit'), $dep['name'], $error);
             }
 
             return self::DEPENDENCY_ACTIVATED;
@@ -636,22 +671,11 @@ class IntegrationsModule implements ModuleInterface
     private function ensureExternalActive(IntegrationDescriptor $d, bool $mayInstall): ?string
     {
         if ($this->installer === null) {
-            return 'Plugins cannot be installed from here.';
+            return __('Plugins cannot be installed from here.', 'jkd-toolkit');
         }
 
         if ($d->isPublicCatalog()) {
-            if ($d->gated) {
-                return 'This integration installs with the Pro plugin and an active license.';
-            }
-            $file = $this->storage->getInstalledFile($d->slug);
-            if ($file !== '' && file_exists(WP_PLUGIN_DIR . '/' . $file)) {
-                return $this->installer->activate($file);
-            }
-            if (!$mayInstall) {
-                return 'Ask a network administrator to install this integration.';
-            }
-            $result = $this->installPublic($d->slug);
-            return $result['success'] ? null : (string) $result['error'];
+            return __('This integration installs with the Pro plugin and an active license.', 'jkd-toolkit');
         }
 
         // The folder, not `<slug>/<slug>.php`: a wordpress.org plugin's main file is
@@ -660,7 +684,7 @@ class IntegrationsModule implements ModuleInterface
         $file       = is_string($pluginSlug) && $pluginSlug !== '' ? $this->installedPluginFile($pluginSlug) : null;
         if ($file === null) {
             if (!$mayInstall) {
-                return 'Ask a network administrator to install this integration.';
+                return __('Ask a network administrator to install this integration.', 'jkd-toolkit');
             }
             $source = $d->install['source'] ?? null;
             if ($source === IntegrationDescriptor::INSTALL_SOURCE_WP_ORG) {
@@ -674,10 +698,10 @@ class IntegrationsModule implements ModuleInterface
 
             $result = apply_filters('jkd-toolkit/integrations/install_package', null, $d);
             if (!is_array($result)) {
-                return 'This integration installs with the Pro plugin and an active license.';
+                return __('This integration installs with the Pro plugin and an active license.', 'jkd-toolkit');
             }
             if (empty($result['success']) || empty($result['plugin_file'])) {
-                return (string) ($result['error'] ?? 'The integration could not be installed.');
+                return (string) ($result['error'] ?? __('The integration could not be installed.', 'jkd-toolkit'));
             }
             $file = (string) $result['plugin_file'];
         }
@@ -706,27 +730,31 @@ class IntegrationsModule implements ModuleInterface
     }
 
     /**
-     * Deactivate + delete the plugin a public-catalog integration installed, and
-     * forget the stored file. Returns an error message on failure, null on ok.
+     * Delete an external integration's own plugin while it is off. Returns an
+     * error message on failure, null on success.
      */
     public function remove(string $slug): ?string
     {
         $descriptor = $this->registrar->get($slug);
         if ($descriptor === null) {
-            return 'Integration not found.';
+            return __('Integration not found.', 'jkd-toolkit');
         }
         // Same reason as toggle(): the abilities and CLI callers do not pass
         // through the REST permission callback.
         if ($this->registrar->isWithheld($slug)) {
-            return 'This integration is not included with an Envato license.';
+            return __('This integration is not included with an Envato license.', 'jkd-toolkit');
         }
-        $file = $this->storage->getInstalledFile($slug);
-        if ($file === '' || $this->installer === null) {
-            $this->storage->clearInstalledFile($slug);
-            return null;
+        // Only the integration's own plugin, and only an external one: a built-in
+        // lives in the theme and has nothing to delete.
+        $file  = $descriptor->isExternal() ? $this->companionPluginFile($descriptor) : null;
+        $state = $file !== null ? \JkdToolkit\Support\PluginState::of($file) : \JkdToolkit\Support\PluginState::MISSING;
+        if ($file === null || $this->installer === null || $state === \JkdToolkit\Support\PluginState::MISSING) {
+            return __('This integration is not installed.', 'jkd-toolkit');
         }
-
-        $this->installer->deactivate($file);
+        // WordPress's own rule: a plugin is deleted only while it is off.
+        if ($state === \JkdToolkit\Support\PluginState::ACTIVE) {
+            return __('Turn this integration off before you remove it.', 'jkd-toolkit');
+        }
 
         if (!function_exists('delete_plugins')) {
             require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -737,7 +765,6 @@ class IntegrationsModule implements ModuleInterface
             return $deleted->get_error_message();
         }
 
-        $this->storage->clearInstalledFile($slug);
         return null;
     }
 
@@ -745,7 +772,7 @@ class IntegrationsModule implements ModuleInterface
      * @param array<string, bool> $stored
      * @return array<string, mixed>
      */
-    private function buildEntry(IntegrationDescriptor $d, array $stored, bool $offline = false): array
+    private function buildEntry(IntegrationDescriptor $d, array $stored, bool $offline = false, bool $unsupported = false): array
     {
         $depState = $this->checkDependencies($d);
 
@@ -778,6 +805,11 @@ class IntegrationsModule implements ModuleInterface
             'dependencies'   => $depState['dependencies'],
         ];
 
+        // Nothing else about the card matters: no install, no toggle, no update.
+        if ($unsupported) {
+            return [...$base, 'state' => self::STATE_UNSUPPORTED, 'enabled' => false, 'detected' => false];
+        }
+
         // An integration built against a newer framework cannot be trusted to run
         // here: its code calls APIs this build does not have. Reported before every
         // other state, because "active" would be a lie and "unavailable" would send
@@ -791,30 +823,10 @@ class IntegrationsModule implements ModuleInterface
             ];
         }
 
-        // Public-catalog integration (from the base PublicCatalogClient).
+        // Public-catalog integration (from the base PublicCatalogClient): always
+        // gated here. The SPA shows Upgrade / Required-license.
         if ($d->isPublicCatalog()) {
-            if ($d->gated) {
-                // Pro-only: no free download. The SPA shows Upgrade / Required-license.
-                return [...$base, 'state' => self::STATE_GATED, 'enabled' => false, 'detected' => false];
-            }
-            // Free: installed state is tracked by the stored plugin file.
-            $file   = $this->storage->getInstalledFile($d->slug);
-            $pState = ($file !== '' && $this->installer !== null)
-                ? $this->installer->pluginState($file)
-                : PluginInstaller::STATE_MISSING;
-            $state = match ($pState) {
-                PluginInstaller::STATE_ACTIVE    => self::STATE_ACTIVE,
-                PluginInstaller::STATE_INSTALLED => self::STATE_INACTIVE,
-                default                          => self::STATE_AVAILABLE,
-            };
-            return [
-                ...$base,
-                'state'        => $state,
-                'enabled'      => $state === self::STATE_ACTIVE,
-                'detected'     => $state === self::STATE_ACTIVE,
-                'plugin_file'  => $file,
-                'download_url' => $d->downloadUrl,
-            ];
+            return [...$base, 'state' => self::STATE_GATED, 'enabled' => false, 'detected' => false];
         }
 
         if ($depState['state'] === self::STATE_DEPENDENCY_MISSING) {
@@ -995,8 +1007,7 @@ class IntegrationsModule implements ModuleInterface
      *
      * Sources, in order:
      *   1. A self-registered facade integration declares its own __FILE__.
-     *   2. A public-catalogue integration we installed: the stored plugin file.
-     *   3. A theme-declared external: its companion plugin file, when installed.
+     *   2. A theme-declared external: its companion plugin file, when installed.
      */
     private function resolveDeclarationFile(IntegrationDescriptor $d): ?string
     {
@@ -1006,11 +1017,6 @@ class IntegrationsModule implements ModuleInterface
 
         if (!defined('WP_PLUGIN_DIR')) {
             return null;
-        }
-
-        if ($d->isPublicCatalog()) {
-            $file = $this->storage->getInstalledFile($d->slug);
-            return $file !== '' ? WP_PLUGIN_DIR . '/' . $file : null;
         }
 
         $companion = $this->companionPluginFile($d);

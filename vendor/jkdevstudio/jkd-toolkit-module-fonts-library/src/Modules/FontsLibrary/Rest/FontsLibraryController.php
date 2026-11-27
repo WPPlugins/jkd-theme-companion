@@ -43,7 +43,7 @@ class FontsLibraryController
         $subsets  = is_array($params['subsets'] ?? null) ? $params['subsets'] : [];
 
         if ($slug === '') {
-            return ['status' => 400, 'data' => ['error' => 'slug is required']];
+            return ['status' => 400, 'data' => ['error' => __('Choose a font.', 'jkd-toolkit')]];
         }
 
         try {
@@ -68,7 +68,7 @@ class FontsLibraryController
         $variable = array_key_exists('variable', $params) ? (bool) $params['variable'] : null;
 
         if ($slug === '') {
-            return ['status' => 400, 'data' => ['error' => 'slug is required']];
+            return ['status' => 400, 'data' => ['error' => __('Choose a font.', 'jkd-toolkit')]];
         }
 
         $this->service->update($slug, $variants, $subsets, $variable);
@@ -84,7 +84,7 @@ class FontsLibraryController
         $slug = trim((string) ($params['slug'] ?? ''));
 
         if ($slug === '') {
-            return ['status' => 400, 'data' => ['error' => 'slug is required']];
+            return ['status' => 400, 'data' => ['error' => __('Choose a font.', 'jkd-toolkit')]];
         }
 
         $this->service->remove($slug);

@@ -60,10 +60,13 @@ class GoogleFontsProvider extends AbstractFontProvider
         $body = ($this->fetcher)($url);
         $data = json_decode($body, true);
         if (!is_array($data)) {
-            throw new ProviderException('Google Fonts: invalid JSON');
+            throw new ProviderException(esc_html__('Google Fonts sent a reply that could not be read.', 'jkd-toolkit'));
         }
         if (isset($data['error'])) {
-            throw new ProviderException(esc_html('Google Fonts: ' . ($data['error']['message'] ?? 'unknown error')));
+            throw new ProviderException(esc_html(isset($data['error']['message'])
+                /* translators: %s: the error message Google Fonts returned. */
+                ? sprintf(__('Google Fonts said: %s', 'jkd-toolkit'), (string) $data['error']['message'])
+                : __('Google Fonts did not accept the request.', 'jkd-toolkit')));
         }
 
         $families = [];

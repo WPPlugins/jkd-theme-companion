@@ -10,7 +10,7 @@ use JkdToolkit\Modules\FontsLibrary\DTO\FontVariant;
 class SystemFontsProvider extends AbstractFontProvider
 {
     public function slug(): string  { return 'system'; }
-    public function label(): string { return 'System fonts'; }
+    public function label(): string { return __('System fonts', 'jkd-toolkit'); }
 
     /** @return list<FontFamily> */
     public function fetch(): array

@@ -1,0 +1,146 @@
+/* JkdToolkit admin SPA stylesheet - Tailwind CSS v4 entry.
+ *
+ * v4 is CSS-first. We keep the existing JS config (colour ramps, semantic
+ * tokens, `important: true`, content globs, keyframes) via `@config` so the
+ * large theme surface did not need a hand port. Scoped preflight + animations
+ * are wired through the v4 CSS APIs (`@plugin` / `@import`).
+ *
+ * Custom CSS lives in resources/css/*.css partials, imported AFTER Tailwind so
+ * their unlayered #jkd-toolkit-app overrides keep winning over Tailwind's layered
+ * utilities. RTL is handled downstream by postcss-rtlcss (combined mode).
+ *
+ * All @import statements MUST precede the other at-rules (CSS spec).
+ */
+/* Import Tailwind WITHOUT its global preflight. The single `@import "tailwindcss"`
+ * bundles a preflight that resets `*`, `html`, `body` and bare elements GLOBALLY
+ * (unscoped, in @layer base). On a WP-admin page that reset leaks into the shared
+ * admin chrome: WP's own unlayered rules shield most elements, but anything that
+ * relies on a UA default slips through - e.g. `img,svg{display:block;vertical-
+ * align:middle}` knocks third-party admin-menu icons (Elementor, etc.) off-center.
+ * So we import ONLY theme + utilities here and let `tailwindcss-scoped-preflight`
+ * (configured below) emit the single, #jkd-toolkit-app-scoped preflight. The plugin
+ * does NOT remove the global one, so importing full "tailwindcss" leaves BOTH in
+ * the bundle - defeating the scope. NEVER collapse these back to one import. */
+@import "tailwindcss/theme";
+@import "tailwindcss/utilities";
+@import "tw-animate-css";
+
+@import "./tokens.css";
+@import "./edge.css";
+@import "./reset.css";
+@import "./prose.css";
+@import "./wp-chrome.css";
+@import "./controls.css";
+@import "./beam.css";
+@import "./wp-armor.css";
+
+/* Bridge the existing v3-style config (colours, important, content, keyframes). */
+@config "../../tailwind.config.js";
+
+/* Scope the whole reset/preflight under #jkd-toolkit-app so WP-admin styles never
+   leak in and ours never leak out. Replaces the v3 scopedPreflightStyles JS
+   plugin (isolateInsideOfContainer). */
+@plugin "tailwindcss-scoped-preflight" {
+  isolation-strategy: inside;
+  selector: #jkd-toolkit-app;
+  /* The classic WP editor (`wp.editor.initialize` in the `editor` control) builds
+     its own chrome inside our root - toolbar, Visual/Code tabs, media button,
+     TinyMCE skin. Core owns that skin; preflight zeroing its borders, button
+     backgrounds and font metrics is what made the Code tab render broken. */
+  except: .wp-editor-wrap;
+}
+
+/* Keep `dark:` class-only (never auto-applied from prefers-color-scheme) -
+   the SPA is light-only. Mirrors the v3 `darkMode: 'class'`. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─── Sonner toast status fills ─────────────────────────────────────────
+ * Sonner portals toasts into <body> and injects a runtime stylesheet that
+ * paints every toast with its neutral surface. The per-type Tailwind classNames
+ * in components/ui/sonner.tsx can lose that cascade (an ERROR toast then reads
+ * as a plain white pill instead of danger-red). Pin the status fills here with
+ * !important so the surface is guaranteed wherever the toast portals. The design
+ * tokens live on :root, so body-level toasts resolve them. */
+[data-sonner-toast][data-type="success"] {
+  /* The WP admin accent (what `bg-primary` actually paints) - NOT the neutral
+     `--primary` HSL token (near-black), which would render a black toast. */
+  background: var(--jkd-toolkit-accent) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+[data-sonner-toast][data-type="error"] {
+  background: hsl(var(--destructive)) !important;
+  color: hsl(var(--destructive-foreground)) !important;
+}
+[data-sonner-toast][data-type="warning"] {
+  background: #C75A1B !important;
+  color: #fff !important;
+}
+[data-sonner-toast][data-type="info"] {
+  background: #345C68 !important;
+  color: #fff !important;
+}
+
+/* Inline <code> across the admin SPA. The default rendered washed-out gray; give
+   it a subtle rounded chip with an accentuated (foreground) color so code reads
+   as code. Scoped to #jkd-toolkit-app so it never leaks into WP-admin. Block code in
+   <pre> opts out (the <pre> owns its own surface). */
+#jkd-toolkit-app code {
+  border-radius: 0.25rem;
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  padding: 0.1em 0.35em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+#jkd-toolkit-app pre code {
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+/* Accordion height animation. Hand-written (not the Tailwind keyframe utilities)
+   so it is immune to `important: true` and the v4 @config interaction that made
+   the shadcn `animate-accordion-*` utilities jank: on close the content flashed
+   back to full height for a frame before unmount. The `forwards` fill on the
+   close keeps it at height 0 until Radix removes it, killing the reopen flash. */
+#jkd-toolkit-app [data-slot="accordion-content"] { overflow: hidden; }
+#jkd-toolkit-app [data-slot="accordion-content"][data-state="open"] {
+  animation: jkd-toolkit-accordion-down 0.2s ease-out;
+}
+#jkd-toolkit-app [data-slot="accordion-content"][data-state="closed"] {
+  animation: jkd-toolkit-accordion-up 0.2s ease-out forwards;
+}
+@keyframes jkd-toolkit-accordion-down {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+@keyframes jkd-toolkit-accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
+
+/* ---------------------------------------------------------------------------
+   Global overlay close-flicker fix (SYSTEMIC - do NOT re-patch per component).
+
+   Radix replays a content's exit animation (`data-[state=closed]:animate-out`,
+   fade-out / zoom-out) one frame before it unmounts the node. That replay reads
+   as the overlay "re-appearing then re-closing" - a flicker at the very last
+   moment of closing. Removing the close animation makes Radix's Presence unmount
+   the node immediately (it detects no running animation), so the overlay simply
+   disappears cleanly. Enter animations (`data-[state=open]:*`) are untouched.
+
+   ONE block covers every portaled overlay - present AND future:
+   - popper-based content (Popover, DropdownMenu, Select, ContextMenu, Menubar,
+     HoverCard, Tooltip) via the shared [data-radix-popper-content-wrapper];
+   - Dialog / Sheet content + overlay, which are not popper-based.
+   Content is portaled to <body>, so these selectors are intentionally UNSCOPED
+   (not under #jkd-toolkit-app). This replaces the old per-component workarounds
+   (hand-omitting `data-[state=closed]` classes on Dialog/Tooltip): new overlays
+   inherit the fix automatically - never point-patch close-flicker again. */
+[data-radix-popper-content-wrapper] [data-state="closed"],
+[data-slot="dialog-content"][data-state="closed"],
+[data-slot="dialog-overlay"][data-state="closed"],
+[data-slot="sheet-content"][data-state="closed"],
+[data-slot="sheet-overlay"][data-state="closed"] {
+  animation: none !important;
+}

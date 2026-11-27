@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace JkdToolkit\Demo;
 
 /**
- * Active demo-import content types. Core registers `demos`; optional add-on
+ * Active demo-import content types. This module registers `demos`; optional add-on
  * packages register their own type into this shared registry. The catalogue,
  * the pack engine and the SPA expose only the registered types.
  *

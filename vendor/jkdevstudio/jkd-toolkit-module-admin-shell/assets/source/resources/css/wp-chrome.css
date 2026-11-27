@@ -1,0 +1,112 @@
+/* ─── Hide WP admin chrome on our page ─────────────────────────────── */
+/* The native WP footer (#wpfooter) is intentionally KEPT visible on every
+ * JkdToolkit screen - it carries the "Powered by JkdToolkit - jkdevstudio" attribution
+ * (admin_footer_text) and the WP version, and keeping it makes the SPA feel
+ * nested inside WordPress rather than an isolated app (a WP admin guideline).
+ * We only hide the Screen Options / Help meta tabs, which have no SPA role. */
+body[class*="page_jkd-toolkit"] #screen-meta,
+body[class*="page_jkd-toolkit"] #screen-meta-links {
+  display: none !important;
+}
+
+/* WordPress native notices are preserved on JkdToolkit admin pages - they
+ * belong to the surrounding admin context (plugin updates, recommended
+ * actions, security alerts) and forbidding them by CSS conflicts with
+ * theme repository guidelines. Our SPA's own NoticeBar lives below them. */
+
+/* ─── Native WordPress scroll model ────────────────────────────────────
+ * The SPA flows in the normal document so the page scrolls natively (WP's own
+ * <body>/#wpbody-content scroll), exactly like every other admin screen -
+ * never an isolated inner scroll column. This keeps long pages (Theme Options
+ * with many groups) fully reachable and lets WordPress's absolute-positioned
+ * #wpfooter sit below the content with its native `margin-left` clearing the
+ * admin menu. We therefore do NOT cap heights or set overflow:hidden on
+ * #wpbody-content / #jkd-toolkit-app - the previous fixed-viewport approach both
+ * clipped content and (via `margin:0` on the footer) dragged the footer under
+ * the admin menu. WP's default #wpbody-content { padding-bottom:65px } already
+ * reserves room for the footer. */
+
+/* Reserve the vertical scrollbar gutter so the viewport width never changes when
+ * the page crosses the scrollable threshold - that width change is what makes the
+ * whole scene shift left-right on scroll. Scoped to our admin screen via :has so
+ * other WP-admin pages keep their default gutter behaviour. */
+html:has(body[class*="page_jkd-toolkit"]) {
+  scrollbar-gutter: stable;
+}
+
+/* ─── WP chrome spacing - single source of truth for the frame gap ──────
+ * Zero WP's default #wpcontent left padding so the gap between the WP admin
+ * menu and our SPA is owned entirely by AppLayout's own padding (`p-4`). That
+ * keeps the inset symmetric on all four sides - the sidebar and content render
+ * as rounded panels floating inside a uniform margin, instead of WP's
+ * asymmetric default padding fighting our own.
+ *
+ * MUST stay a logical property. A physical `padding-left` is split by
+ * postcss-rtlcss into `[dir="ltr"] ...` / `[dir="rtl"] ...` variants, and WP's
+ * language_attributes() only emits `dir` on <html> for RTL locales - so the LTR
+ * variant never matches and the padding stays at WP's default 20px. This hits
+ * rules INSIDE the SPA just as hard: rtlcss adds the prefix as an ANCESTOR
+ * selector, and the mount's own `dir` attribute cannot satisfy an ancestor - so
+ * a physical side is dead everywhere, not only on WP chrome. `padding-inline-start`
+ * is direction-agnostic, so rtlcss leaves it alone and it works both ways. */
+body[class*="page_jkd-toolkit"] #wpcontent {
+  padding-inline-start: 0 !important;
+}
+
+/* WordPress prints admin notices above the app, straight into #wpbody-content.
+ * With the #wpcontent padding zeroed they would sit flush against the admin
+ * menu and the admin bar, so they take the same inset as the app frame
+ * (AppLayout: p-2, sm:p-4). The frame's own top padding is the gap below. */
+body[class*="page_jkd-toolkit"] #wpbody-content > :is(.notice, .update-nag, .updated, .error) {
+  margin: 8px 8px 0;
+}
+
+@media (min-width: 640px) {
+  body[class*="page_jkd-toolkit"] #wpbody-content > :is(.notice, .update-nag, .updated, .error) {
+    margin: 16px 16px 0;
+  }
+}
+
+/* WordPress marks a notice that must stay where it is printed with the class
+ * `inline`. The Tailwind utility of the same name is emitted with !important
+ * and turns such a notice into an inline box: its vertical margin stops
+ * applying and it slides under the admin bar. Give it back its core display. */
+body[class*="page_jkd-toolkit"] #wpbody-content > .update-nag.inline {
+  display: inline-block !important;
+}
+
+body[class*="page_jkd-toolkit"] #wpbody-content > .notice.inline:not(.update-nag, .hidden) {
+  display: block !important;
+}
+
+/* Keep the standard WordPress admin page background (grey #f0f0f1) behind the
+ * SPA. The sidebar (white) and content (surface #F8FAFB) panels read as
+ * distinct floating cards against this grey WITHOUT needing borders - exactly
+ * the "rounded panels on standard WP chrome" look. */
+body[class*="page_jkd-toolkit"] #wpbody-content {
+  background: #f0f0f1;
+  /* WP reserves 65px bottom padding for its absolute footer; the SPA frame's own
+   * p-4 already supplies breathing room, so tighten it to 35px. */
+  padding-bottom: 35px !important;
+}
+
+body[class*="page_jkd-toolkit"] .wrap,
+body[class*="page_jkd-toolkit"] #wpbody {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+body[class*="page_jkd-toolkit"] #wpbody-content > .wrap {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ─── App container - flows in the document; height follows content ─── */
+#jkd-toolkit-app {
+  position: relative;
+}
+
+/* Fixed overlays inside space-y-* containers inherit margin - reset it */
+#jkd-toolkit-app .fixed.inset-0 {
+  margin: 0 !important;
+}

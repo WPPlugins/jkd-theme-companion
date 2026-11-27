@@ -38,7 +38,6 @@ add_action(
             )
         );
 
-        // --- Abilities API: read-only changelog-get ------------------------
         // WP-CLI: wp jkd-toolkit changelog get.
         $container->make(\JkdToolkit\Cli\CliRegistry::class)->add(
             static function () use ($container): void {
@@ -51,6 +50,7 @@ add_action(
             }
         );
 
+        // --- Abilities API: read-only changelog-get ------------------------
         $container->make(\JkdToolkit\Api\AbilityRegistry::class)->add(
             static function () use ($container): void {
                 (new \JkdToolkit\Abilities\ChangelogAbilities(

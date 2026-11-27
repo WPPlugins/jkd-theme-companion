@@ -1,0 +1,66 @@
+/* Slab surfaces - the Hub admin's border + hard bottom edge.
+ *
+ * One recipe for every surface in the SPA: a 1px border and a blur-free bottom
+ * edge in the same colour, so a card, a button and an alert all read as pieces
+ * of the same material. Pressable surfaces additionally lift on hover and sink
+ * on press, with the edge growing and shrinking to sell the movement.
+ *
+ * Two knobs, both set per element with a Tailwind arbitrary property so no
+ * component ever hardcodes a colour or a shadow:
+ *   --slab-edge   which colour the border and the edge take (see the --edge-*
+ *                 palette in tokens.css)
+ *   --slab-depth  how tall the bottom edge sits at rest
+ *
+ * Depth ladder, matching Hub: buttons 3px, controls / inputs / cards / alerts
+ * 2px, popovers 3px, badges 1px.
+ *
+ * NOT wrapped in `@layer base` - unlayered rules beat Tailwind's layered
+ * utilities, which is what keeps the edge alive against WP admin's own form
+ * and button styling. Tailwind utilities still win where a caller applies an
+ * explicit `shadow-*` / `border-*` class, because `important: true` marks them
+ * `!important`. That is the intended escape hatch. */
+
+.jkd-slab {
+  /* BOTH knobs are re-declared locally, and that is load-bearing: custom
+     properties inherit, so without these a card inside a dialog would pick up
+     the dialog's 3px depth and a badge inside an alert would pick up the
+     alert's tone. A declaration always beats an inherited value, so this pins
+     every slab to the neutral default unless it says otherwise.
+
+     Deliberately NOT !important: the per-variant `[--slab-edge:…]` /
+     `[--slab-depth:…]` utilities carry !important (Tailwind `important: true`)
+     and must still win over these defaults. */
+  --slab-edge: var(--edge);
+  --slab-depth: 2px;
+  /* Hover is MOVEMENT ONLY - the surface lifts and the edge under it grows.
+     Neither the fill nor the edge colour changes: recolouring both read as the
+     button swapping for a different, heavier one under the cursor. */
+  border: 1px solid var(--slab-edge);
+  box-shadow: 0 var(--slab-depth, 2px) 0 0 var(--slab-edge);
+  transition:
+    background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Pressable surfaces only. A card or an alert is not a target, so it stays put. */
+.jkd-slab-lift:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(-1px);
+  box-shadow: 0 calc(var(--slab-depth, 2px) + 1px) 0 0 var(--slab-edge);
+}
+
+.jkd-slab-lift:active:not(:disabled):not([aria-disabled="true"]),
+.jkd-slab-lift[aria-expanded="true"],
+.jkd-slab-lift[data-state="open"] {
+  transform: translateY(1px);
+  box-shadow: 0 calc(var(--slab-depth, 2px) - 1px) 0 0 var(--slab-edge);
+}
+
+/* Nothing to press means nothing to lift off. */
+.jkd-slab:disabled,
+.jkd-slab[aria-disabled="true"] {
+  box-shadow: none;
+  transform: none;
+}

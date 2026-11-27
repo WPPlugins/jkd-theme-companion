@@ -20,8 +20,8 @@ use JkdToolkit\Support\Contracts\NotificationsManagerInterface;
  *
  * Two surfaces feed off the same store:
  *   - the inbox page ({@see all()}) shows the full history with a read flag;
- *   - the top NoticeBar ({@see bannerItems()}) shows only `banner` entries the
- *     user hasn't dismissed, mapped to the shape the banner consumes.
+ *   - the top NoticeBar shows the `banner` entries; the SPA picks them out of
+ *     {@see all()}, which clears `banner` on the entries this user dismissed.
  */
 final class NotificationsService implements NotificationsManagerInterface
 {
@@ -75,6 +75,8 @@ final class NotificationsService implements NotificationsManagerInterface
             'icon'       => isset($args['icon']) ? sanitize_text_field((string) $args['icon']) : '',
             'action'     => $this->normalizeAction($args['action'] ?? null),
             'banner'     => !empty($args['banner']),
+            // false: the banner stays until whoever pushed it clears it.
+            'dismissable' => !isset($args['dismissable']) || (bool) $args['dismissable'],
             'source'     => isset($args['source']) ? sanitize_text_field((string) $args['source']) : '',
             'created_at' => time(),
         ];
@@ -108,45 +110,21 @@ final class NotificationsService implements NotificationsManagerInterface
 
     /**
      * Full inbox history for $userId, newest-first, each tagged with `read`.
+     * `banner` is false for an entry this user dismissed from the banner; it
+     * stays in the inbox.
      *
      * @return list<array<string, mixed>>
      */
     public function all(int $userId): array
     {
-        $read  = $this->readIds($userId);
-        $items = [];
-        foreach ($this->store() as $entry) {
-            $entry['read'] = in_array($entry['id'] ?? '', $read, true);
-            $items[]       = $entry;
-        }
-        return $items;
-    }
-
-    /**
-     * Banner-flagged, not-yet-dismissed entries mapped to the `{id, type,
-     * message, action_url?}` shape the existing NoticeBar already renders.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function bannerItems(int $userId): array
-    {
+        $read      = $this->readIds($userId);
         $dismissed = $this->dismissedIds($userId);
         $items     = [];
         foreach ($this->store() as $entry) {
-            if (empty($entry['banner']) || in_array($entry['id'] ?? '', $dismissed, true)) {
-                continue;
-            }
-
-            $message = ($entry['title'] ?? '') !== '' ? (string) $entry['title'] : (string) ($entry['body'] ?? '');
-            $item    = [
-                'id'      => $entry['id'],
-                'type'    => $entry['type'] ?? 'info',
-                'message' => $message,
-            ];
-            if (!empty($entry['action']['url'])) {
-                $item['action_url'] = $entry['action']['url'];
-            }
-            $items[] = $item;
+            $id              = $entry['id'] ?? '';
+            $entry['read']   = in_array($id, $read, true);
+            $entry['banner'] = !empty($entry['banner']) && !in_array($id, $dismissed, true);
+            $items[]         = $entry;
         }
         return $items;
     }
@@ -173,13 +151,13 @@ final class NotificationsService implements NotificationsManagerInterface
             return;
         }
         $read = array_values(array_unique([...$this->readIds($userId), ...$ids]));
-        update_user_meta($userId, self::META_READ, $read);
+        update_user_meta($userId, self::META_READ, wp_slash($read));
     }
 
     public function markAllRead(int $userId): void
     {
         $ids = array_values(array_map('strval', array_column($this->store(), 'id')));
-        update_user_meta($userId, self::META_READ, $ids);
+        update_user_meta($userId, self::META_READ, wp_slash($ids));
     }
 
     public function dismissBanner(int $userId, string $id): void
@@ -189,7 +167,7 @@ final class NotificationsService implements NotificationsManagerInterface
             return;
         }
         $dismissed = array_values(array_unique([...$this->dismissedIds($userId), $id]));
-        update_user_meta($userId, self::META_DISMISSED, $dismissed);
+        update_user_meta($userId, self::META_DISMISSED, wp_slash($dismissed));
     }
 
     // -------------------------------------------------------------------------

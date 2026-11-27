@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Demo\Rest;
 
-use JkdToolkit\Api\AbstractRestController;
+use JkdToolkit\Api\AppRestController;
 use JkdToolkit\Api\HubApiError;
+use JkdToolkit\Demo\AdHocPack;
 use JkdToolkit\Demo\DemoImportService;
+use JkdToolkit\Demo\PackCache;
 use JkdToolkit\Demo\Export\ExportService;
 use JkdToolkit\Demo\Pack\PackImportService;
-use JkdToolkit\Demo\PreflightService;
 use JkdToolkit\Support\Contracts\LicenseGateInterface;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -21,24 +22,23 @@ use WP_REST_Response;
  *  GET|POST /demo/settings   - import-tuning settings
  *  GET  /demo/progress       - current import job state
  *  POST /demo/cancel         - cancel the current import job
- *  GET  /demo/preflight      - readiness for ?slug=&type= (resolves the PACK)
  *  POST /demo/rollback       - undo the most recent import via the ledger
+ *  POST /demo/pack/upload    - keep a pack file for the import modal (Tools > Import)
  *  POST /demo/pack/analyze   - selectable groups + preflight for the Install modal
  *  POST /demo/pack/conflicts - read-only collision scan
  *  POST /demo/pack/import    - one step of the typed-pack step machine
  *  GET  /demo/export/content - exportable content for the export builder
  *  POST /demo/export/build   - build a pack
  *
- * EVERY route is capability-only (`checkNonce` = nonce + manage_options), NEVER
+ * EVERY route is capability-only (`checkNonce` = nonce + edit_theme_options), NEVER
  * license-gated. The module ships in Lite, which has no license - gating the route
- * surface would break it. Per-demo license checks (later) belong at the service
- * layer, not on the routes.
+ * surface would break it. The one per-demo check, a design the licence does not
+ * cover (`locked`), runs in {@see envatoLimit()} on analyze and on the `init` step.
  */
-class DemoImportRestController extends AbstractRestController
+class DemoImportRestController extends AppRestController
 {
     public function __construct(
         private readonly DemoImportService $demoImport,
-        private readonly PreflightService $demoPreflight,
         private readonly ExportService $export,
         private readonly PackImportService $packImport,
         ?LicenseGateInterface $licenseGate = null,
@@ -47,8 +47,8 @@ class DemoImportRestController extends AbstractRestController
     }
 
     /**
-     * GET /demo/catalog - the typed catalogue (demos / pages / patterns /
-     * style_kits) backing the SPA galleries.
+     * GET /demo/catalog - the typed catalogue (demos / pages) backing the SPA
+     * galleries.
      */
     public function catalog(WP_REST_Request $request): WP_REST_Response
     {
@@ -84,45 +84,72 @@ class DemoImportRestController extends AbstractRestController
         return $this->successResponse($this->demoImport->cancel());
     }
 
-    /**
-     * GET /demo/preflight?slug=<demo>&type=<type>.
-     *
-     * Requirements live in the PACK, not in config - so the pack has to be resolved
-     * before anything can be said about them.
-     */
-    public function preflight(WP_REST_Request $request): WP_REST_Response
-    {
-        $slug = sanitize_text_field((string) $request->get_param('slug'));
-        if ($slug === '') {
-            return $this->errorResponse(new HubApiError(
-                code: 'missing_slug',
-                message: 'slug is required.',
-                httpStatus: 422,
-            ));
-        }
-
-        $type = sanitize_text_field((string) ($request->get_param('type') ?: 'demos'));
-
-        $pack = $this->packImport->pack($slug, $type);
-        if ($pack === null) {
-            return $this->errorResponse(new HubApiError(
-                code: 'pack_unavailable',
-                message: 'The pack could not be resolved, or is not a supported toolkit pack.',
-                httpStatus: 422,
-            ));
-        }
-
-        return $this->successResponse($this->demoPreflight->check($pack));
-    }
-
     public function rollback(WP_REST_Request $request): WP_REST_Response
     {
-        return $this->successResponse($this->demoImport->rollback());
+        try {
+            return $this->successResponse($this->demoImport->rollback());
+        } catch (\RuntimeException $e) {
+            return $this->errorResponse(new HubApiError(
+                code: 'import_running',
+                message: $e->getMessage(),
+                httpStatus: 409,
+            ));
+        }
     }
 
     // -------------------------------------------------------------------------
     // Typed JSON pack import (Install modal).
     // -------------------------------------------------------------------------
+
+    /**
+     * POST /demo/pack/upload - the body IS the pack. Checks it, keeps it under the
+     * toolkit's uploads folder and answers the slug and type the import modal then
+     * runs it under, through the same analyze / conflicts / step routes as a
+     * catalogue demo.
+     */
+    public function packUpload(WP_REST_Request $request): WP_REST_Response
+    {
+        // An uploaded pack writes widgets, meta and theme mods as they come; only
+        // kses-filtered post content is safe for a user without unfiltered_html.
+        if (!current_user_can('unfiltered_html')) {
+            return $this->errorResponse(new HubApiError(
+                code: 'forbidden',
+                message: __('Only a site administrator who may add any HTML can import a file.', 'jkd-toolkit'),
+                httpStatus: 403,
+            ));
+        }
+
+        $pack = $request->get_json_params();
+        $type = is_array($pack) ? (string) ($pack['type'] ?? '') : '';
+        if (!in_array($type, ExportService::TYPES, true)) {
+            return $this->errorResponse(new HubApiError(
+                code: 'invalid_pack',
+                message: __("This file isn't a demo or page export.", 'jkd-toolkit'),
+                httpStatus: 422,
+            ));
+        }
+
+        $problem = PackCache::problem($pack);
+        if ($problem !== null) {
+            return $this->errorResponse(new HubApiError(code: 'invalid_pack', message: $problem, httpStatus: 422));
+        }
+
+        $json = wp_json_encode($pack);
+        $slug = $json !== false ? AdHocPack::store($json) : null;
+        if ($slug === null) {
+            return $this->errorResponse(new HubApiError(
+                code: 'upload_failed',
+                message: __('Could not save the file. Check that the uploads folder is writable.', 'jkd-toolkit'),
+                httpStatus: 500,
+            ));
+        }
+
+        return $this->successResponse([
+            'slug' => $slug,
+            'type' => $type === 'page' ? 'pages' : 'demos',
+            'name' => (string) ($pack['site']['name'] ?? ''),
+        ]);
+    }
 
     /**
      * POST /demo/pack/analyze - { slug: string, type?: string }. Downloads the
@@ -142,6 +169,7 @@ class DemoImportRestController extends AbstractRestController
             ));
         }
 
+        AdHocPack::adopt($slug);
         $limited = $this->envatoLimit($slug, $type);
         if ($limited !== null) {
             return $limited;
@@ -183,7 +211,7 @@ class DemoImportRestController extends AbstractRestController
             }
             return $this->errorResponse(new HubApiError(
                 code: 'envato_license_limit',
-                message: 'This design is not included with an Envato license. It was published after the version on the marketplace. Upgrade your license, or buy one directly from us, to import it.',
+                message: __('This design is not included with an Envato license. It was published after the version on Envato. Upgrade your license, or buy one directly from us, to import it.', 'jkd-toolkit'),
                 httpStatus: 403,
             ));
         }
@@ -211,6 +239,8 @@ class DemoImportRestController extends AbstractRestController
             ));
         }
 
+        AdHocPack::adopt($slug);
+
         return $this->successResponse($this->packImport->findConflicts($slug, $type, $selection));
     }
 
@@ -227,9 +257,16 @@ class DemoImportRestController extends AbstractRestController
         $step   = sanitize_text_field((string) ($params['step'] ?? ''));
         $selection = is_array($params['selection'] ?? null) ? $params['selection'] : [];
 
-        $limited = $this->envatoLimit($slug, $type);
-        if ($limited !== null) {
-            return $limited;
+        // Checked where a run starts, not on every batch: the catalogue read behind
+        // it runs the whole hub_catalog filter chain, a cost each of the hundreds
+        // of batch requests paid again. A later step only continues the running
+        // job, whatever slug it names, and that job passed this check at its init.
+        if ($step === 'init') {
+            AdHocPack::adopt($slug);
+            $limited = $this->envatoLimit($slug, $type);
+            if ($limited !== null) {
+                return $limited;
+            }
         }
 
         if ($slug === '' || $step === '') {
@@ -254,7 +291,7 @@ class DemoImportRestController extends AbstractRestController
     }
 
     // -------------------------------------------------------------------------
-    // Export builder (gated by manage_options, NOT the license).
+    // Export builder (gated by edit_theme_options, NOT the license).
     // -------------------------------------------------------------------------
 
     /**
@@ -268,6 +305,8 @@ class DemoImportRestController extends AbstractRestController
     /**
      * POST /demo/export/build -
      *   { type?: string, post_ids: int[], media?: 'used'|'all'|'none', settings?: bool,
+     *     widgets?: bool, theme_options?: bool, customizer?: bool, menus?: bool,
+     *     templates?: bool, fonts?: bool,
      *     required_plugins?: string[], required_integrations?: string[] }.
      * Returns the validated, typed JSON pack plus a summary; the SPA downloads it
      * client-side.
@@ -308,7 +347,7 @@ class DemoImportRestController extends AbstractRestController
         if (!$hasContent && !$widgets && !$themeOptions && !$customizer && !$menus && !$templates && !$fonts) {
             return $this->errorResponse(new HubApiError(
                 code: 'no_selection',
-                message: 'Select at least one item or data block to export.',
+                message: __('Select at least one item or data block to export.', 'jkd-toolkit'),
                 httpStatus: 422,
             ));
         }

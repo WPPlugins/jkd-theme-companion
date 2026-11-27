@@ -6,7 +6,7 @@
  * FontsLibraryModule).
  *
  * The `FontUsageTracker->register()` and `FontEnqueueService->register()`
- * calls (wiring frontend font CSS emission) live in core's orchestration block
+ * calls (wiring frontend font CSS emission) live in core-app's bootstrap.php
  * because they depend on the bindings this file provides.
  */
 
@@ -26,6 +26,11 @@ add_action(
      * @param \JkdToolkit\Core\Container     $container
      */
     static function ($manager, $container): void {
+        // Switched off by the theme: bind nothing, so every surface reads it as absent.
+        if (\JkdToolkit\Bootstrap::moduleDisabled('fonts_library')) {
+            return;
+        }
+
         $container->singleton(
             \JkdToolkit\Modules\FontsLibrary\Storage\FontProviderConfigStorage::class,
             static fn() => new \JkdToolkit\Modules\FontsLibrary\Storage\FontProviderConfigStorage()
@@ -217,6 +222,42 @@ add_action(
             2,
         );
 
+        // --- Customizer bridge ------------------------------------------------
+        // The Customizer (free) offers the picker list and the style-kit font install
+        // through filters; the library answers both, and keeps the usage index in step
+        // with the Customizer's selections. The Customizer is resolved at hook time,
+        // so registration order does not matter, and a build without it skips all of this.
+        add_filter(
+            'jkd-toolkit/customizer/font_items',
+            static fn($items) => (new \JkdToolkit\Modules\FontsLibrary\CustomizerFontBridge($container))->items($items),
+        );
+        add_filter(
+            'jkd-toolkit/customizer/font_install',
+            static fn($handled, $family, $source, $variants, $subsets) => (new \JkdToolkit\Modules\FontsLibrary\CustomizerFontBridge($container))
+                ->install($handled, (string) $family, (string) $source, (array) $variants, (array) $subsets),
+            10,
+            5,
+        );
+        // The library loads the Customizer's fonts into the editor canvas itself.
+        add_filter('jkd-toolkit/customizer/editor_fonts', static fn(): bool => false);
+        $syncCustomizerFonts = static function () use ($container): void {
+            if (!$container->has(\JkdToolkit\Services\CustomizerService::class)) {
+                return;
+            }
+            (new \JkdToolkit\Modules\FontsLibrary\CustomizerFontUsage(
+                $container->make(\JkdToolkit\Services\CustomizerService::class),
+                $container->make(\JkdToolkit\Modules\FontsLibrary\Storage\FontUsageStorage::class),
+                $container->make(\JkdToolkit\Modules\FontsLibrary\Storage\FontLibraryStorage::class),
+            ))->sync();
+        };
+        // A Customizer save, theme activation (defaults register without a save), a
+        // demo import (writes `customizer.*` straight into the settings row) and a
+        // programmatic write (a migration, the customizer-save ability, WP-CLI).
+        add_action('customize_save_after', $syncCustomizerFonts);
+        add_action('jkd-toolkit/customizer/after_write', $syncCustomizerFonts);
+        add_action('after_switch_theme', $syncCustomizerFonts);
+        add_action('jkd-toolkit/demo_import/after_config', $syncCustomizerFonts);
+
         // ----- REST routes owned by this module -------------
         $container->make(\JkdToolkit\Api\RestRouteRegistry::class)->add(
             static function (string $ns) use ($container): void {
@@ -246,7 +287,7 @@ add_action(
     2,
 );
 
-// Fonts-library uninstall: drop the legacy direct option
+// Fonts-library uninstall: drop the provider-credentials option
 // (`JkdToolkit_fonts_provider_config`) plus the per-provider catalog
 // transients (enumerated via the index transient maintained by
 // FontCatalogCache->trackIndex()). Library/Uploads/Usage data lives

@@ -10,6 +10,11 @@ namespace JkdToolkit;
  * Ships with the Integrations module, so the class exists exactly when that
  * module is present - an external integration plugin self-registers from its own
  * bootstrap without touching the container.
+ *
+ * {@see self::register()} also registers the plugin's `templates/` folder with
+ * {@see Templates}: the integration prints a template with
+ * `Templates::render('<plugin folder>', 'path/file.php', $args)`, and a child
+ * theme overrides it from `<child>/<plugin folder>/path/file.php`.
  */
 final class Integrations
 {
@@ -76,6 +81,13 @@ final class Integrations
     {
         if (!function_exists('add_filter')) {
             return;
+        }
+
+        // Every file in the plugin's templates/ folder, overridable from
+        // <child>/<plugin folder>/ and printed with Templates::render().
+        $templates = dirname($pluginFile) . '/templates';
+        if (is_dir($templates)) {
+            Templates::register(basename(dirname($pluginFile)), $templates, null, (string) ($args['name'] ?? ''));
         }
 
         add_filter(
@@ -186,7 +198,8 @@ final class Integrations
      *     plugin_slug?: string,
      *     detect?: \Closure,
      *     requires?: array{theme?: string|list<string|array{slug:string,name:string}>, plugin?: list<array{slug:string,name:string}>}|list<array{slug:string,name:string}>,
-     *     guidelines_url?: string
+     *     guidelines_url?: string,
+     *     requires_toolkit?: string
      * } $args
      */
     public static function registerWpPlugin(string $slug, array $args = []): void

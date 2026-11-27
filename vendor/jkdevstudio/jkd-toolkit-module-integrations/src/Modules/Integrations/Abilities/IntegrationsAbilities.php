@@ -11,7 +11,7 @@ use JkdToolkit\Modules\Integrations\IntegrationsModule;
  * {@see IntegrationsModule}: list/toggle (read + flip), install (installWpOrg)
  * and remove (deactivate + delete_plugins). Install/remove carry the extra
  * install_plugins / delete_plugins capability checks. MCP exposure is owned by
- * module-ai's explicit ability list.
+ * module-mcp's explicit ability list.
  */
 final class IntegrationsAbilities
 {
@@ -25,7 +25,7 @@ final class IntegrationsAbilities
             'category'            => 'jkd-toolkit',
             'input_schema'        => ['type' => 'object', 'properties' => (object) [], 'additionalProperties' => false],
             'output_schema'       => ['type' => 'object', 'properties' => ['integrations' => ['type' => 'array']]],
-            'permission_callback' => static fn(): bool => current_user_can('manage_options'),
+            'permission_callback' => static fn(): bool => current_user_can('edit_theme_options'),
             'execute_callback'    => fn(array $input = []): array => ['integrations' => $this->module->getStatus()],
             'meta'                => ['show_in_rest' => true],
         ]);
@@ -44,7 +44,7 @@ final class IntegrationsAbilities
                 'additionalProperties' => false,
             ],
             'output_schema'       => ['type' => 'object', 'properties' => ['integration' => ['type' => ['object', 'null']]]],
-            'permission_callback' => static fn(): bool => current_user_can('manage_options'),
+            'permission_callback' => static fn(): bool => current_user_can('edit_theme_options'),
             'execute_callback'    => fn(array $input): array => [
                 'integration' => $this->module->toggle((string) ($input['slug'] ?? ''), (bool) ($input['enabled'] ?? false)),
             ],
@@ -69,8 +69,8 @@ final class IntegrationsAbilities
                     'error'       => ['type' => ['string', 'null']],
                 ],
             ],
-            // Installing plugin files needs install_plugins on top of manage_options
-            // (mirrors the base install REST route).
+            // Installing plugin files needs install_plugins (the base install REST
+            // route checks it too).
             'permission_callback' => static fn(): bool => current_user_can('install_plugins'),
             'execute_callback'    => fn(array $input): array => $this->module->installWpOrg((string) ($input['slug'] ?? '')),
             'meta'                => ['show_in_rest' => true],
@@ -93,7 +93,7 @@ final class IntegrationsAbilities
                     'error'   => ['type' => ['string', 'null']],
                 ],
             ],
-            // Deleting plugin files needs delete_plugins on top of manage_options.
+            // Deleting plugin files needs delete_plugins.
             'permission_callback' => static fn(): bool => current_user_can('delete_plugins'),
             'execute_callback'    => fn(array $input): array => $this->remove((string) ($input['slug'] ?? '')),
             'meta'                => ['show_in_rest' => true],

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Modules\Changelog\Rest;
 
-use JkdToolkit\Api\AbstractRestController;
+use JkdToolkit\Api\AppRestController;
 use JkdToolkit\Modules\Changelog\NativeUpdatesService;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -20,7 +20,7 @@ use WP_REST_Response;
  * Provider-independent + license-free: the Pro PUC Updates surface lives in
  * module-version-control and is preferred when that module is present.
  */
-class NativeUpdatesRestController extends AbstractRestController
+class NativeUpdatesRestController extends AppRestController
 {
     public function __construct(private readonly NativeUpdatesService $service)
     {

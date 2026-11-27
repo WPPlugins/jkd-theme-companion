@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Modules\Announcements\Rest;
 
-use JkdToolkit\Api\AbstractRestController;
+use JkdToolkit\Api\AppRestController;
 use JkdToolkit\Modules\Announcements\AnnouncementsService;
 use WP_REST_Response;
 
@@ -13,7 +13,7 @@ use WP_REST_Response;
  *   GET  /announcements          - cached feed items (newest-first)
  *   POST /announcements/refresh  - force a live Hub re-fetch, then return them
  */
-final class AnnouncementsRestController extends AbstractRestController
+final class AnnouncementsRestController extends AppRestController
 {
     public function __construct(private readonly AnnouncementsService $service)
     {

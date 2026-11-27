@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit;
 
-use JkdToolkit\Modules\ThemeOptions\IconPackRegistry;
+use JkdToolkit\Controls\IconPackRegistry;
 
 /**
  * Icon read API - turns a stored `icon_picker` value into markup.

@@ -14,7 +14,7 @@ use JkdToolkit\I18n;
  * for the current language, and a value written without knowing that lands in a
  * language nobody was looking at.
  *
- * MCP exposure is owned by module-ai's explicit ability list.
+ * MCP exposure is owned by module-mcp's FrameworkTools list.
  */
 final class I18nAbilities
 {
@@ -34,7 +34,7 @@ final class I18nAbilities
                     'locale'       => ['type' => 'string'],
                 ],
             ],
-            'permission_callback' => static fn(): bool => current_user_can('manage_options'),
+            'permission_callback' => static fn(): bool => current_user_can('edit_theme_options'),
             'execute_callback'    => static function (array $input = []): array {
                 $wpml     = I18n::wpmlActive();
                 $polylang = I18n::polylangActive();

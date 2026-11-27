@@ -9,12 +9,11 @@ use JkdToolkit\Config\ConfigManager;
 /**
  * Info / Status payload assembler - BASE tier.
  *
- * Builds the core diagnostic blocks (Environment, PHP limits) from cheap,
- * timing-safe probes, then runs the keyed block map through the
+ * Builds the core diagnostic blocks (Environment, Server, PHP limits) from
+ * cheap, timing-safe probes, then runs the keyed block map through the
  * `jkd-toolkit/info/blocks` filter so any module - base or Pro - can append or
  * override blocks WITHOUT a frontend change (the SPA renders the block list
- * generically). The future AI / MCP Pro modules will override their status rows
- * through this same filter.
+ * generically).
  *
  * The limits cover what a support agent needs to debug a theme or a stalled
  * demo import (memory, execution time, upload caps).

@@ -9,8 +9,7 @@ use JkdToolkit\Core\HookManager;
 /**
  * Registry where each module pushes a callback that registers its REST routes.
  *
- * This registry replaces the monolithic Routes::registerRoutes() with this pattern:
- * every module owns its own routes, declares them in its bootstrap.php, and
+ * Every module owns its own routes, declares them in its bootstrap.php, and
  * pushes a closure into the registry. On `rest_api_init`, the registry fires
  * every callback in registration order, passing the shared `jkd-toolkit/v1`
  * namespace string so modules do not duplicate it.
@@ -34,7 +33,7 @@ class RestRouteRegistry
 
     /**
      * Add a route-registration callback. Order of `add()` calls is preserved
-     * and matches the order callbacks fire in `register_rest_route`.
+     * and matches the order callbacks fire on `rest_api_init`.
      */
     public function add(callable $callback): void
     {

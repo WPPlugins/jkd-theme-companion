@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Admin;
 
+use JkdToolkit\Bootstrap;
 use JkdToolkit\Config\ConfigManager;
 use JkdToolkit\Core\Container;
 use JkdToolkit\Core\HookManager;
@@ -22,8 +23,8 @@ use JkdToolkit\Core\HookManager;
  * gated by `requires` (PHP module presence) and `show_if` (custom
  * callable) and sorted by `order` before WordPress sees them.
  *
- * The Dashboard sub-page reuses the parent slug so the top-level "JkdToolkit"
- * menu item itself opens Dashboard - matches how WP renders the first
+ * The Dashboard sub-page reuses the parent slug so the top-level menu item
+ * itself opens Dashboard - matches how WP renders the first
  * submenu by convention.
  */
 class SubPageRegistry
@@ -146,9 +147,7 @@ class SubPageRegistry
      */
     public function getActiveStartupRoute(): string
     {
-        // sanitize_text_field() preserves case (parent slug is `JkdToolkit`,
-        // PascalCase); sanitize_key() would lowercase it and break the lookup.
-        // The strict whitelist below is the real guard.
+        // The strict pattern and the exact slug lookup below are the real guard.
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page read for routing, no state change.
         $page = isset($_GET['page']) && is_string($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : '';
         if (!preg_match('/^[A-Za-z0-9_-]+$/', $page)) {
@@ -237,9 +236,11 @@ class SubPageRegistry
                 'order'         => 30,
                 // Visible in both editions: opens the real editor when
                 // module-theme-options is present, otherwise the gated placeholder.
+                // Gone entirely when the theme switched the module off.
                 'show_if'       => fn($container = null): bool =>
-                    AvailableModulesRegistry::isAvailable($this->container, 'theme_options')
-                    || $this->config->edition() === 'base',
+                    !Bootstrap::moduleDisabled('theme_options')
+                    && (AvailableModulesRegistry::isAvailable($this->container, 'theme_options')
+                        || $this->config->edition() === 'base'),
             ],
             'fonts' => [
                 'menu_title'    => __('Fonts Library', 'jkd-toolkit'),
@@ -247,9 +248,11 @@ class SubPageRegistry
                 'order'         => 40,
                 // Visible in both editions: real Fonts Library when its module is
                 // present, the gated placeholder otherwise.
+                // Gone entirely when the theme switched the module off.
                 'show_if'       => fn($container = null): bool =>
-                    AvailableModulesRegistry::isAvailable($this->container, 'fonts_library')
-                    || $this->config->edition() === 'base',
+                    !Bootstrap::moduleDisabled('fonts_library')
+                    && (AvailableModulesRegistry::isAvailable($this->container, 'fonts_library')
+                        || $this->config->edition() === 'base'),
             ],
             'demo-import' => [
                 'menu_title'    => __('Demo Import', 'jkd-toolkit'),
@@ -280,7 +283,7 @@ class SubPageRegistry
             return null;
         }
 
-        // Dashboard reuses the parent slug - `JkdToolkit` (no suffix). WordPress
+        // Dashboard reuses the parent slug - `jkd-toolkit` (no suffix). WordPress
         // routes the parent menu callback there by convention.
         $slug = $sanitizedId === 'dashboard'
             ? self::PARENT_SLUG
@@ -299,7 +302,7 @@ class SubPageRegistry
             'slug'          => $slug,
             'page_title'    => isset($entry['page_title']) && is_string($entry['page_title']) ? $entry['page_title'] : $menuTitle,
             'menu_title'    => $menuTitle,
-            'capability'    => isset($entry['capability']) && is_string($entry['capability']) ? $entry['capability'] : 'manage_options',
+            'capability'    => isset($entry['capability']) && is_string($entry['capability']) ? $entry['capability'] : 'edit_theme_options',
             'startup_route' => $startupRoute,
             'order'         => isset($entry['order']) && is_int($entry['order']) ? $entry['order'] : 50,
             'requires'      => isset($entry['requires']) && is_string($entry['requires']) ? $entry['requires'] : null,

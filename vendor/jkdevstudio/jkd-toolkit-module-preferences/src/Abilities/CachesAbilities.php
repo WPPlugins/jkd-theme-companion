@@ -14,11 +14,11 @@ use JkdToolkit\Api\Rest\CachesRestController;
  * list here would go stale the first time a module added one.
  *
  * The lock and the throttle are the REST controller's, not this ability's: a
- * caller that has already run this in the last few minutes is told so instead of
+ * caller that has already run this in the last 90 seconds is told so instead of
  * silently re-running a pass that hammers the Hub.
  *
  * Capability-gated, never license-gated - a Lite site refreshes caches too.
- * MCP exposure is owned by module-ai's explicit ability list.
+ * MCP exposure is owned by module-mcp's FrameworkTools list.
  */
 final class CachesAbilities
 {
@@ -37,7 +37,7 @@ final class CachesAbilities
                     'error'       => ['type' => 'string'],
                 ],
             ],
-            'permission_callback' => static fn(): bool => current_user_can('manage_options'),
+            'permission_callback' => static fn(): bool => current_user_can('edit_theme_options'),
             'execute_callback'    => fn(array $input = []): array => $this->invalidate(),
             'meta'                => ['show_in_rest' => true],
         ]);

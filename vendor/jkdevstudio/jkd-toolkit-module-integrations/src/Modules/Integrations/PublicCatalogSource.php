@@ -11,18 +11,20 @@ use JkdToolkit\Services\PublicCatalogClient;
  *
  * Reads the no-auth public catalog (via PublicCatalogClient - source_id only)
  * and feeds it into the existing integrations pipeline:
- *   - registers each entry as an `external` descriptor (free ones carry a
- *     download_url to install from; gated ones are locked);
- *   - confirms every catalog slug so IntegrationsModule surfaces them
- *     (externals are otherwise dropped until confirmed).
+ *   - registers each entry as a gated `external` descriptor (it installs
+ *     through the Pro Hub layer; here it is listed and locked);
+ *   - confirms every catalog slug through `hub_confirmed` (a Hub external the
+ *     Hub does not confirm reads as unsupported, or offline while the Hub has
+ *     never answered).
  *
  * The public catalogue is ALWAYS the baseline - even when the Hub catalog layer
  * (module-integrations-hub, Pro) is active. Pro must be a strict superset of
  * Lite: anything Lite surfaces here Pro surfaces too. The Pro layer hooks the
  * SAME `register` filter at a later priority and OVERLAYS its authorized data
  * (full catalogue, install packages, un-gating licensed integrations) onto these
- * descriptors by slug, so there is no double-registration - last-write-wins per
- * slug in the registrar, and the Pro overlay mutates the matching entry in place.
+ * descriptors by slug, so there is no double-registration - the Pro overlay
+ * mutates the matching entry in place, and IntegrationsModule collapses what is
+ * left to one entry per slug.
  */
 final class PublicCatalogSource
 {
@@ -114,10 +116,16 @@ final class PublicCatalogSource
 
     /**
      * @param  mixed $confirmed
-     * @return array<string, bool>
+     * @return array<string, bool>|null null while the Hub has never answered
      */
-    public function confirm(mixed $confirmed): array
+    public function confirm(mixed $confirmed): ?array
     {
+        // Unknown stays unknown: a Hub that never answered confirms nothing and
+        // denies nothing (IntegrationsModule then fails open, as "offline").
+        if (!$this->catalog->integrationsKnown()) {
+            return is_array($confirmed) ? $confirmed : null;
+        }
+
         $set = is_array($confirmed) ? $confirmed : [];
         foreach ($this->catalog->integrations() as $item) {
             if (isset($item['id']) && is_string($item['id'])) {

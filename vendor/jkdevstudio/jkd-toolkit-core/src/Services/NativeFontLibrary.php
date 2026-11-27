@@ -14,8 +14,7 @@ namespace JkdToolkit\Services;
  * address to a third party (what the GDPR rulings against embedded Google Fonts are
  * about) and breaks the day the remote URL changes.
  *
- * Lives in core because demo import needs it in the Lite bundle, which has no
- * Customizer module. Needs WordPress 6.5+; below that every install returns false.
+ * Lives in core because it is shared by packages that do not require each other. Needs WordPress 6.5+; below that every install returns false.
  * Never throws.
  */
 final class NativeFontLibrary
@@ -35,7 +34,7 @@ final class NativeFontLibrary
      * Install a Google family as local files: the declared variants, only the
      * declared subsets. An existing family gets only the faces it is missing.
      *
-     * @param list<string> $variants Google labels ('400', '700italic'); [] = 400.
+     * @param list<string> $variants Google labels ('400', '700italic', '100..900'); [] = 400.
      * @param list<string> $subsets  Subset names ('latin', 'cyrillic'); [] = latin.
      */
     public function installGoogle(string $family, array $variants = [], array $subsets = []): bool
@@ -53,7 +52,7 @@ final class NativeFontLibrary
      * stored as a local file is skipped; one still pointing at a remote URL is
      * replaced once its local copy is written.
      *
-     * @param list<array{weight?:string,style?:string,url?:string,unicodeRange?:string}> $faces
+     * @param list<array{weight?:string,style?:string,url?:string,unicodeRange?:string,file?:string}> $faces
      */
     public function installFaces(string $family, array $faces): bool
     {
@@ -86,11 +85,13 @@ final class NativeFontLibrary
                 continue;
             }
 
-            $name = $this->download(
-                $url,
-                $dir['path'],
-                $slug . '-' . preg_replace('/[^a-z0-9]+/', '-', strtolower($weight . '-' . $style)) . '-' . substr(md5($url), 0, 8)
-            );
+            // A face that names its file keeps that name, unless a file by that name
+            // is already here: Site Editor Styles load a face by its file URL.
+            $file = sanitize_file_name(basename((string) ($face['file'] ?? '')));
+            $base = $file !== '' && !file_exists($dir['path'] . '/' . $file)
+                ? pathinfo($file, PATHINFO_FILENAME)
+                : $slug . '-' . preg_replace('/[^a-z0-9]+/', '-', strtolower($weight . '-' . $style)) . '-' . substr(md5($url), 0, 8);
+            $name = $this->download($url, $dir['path'], $base);
             if ($name === null) {
                 continue;
             }
@@ -144,30 +145,6 @@ final class NativeFontLibrary
         return $local !== [] || $remote !== [];
     }
 
-    /**
-     * Google labels ('400', '700italic') of the family's faces that are not local
-     * files - the variants installGoogle() needs to replace them.
-     *
-     * @return list<string>
-     */
-    public function remoteVariants(string $family): array
-    {
-        $dir  = $this->fontDir();
-        $post = $dir !== null ? $this->findFamily(trim($family)) : null;
-        if ($post === null) {
-            return [];
-        }
-
-        $out = [];
-        foreach ($this->faces((int) $post->ID, $dir['url']) as $face) {
-            if (!$face['local']) {
-                $out[] = $face['weight'] . ($face['style'] === 'italic' ? 'italic' : '');
-            }
-        }
-
-        return array_values(array_unique($out));
-    }
-
     private function findFamily(string $family): ?object
     {
         $slug = sanitize_title($family);
@@ -190,7 +167,7 @@ final class NativeFontLibrary
         return null;
     }
 
-    /** @return list<array{id:int,weight:string,style:string,range:string,local:bool}> */
+    /** @return list<array{id:int,weight:string,style:string,range:string,local:bool,data:array<string,mixed>}> */
     private function faces(int $familyId, string $localUrl): array
     {
         $out = [];
@@ -212,6 +189,7 @@ final class NativeFontLibrary
                 'style'  => (string) ($data['fontStyle'] ?? 'normal'),
                 'range'  => (string) ($data['unicodeRange'] ?? ''),
                 'local'  => is_string($src) && str_starts_with($src, $localUrl . '/'),
+                'data'   => $data,
             ];
         }
 
@@ -278,7 +256,8 @@ final class NativeFontLibrary
     /**
      * Fetch the requested variants from Google Fonts CSS2. The discrete
      * `ital,wght@` tuples make Google return one static instance per requested
-     * weight/style (per subset) - even for a variable family.
+     * weight/style (per subset) - even for a variable family. A range tuple
+     * (`0,100..900`) returns one variable file per subset instead.
      *
      * @param  list<string> $variants
      * @param  list<string> $subsets
@@ -306,8 +285,8 @@ final class NativeFontLibrary
     }
 
     /**
-     * Split a variant label (`400`, `regular`, `italic`, `600italic`) into a
-     * `{weight, style}` pair.
+     * Split a variant label (`400`, `regular`, `italic`, `600italic`, or a
+     * variable range `100..900` / `100..900italic`) into a `{weight, style}` pair.
      *
      * @return array{weight:string,style:string}
      */
@@ -320,7 +299,7 @@ final class NativeFontLibrary
         if ($variant === 'italic') {
             return ['weight' => '400', 'style' => 'italic'];
         }
-        $weight = preg_replace('/[^0-9]/', '', $variant);
+        $weight = preg_match('/^(\d+\.\.\d+)/', $variant, $range) ? $range[1] : preg_replace('/[^0-9]/', '', $variant);
 
         return [
             'weight' => $weight !== '' ? $weight : '400',

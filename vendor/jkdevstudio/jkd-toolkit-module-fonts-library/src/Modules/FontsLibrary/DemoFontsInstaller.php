@@ -93,6 +93,8 @@ final class DemoFontsInstaller
     /**
      * Download a custom family's files into uploads/<theme>/fonts/<slug>/<weight>[-italic].<ext>
      * and record them the way FontUploadService does. True when at least one file landed.
+     * A file with a `path` is copied from this site's uploads folder instead of downloaded
+     * (a settings migration moving fonts another plugin uploaded here).
      *
      * @param array<mixed> $files
      */
@@ -115,9 +117,10 @@ final class DemoFontsInstaller
 
         foreach ($files as $file) {
             $url    = is_array($file) ? (string) ($file['url'] ?? '') : '';
+            $local  = is_array($file) ? (string) ($file['path'] ?? '') : '';
             $weight = is_array($file) ? (int) ($file['weight'] ?? 0) : 0;
             $style  = is_array($file) ? (string) ($file['style'] ?? 'normal') : '';
-            $ext    = strtolower(pathinfo((string) wp_parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
+            $ext    = strtolower(pathinfo($local !== '' ? $local : (string) wp_parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
 
             if (
                 !in_array($ext, self::EXTENSIONS, true)
@@ -127,15 +130,21 @@ final class DemoFontsInstaller
                 continue;
             }
 
-            $tmp = download_url($url);
-            if (is_wp_error($tmp)) {
-                continue;
-            }
-
             $name = $weight . ($style === 'italic' ? '-italic' : '') . '.' . $ext;
             $path = $dir . '/' . $name;
-            $ok   = $this->isFontFile($tmp) && wp_mkdir_p($dir) && copy($tmp, $path);
-            wp_delete_file($tmp);
+            if ($local !== '') {
+                $real = realpath($local);
+                $base = realpath($uploads['basedir']);
+                $ok   = $real !== false && $base !== false && str_starts_with($real, $base . DIRECTORY_SEPARATOR)
+                    && $this->isFontFile($real) && wp_mkdir_p($dir) && copy($real, $path);
+            } else {
+                $tmp = download_url($url);
+                if (is_wp_error($tmp)) {
+                    continue;
+                }
+                $ok = $this->isFontFile($tmp) && wp_mkdir_p($dir) && copy($tmp, $path);
+                wp_delete_file($tmp);
+            }
             if (!$ok) {
                 continue;
             }

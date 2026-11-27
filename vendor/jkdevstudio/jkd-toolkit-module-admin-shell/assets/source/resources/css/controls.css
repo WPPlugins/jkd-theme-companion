@@ -1,0 +1,69 @@
+/* ─── Custom range slider ─────────────────────────────────────────── */
+#jkd-toolkit-app .jkd-range {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: #e5e7eb; /* gray-200 */
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+#jkd-toolkit-app .jkd-range::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--jkd-toolkit-accent) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+  cursor: grab;
+  transition: box-shadow 150ms ease, transform 150ms ease;
+}
+
+#jkd-toolkit-app .jkd-range::-webkit-slider-thumb:hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;
+  transform: scale(1.1);
+}
+
+#jkd-toolkit-app .jkd-range::-webkit-slider-thumb:active {
+  background: var(--jkd-toolkit-accent);
+  cursor: grabbing;
+}
+
+#jkd-toolkit-app .jkd-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--jkd-toolkit-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  cursor: grab;
+}
+
+#jkd-toolkit-app .jkd-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #e5e7eb;
+}
+
+#jkd-toolkit-app .jkd-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(var(--jkd-toolkit-accent-rgb), 0.2) !important;
+}
+
+/* ─── Deep-linked control flash ───────────────────────────────────────
+   A `?control=<id>` arrival (global search) scrolls the row into view and
+   tints it briefly so the eye lands on the right field in a long group. */
+#jkd-toolkit-app .jkd-control-flash {
+  animation: jkd-toolkit-control-flash 1.6s ease-out;
+  border-radius: 0.5rem;
+}
+
+@keyframes jkd-toolkit-control-flash {
+  0%, 40% { background-color: rgba(var(--jkd-toolkit-accent-rgb), 0.1); }
+  100% { background-color: transparent; }
+}

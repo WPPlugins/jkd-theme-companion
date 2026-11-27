@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Services\Rest;
 
-use JkdToolkit\Api\AbstractRestController;
+use JkdToolkit\Api\AppRestController;
 use JkdToolkit\Services\NotificationsService;
 use JkdToolkit\Support\Contracts\LicenseGateInterface;
 use WP_REST_Request;
@@ -20,10 +20,10 @@ use WP_REST_Response;
  *
  * There is deliberately NO push endpoint: notifications are pushed from PHP via
  * `\JkdToolkit\Notices::push()` only, so the web surface cannot inject arbitrary
- * admin messages. Admin-only (manage_options) via checkNonce, never
+ * admin messages. Admin-only (edit_theme_options) via checkNonce, never
  * license-gated.
  */
-class NotificationsRestController extends AbstractRestController
+class NotificationsRestController extends AppRestController
 {
     public function __construct(
         private readonly NotificationsService $notifications,

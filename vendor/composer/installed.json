@@ -2,8 +2,8 @@
     "packages": [
         {
             "name": "jkdevstudio/jkd-toolkit-core",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/core",
@@ -44,13 +44,13 @@
             "install-path": "../jkdevstudio/jkd-toolkit-core"
         },
         {
-            "name": "jkdevstudio/jkd-toolkit-module-admin-shell",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "name": "jkdevstudio/jkd-toolkit-core-app",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
-                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-admin-shell",
-                "reference": "30d7403eac58c1d091edcc8000624195436b2535"
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/core-app",
+                "reference": "921864371ce53b3c8d78d054ede5fd3051b0ed80"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
@@ -60,10 +60,10 @@
             "extra": {
                 "jkd-toolkit": {
                     "tier": "base",
-                    "module_id": "admin-shell",
+                    "module_id": null,
                     "bundles": [
-                        "base",
                         "bundled",
+                        "lite",
                         "pro"
                     ]
                 }
@@ -80,7 +80,52 @@
             "license": [
                 "GPL-2.0-or-later"
             ],
-            "description": "[BASE] Top-level admin menu, React SPA mount, sidebar, asset enqueue, /ping /nonce /bootstrap REST routes.",
+            "description": "[BASE] Core pieces every build with the admin app shares and the free theme never runs: the License / AI / Abilities / Templates / ThemeOptions facades, the Hub readers and circuit breaker, the Pro plugin helpers, secrets, the log, the front-end registry snapshot.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-core-app"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-admin-shell",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-admin-shell",
+                "reference": "915b197ad983dd407c94906c3d14d50e49ccaafd"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "admin-shell",
+                    "bundles": [
+                        "bundled",
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Top-level admin menu and submenus, React SPA mount, asset enqueue and bootstrap payload, promo dismissals (POST /dismissals).",
             "transport-options": {
                 "symlink": false,
                 "relative": false
@@ -89,18 +134,18 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-ai",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/pro/module-ai",
-                "reference": "6fb44408d32adc06017a44bb238a79a403c9bb58"
+                "reference": "8dd1af2dbad44d30bd85c18e0afa58bd08a995f4"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
                 "jkdevstudio/jkd-toolkit-module-info": "@dev",
-                "php": "^8.1",
-                "wordpress/mcp-adapter": "^0.5"
+                "php": "^8.1"
             },
             "type": "library",
             "extra": {
@@ -125,7 +170,7 @@
             "license": [
                 "GPL-2.0-or-later"
             ],
-            "description": "[PRO] AI + MCP: registers JkdToolkit abilities (core Abilities API), an MCP server (wordpress/mcp-adapter), and AI-assisted actions via the WordPress AI Client. Feature-detected (WP 7.0+).",
+            "description": "[PRO] AI: the AI page shell and the get-status ability. The MCP server lives in module-mcp (Pro only); AI-assisted actions in module-ai-assistant. Feature-detected (WP 7.0+).",
             "transport-options": {
                 "symlink": false,
                 "relative": false
@@ -134,15 +179,16 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-announcements",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-announcements",
-                "reference": "ce2610d17d9f3c242cc52868410a2b6e5a6b2940"
+                "reference": "a238ee0f877c1da5556efa508ed234d24242b922"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
                 "php": "^8.1"
             },
             "type": "library",
@@ -177,15 +223,16 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-changelog",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-changelog",
-                "reference": "09f2df33b3ab6d2305407d183980cde8ece43c43"
+                "reference": "5d257f6806e599517c42fc2af47245c90b280c0c"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
                 "php": "^8.1"
             },
             "type": "library",
@@ -219,16 +266,63 @@
             "install-path": "../jkdevstudio/jkd-toolkit-module-changelog"
         },
         {
-            "name": "jkdevstudio/jkd-toolkit-module-demo-import",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "name": "jkdevstudio/jkd-toolkit-module-dashboard",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
-                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-demo-import",
-                "reference": "76cb52a53ef26672274b45eedefbd5eed75430a3"
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-dashboard",
+                "reference": "0ca92ae46156459c9bb269ab75da0042f1ce9e7e"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
+                "jkdevstudio/jkd-toolkit-module-admin-shell": "@dev",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "jkd-toolkit": {
+                    "tier": "base",
+                    "module_id": "dashboard",
+                    "bundles": [
+                        "bundled",
+                        "lite",
+                        "pro"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "JkdToolkit\\": "src/"
+                },
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "[BASE] Theme dashboard overview page - subpage in JkdToolkit admin panel.",
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            },
+            "install-path": "../jkdevstudio/jkd-toolkit-module-dashboard"
+        },
+        {
+            "name": "jkdevstudio/jkd-toolkit-module-demo-import",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
+            "dist": {
+                "type": "path",
+                "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-demo-import",
+                "reference": "6bc17941a1256c908a1f3a2e883b8e72e6f785a6"
+            },
+            "require": {
+                "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
                 "php": "^8.1"
             },
             "type": "library",
@@ -254,7 +348,7 @@
             "license": [
                 "GPL-2.0-or-later"
             ],
-            "description": "[BASE] Demo content import (demos / pages / patterns / style kits) with preflight checks and rollback; free demos declared via JkdToolkit Config.",
+            "description": "[BASE] Demo content import (demos; pages through an add-on) with preflight checks and rollback; free demos come from the public Hub catalogue.",
             "transport-options": {
                 "symlink": false,
                 "relative": false
@@ -263,8 +357,8 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-demo-import-pages",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/pro/module-demo-import-pages",
@@ -307,15 +401,16 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-fonts-library",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-fonts-library",
-                "reference": "9a0867355ffd0e6c74f3637f00e9dedd0d3c3de8"
+                "reference": "ffdfaebf921c695dc84e27dbe59cc4ced8b8b49a"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
                 "jkdevstudio/jkd-toolkit-module-admin-shell": "@dev",
                 "php": "^8.1"
             },
@@ -351,15 +446,16 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-i18n",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-i18n",
-                "reference": "e9379c95f2ac06f268b741a00c50b89675cbe2a2"
+                "reference": "4515aae9070cddf6558a85c3c4fee011e9520717"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
                 "php": "^8.1"
             },
             "type": "library",
@@ -394,8 +490,8 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-i18n-polylang",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-i18n-polylang",
@@ -438,8 +534,8 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-i18n-wpml",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-i18n-wpml",
@@ -482,15 +578,16 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-info",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-info",
-                "reference": "f1b7c011dff5b5c9049995113be188e2e4f0defe"
+                "reference": "d42917c50a024bf88d1053135284c93e9ed7cbfa"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
                 "php": "^8.1"
             },
             "type": "library",
@@ -499,8 +596,8 @@
                     "tier": "base",
                     "module_id": "info",
                     "bundles": [
-                        "base",
                         "bundled",
+                        "lite",
                         "pro"
                     ]
                 }
@@ -526,15 +623,16 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-integrations",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-integrations",
-                "reference": "e7571734ea922d06afe8196d829e555828b5a02e"
+                "reference": "1a4a62ca4f707415b99d3007550b76e36ca02e45"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
                 "php": "^8.1"
             },
             "type": "library",
@@ -569,8 +667,8 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-lite-bridge",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-lite-bridge",
@@ -611,15 +709,16 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-notifications",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-notifications",
-                "reference": "e564d4c4286be9a025bf40d5a85c08c3799f276d"
+                "reference": "889ad8123c682cc1dabef788d8f80f2776660679"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
                 "php": "^8.1"
             },
             "type": "library",
@@ -645,7 +744,7 @@
             "license": [
                 "GPL-2.0-or-later"
             ],
-            "description": "[BASE] Notifications: local cross-module admin message manager (jkd_toolkit_notify) - inbox history + read/unread, surfaced in the top banner. No Hub dependency. Ships in JKD Theme Companion + Pro; base-tier notifications always arrive, Pro-module notifications only when those modules are active.",
+            "description": "[BASE] Notifications: local cross-module admin message manager (\\JkdToolkit\\Notices::push()) - inbox history + read/unread, surfaced in the top banner. No Hub dependency. Ships in JKD Theme Companion + Pro; base-tier notifications always arrive, Pro-module notifications only when those modules are active.",
             "transport-options": {
                 "symlink": false,
                 "relative": false
@@ -654,15 +753,16 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-preferences",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-preferences",
-                "reference": "3fadf7659b9dd80963d5d1ea3546d9a27b4fb1e5"
+                "reference": "f2eef5e1a50517fed45c217749a8780976a28c95"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
                 "php": "^8.1"
             },
             "type": "library",
@@ -697,15 +797,16 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-tools",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-tools",
-                "reference": "a82e231d73e9baf704276ad391ce2b998d9740db"
+                "reference": "ab5b2ee2a53579d1be390b847243aad3cbd73e2f"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
+                "jkdevstudio/jkd-toolkit-core-app": "@dev",
                 "php": "^8.1"
             },
             "type": "library",
@@ -740,12 +841,12 @@
         },
         {
             "name": "jkdevstudio/jkd-toolkit-module-upgrade",
-            "version": "v1.3.8",
-            "version_normalized": "1.3.8.0",
+            "version": "v1.5.18",
+            "version_normalized": "1.5.18.0",
             "dist": {
                 "type": "path",
                 "url": "/home/runner/work/jkd-toolkit/jkd-toolkit/packages/base/module-upgrade",
-                "reference": "ad3ffbe7f81fb28d3f710009a01705bf448d9f57"
+                "reference": "d8a631adabc848b6b9cfa0ee5d986e4ac4ba4a9b"
             },
             "require": {
                 "jkdevstudio/jkd-toolkit-core": "@dev",
@@ -758,7 +859,6 @@
                     "tier": "base",
                     "module_id": "upgrade",
                     "bundles": [
-                        "base",
                         "lite"
                     ]
                 }
@@ -781,136 +881,6 @@
                 "relative": false
             },
             "install-path": "../jkdevstudio/jkd-toolkit-module-upgrade"
-        },
-        {
-            "name": "wordpress/mcp-adapter",
-            "version": "v0.5.0",
-            "version_normalized": "0.5.0.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/WordPress/mcp-adapter.git",
-                "reference": "7bfc49f46b3ea7544dded49d5a606089f825a80b"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/WordPress/mcp-adapter/zipball/7bfc49f46b3ea7544dded49d5a606089f825a80b",
-                "reference": "7bfc49f46b3ea7544dded49d5a606089f825a80b",
-                "shasum": ""
-            },
-            "require": {
-                "ext-json": "*",
-                "php": "^7.4 || ^8.0",
-                "wordpress/php-mcp-schema": "^0.1.0"
-            },
-            "require-dev": {
-                "automattic/vipwpcs": "^3.0",
-                "php-stubs/wordpress-stubs": "^6.9",
-                "php-stubs/wp-cli-stubs": "^2.12",
-                "phpcompatibility/php-compatibility": "10.x-dev as 9.99.99",
-                "phpcompatibility/phpcompatibility-wp": "^2.1",
-                "phpstan/extension-installer": "^1.3",
-                "phpstan/php-8-stubs": "^0.4.24",
-                "phpstan/phpstan": "^2.1.22",
-                "phpstan/phpstan-deprecation-rules": "^2.0.3",
-                "phpunit/phpunit": "^9.6",
-                "slevomat/coding-standard": "^8.0",
-                "szepeviktor/phpstan-wordpress": "^2.0",
-                "wp-phpunit/wp-phpunit": "^6.5",
-                "wpackagist-plugin/plugin-check": "^1.6",
-                "yoast/phpunit-polyfills": "^4.0"
-            },
-            "time": "2026-04-14T12:12:58+00:00",
-            "type": "wordpress-plugin",
-            "extra": {
-                "installer-paths": {
-                    "vendor/{$vendor}/{$name}/": [
-                        "wpackagist-plugin/plugin-check"
-                    ]
-                }
-            },
-            "installation-source": "dist",
-            "autoload": {
-                "psr-4": {
-                    "WP\\MCP\\": "includes/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "GPL-2.0-or-later"
-            ],
-            "authors": [
-                {
-                    "name": "WordPress AI Team",
-                    "homepage": "https://make.wordpress.org/ai/"
-                }
-            ],
-            "description": "Adapter for Abilities API, letting WordPress abilities to be used as MCP tools, resources or prompts",
-            "homepage": "https://github.com/wordpress/mcp-adapter",
-            "keywords": [
-                "abilities-api",
-                "adapter",
-                "ai",
-                "api",
-                "integration",
-                "mcp",
-                "model-context-protocol",
-                "wordpress"
-            ],
-            "support": {
-                "issues": "https://github.com/wordpress/mcp-adapter/issues",
-                "source": "https://github.com/wordpress/mcp-adapter"
-            },
-            "install-path": "../wordpress/mcp-adapter"
-        },
-        {
-            "name": "wordpress/php-mcp-schema",
-            "version": "v0.1.3",
-            "version_normalized": "0.1.3.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/WordPress/php-mcp-schema",
-                "reference": "b2fcf97aa023ce46e9f03493c194a72d5a46bea2"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/WordPress/php-mcp-schema/zipball/b2fcf97aa023ce46e9f03493c194a72d5a46bea2",
-                "reference": "b2fcf97aa023ce46e9f03493c194a72d5a46bea2",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=7.4"
-            },
-            "require-dev": {
-                "phpstan/phpstan": "^1.10"
-            },
-            "time": "2026-08-10T09:12:14+00:00",
-            "type": "library",
-            "installation-source": "dist",
-            "autoload": {
-                "psr-4": {
-                    "WP\\McpSchema\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "GPL-2.0-or-later"
-            ],
-            "authors": [
-                {
-                    "name": "WordPress",
-                    "homepage": "https://wordpress.org"
-                }
-            ],
-            "description": "PHP DTOs for the Model Context Protocol (MCP) specification",
-            "homepage": "https://github.com/WordPress/php-mcp-schema",
-            "keywords": [
-                "dto",
-                "mcp",
-                "model-context-protocol",
-                "php",
-                "schema"
-            ],
-            "install-path": "../wordpress/php-mcp-schema"
         }
     ],
     "dev": false,

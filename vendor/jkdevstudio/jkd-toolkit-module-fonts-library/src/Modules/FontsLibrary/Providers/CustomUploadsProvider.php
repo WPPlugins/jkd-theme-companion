@@ -21,7 +21,7 @@ class CustomUploadsProvider implements FontProviderInterface
     ) {}
 
     public function slug(): string  { return 'custom'; }
-    public function label(): string { return 'Custom uploads'; }
+    public function label(): string { return __('Custom uploads', 'jkd-toolkit'); }
     public function needsAuth(): bool { return false; }
     public function isConfigured(): bool { return true; }
 

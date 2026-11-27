@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Demo\Export;
 
+use JkdToolkit\Demo\Pack\PackImportService;
+use JkdToolkit\Demo\Remap\IdMap;
+use JkdToolkit\Demo\Remap\IdRemapper;
+
 /**
  * Demo pack export - builds a portable, typed JSON pack from this site.
  *
@@ -51,6 +55,7 @@ final class ExportService
         'attachment', 'revision', 'nav_menu_item', 'custom_css',
         'customize_changeset', 'wp_block', 'oembed_cache', 'user_request',
         'wp_template', 'wp_template_part', 'wp_global_styles', 'wp_navigation',
+        'wp_font_family', 'wp_font_face',
     ];
 
     /**
@@ -63,6 +68,7 @@ final class ExportService
     private const TEMPLATE_TYPES = [
         'wp_template', 'wp_template_part', 'wp_global_styles', 'wp_block', 'wp_navigation',
     ];
+
 
     /** Post meta keys dropped from every entry (editor cruft, never content). */
     private const SKIP_META = [
@@ -103,12 +109,12 @@ final class ExportService
     private const SETTINGS_KEYS = [
         'show_on_front', 'page_on_front', 'page_for_posts',
         'posts_per_page', 'default_category', 'default_comment_status',
-        'sticky_posts',
+        'sticky_posts', 'wp_page_for_privacy_policy',
     ];
 
     /**
      * Options whose value is an id into the pack, as `option name => namespace`.
-     * EMPTY by design - the toolkit names no third-party option. A consumer
+     * Only WordPress's own - the toolkit names no third-party option. A consumer
      * declares its own through `jkd-toolkit/demo_import/id_options`, which the
      * IMPORT reads too, so the pair is declared once.
      */
@@ -136,13 +142,20 @@ final class ExportService
      *   types: list<array{type:string,label:string,items:list<array{id:int,title:string}>}>,
      *   media_total: int,
      *   has_settings: bool,
+     *   has_widgets: bool, widget_count: int,
+     *   has_theme_options: bool, has_customizer: bool,
+     *   has_fonts: bool, font_count: int,
+     *   has_menus: bool, menu_count: int,
+     *   has_templates: bool, template_count: int,
      *   plugins: list<array{slug:string,name:string,source:string,active:bool}>,
-     *   integrations: list<array{slug:string,name:string,active:bool}>
+     *   integrations: list<array{slug:string,name:string,active:bool,requires:list<array{slug:string,name:string,status:string}>}>
      * }
      */
     public function getExportableContent(): array
     {
-        $postTypes = get_post_types(['show_ui' => true], 'objects');
+        // can_export, as core Tools > Export: a plugin's hidden types (forms,
+        // variations) have no screen of their own but are still its content.
+        $postTypes = get_post_types(['show_ui' => true], 'objects') + get_post_types(['can_export' => true], 'objects');
 
         $types = [];
         foreach ($postTypes as $type => $object) {
@@ -184,6 +197,7 @@ final class ExportService
 
         $widgets   = $this->widgetAreasEntry();
         $fontCount = count((array) ($this->fontsEntry(true, [])['library'] ?? []));
+        $templates = $this->templateIds();
 
         return [
             'types'              => $types,
@@ -201,8 +215,8 @@ final class ExportService
             // template parts, and half a menu is not a menu.
             'has_menus'          => $this->menuItemIds() !== [],
             'menu_count'         => count((array) wp_get_nav_menus()),
-            'has_templates'      => $this->templateIds() !== [],
-            'template_count'     => count($this->templateIds()),
+            'has_templates'      => $templates !== [],
+            'template_count'     => count($templates),
             'plugins'            => $this->declarablePlugins(),
             'integrations'       => array_values(array_map(
                 static fn(array $row): array => [
@@ -229,11 +243,17 @@ final class ExportService
     /**
      * Build a typed JSON pack for the selection.
      *
+     * @param  string       $type             'demo' | 'page' (anything else becomes 'demo').
      * @param  list<int>    $postIds          Hand-picked content IDs.
      * @param  string       $mediaMode        'used' (only referenced) | 'all' | 'none'.
      * @param  bool         $includeSettings  Fold in the content-settings group.
      * @param  list<string> $requiredPlugins      Selected plugin slugs (validated against the installed set).
      * @param  list<string> $requiredIntegrations Selected JkdToolkit integration slugs (validated against the registry).
+     * @param  bool         $includeWidgets       Ship the block-widget areas.
+     * @param  bool         $includeThemeOptions  Ship the public Theme Options values.
+     * @param  bool         $includeCustomizer    Ship the Customizer values and theme mods.
+     * @param  bool         $includeMenus         Ship every menu (classic and block).
+     * @param  bool         $includeTemplates     Ship the theme's templates, parts, Styles, patterns and block menus.
      * @param  bool         $includeFonts     Ship the whole font library, not only the picked families.
      * @return array{filename:string,type:string,json:string,counts:array{posts:int,media:int},dropped:list<string>}
      */
@@ -272,10 +292,11 @@ final class ExportService
             static fn(int $id): bool => $id > 0
         )));
 
-        // Content entries (never attachments - those ride in the media array).
+        // Content entries (never attachments - those ride in the media array). An id
+        // with no post behind it is skipped: it would ship as an empty entry.
         $contentIds = array_values(array_filter(
             $postIds,
-            static fn(int $id): bool => get_post_type($id) !== 'attachment'
+            static fn(int $id): bool => !in_array(get_post_type($id), [false, 'attachment'], true)
         ));
 
         // Menus and templates are POSTS too (nav_menu_item, wp_template,
@@ -290,12 +311,22 @@ final class ExportService
             $contentIds = array_merge($contentIds, $this->templateIds());
         }
         $contentIds = array_values(array_unique($contentIds));
+        // A page pack is the page alone: it lands in a site that keeps its own posts.
+        // It still brings the synced patterns and navigation its blocks render.
+        // Widgets are read first: a sidebar's hand-picked listing points at posts too.
+        $widgets    = $includeWidgets ? $this->widgetAreasEntry() : [];
+        $contentIds = $this->withReferencedPosts(
+            $contentIds,
+            $type !== 'page',
+            array_values(array_map(static fn($instance): string => (string) ($instance['content'] ?? ''), (array) ($widgets['widget_block'] ?? []))),
+            self::widgetRefIds($widgets, IdMap::POSTS),
+        );
 
         $content = array_map(fn(int $id) => $this->contentEntry($id), $contentIds);
 
         // Every term the selection touches, ancestors included, as a first-class
         // block. Content entries reference these by SOURCE id.
-        $terms = $this->termEntries($contentIds);
+        $terms = $this->termEntries($contentIds, self::widgetRefIds($widgets, IdMap::TERMS));
 
         // Authors, by login. Never emails - a pack is a published artefact.
         $users = $this->userEntries($content);
@@ -303,7 +334,6 @@ final class ExportService
         $settings = $includeSettings ? $this->settingsEntries() : [];
 
         // Standalone site-data blocks - each shipped only when opted in.
-        $widgets      = $includeWidgets ? $this->widgetAreasEntry() : [];
         $themeOptions = $includeThemeOptions ? $this->themeOptionsEntry() : [];
         $customizer   = $includeCustomizer ? $this->customizerEntry() : [];
         // The fonts the pickers point AT - always, whether or not the whole library
@@ -311,6 +341,12 @@ final class ExportService
         // target site has never heard of, and every heading silently falls back to
         // the theme default. A page pack stays content and media only.
         $fonts        = $type === 'page' ? [] : $this->fontsEntry($includeFonts, [$themeOptions, $customizer, $content]);
+        // Styles name the Font Library's faces by file URL; without the files every
+        // one of those fonts falls back on the target.
+        $native = $includeTemplates && $type !== 'page' && function_exists('get_posts') ? $this->nativeLibraryEntry() : [];
+        if ($native !== []) {
+            $fonts['native'] = $native;
+        }
 
         // WordPress's OWN customizer store (`theme_mods_<stylesheet>`) - custom_logo,
         // header_image, nav_menu_locations, background_color. Distinct from the
@@ -362,24 +398,218 @@ final class ExportService
         ];
     }
 
-    /** Every nav_menu_item on the site - a menu is only meaningful whole. @return list<int> */
-    private function menuItemIds(): array
+    /**
+     * The selection plus every post it points at through a builder id key (an
+     * Elementor Template widget's `template_id`, a posts widget's `..._post_ids`),
+     * followed to the end of the chain.
+     *
+     * The importer can only map what the pack carries and drops the rest, so a
+     * page built from Template widgets whose templates were not picked imported
+     * as an empty page. The keys are the importer's own, so the two sides agree on
+     * what a reference is.
+     *
+     * `$documents` are block documents that are not posts (the exported widgets):
+     * a sidebar's hand-picked listing needs its posts in the pack just the same.
+     *
+     * @param  list<int>    $ids
+     * @param  bool         $followPicks Follow picked posts too, not only patterns and block menus.
+     * @param  list<string> $documents
+     * @param  list<int>    $extraRefs Posts named outside block markup (a classic widget's pick).
+     * @return list<int>
+     */
+    private function withReferencedPosts(array $ids, bool $followPicks = true, array $documents = [], array $extraRefs = []): array
     {
-        return $this->idsOfTypes(['nav_menu_item'], ['publish', 'draft']);
-    }
+        // An exclude list names posts the widget must NOT show - not ones it needs.
+        $keys = array_filter(
+            (array) apply_filters('jkd-toolkit/demo_import/id_list_keys', PackImportService::ID_LIST_KEYS),
+            static fn($namespace, $pattern): bool => $namespace === IdMap::POSTS && !str_contains((string) $pattern, 'exclude'),
+            ARRAY_FILTER_USE_BOTH,
+        );
+        // Internal types never travel; templates and reusable blocks do.
+        $skip = [false, ...array_diff(self::SKIP_TYPES, self::TEMPLATE_TYPES)];
+        // A page lands in a finished site: its synced patterns come along, the
+        // site's own menus stay in charge.
+        if (!$followPicks) {
+            $skip[] = 'wp_navigation';
+        }
+        $seen  = array_fill_keys($ids, true);
+        $queue = $ids;
+        $refs  = $extraRefs;
+        foreach ($documents as $document) {
+            array_push($refs, ...self::blockPostIds($document, $followPicks));
+        }
 
-    /** wp_template / wp_template_part / wp_global_styles / wp_block / wp_navigation. @return list<int> */
-    private function templateIds(): array
-    {
-        return $this->idsOfTypes(self::TEMPLATE_TYPES, ['publish', 'draft', 'auto-draft']);
+        while (true) {
+            foreach ($refs as $ref) {
+                if (isset($seen[$ref])
+                    || !in_array(get_post_status($ref), ['publish', 'draft', 'private', 'pending'], true)
+                    || in_array(get_post_type($ref), $skip, true)) {
+                    continue;
+                }
+                $seen[$ref] = true;
+                $queue[]    = $ref;
+                $ids[]      = $ref;
+            }
+            if ($queue === []) {
+                break;
+            }
+
+            $id   = (int) array_pop($queue);
+            $refs = self::blockPostIds((string) get_post_field('post_content', $id), $followPicks);
+            if ($followPicks) {
+                foreach ((array) get_post_meta($id) as $values) {
+                    foreach ((array) $values as $raw) {
+                        array_push($refs, ...$this->postIdsIn($this->decodeMeta($raw), $keys));
+                    }
+                }
+            }
+        }
+
+        return $ids;
     }
 
     /**
-     * @param  list<string> $types
-     * @param  list<string> $statuses
+     * Post ids a block document names through an attribute the importer remaps
+     * ({@see IdRemapper::blockRefSpecs()}): a synced pattern or block menu `ref`, a
+     * Query Loop's parents, a theme block's post picker. The importer drops a
+     * reference it cannot map, so a hand-picked listing whose posts were left out
+     * imports short. An exclude list is not followed.
+     *
+     * @param  bool $followPicks False follows `ref` only (patterns and block menus).
      * @return list<int>
      */
-    private function idsOfTypes(array $types, array $statuses): array
+    public static function blockPostIds(string $content, bool $followPicks = true): array
+    {
+        if (!str_contains($content, '<!-- wp:')) {
+            return [];
+        }
+        $specs = IdRemapper::blockRefSpecs((array) apply_filters('jkd-toolkit/demo_import/block_refs', []));
+        preg_match_all(IdRemapper::BLOCK_DELIMITER, $content, $matches, PREG_SET_ORDER);
+
+        $ids = [];
+        foreach ($matches as $match) {
+            $name  = str_contains($match[1], '/') ? $match[1] : 'core/' . $match[1];
+            $attrs = json_decode($match[2], true);
+            if (!is_array($attrs)) {
+                continue;
+            }
+            foreach ($specs[$name] ?? [] as $spec) {
+                $path = (string) ($spec['path'] ?? '');
+                if (($spec['ns'] ?? '') !== IdMap::POSTS || str_contains($path, 'exclude') || (!$followPicks && $path !== 'ref')) {
+                    continue;
+                }
+                foreach (self::valuesAt($attrs, explode('.', $path)) as $value) {
+                    if ((is_int($value) || (is_string($value) && ctype_digit($value))) && (int) $value > 0) {
+                        $ids[] = (int) $value;
+                    }
+                }
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * The values a dot path (`*` = every child) lands on.
+     *
+     * @param  list<string> $segments
+     * @return list<mixed>
+     */
+    private static function valuesAt(mixed $node, array $segments): array
+    {
+        if ($segments === []) {
+            return [$node];
+        }
+        if (!is_array($node)) {
+            return [];
+        }
+        $segment  = array_shift($segments);
+        $children = $segment === '*' ? array_values($node) : (array_key_exists($segment, $node) ? [$node[$segment]] : []);
+
+        return array_merge([], ...array_map(static fn($child): array => self::valuesAt($child, $segments), $children));
+    }
+
+    /** A JSON or serialized meta value as an array, or null for a plain one. */
+    private function decodeMeta(mixed $raw): ?array
+    {
+        if (is_array($raw)) {
+            return $raw;
+        }
+        if (!is_string($raw) || $raw === '') {
+            return null;
+        }
+        $value = $raw[0] === '[' || $raw[0] === '{'
+            ? json_decode($raw, true)
+            : PackImportService::unserializeSafely($raw);
+
+        return is_array($value) ? $value : null;
+    }
+
+    /**
+     * Post ids held under a matching key anywhere in a decoded document.
+     *
+     * @param  array<mixed>|null    $node
+     * @param  array<string,string> $keys key regex => namespace
+     * @return list<int>
+     */
+    private function postIdsIn(?array $node, array $keys): array
+    {
+        $out = [];
+        foreach ((array) $node as $key => $value) {
+            if (is_string($key) && $this->matchesAny($key, array_keys($keys))) {
+                foreach ((array) $value as $id) {
+                    if (is_numeric($id) && (int) $id > 0) {
+                        $out[] = (int) $id;
+                    }
+                }
+            } elseif (is_array($value)) {
+                array_push($out, ...$this->postIdsIn($value, $keys));
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Every classic menu item and block menu on the site - a menu is only meaningful
+     * whole, and the import folds both types into one Menus group.
+     *
+     * @return list<int>
+     */
+    private function menuItemIds(): array
+    {
+        return $this->idsOfTypes(['nav_menu_item', 'wp_navigation'], ['publish', 'draft']);
+    }
+
+    /**
+     * The running theme's templates, parts and Styles, plus every pattern and block
+     * menu. Templates and Styles are scoped by the `wp_theme` term and the import
+     * rewrites that term to the target theme, so another theme's leftovers on the demo
+     * site would land as this theme's, and the last one in the file would win.
+     *
+     * @return list<int>
+     */
+    private function templateIds(): array
+    {
+        $themed = function_exists('get_stylesheet') ? $this->idsOfTypes(PackImportService::THEME_TYPES, ['publish', 'draft'], [[
+            'taxonomy' => 'wp_theme',
+            'field'    => 'slug',
+            'terms'    => get_stylesheet(),
+        ]]) : [];
+
+        return array_values(array_unique(array_merge(
+            $themed,
+            $this->idsOfTypes(array_diff(self::TEMPLATE_TYPES, PackImportService::THEME_TYPES), ['publish', 'draft']),
+        )));
+    }
+
+    /**
+     * @param  list<string>             $types
+     * @param  list<string>             $statuses
+     * @param  list<array<string,mixed>> $taxQuery
+     * @return list<int>
+     */
+    private function idsOfTypes(array $types, array $statuses, array $taxQuery = []): array
     {
         $registered = array_values(array_filter($types, 'post_type_exists'));
         if ($registered === []) {
@@ -391,6 +621,8 @@ final class ExportService
             'post_status'      => $statuses,
             'numberposts'      => -1,
             'fields'           => 'ids',
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- a one-off export, scoped to one theme term.
+            'tax_query'        => $taxQuery,
             // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- raw export/import, filters must not mutate content.
             'suppress_filters' => true,
         ]);
@@ -402,8 +634,8 @@ final class ExportService
      * The authors the exported content refers to.
      *
      * Login + display name ONLY. A pack is published, so an email address must never
-     * ride inside one; and the import side resolves by login anyway (matching a
-     * numeric user id across sites is meaningless).
+     * ride inside one; and the import files every post under the site's own
+     * administrator anyway.
      *
      * @param  list<array<string,mixed>> $content
      * @return list<array{login:string,display_name:string}>
@@ -597,27 +829,18 @@ final class ExportService
             return;
         }
 
+        $files    = $this->nativeFaces((int) $family->ID);
         $variants = [];
-        $files    = [];
         $google   = true;
-        foreach (get_posts(['post_type' => 'wp_font_face', 'post_parent' => $family->ID, 'posts_per_page' => -1, 'post_status' => 'publish']) as $face) {
-            $data   = json_decode((string) $face->post_content, true);
-            $src    = is_array($data) ? $data['src'] ?? '' : '';
-            $src    = is_array($src) ? (string) reset($src) : (string) $src;
-            $weight = (string) ($data['fontWeight'] ?? '400');
-            $style  = (string) ($data['fontStyle'] ?? 'normal');
-            if ($src === '') {
-                continue;
-            }
-            $variants[] = $weight . ($style === 'italic' ? 'italic' : '');
-            $files[]    = ['weight' => $weight, 'style' => $style, 'url' => $src];
-            $google     = $google && str_contains($src, 'fonts.gstatic.com');
+        foreach ($files as $face) {
+            $variants[] = $face['weight'] . ($face['style'] === 'italic' ? 'italic' : '');
+            $google     = $google && str_contains($face['url'], 'fonts.gstatic.com');
         }
         if ($files === []) {
             return;
         }
 
-        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $name), '-');
+        $slug = \JkdToolkit\Modules\FontsLibrary\DTO\FontFamily::slugify((string) $family->post_title);
 
         $out['library'][$slug] = [
             'family'   => (string) $family->post_title,
@@ -629,6 +852,57 @@ final class ExportService
         if (!$google) {
             $out['files'][$slug] = $files;
         }
+    }
+
+    /**
+     * Every family in WordPress's own Font Library, for a pack that carries the
+     * Site Editor's Styles. Styles name each face by its file URL, so the import
+     * stores each file under the same name and those URLs resolve as they are.
+     *
+     * @return array<string,array{family:string,faces:list<array<string,string>>}>
+     */
+    private function nativeLibraryEntry(): array
+    {
+        $out = [];
+        foreach (get_posts(['post_type' => 'wp_font_family', 'posts_per_page' => -1, 'post_status' => 'publish']) as $family) {
+            $faces = $this->nativeFaces((int) $family->ID);
+            if ($faces !== []) {
+                $out[(string) $family->post_name] = ['family' => (string) $family->post_title, 'faces' => $faces];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * One Font Library family's faces: weight, style, file URL, its file name, and
+     * the unicode range when the face has one.
+     *
+     * @return list<array<string,string>>
+     */
+    private function nativeFaces(int $familyId): array
+    {
+        $faces = [];
+        foreach (get_posts(['post_type' => 'wp_font_face', 'post_parent' => $familyId, 'posts_per_page' => -1, 'post_status' => 'publish']) as $face) {
+            $data = json_decode((string) $face->post_content, true);
+            $src  = is_array($data) ? $data['src'] ?? '' : '';
+            $src  = is_array($src) ? (string) reset($src) : (string) $src;
+            if ($src === '') {
+                continue;
+            }
+            $row = [
+                'weight' => (string) ($data['fontWeight'] ?? '400'),
+                'style'  => (string) ($data['fontStyle'] ?? 'normal'),
+                'url'    => $src,
+                'file'   => basename((string) wp_parse_url($src, PHP_URL_PATH)),
+            ];
+            if (!empty($data['unicodeRange'])) {
+                $row['unicodeRange'] = (string) $data['unicodeRange'];
+            }
+            $faces[] = $row;
+        }
+
+        return $faces;
     }
 
     /**
@@ -698,6 +972,145 @@ final class ExportService
         return $labels;
     }
 
+    /** Data blocks a pack can carry besides content and media. */
+    public const BLOCKS = ['settings', 'widgets', 'theme_options', 'customizer', 'menus', 'templates', 'fonts'];
+
+    /** @var list<string> */
+    public const MEDIA_MODES = ['used', 'all', 'none'];
+
+    /**
+     * {@see build()} from loose options, for callers that are not the SPA (WP-CLI,
+     * abilities). Every option is checked: a misspelt value is refused instead of
+     * quietly becoming a default, because the caller is usually a script that only
+     * reads "success".
+     *
+     * Options (all optional): `type` demo|page; `post_ids` list<int> (default: every
+     * exportable post, narrowed by `post_types`); `post_types` list<string>;
+     * `media` used|all|none; `blocks` list<string>|'all'|'none';
+     * `plugins` / `integrations` list<string>|'active'.
+     *
+     * @param  array<string,mixed> $options
+     * @return array{filename:string,type:string,json:string,counts:array{posts:int,media:int},dropped:list<string>}
+     * @throws \InvalidArgumentException On an unknown or invalid option value.
+     * @throws \RuntimeException When the pack cannot be encoded.
+     */
+    public function buildFromOptions(array $options): array
+    {
+        $type  = (string) ($options['type'] ?? 'demo');
+        $media = (string) ($options['media'] ?? 'all');
+        self::assertOneOf('type', [$type], self::TYPES);
+        self::assertOneOf('media', [$media], self::MEDIA_MODES);
+
+        $blocks = self::stringList($options['blocks'] ?? 'all');
+        $blocks = match ($blocks) {
+            ['all']  => self::BLOCKS,
+            ['none'] => [],
+            default  => $blocks,
+        };
+        self::assertOneOf('blocks', $blocks, self::BLOCKS);
+
+        $wantsActive = in_array('active', [$options['plugins'] ?? null, $options['integrations'] ?? null], true);
+        $content     = !isset($options['post_ids']) || $wantsActive ? $this->getExportableContent() : null;
+
+        if (isset($options['post_ids'])) {
+            $postIds = array_map('intval', self::stringList($options['post_ids']));
+            $missing = array_filter($postIds, static fn(int $id): bool => $id <= 0 || get_post_type($id) === false);
+            if ($missing !== [] || $postIds === []) {
+                throw new \InvalidArgumentException('No post with ID: ' . implode(', ', array_map('strval', $missing ?: [0])));
+            }
+        } else {
+            $postTypes = isset($options['post_types']) ? self::stringList($options['post_types']) : null;
+            if ($postTypes !== null) {
+                self::assertOneOf('post_types', $postTypes, array_column($content['types'], 'type'));
+            }
+            $postIds = [];
+            foreach ($content['types'] as $row) {
+                if ($postTypes === null || in_array($row['type'], $postTypes, true)) {
+                    array_push($postIds, ...array_column($row['items'], 'id'));
+                }
+            }
+        }
+
+        // `active` = every active plugin / integration the site can declare.
+        $requirement = static fn(string $key): array => ($options[$key] ?? null) === 'active'
+            ? array_values(array_column(array_filter($content[$key], static fn(array $row): bool => !empty($row['active'])), 'slug'))
+            : self::stringList($options[$key] ?? []);
+
+        $in = static fn(string $block): bool => in_array($block, $blocks, true);
+
+        return $this->build(
+            $type,
+            $postIds,
+            $media,
+            $in('settings'),
+            $requirement('plugins'),
+            $requirement('integrations'),
+            $in('widgets'),
+            $in('theme_options'),
+            $in('customizer'),
+            $in('menus'),
+            $in('templates'),
+            $in('fonts'),
+        );
+    }
+
+    /**
+     * What this site can put in a pack, short enough to read in a terminal or an
+     * assistant's context: post types with counts (and ids + titles when asked),
+     * the data blocks that have something in them, and the plugins and integrations
+     * a pack can declare.
+     *
+     * @return array<string,mixed>
+     */
+    public function summary(bool $withItems = false): array
+    {
+        $content = $this->getExportableContent();
+
+        return [
+            'post_types'   => array_map(
+                static fn(array $row): array => ['type' => $row['type'], 'label' => $row['label'], 'count' => count($row['items'])]
+                    + ($withItems ? ['items' => $row['items']] : []),
+                $content['types'],
+            ),
+            'media_total'  => $content['media_total'],
+            'blocks'       => array_values(array_filter(self::BLOCKS, static fn(string $b): bool => match ($b) {
+                'settings' => true,
+                default    => !empty($content['has_' . $b]),
+            })),
+            'plugins'      => $content['plugins'],
+            'integrations' => array_map(
+                static fn(array $row): array => ['slug' => $row['slug'], 'name' => $row['name'], 'active' => $row['active']],
+                $content['integrations'],
+            ),
+        ];
+    }
+
+    /**
+     * @param  list<string> $given
+     * @param  list<string> $allowed
+     * @throws \InvalidArgumentException
+     */
+    private static function assertOneOf(string $option, array $given, array $allowed): void
+    {
+        $unknown = array_diff($given, $allowed);
+        if ($unknown !== []) {
+            throw new \InvalidArgumentException(sprintf(
+                'Unknown %s: %s. Use: %s.',
+                $option,
+                implode(', ', $unknown),
+                implode(', ', $allowed),
+            ));
+        }
+    }
+
+    /** @return list<string> A comma string or a list, trimmed, empties dropped. */
+    public static function stringList(mixed $value): array
+    {
+        $items = is_array($value) ? $value : explode(',', (string) $value);
+
+        return array_values(array_filter(array_map(static fn($v): string => trim((string) $v), $items), 'strlen'));
+    }
+
     // ------------------------------------------------------------------
     // Pure assembly + validation (unit-tested without WordPress)
     // ------------------------------------------------------------------
@@ -744,6 +1157,8 @@ final class ExportService
                     ? (string) (wp_upload_dir()['baseurl'] ?? '')
                     : '',
                 'stylesheet'  => function_exists('get_stylesheet') ? (string) get_stylesheet() : '',
+                // The parent theme: a child theme of it runs the demo's templates too.
+                'template'    => function_exists('get_template') ? (string) get_template() : '',
                 'exported_at' => function_exists('current_time') ? (int) current_time('timestamp', true) : 0,
             ],
             'settings'  => (object) $settings,
@@ -766,9 +1181,9 @@ final class ExportService
             'theme_options' => (object) $themeOptions,
             'customizer'    => (object) $customizer,
             'theme_mods'    => (object) $themeMods,
-            // The font library the typography values name. Families only - a
-            // pack is JSON, so an UPLOADED font's binary cannot ride in it; a
-            // demo built on custom uploads has to ship them with the theme.
+            // The font library the typography values name: `library` families,
+            // `files` (URLs the import downloads) for families that are not
+            // Google's, and `native` (WordPress's Font Library) with templates.
             'fonts'         => (object) $fonts,
         ];
     }
@@ -787,12 +1202,12 @@ final class ExportService
     {
         $json = wp_json_encode($pack, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         if (!is_string($json) || $json === '') {
-            throw new \RuntimeException('Export failed: the selected content could not be encoded as JSON.');
+            throw new \RuntimeException(esc_html__('Export failed: the selected content could not be encoded as JSON.', 'jkd-toolkit'));
         }
 
         $decoded = json_decode($json, true);
         if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
-            throw new \RuntimeException('Export failed: the generated pack is not valid JSON.');
+            throw new \RuntimeException(esc_html__('Export failed: the generated pack is not valid JSON.', 'jkd-toolkit'));
         }
 
         // Round-trip guarantee: every content body must survive encode->decode
@@ -801,7 +1216,7 @@ final class ExportService
         $originalBodies = array_map(static fn($e) => $e['content'] ?? null, $pack['content'] ?? []);
         $decodedBodies  = array_map(static fn($e) => $e['content'] ?? null, $decoded['content'] ?? []);
         if ($originalBodies !== $decodedBodies) {
-            throw new \RuntimeException('Export failed: content did not round-trip cleanly (escaping mismatch).');
+            throw new \RuntimeException(esc_html__('Export failed: some content would not read back the same. Try again, or export less at once.', 'jkd-toolkit'));
         }
 
         return $json;
@@ -835,7 +1250,7 @@ final class ExportService
             // /services/web-design/ became a top-level /web-design/, changing its
             // permalink and breaking breadcrumbs and every parent-based template.
             // (`menu_order` is a sort key among siblings - it is NOT a parent
-            // pointer, and the code comment that claimed otherwise was wrong.)
+            // pointer.)
             'parent'     => (int) get_post_field('post_parent', $id),
             'menu_order' => (int) get_post_field('menu_order', $id),
 
@@ -954,11 +1369,15 @@ final class ExportService
      * post, with no id, no parent, no description and no term meta.
      *
      * @param  list<int> $postIds
+     * @param  list<int> $termIds Terms named outside the posts (a classic widget's category).
      * @return list<array<string,mixed>>
      */
-    private function termEntries(array $postIds): array
+    private function termEntries(array $postIds, array $termIds = []): array
     {
         $collected = [];
+        foreach ($termIds as $termId) {
+            $this->collectTermWithAncestors($termId, $collected);
+        }
 
         foreach ($postIds as $postId) {
             foreach ($this->postTermIds($postId) as $termId) {
@@ -1031,8 +1450,8 @@ final class ExportService
     private function mediaEntry(int $id): array
     {
         // `_wp_attached_file` is `2023/05/hero.jpg` - the authority for BOTH the real
-        // basename and the upload month. The old `filename` read `post_name`, which is
-        // the attachment SLUG (`hero-2`), not a filename, and nothing ever read it.
+        // basename and the upload month (`post_name` is the attachment SLUG, not a
+        // filename).
         $file = (string) get_post_meta($id, '_wp_attached_file', true);
         $path = (string) get_attached_file($id);
 
@@ -1108,9 +1527,9 @@ final class ExportService
             $out[$key] = get_option($key);
         }
 
-        // Options OUTSIDE WordPress's own set that hold an id into the exported
-        // content - declared by the consumer, never by the toolkit. The value
-        // ships as the SOURCE id; the import remaps it through the same filter.
+        // Options that hold an id into the exported content: WordPress's own site
+        // icon and logo, plus any a consumer declares. The value ships as the
+        // SOURCE id; the import remaps it through the same filter.
         foreach (array_keys((array) apply_filters('jkd-toolkit/demo_import/id_options', self::ID_OPTIONS)) as $key) {
             $value = get_option((string) $key);
             if ($value !== false && $value !== '') {
@@ -1126,11 +1545,43 @@ final class ExportService
     // ------------------------------------------------------------------
 
     /**
-     * Block-widget areas: the `sidebars_widgets` map (block-* ids only - legacy
-     * widgets are not supported) plus the referenced `widget_block` instances.
-     * Returns [] when there is nothing to ship.
+     * The ids of one namespace that the exported classic widgets name through
+     * `WIDGET_REFS` + `jkd-toolkit/demo_import/widget_refs` - the same declaration the
+     * import remaps by, so what it needs travels.
      *
-     * @return array{sidebars_widgets:array<string,list<string>>,widget_block:array<string,mixed>}|array{}
+     * @param  array<string,mixed> $widgets
+     * @return list<int>
+     */
+    private static function widgetRefIds(array $widgets, string $namespace): array
+    {
+        $refs = (array) apply_filters('jkd-toolkit/demo_import/widget_refs', PackImportService::WIDGET_REFS);
+        $ids  = [];
+        foreach ($refs as $base => $keys) {
+            foreach ((array) ($widgets['widget_' . $base] ?? []) as $instance) {
+                foreach ((array) $keys as $key => $ns) {
+                    if ($ns !== $namespace || !is_array($instance) || empty($instance[$key])) {
+                        continue;
+                    }
+                    $value = $instance[$key];
+                    foreach (is_array($value) ? $value : explode(',', (string) $value) as $id) {
+                        if ((int) $id > 0) {
+                            $ids[] = (int) $id;
+                        }
+                    }
+                }
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Widget areas: the `sidebars_widgets` map plus, per widget type, the
+     * referenced instances under the type's own option name (`widget_block`,
+     * `widget_text`, `widget_nav_menu`...). Block and classic widgets travel the
+     * same way. Returns [] when no area holds a widget.
+     *
+     * @return array<string,array<string,mixed>>
      */
     private function widgetAreasEntry(): array
     {
@@ -1139,74 +1590,64 @@ final class ExportService
             return [];
         }
 
-        $keptSidebars = [];
-        $usedNumbers  = [];
+        $entry   = ['sidebars_widgets' => []];
+        $stored  = [];
+        $shipped = 0;
         foreach ($sidebars as $sidebarId => $widgetIds) {
             // Skip the inactive bucket + the internal `array_version` int entry.
             if ($sidebarId === 'wp_inactive_widgets' || !is_array($widgetIds)) {
                 continue;
             }
-            $blockIds = array_values(array_filter(
-                array_map('strval', $widgetIds),
-                static fn(string $w): bool => str_starts_with($w, 'block-')
-            ));
             // An EMPTY area ships too: that the demo shows nothing there is part of
             // the design. Without it, WordPress's default widgets (Archives,
             // Categories...) stay in that area on a fresh install.
-            $keptSidebars[(string) $sidebarId] = $blockIds;
-            foreach ($blockIds as $blockId) {
-                $usedNumbers[(int) substr($blockId, 6)] = true;
-            }
-        }
-
-        if ($usedNumbers === []) {
-            return [];
-        }
-
-        $widgetBlock = get_option('widget_block');
-        $instances   = [];
-        if (is_array($widgetBlock)) {
-            foreach ($widgetBlock as $number => $instance) {
-                // Only numeric instance keys (skip `_multiwidget`) that a kept
-                // sidebar actually references.
-                if (!is_int($number) && !ctype_digit((string) $number)) {
+            $kept = [];
+            foreach (array_map('strval', $widgetIds) as $widgetId) {
+                if (!preg_match(PackImportService::WIDGET_ID, $widgetId, $m)) {
                     continue;
                 }
-                if (isset($usedNumbers[(int) $number]) && is_array($instance)) {
-                    $instances[(string) (int) $number] = $instance;
+                $option            = 'widget_' . $m[1];
+                $stored[$option] ??= get_option($option);
+                $instance          = is_array($stored[$option]) ? ($stored[$option][(int) $m[2]] ?? null) : null;
+                // An id whose instance is gone renders nothing on the source either.
+                if (!is_array($instance)) {
+                    continue;
                 }
+                $entry[$option][$m[2]] = $instance;
+                $kept[]                = $widgetId;
+                $shipped++;
             }
+            $entry['sidebars_widgets'][(string) $sidebarId] = $kept;
         }
 
-        return ['sidebars_widgets' => $keptSidebars, 'widget_block' => $instances];
+        return $shipped === 0 ? [] : $entry;
     }
 
-    /** Theme Options container (`<slug>_settings.options`), secrets stripped. @return array<string,mixed> */
+    /** Theme Options container (`<slug>_settings.options`), public controls only. @return array<string,mixed> */
     private function themeOptionsEntry(): array
     {
         $row     = $this->settingsRow();
         $options = is_array($row['options'] ?? null) ? $row['options'] : [];
 
-        foreach ($this->secretOptionIds() as $id) {
-            unset($options[$id]);
-        }
-
-        return $options;
+        return array_intersect_key($options, array_flip($this->publicOptionIds()));
     }
 
     /**
-     * Ids of secret controls (`ControlDefinition::isSecret()`). A `password` value
-     * is a SecretService ciphertext bound to THIS site's key, a `password` inside a
-     * repeater row is stored as plaintext, and a `sensitive` control is whatever the
-     * theme said must stay private - none of it may travel in a pack (packs are
-     * published).
+     * Ids of the registered controls that are NOT secret (`ControlDefinition::isSecret()`).
+     * A `password` value is a SecretService ciphertext bound to THIS site's key, a
+     * `password` inside a repeater row is stored as plaintext, and a `sensitive`
+     * control is whatever the theme said must stay private - none of it may travel in
+     * a pack (packs are published).
      *
-     * Theme Options is a Pro-bundle module, so resolve it defensively: in a build
-     * without it there are no registered controls and nothing to strip.
+     * An allowlist, not a list of secrets to strip: storage keeps the values of
+     * controls that are not registered right now (an integration that is switched
+     * off), and nothing can say whether those are secret - a Mailchimp API key
+     * shipped that way. Theme Options is a Pro-bundle module, so resolve it
+     * defensively: in a build without it nothing is known to be safe and nothing ships.
      *
      * @return list<string>
      */
-    private function secretOptionIds(): array
+    private function publicOptionIds(): array
     {
         if (!class_exists(\JkdToolkit\Modules\ThemeOptions\ThemeOptionsManager::class)) {
             return [];
@@ -1221,7 +1662,7 @@ final class ExportService
 
         $ids = [];
         foreach ($definitions as $id => $definition) {
-            if ($definition->isSecret()) {
+            if (!$definition->isSecret()) {
                 $ids[] = (string) $id;
             }
         }
@@ -1276,11 +1717,11 @@ final class ExportService
 
     /**
      * Installed plugins an author can declare as required, each with where it
-     * comes from. A `wordpress.org` plugin installs automatically on import; an
-     * `external` one (a premium plugin the directory does not carry) is listed
-     * for the user to install themselves - a button that can only fail helps no
-     * one. The plugins behind registered integrations are left out: those are
-     * declared as integrations, which carry their own install source.
+     * comes from: `wordpress.org` (installs automatically on import) or
+     * `companion` (the theme's own Pro plugin). A plugin the import cannot fetch
+     * (premium, hand-installed) is not offered. The plugins behind registered
+     * integrations are left out: those are declared as integrations, which carry
+     * their own install source.
      *
      * @return list<array{slug:string,name:string,source:string,active:bool}>
      */
@@ -1309,17 +1750,18 @@ final class ExportService
             if (isset($integrations[$slug])) {
                 continue;
             }
+            // A plugin the import cannot fetch is not offered: a demo should need
+            // only what installs itself (wordpress.org) or ships with the theme.
+            if ($file !== $companion && !isset($wpOrg[$file])) {
+                continue;
+            }
             $name  = isset($data['Name']) && is_string($data['Name']) && $data['Name'] !== ''
                 ? $data['Name']
                 : $file;
             $out[] = [
                 'slug'   => $slug,
                 'name'   => $name,
-                'source' => match (true) {
-                    $file === $companion  => 'companion',
-                    isset($wpOrg[$file])  => 'wordpress.org',
-                    default               => 'external',
-                },
+                'source' => $file === $companion ? 'companion' : 'wordpress.org',
                 'active' => function_exists('is_plugin_active') && is_plugin_active($file),
             ];
         }

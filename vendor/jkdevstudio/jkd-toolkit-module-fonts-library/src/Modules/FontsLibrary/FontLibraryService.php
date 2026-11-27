@@ -225,7 +225,8 @@ class FontLibraryService
         $family = $this->findInCatalog($slug);
 
         if ($family === null) {
-            throw new \InvalidArgumentException(esc_html("Font family '{$slug}' not found in catalog."));
+            /* translators: %s: font slug. */
+            throw new \InvalidArgumentException(esc_html(sprintf(__('%s is not in the font catalog.', 'jkd-toolkit'), $slug)));
         }
 
         // Restrict to variants/subsets that exist in catalog

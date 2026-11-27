@@ -1,0 +1,64 @@
+/* ─── Upgrade CTA beam ──────────────────────────────────────────────────
+ * Animated accent "beam" sweeping around the sidebar Unlock-Pro button's
+ * rounded border. Applied via the `jkd-toolkit-upgrade-beam` class ONLY when the
+ * server-resolved `upgradeCta.beam` flag is true - premium builds (envato/hub).
+ * Default OFF on WordPress.org distributions, where an animated upsell reads as
+ * "obtrusive" under directory guidelines.
+ *
+ * Pure CSS: a conic-gradient ring masked to the 1.5px border, rotated via an
+ * @property-animated angle (so the custom property interpolates smoothly).
+ * Browsers without @property render a static accent ring (graceful
+ * degradation); the global prefers-reduced-motion block below freezes it. */
+@property --jkd-toolkit-beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+#jkd-toolkit-app .jkd-toolkit-upgrade-beam {
+  position: relative;
+  isolation: isolate;
+}
+
+#jkd-toolkit-app .jkd-toolkit-upgrade-beam::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--jkd-toolkit-beam-angle),
+    transparent 0deg,
+    transparent 270deg,
+    rgba(var(--jkd-toolkit-accent-rgb), 0.2) 300deg,
+    rgba(255, 255, 255, 0.95) 340deg,
+    rgba(var(--jkd-toolkit-accent-rgb), 0.2) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: jkd-toolkit-beam-spin 3s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes jkd-toolkit-beam-spin {
+  to {
+    --jkd-toolkit-beam-angle: 360deg;
+  }
+}
+
+/* ─── Reduced Motion ───────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  #jkd-toolkit-app *,
+  #jkd-toolkit-app *::before,
+  #jkd-toolkit-app *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

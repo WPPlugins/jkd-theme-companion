@@ -41,7 +41,8 @@ class FontProviderConfigStorage
 
     /**
      * Mask sensitive values for safe display in REST/UI.
-     * Returns 'AAAA••••XXXX' for strings ≥ 8 chars; '••••' for shorter; '' for missing.
+     * Returns the first 4 chars + 4 bullets + the last 4 for strings of 8+ chars;
+     * 4 bullets for shorter; '' for missing.
      */
     public function mask(string $providerSlug, string $key): string
     {

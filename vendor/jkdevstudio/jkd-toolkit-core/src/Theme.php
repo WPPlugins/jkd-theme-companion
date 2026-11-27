@@ -6,13 +6,6 @@ namespace JkdToolkit;
 
 use JkdToolkit\Config\ConfigManager;
 use JkdToolkit\Frontend\SettingsBridge;
-use JkdToolkit\Modules\ThemeOptions\Breakpoints;
-use JkdToolkit\Modules\ThemeOptions\ChoiceGate;
-use JkdToolkit\Modules\ThemeOptions\ControlDefinition;
-use JkdToolkit\Modules\ThemeOptions\ResponsiveDefaults;
-use JkdToolkit\Modules\ThemeOptions\ThemeOptionsManager;
-use JkdToolkit\Modules\ThemeOptions\TypographyValue;
-use JkdToolkit\Services\SecretService;
 use JkdToolkit\Storage\OptionStorage;
 
 /**
@@ -35,7 +28,7 @@ use JkdToolkit\Storage\OptionStorage;
  * marked `expose_to_js` to a front-end script handle - see {@see SettingsBridge}.
  *
  * Lifecycle safety: every reader hard-checks `Bootstrap::isBooted()` before
- * touching the container. Called BEFORE `after_setup_theme:5` (e.g. an early
+ * touching the container. Called BEFORE `after_setup_theme:1` (e.g. an early
  * filter) the readers degrade gracefully and return the supplied default. No
  * exceptions, no silent corruption.
  */
@@ -63,16 +56,17 @@ final class Theme
     /**
      * Read a single Theme Option value by id.
      *
-     * When no value is stored for the id, the control's REGISTERED default is
-     * returned (so a theme reads its declared default even before the first
-     * Theme Options save seeds the storage row). The caller-supplied $default is
-     * used only when the id is not a registered control (or JkdToolkit hasn't
-     * booted yet). This matches every other read path - the CSS generator
-     * ({@see CssOutputGenerator}), the SPA's effectiveValues(), and the
-     * Customizer reader all resolve `$def->default` when a value is absent.
+     * With the Theme Options module present (its `OptionResolver` answers
+     * `jkd-toolkit/theme_options/resolve_option`), a missing value reads as the
+     * control's REGISTERED default, so a theme reads its declared default even
+     * before the first save seeds the storage row, and the caller-supplied
+     * $default is used only when the id is not a registered control (or
+     * JkdToolkit hasn't booted yet). Without that module (the free theme on its
+     * own) the read is the stored value, else $default.
      *
      * @param string $id      Control id as registered via `jkd-toolkit/theme_options/register`.
-     * @param mixed  $default Returned when the id is not a registered control.
+     * @param mixed  $default Returned when the id is not a registered control, or
+     *                        when nothing is stored and no subscriber resolves it.
      */
     public static function option(string $id, mixed $default = null): mixed
     {
@@ -185,19 +179,6 @@ final class Theme
     }
 
     /**
-     * Whether a stored value counts as "not set" for a control that declared
-     * `empty_is_unset`. Only strings qualify: a `0`, an empty array or a `false`
-     * are values a control can legitimately hold, and turning those into the
-     * default is a different (and much more surprising) rule.
-     */
-    private static function isUnsetEmpty(mixed $stored, ControlDefinition $def): bool
-    {
-        return !empty($def->extra['empty_is_unset'])
-            && is_string($stored)
-            && trim($stored) === '';
-    }
-
-    /**
      * Numbers only - a numeric string counts, an array or a slug does not. A bool
      * is deliberately excluded: `true` is not the id 1, and a caller that means a
      * flag wants {@see optionBool()}.
@@ -260,93 +241,23 @@ final class Theme
     }
 
     /**
-     * Turn one control's STORED value into the value a theme reads. Shared by
-     * option() and options() so the single and batched paths cannot disagree.
+     * One option read, shared by option() and options() so the single and
+     * batched paths cannot disagree: the stored value, else the caller's
+     * default, passed through `jkd-toolkit/theme_options/resolve_option`.
+     *
+     * Filter arguments: ($value, $id, $stored, $default). `$value` is the stored
+     * value or, when nothing is stored, `$default`; `$stored` is the raw stored
+     * value (null when absent); `$default` is the caller's fallback. The Theme
+     * Options module answers it with the control's own rules; with no
+     * subscriber the read is exactly stored-or-default.
      */
     private static function resolveOption(string $id, mixed $stored, mixed $default): mixed
     {
-        $def = self::optionDefinition($id);
+        $value = $stored ?? $default;
 
-        // Demo query-param override wins over stored AND default (frontend + toggle
-        // only; scalar + choice-list controls - responsive/composite/unknown types
-        // resolve to null here).
-        $override = DemoOverride::resolve(
-            'to',
-            $id,
-            $def?->type,
-            $def?->choices ?? [],
-            (bool) ($def?->extra['multiple'] ?? false),
-            (bool) $def?->responsive,
-        );
-        if ($override !== null) {
-            return $override;
-        }
-
-        // Composite controls hand themes a COMPLETE value. For `typography` that
-        // means the full per-subfield array (defaults resolved), even when the
-        // stored value is partial or absent - so a theme can read
-        // JkdToolkit\Theme::option('headings')['size'] etc. without null-guarding.
-        if ($def !== null && $def->type === 'typography') {
-            return TypographyValue::resolve(
-                is_array($stored) ? $stored : null,
-                $def,
-            );
-        }
-
-        // Secret controls store an encrypted blob; hand the theme the DECRYPTED
-        // plaintext (this is the only path that ever decrypts - the SPA gets a
-        // masked sentinel). Undecryptable/empty -> the control default, then $default.
-        if ($def !== null && $def->type === 'password') {
-            $secret = self::secretService();
-            $plain  = ($secret !== null && is_string($stored) && $stored !== '')
-                ? $secret->decrypt($stored)
-                : null;
-
-            if ($plain !== null) {
-                return $plain;
-            }
-
-            return is_string($def->default) && $def->default !== '' ? $def->default : $default;
-        }
-
-        // A choice key can be valid at save time and dead later: the theme disables
-        // it (`extra.disabled`) once its precondition goes away - a page-builder
-        // option after that builder is deactivated. Storage still holds the key, so
-        // gate it here rather than hand theme code a selection whose backing code
-        // is gone. Read-only: the stored key survives, so restoring the
-        // precondition restores the selection with no re-save.
-        // `empty_is_unset`: a text field the user cleared says "use the default",
-        // not "render nothing". Without it every consumer wraps every read in a
-        // trim-and-fall-back helper, in the one place the framework cannot see it.
-        // Emptiness is decided AFTER trimming; a value that survives is returned
-        // exactly as stored.
-        if ($def !== null && self::isUnsetEmpty($stored, $def)) {
-            return $def->default;
-        }
-
-        // Storage keeps only the legs the user set; hand the theme every leg.
-        if ($def !== null && $def->responsive && is_array($stored) && Breakpoints::isResponsiveShape($stored)) {
-            $stored = ResponsiveDefaults::resolve($stored, $def->default, $def->activeBreakpoints());
-        }
-
-        if ($stored !== null && $def !== null) {
-            return ChoiceGate::gateRead($stored, $def);
-        }
-
-        if ($stored !== null) {
-            return $stored;
-        }
-
-        // No stored value yet: fall back to the control's registered default
-        // (parity with the CSS / SPA / Customizer readers). A repeater declared
-        // with default rows therefore returns those rows before the first save -
-        // previously it returned the caller default until a save persisted the
-        // declared defaults into storage.
-        if ($def !== null) {
-            return $def->default;
-        }
-
-        return $default;
+        return function_exists('apply_filters')
+            ? apply_filters('jkd-toolkit/theme_options/resolve_option', $value, $id, $stored, $default)
+            : $value;
     }
 
     /**
@@ -384,10 +295,15 @@ final class Theme
             $storage = new OptionStorage($slug);
             $value   = $storage->get($path, '', $default);
 
-            // Read gate for Theme Options: a control behind an inactive license
-            // gate must not surface its stored value. The License module
-            // subscribes to read_values; base installs have no subscriber so this
-            // is a pass-through. Only the flat `options.*` namespace participates.
+            // Read gate for an integration's on/off switch: a subscriber can force a
+            // switch off, whatever is stored.
+            if (str_starts_with($path, 'integrations.') && function_exists('apply_filters')) {
+                return apply_filters('jkd-toolkit/integrations/read_enabled', $value, substr($path, 13));
+            }
+
+            // Read gate for Theme Options: a subscriber can withhold stored values
+            // (it receives and returns an id => value map); with none this is a
+            // pass-through. Only the flat `options.*` namespace participates.
             if (function_exists('apply_filters')) {
                 if ($path === 'options' && is_array($value)) {
                     return (array) apply_filters('jkd-toolkit/theme_options/read_values', $value);
@@ -428,63 +344,6 @@ final class Theme
             return $container->make(ConfigManager::class)->get($key, $default);
         } catch (\Throwable $e) {
             return $default;
-        }
-    }
-
-    /**
-     * Resolve a Theme Options control definition by id (or null). Degrades to
-     * null before boot or when the Theme Options module is absent.
-     */
-    private static function optionDefinition(string $id): ?ControlDefinition
-    {
-        if (!Bootstrap::isBooted()) {
-            return null;
-        }
-
-        if (!class_exists(ThemeOptionsManager::class)) {
-            return null;
-        }
-
-        // Ask the manager, which memoizes the map once the registry is FINAL (and
-        // on the front end serves it from a stored snapshot without building).
-        //
-        // This used to keep a memo of its own, refreshed only "while empty". That
-        // is the wrong condition: a read before the theme's own registration has
-        // run gets a NON-empty map - the integrations register at plugin load,
-        // the theme's controls come later - and the guard then held that partial
-        // snapshot for the whole request. Every type-aware read for the missing
-        // controls silently degraded: a demo override resolved with a null type
-        // and returned null, choice validation had no choices to check, and
-        // typography/secret handling never fired.
-        //
-        // The manager is the one place that knows whether the schema is done, so
-        // the caching decision lives there rather than being re-guessed here.
-        try {
-            return ThemeOptionsManager::getInstance()->readDefinition($id);
-        } catch (\Throwable $e) {
-            return null;
-        }
-    }
-
-    /**
-     * Resolve the shared SecretService from the container, or null before boot.
-     * Used by option() to decrypt `password` controls for theme code.
-     */
-    private static function secretService(): ?SecretService
-    {
-        if (!Bootstrap::isBooted()) {
-            return null;
-        }
-
-        $container = Bootstrap::container();
-        if ($container === null || !$container->has(SecretService::class)) {
-            return null;
-        }
-
-        try {
-            return $container->make(SecretService::class);
-        } catch (\Throwable $e) {
-            return null;
         }
     }
 }

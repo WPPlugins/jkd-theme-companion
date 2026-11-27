@@ -34,8 +34,13 @@ final class BackupCli
     {
         $sections = isset($assoc['sections']) && $assoc['sections'] !== ''
             ? array_map('trim', explode(',', (string) $assoc['sections']))
-            : array_keys($this->service->availableSections());
+            : $this->service->availableSections();
 
-        WP_CLI::line((string) wp_json_encode($this->service->export(array_values($sections))));
+        $licensed = BackupService::licensed(
+            array_values($sections),
+            class_exists(\JkdToolkit\License::class) && \JkdToolkit\License::isActive(),
+        );
+
+        WP_CLI::line((string) wp_json_encode($this->service->export($licensed)));
     }
 }

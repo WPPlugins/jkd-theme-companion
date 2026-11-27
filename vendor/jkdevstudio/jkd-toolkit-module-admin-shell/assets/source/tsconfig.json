@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./resources/js/*"],
+      "@packages/*": ["./packages/base/*", "./packages/pro/*"]
+    }
+  },
+  "include": ["resources/js", "packages/*/module-*/resources/js"]
+}

@@ -4,7 +4,7 @@ defined('ABSPATH') || exit;
 /**
  * Plugin Name: JKD Theme Companion
  * Description: Free companion for WordPress themes by jkdevstudio. Adds demo import, integrations, the fonts library, import/export, translations and update feeds.
- * Version: 1.3.8
+ * Version: 1.5.18
  * Requires at least: 6.0
  * Requires PHP: 8.1
  * Author: jkdevstudio
@@ -101,12 +101,10 @@ add_action('admin_menu', static function (): void {
     if (class_exists(\JkdToolkit\Bootstrap::class) && \JkdToolkit\Bootstrap::isReady()) {
         return;
     }
-    // Studio mark as a base64 data URI for the menu icon (falls back to a
-    // dashicon if the asset is missing).
-    $icon    = 'dashicons-screenoptions';
-    if (is_readable(__DIR__ . '/assets/jkd-toolkit-logo-menu.svg')) {
-        $icon = plugins_url('assets/jkd-toolkit-logo-menu.svg', __FILE__);
-    }
+    // Studio mark as a base64 data URI. It has to be a data URI: WordPress prints
+    // a plain URL as an unsized <img> that overflows the menu item, while a data
+    // URI becomes a 20px icon recoloured to the admin colour scheme.
+    $icon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDMiIGhlaWdodD0iNDUiIHZpZXdCb3g9IjAgMCA0MyA0NSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTQyLjE5IDMzLjE1NTVDNDIuMTg5OSAzOS41NDMyIDM3LjA1NyA0NC43MjE0IDMwLjcyNTMgNDQuNzIxNEgwVjBINDIuMTlWMzMuMTU1NVpNOS42MzAyOCAxNy40MjU5SDIyLjkyOTNWMjcuMTQxMkg5LjYzMDI4VjM1LjAwNjFIMjYuMzA2MkMyOS43NTk5IDM1LjAwNjEgMzIuNTU5NyAzMi4xNzUzIDMyLjU1OTcgMjguNjgzNFY5LjcxNTNIOS42MzAyOFYxNy40MjU5WiIgZmlsbD0iI0ZBRkFGQSIvPgo8L3N2Zz4K';
     add_menu_page(
         __('JKD Theme Companion', 'jkd-theme-companion'),
         __('JKD Companion', 'jkd-theme-companion'),

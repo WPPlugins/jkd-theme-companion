@@ -2,8 +2,9 @@
 /**
  * module-demo-import bootstrap.
  *
- * Binds the batch import orchestrator and the per-demo plugin readiness check,
- * both consumed by the REST controller.
+ * Binds the catalogue / job service, the pack importer, the preflight check, the
+ * export builder and the requirement installer, and wires them to REST routes,
+ * abilities and WP-CLI.
  */
 
 declare(strict_types=1);
@@ -15,6 +16,19 @@ if (!\JkdToolkit\Bootstrap::beginModule('demo-import')) {
     return;
 }
 
+// Config keys only the importer reads. ConfigManager fires the schema action at
+// the start of load(), before it reads the theme config.
+add_action('jkd-toolkit/config/schema', static function (\JkdToolkit\Config\ConfigManager $config): void {
+    $config->addDefaults([
+        'demo_import' => [
+            'settings' => [
+                'php_time_limit' => 0,
+                'batch_size'     => 20,
+            ],
+        ],
+    ]);
+});
+
 add_action(
     'jkd-toolkit/register_modules',
     /**
@@ -22,7 +36,7 @@ add_action(
      * @param \JkdToolkit\Core\Container     $container
      */
     static function ($manager, $container): void {
-        // Active demo content types. Core registers `demos`; add-on packages
+        // Active demo content types. This module registers `demos`; add-on packages
         // register the rest into this shared registry. The catalogue + pack
         // engine expose only the registered types.
         $container->singleton(
@@ -48,6 +62,9 @@ add_action(
                 $container->make(\JkdToolkit\Config\ConfigManager::class)
             )
         );
+        add_action(\JkdToolkit\Demo\PublicDemoCatalog::IMAGES_HOOK, static function () use ($container): void {
+            $container->make(\JkdToolkit\Demo\PublicDemoCatalog::class)->cacheThumbnails();
+        });
         add_filter(
             'jkd-toolkit/demo_import/hub_catalog',
             static function ($entries, $type) use ($container) {
@@ -71,12 +88,21 @@ add_action(
                 if ($resolved !== null || !is_array($entry) || empty($entry['free'])) {
                     return $resolved;
                 }
-                return $container->make(\JkdToolkit\Demo\PublicDemoCatalog::class)
-                    ->freshPackPath((string) $type, (string) $slug);
+                $catalog = $container->make(\JkdToolkit\Demo\PublicDemoCatalog::class);
+                $path    = $catalog->freshPackPath((string) $type, (string) $slug);
+
+                // A path, or the reason there is none: the importer shows it.
+                return $path ?? new \WP_Error('jkd_pack_unavailable', (string) $catalog->lastError());
             },
             5,
             4,
         );
+
+        // "Clear caches" also forgets the free catalogue and its pack copies, so a
+        // site without the Pro layer can fetch a replaced demo without waiting.
+        add_action('jkd-toolkit/caches/invalidate', static function () use ($container): void {
+            $container->make(\JkdToolkit\Demo\PublicDemoCatalog::class)->forget();
+        });
 
         // Catalogue + settings + job (progress / cancel / rollback). NOT an importer:
         // the WXR step machine it used to own is gone, and PackImportService is the
@@ -133,8 +159,39 @@ add_action(
                     : null,
                 // The requirements step installs through it.
                 $container->make(\JkdToolkit\Demo\RequirementInstaller::class),
+                // Customizer values are written through its sanitizer, not raw.
+                $container->has(\JkdToolkit\Services\CustomizerService::class)
+                    ? $container->make(\JkdToolkit\Services\CustomizerService::class)
+                    : null,
             )
         );
+
+        // --- Customizer values -----------------------------------------------
+        // Only the Customizer knows which of its fields hold an attachment or page id,
+        // so the importer asks it before writing; and a pack writes `customizer.*`
+        // straight into the settings row, so no save hook fires - drop the cached CSS.
+        add_filter(
+            'jkd-toolkit/demo_import/remap_values',
+            static function ($values, $store, $remapper) use ($container) {
+                if ($store !== 'customizer' || !is_array($values) || !is_object($remapper)
+                    || !$container->has(\JkdToolkit\Services\CustomizerService::class)) {
+                    return $values;
+                }
+
+                return \JkdToolkit\Demo\Remap\CustomizerIdRemap::values(
+                    $values,
+                    $container->make(\JkdToolkit\Services\CustomizerService::class)->fields(),
+                    $remapper,
+                );
+            },
+            10,
+            3,
+        );
+        add_action('jkd-toolkit/demo_import/after_config', static function () use ($container): void {
+            if ($container->has(\JkdToolkit\Services\CustomizerService::class)) {
+                $container->make(\JkdToolkit\Services\CustomizerService::class)->flushCssCache();
+            }
+        });
 
         // The plugins nearly every demo is built on (Elementor, WooCommerce) get
         // their declarations from the toolkit, not from every theme.
@@ -158,7 +215,6 @@ add_action(
             \JkdToolkit\Demo\Rest\DemoImportRestController::class,
             static fn() => new \JkdToolkit\Demo\Rest\DemoImportRestController(
                 $container->make(\JkdToolkit\Demo\DemoImportService::class),
-                $container->make(\JkdToolkit\Demo\PreflightService::class),
                 $container->make(\JkdToolkit\Demo\Export\ExportService::class),
                 $container->make(\JkdToolkit\Demo\Pack\PackImportService::class),
                 $container->has(\JkdToolkit\Support\Contracts\LicenseGateInterface::class)
@@ -168,7 +224,7 @@ add_action(
         );
 
         // The whole route surface is capability-only (`checkNonce` = nonce +
-        // manage_options), never license-gated, so it works in an unlicensed
+        // edit_theme_options), never license-gated, so it works in an unlicensed
         // install. License-gated demos gate per-demo at the service layer, not
         // by locking these routes - hence LicenseGateInterface stays injected
         // on the controller for that granular check.
@@ -209,20 +265,21 @@ add_action(
                     'permission_callback' => [$controller, 'checkNonce'],
                 ]);
 
-                register_rest_route($ns, '/demo/preflight', [
-                    'methods'             => 'GET',
-                    'callback'            => [$controller, 'preflight'],
-                    'permission_callback' => [$controller, 'checkNonce'],
-                ]);
-
                 register_rest_route($ns, '/demo/rollback', [
                     'methods'             => 'POST',
                     'callback'            => [$controller, 'rollback'],
                     'permission_callback' => [$controller, 'checkNonce'],
                 ]);
 
-                // Typed JSON pack import (Install modal). analyze returns the
-                // selectable data groups; import drives the step machine.
+                // Typed JSON pack import (Install modal). upload keeps a pack file
+                // from Tools > Import; analyze returns the selectable data groups;
+                // import drives the step machine.
+                register_rest_route($ns, '/demo/pack/upload', [
+                    'methods'             => 'POST',
+                    'callback'            => [$controller, 'packUpload'],
+                    'permission_callback' => [$controller, 'checkNonce'],
+                ]);
+
                 register_rest_route($ns, '/demo/pack/analyze', [
                     'methods'             => 'POST',
                     'callback'            => [$controller, 'packAnalyze'],
@@ -241,9 +298,9 @@ add_action(
                     'permission_callback' => [$controller, 'checkNonce'],
                 ]);
 
-                // Developer export - gated by manage_options (checkNonce), NOT
+                // Developer export - gated by edit_theme_options (checkNonce), NOT
                 // the license, so theme authors can build packs in an unlicensed
-                // dev environment. Surfaced behind `is_dev` in the SPA.
+                // dev environment. Surfaced as the Export tab under Demo Import > Tools.
                 register_rest_route($ns, '/demo/export/content', [
                     'methods'             => 'GET',
                     'callback'            => [$controller, 'exportContent'],
@@ -255,6 +312,17 @@ add_action(
                     'callback'            => [$controller, 'exportBuild'],
                     'permission_callback' => [$controller, 'checkNonce'],
                 ]);
+            }
+        );
+
+        // Abilities API: demo export / import, the same services as the CLI below.
+        $container->make(\JkdToolkit\Api\AbilityRegistry::class)->add(
+            static function () use ($container): void {
+                (new \JkdToolkit\Abilities\DemoImportAbilities(
+                    $container->make(\JkdToolkit\Demo\Export\ExportService::class),
+                    $container->make(\JkdToolkit\Demo\Pack\PackImportService::class),
+                    $container->make(\JkdToolkit\Demo\DemoImportService::class),
+                ))->register();
             }
         );
 
@@ -280,21 +348,14 @@ add_action(
     2,
 );
 
-// Demo-import uninstall: drop the per-source_id history/job rows
-// and the in-flight import lock transient. Note: imported demo posts / media
-// are intentionally NOT removed here - that requires the user-facing
-// "rollback" flow (/demo/rollback) which preserves user edits via a ledger.
+// Demo-import uninstall: the job, history, step lock, overwrite snapshots and
+// pack caches, the public catalogue copy and its images, and the demo files the
+// toolkit wrote. Imported posts / media are intentionally NOT removed here - that
+// is the user-facing rollback (/demo/rollback), which preserves user edits.
 add_action(
     'jkd-toolkit/register_uninstall',
     static function (\JkdToolkit\Core\UninstallRegistry $registry, \JkdToolkit\Config\ConfigManager $config): void {
-        $registry->add('demo-import', static function () use ($config): void {
-            $sourceId = (string) $config->get('source_id', '');
-            if ($sourceId !== '') {
-                delete_option('JkdToolkit_import_history_' . $sourceId);
-                delete_option('JkdToolkit_import_job_' . $sourceId);
-            }
-            delete_transient('JkdToolkit_demo_import_lock');
-        });
+        $registry->add('demo-import', static fn() => \JkdToolkit\Demo\DemoImportUninstall::run($config));
     },
     10,
     2,

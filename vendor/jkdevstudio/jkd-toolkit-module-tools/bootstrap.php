@@ -3,7 +3,8 @@
  * module-tools bootstrap.
  *
  * Owns BackupService - extensible export/import via the `jkd-toolkit/backup/sections`
- * extension point; this module registers the `theme_options` section.
+ * extension point; this module registers the `theme_options` and `customizer`
+ * sections.
  */
 
 declare(strict_types=1);
@@ -38,7 +39,9 @@ add_action(
                     $sections['theme_options'] = [
                         'label'  => __('Theme Options', 'jkd-toolkit'),
                         'export' => static fn(): array => $storage->exportable(),
-                        'import' => static fn(array $data) => $storage->save($data),
+                        // Coerce, not strict: a backup from this site can hold a value the
+                        // theme has since removed, and one stale choice must not block the rest.
+                        'import' => static fn(array $data) => $storage->write($data, \JkdToolkit\Controls\Sanitizers\WriteReport::MODE_COERCE),
                     ];
                     return $sections;
                 },
@@ -46,6 +49,30 @@ add_action(
                 1,
             );
         }
+
+        // The Customizer's own values: a FREE section (admin-only), scoped to the
+        // fields the theme declared. Without Theme Options (the `theme_options` section
+        // above never registers) it is the only export path for them.
+        add_filter(
+            'jkd-toolkit/backup/sections',
+            static function (array $sections) use ($container): array {
+                if (!$container->has(\JkdToolkit\Services\CustomizerService::class)) {
+                    return $sections;
+                }
+                $svc = $container->make(\JkdToolkit\Services\CustomizerService::class);
+                if ($svc->fields() === []) {
+                    return $sections;
+                }
+                $sections['customizer'] = [
+                    'label'  => __('Customizer', 'jkd-toolkit'),
+                    'export' => static fn(): array => $svc->exportValues(),
+                    'import' => static fn(array $data) => $svc->importValues($data),
+                ];
+                return $sections;
+            },
+            10,
+            1,
+        );
 
         // REST endpoints owned by this module.
 
@@ -66,7 +93,7 @@ add_action(
                 $backup = $container->make(\JkdToolkit\Services\Rest\BackupRestController::class);
 
                 // Backup (import/export): admin-only (checkNonce =
-                // manage_options), not license-gated.
+                // edit_theme_options), not license-gated.
                 register_rest_route($ns, '/backup/export', [
                     'methods'             => 'GET',
                     'callback'            => [$backup, 'export'],
@@ -76,12 +103,13 @@ add_action(
                 register_rest_route($ns, '/backup/import', [
                     'methods'             => 'POST',
                     'callback'            => [$backup, 'import'],
-                    'permission_callback' => [$backup, 'checkNonce'],
+                    // Overwrites every toolkit setting: site admins only.
+                    'permission_callback' => [$backup, 'checkSiteAdmin'],
                 ]);
             }
         );
 
-        // Abilities API: backup export.
+        // Abilities API: backup export + import.
         $container->make(\JkdToolkit\Api\AbilityRegistry::class)->add(
             static function () use ($container): void {
                 (new \JkdToolkit\Abilities\BackupAbilities(
@@ -101,18 +129,6 @@ add_action(
                 );
             }
         );
-    },
-    10,
-    2,
-);
-
-// Uninstall: clear any stray scheduled cron event from an older install.
-add_action(
-    'jkd-toolkit/register_uninstall',
-    static function (\JkdToolkit\Core\UninstallRegistry $registry): void {
-        $registry->add('tools', static function (): void {
-            wp_clear_scheduled_hook('JkdToolkit_analytics_send');
-        });
     },
     10,
     2,

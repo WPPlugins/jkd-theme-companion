@@ -16,9 +16,8 @@ namespace JkdToolkit\Demo\Remap;
  * and conflating them is exactly how an importer ends up pointing a menu at a
  * stranger's draft.
  *
- * Users and stylesheets are keyed by NAME, never by id - a numeric user id is
- * meaningless across sites (and on multisite it is actively misleading, since
- * `wp_users` is network-wide but membership is per-site).
+ * There is no user map: every imported post goes to the site's own administrator,
+ * and a user id in a block attribute always drops ({@see IdRemapper}).
  */
 final class IdMap
 {
@@ -40,9 +39,6 @@ final class IdMap
 
     /** @var array<string, string> source URL => target URL, longest source first. */
     private array $urls = [];
-
-    /** @var array<string, int> user_login => target user id */
-    private array $users = [];
 
     /** @var array<string, string> source URL prefix => target URL prefix (uploads base, home). */
     private array $prefixes = [];
@@ -121,18 +117,6 @@ final class IdMap
         return $this->prefixes;
     }
 
-    public function setUser(string $login, int $targetId): void
-    {
-        if ($login !== '' && $targetId > 0) {
-            $this->users[$login] = $targetId;
-        }
-    }
-
-    public function user(string $login): ?int
-    {
-        return $this->users[$login] ?? null;
-    }
-
     /**
      * Rehydrate from the persisted job row.
      *
@@ -150,9 +134,6 @@ final class IdMap
         foreach ((array) ($state['urls'] ?? []) as $source => $target) {
             $map->setUrl((string) $source, (string) $target);
         }
-        foreach ((array) ($state['users'] ?? []) as $login => $id) {
-            $map->setUser((string) $login, (int) $id);
-        }
         foreach ((array) ($state['prefixes'] ?? []) as $source => $target) {
             $map->setPrefix((string) $source, (string) $target);
         }
@@ -163,6 +144,6 @@ final class IdMap
     /** @return array<string,mixed> */
     public function toArray(): array
     {
-        return $this->ids + ['urls' => $this->urls, 'users' => $this->users, 'prefixes' => $this->prefixes];
+        return $this->ids + ['urls' => $this->urls, 'prefixes' => $this->prefixes];
     }
 }

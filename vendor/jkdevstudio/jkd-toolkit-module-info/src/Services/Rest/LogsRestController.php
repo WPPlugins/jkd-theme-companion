@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Services\Rest;
 
-use JkdToolkit\Api\AbstractRestController;
+use JkdToolkit\Api\AppRestController;
 use JkdToolkit\Services\LogService;
 use JkdToolkit\Support\Contracts\LicenseGateInterface;
 use WP_REST_Request;
@@ -14,18 +14,17 @@ use WP_REST_Response;
  * REST endpoints owned by the Info module for the System Info "Logs" card.
  *
  *  GET /logs           - summary (counts/size/modified) + a tail of recent records.
- *  GET /logs/download  - the full log file contents + a suggested filename.
+ *  GET /logs/download  - the full log file, streamed as a text/plain attachment.
  *
- * BASE tier: admin-only (manage_options) via checkNonce, never license-gated -
+ * BASE tier: admin-only (edit_theme_options) via checkNonce, never license-gated -
  * the toolkit log is a local diagnostic file, available in every edition.
  */
-class LogsRestController extends AbstractRestController
+class LogsRestController extends AppRestController
 {
-    /** Records returned to the in-app viewer (newest last). */
     /**
-     * How many records the detail modal receives.
+     * How many records the detail modal receives (newest last).
      *
-     * The FILE is allowed to grow (50MB); this is the admin screen's limit, and
+     * The FILE is allowed to grow (2MB before it rotates); this is the admin screen's limit, and
      * the two are separate on purpose - truncating the log to keep a modal fast
      * throws away the history somebody is about to need. 300 rows render
      * instantly and cover any single run; the full file is one Download away.
@@ -53,7 +52,7 @@ class LogsRestController extends AbstractRestController
     /**
      * The log file itself, streamed.
      *
-     * Deliberately NOT a JSON envelope: the file may be 50MB, and putting that in
+     * Deliberately NOT a JSON envelope: the file may be 2MB, and putting that in
      * a response body means the string, its JSON-escaped copy and WP's
      * serialization all in memory at once. The browser saves the stream straight
      * to disk; the filename rides in Content-Disposition.

@@ -23,14 +23,12 @@ class ChangelogModule implements ModuleInterface
     public function boot(): void {}
 
     /**
-     * Bust the cache and re-fetch the public changelog.
+     * Re-fetch the public changelog. A failed fetch keeps the last good copy.
      *
      * @return array<string, mixed>
      */
     public function refresh(): array
     {
-        $this->service->forget();
-
         return ['releases' => $this->service->refresh(), 'refreshed_at' => time()];
     }
 

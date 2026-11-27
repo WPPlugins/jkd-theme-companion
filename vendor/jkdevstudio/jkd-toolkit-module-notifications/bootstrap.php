@@ -52,7 +52,6 @@ add_action(
             static fn() => $container->make(\JkdToolkit\Services\NotificationsService::class)
         );
 
-        // --- Abilities API: read-only notifications-get --------------------
         // WP-CLI: wp jkd-toolkit notifications list|read|dismiss.
         $container->make(\JkdToolkit\Cli\CliRegistry::class)->add(
             static function () use ($container): void {
@@ -65,6 +64,7 @@ add_action(
             }
         );
 
+        // --- Abilities API: notifications-get / -read / -dismiss ----------
         $container->make(\JkdToolkit\Api\AbilityRegistry::class)->add(
             static function () use ($container): void {
                 (new \JkdToolkit\Abilities\NotificationsAbilities(
@@ -88,7 +88,7 @@ add_action(
         add_filter(
             'jkd-toolkit/admin/menu_bubble_count',
             static function (int $count) use ($container): int {
-                if (!is_user_logged_in() || !current_user_can('manage_options')) {
+                if (!is_user_logged_in() || !current_user_can('edit_theme_options')) {
                     return $count;
                 }
 

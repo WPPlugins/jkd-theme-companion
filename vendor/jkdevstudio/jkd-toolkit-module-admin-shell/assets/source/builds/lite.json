@@ -1,0 +1,26 @@
+{
+    "_description": "JKD Theme Companion - the GENERIC freemium companion plugin (one codebase for every JkdToolkit theme), approved on wp.org. Adds the functional set back on top of a fundamentals-only base theme. Boots against the active theme via Bootstrap::init('').",
+    "_consumer_type": "wordpress-plugin",
+    "_packages": "18 modules + core-app: the admin app (admin-shell + dashboard), demo import (Demos) + the Pages demo add-on, preferences (Advanced settings + cache invalidation + Reset Data), integrations, i18n + the WPML and Polylang bridges, tools, info (System Info), announcements (What's New), changelog (public release feed), fonts library, ai (MCP restricted), notifications, lite-bridge, upgrade. core resolves transitively. No license, no Theme Options (Pro-only).",
+    "require": {
+        "jkdevstudio/jkd-toolkit-core-app": "@dev",
+        "jkdevstudio/jkd-toolkit-module-admin-shell": "@dev",
+        "jkdevstudio/jkd-toolkit-module-ai": "@dev",
+        "jkdevstudio/jkd-toolkit-module-announcements": "@dev",
+        "jkdevstudio/jkd-toolkit-module-changelog": "@dev",
+        "jkdevstudio/jkd-toolkit-module-dashboard": "@dev",
+        "jkdevstudio/jkd-toolkit-module-demo-import": "@dev",
+        "jkdevstudio/jkd-toolkit-module-demo-import-pages": "@dev",
+        "jkdevstudio/jkd-toolkit-module-fonts-library": "@dev",
+        "jkdevstudio/jkd-toolkit-module-i18n": "@dev",
+        "jkdevstudio/jkd-toolkit-module-i18n-polylang": "@dev",
+        "jkdevstudio/jkd-toolkit-module-i18n-wpml": "@dev",
+        "jkdevstudio/jkd-toolkit-module-info": "@dev",
+        "jkdevstudio/jkd-toolkit-module-integrations": "@dev",
+        "jkdevstudio/jkd-toolkit-module-lite-bridge": "@dev",
+        "jkdevstudio/jkd-toolkit-module-notifications": "@dev",
+        "jkdevstudio/jkd-toolkit-module-preferences": "@dev",
+        "jkdevstudio/jkd-toolkit-module-tools": "@dev",
+        "jkdevstudio/jkd-toolkit-module-upgrade": "@dev"
+    }
+}

@@ -16,17 +16,12 @@ namespace JkdToolkit\Demo;
  * before `media_handle_sideload()` and come down immediately after. The site's own
  * media library keeps refusing SVG uploads exactly as it did before.
  *
- * Every file is sanitized first. A pack is authored by the theme vendor, but
- * "trusted source" is not a property a file keeps after a round trip through a web
- * server, and an SVG is a script host.
+ * Every file is sanitized first ({@see \JkdToolkit\Support\SvgSanitizer}). A pack
+ * is authored by the theme vendor, but "trusted source" is not a property a file
+ * keeps after a round trip through a web server, and an SVG is a script host.
  */
 final class SvgSupport
 {
-    /** Elements that execute, embed or fetch. Removed with their whole subtree. */
-    private const FORBIDDEN_ELEMENTS = [
-        'script', 'foreignobject', 'iframe', 'embed', 'object', 'handler', 'audio', 'video',
-    ];
-
     /** @var \Closure|null Live only while a sideload is in flight. */
     private static ?\Closure $mimeFilter = null;
 
@@ -58,36 +53,21 @@ final class SvgSupport
      */
     public static function process(string $path): array|\WP_Error
     {
-        $svg = (string) \JkdToolkit\Support\Filesystem::read($path);
-        if (trim($svg) === '') {
-            return new \WP_Error('jkd_svg_empty', 'The SVG file was empty.');
+        $dom = \JkdToolkit\Support\SvgSanitizer::document((string) \JkdToolkit\Support\Filesystem::read($path));
+        if ($dom === 'empty') {
+            return new \WP_Error('jkd_svg_empty', __('This SVG file is empty.', 'jkd-toolkit'));
         }
-
-        // A custom entity is how a 3 KB file becomes 3 GB of memory. Refusing the
-        // file is the only answer that costs nothing to be sure about.
-        if (preg_match('/<!ENTITY/i', $svg)) {
-            return new \WP_Error('jkd_svg_entities', 'The SVG declares XML entities and was refused.');
+        if ($dom === 'entities') {
+            return new \WP_Error('jkd_svg_entities', __('This SVG file was refused because it may be unsafe.', 'jkd-toolkit'));
         }
-
-        $dom      = new \DOMDocument();
-        $previous = libxml_use_internal_errors(true);
-        $loaded   = $dom->loadXML($svg, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
-        libxml_clear_errors();
-        libxml_use_internal_errors($previous);
-
-        $root = $dom->documentElement;
-        if (!$loaded || !$root instanceof \DOMElement || strtolower($root->localName) !== 'svg') {
-            return new \WP_Error('jkd_svg_invalid', 'The file does not parse as an SVG.');
+        $root = is_string($dom) ? null : $dom->documentElement;
+        if (!$root instanceof \DOMElement) {
+            return new \WP_Error('jkd_svg_invalid', __('This file is not a valid SVG image.', 'jkd-toolkit'));
         }
-
-        if ($dom->doctype !== null) {
-            $dom->removeChild($dom->doctype);
-        }
-        self::strip($dom);
 
         $clean = $dom->saveXML();
         if (!is_string($clean) || $clean === '' || !\JkdToolkit\Support\Filesystem::write($path, $clean)) {
-            return new \WP_Error('jkd_svg_unwritable', 'The sanitized SVG could not be written back.');
+            return new \WP_Error('jkd_svg_unwritable', __('The cleaned SVG file could not be saved.', 'jkd-toolkit'));
         }
 
         return self::dimensions($root);
@@ -159,56 +139,6 @@ final class SvgSupport
             'file'   => (string) get_post_meta($attachmentId, '_wp_attached_file', true),
             'sizes'  => [],
         ]);
-    }
-
-    private static function strip(\DOMDocument $dom): void
-    {
-        $xpath = new \DOMXPath($dom);
-
-        foreach (iterator_to_array($xpath->query('//*') ?: []) as $node) {
-            if (!$node instanceof \DOMElement) {
-                continue;
-            }
-
-            if (in_array(strtolower($node->localName), self::FORBIDDEN_ELEMENTS, true)) {
-                $node->parentNode?->removeChild($node);
-                continue;
-            }
-
-            // <set attributeName="onload" to="..."> writes a handler onto its target
-            // without ever naming one itself.
-            $target = strtolower($node->getAttribute('attributeName'));
-            if ($target !== '' && (str_starts_with($target, 'on') || str_contains($target, 'href'))) {
-                $node->parentNode?->removeChild($node);
-                continue;
-            }
-
-            foreach (iterator_to_array($node->attributes ?? []) as $attribute) {
-                if ($attribute instanceof \DOMAttr && self::isDangerous($attribute)) {
-                    $node->removeAttributeNode($attribute);
-                }
-            }
-        }
-
-        // An xml-stylesheet processing instruction pulls in CSS from anywhere it likes.
-        foreach (iterator_to_array($xpath->query('//processing-instruction()') ?: []) as $instruction) {
-            $instruction->parentNode?->removeChild($instruction);
-        }
-    }
-
-    private static function isDangerous(\DOMAttr $attribute): bool
-    {
-        if (str_starts_with(strtolower($attribute->localName ?: $attribute->name), 'on')) {
-            return true;
-        }
-
-        // Whitespace and control characters between the scheme letters are decoration
-        // to a browser and camouflage to a naive check, so they come out first.
-        $value = strtolower((string) preg_replace('/[\s\x00-\x20]+/', '', $attribute->value));
-
-        return str_contains($value, 'javascript:')
-            || str_contains($value, 'vbscript:')
-            || str_contains($value, 'data:text/html');
     }
 
     /** @return array{width:int,height:int} */

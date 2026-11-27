@@ -18,9 +18,8 @@ use JkdToolkit\Support\Contracts\ModuleInterface;
  *    `getSchema()` and renders only registered fields; an empty schema shows
  *    the no-fields empty state.
  *
- * 2. **Internal backend defaults** - backend consumers read keys like
- *    `health_alerts_enabled` that have no UI; they stay dormant `false`. These
- *    keys live in `internalDefaults()`.
+ * 2. **Internal backend defaults** - keys with no UI that backend consumers
+ *    read. These keys live in `internalDefaults()` (none at present).
  *
  * Storage: single WP option `<source_id_or_slug>_preferences` (autoload:no).
  */
@@ -36,8 +35,9 @@ class SettingsModule implements ModuleInterface
 
     /**
      * UI field descriptors registered by modules via filter. Used by the
-     * Preferences SPA page and the REST controller's response. The host
-     * contributes nothing - the filter starts from `[]`.
+     * Preferences SPA page and the REST controller's response. The filter
+     * starts from `[]`; this package's bootstrap adds `cache_ttl`,
+     * `cleanup_on_uninstall` and `demo_query_overrides`.
      *
      * @return list<array<string, mixed>>
      */
@@ -86,7 +86,7 @@ class SettingsModule implements ModuleInterface
 
     /**
      * Sanitize and persist values. UI-driven fields are sanitized per
-     * schema descriptor; legacy backend keys (set by other surfaces) are
+     * schema descriptor; internal backend keys (set by other surfaces) are
      * passed through after a minimal type coerce against internalDefaults().
      *
      * @param  array<string, mixed> $input
@@ -108,14 +108,19 @@ class SettingsModule implements ModuleInterface
                 continue;
             }
 
-            // Legacy backend keys - coerce against internalDefaults() type.
-            $internalDefault = $this->internalDefaults()[$id] ?? null;
+            // Internal backend keys - coerce against internalDefaults() type. A key
+            // that is neither in the schema nor internal is not stored.
+            $internal = $this->internalDefaults();
+            if (!array_key_exists($id, $internal)) {
+                continue;
+            }
+            $internalDefault = $internal[$id];
             $sanitized[$id] = match (true) {
                 is_int($internalDefault)    => (int) $value,
                 is_bool($internalDefault)   => (bool) $value,
                 is_array($internalDefault)  => is_array($value) ? $value : [],
                 is_string($internalDefault) => is_scalar($value) ? sanitize_text_field((string) $value) : '',
-                default                     => $value,
+                default                     => null,
             };
         }
 
@@ -124,16 +129,14 @@ class SettingsModule implements ModuleInterface
     }
 
     /**
-     * Legacy backend keys - no UI, set by other code paths or stays dormant.
-     * Keep present so consumers (HealthCronService, FontCatalogService, etc.)
-     * see a value rather than null.
+     * Internal backend keys - no UI, set by other code paths or stays dormant.
+     * Keep present so consumers see a value rather than null.
      *
      * @return array<string, mixed>
      */
     private function internalDefaults(): array
     {
         return [
-            'health_alerts_enabled'  => false,
         ];
     }
 

@@ -17,10 +17,6 @@ use JkdToolkit\Storage\OptionStorage;
 class IntegrationsStorage
 {
     private const NAMESPACE = 'integrations';
-    // Maps a public-catalog integration slug -> the plugin file it installed
-    // (vendor/file.php) so its installed/active state survives a reload and the
-    // toggle/remove actions know which plugin to act on.
-    private const NAMESPACE_PLUGINS = 'integration_plugins';
 
     private OptionStorage $optionStorage;
 
@@ -49,21 +45,4 @@ class IntegrationsStorage
         $this->optionStorage->set(self::NAMESPACE, $slug, $enabled);
     }
 
-    /** Plugin file a public-catalog integration installed, or '' when none. */
-    public function getInstalledFile(string $slug): string
-    {
-        $map = $this->optionStorage->namespaceAll(self::NAMESPACE_PLUGINS);
-        $file = $map[$slug] ?? '';
-        return is_string($file) ? $file : '';
-    }
-
-    public function setInstalledFile(string $slug, string $pluginFile): void
-    {
-        $this->optionStorage->set(self::NAMESPACE_PLUGINS, $slug, $pluginFile);
-    }
-
-    public function clearInstalledFile(string $slug): void
-    {
-        $this->optionStorage->set(self::NAMESPACE_PLUGINS, $slug, '');
-    }
 }

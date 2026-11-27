@@ -15,37 +15,59 @@ class ConfigManager
      */
     private const SLUG_PATTERN = '/^[a-z][a-z0-9_]*$/';
 
-    public const HUB_URL = 'https://hub.jkdevstudio.com';
-
     /**
      * Sensitive config dot-paths that the open `jkd-toolkit/config` /
      * `jkd-toolkit/config.<key>` filters MUST NOT be able to change. They carry
-     * licensing / edition authority. These keys travel ONLY through the
-     * dedicated {@see registerProvider()} channel. `license` is matched as a
-     * whole subtree (license.*).
+     * edition authority. These keys travel ONLY through the dedicated
+     * {@see registerProvider()} channel. A path also covers every key under it.
+     * Packages add their own with {@see protectKeys()}.
      *
      * Protection: snapshot these keys before the open filter, restore them
      * after, so a drive-by `add_filter('jkd-toolkit/config')` cannot reach them.
+     *
+     * @var list<string>
      */
-    private const SENSITIVE_KEYS = [
-        'edition',
-        'license',                    // entire subtree (license.*)
-        'version_control.companion_plugin',
-    ];
+    private array $sensitiveKeys = ['edition'];
 
     /**
      * Type map for scalar config values - keyed by dot-path.
      * Values of the wrong type are silently replaced with the default.
+     * Packages add their own with {@see addTypes()}.
+     *
+     * @var array<string, string>
      */
-    private const TYPE_MAP = [
-        'license.verify_interval'        => 'int',
-        'license.grace_period'           => 'int',
-        'version_control.check_interval' => 'int',
-        'version_control.companion_plugin'     => 'string',
-    ];
+    private array $typeMap = [];
+
+    /**
+     * Defaults and overlay contributed by packages through
+     * {@see addDefaults()} / {@see addOverlay()}.
+     *
+     * @var array<string, mixed>
+     */
+    private array $extraDefaults = [];
+    /** @var array<string, mixed> */
+    private array $extraOverlay = [];
 
     private array $config = [];
     private bool  $valid  = false;
+
+    /**
+     * Closures from jkd.config.php by dot-path, called on the first read after
+     * `init` so `__()` in them is translated. Until then the path holds its
+     * default.
+     *
+     * @var array<string, \Closure>
+     */
+    private array $lazy = [];
+    /** @var array<string, mixed> */
+    private array $defaultsUsed = [];
+    /**
+     * Overlays applied after the theme config, in order, re-applied over a
+     * closure's value so they keep winning.
+     *
+     * @var list<array<string, mixed>>
+     */
+    private array $overlays = [];
 
     /**
      * @param string|null $configDir   Override for theme directory (for testing).
@@ -65,6 +87,11 @@ class ConfigManager
      */
     public function load(string $filename = 'jkd.config.php'): void
     {
+        // Packages declare their keys here, before anything is read or merged.
+        if (function_exists('do_action')) {
+            do_action('jkd-toolkit/config/schema', $this);
+        }
+
         $dir  = rtrim($this->configDir ?? get_template_directory(), '/');
 
         // The toolkit config file. The canonical (and only) name is `jkd.config.php`.
@@ -109,9 +136,13 @@ class ConfigManager
             return;
         }
 
+        $this->lazy = [];
+        $data = $this->takeClosures($data, '');
+
         // Merge with structural defaults - deep merge so nested sections are
         // preserved. These are the consumer-overridable baseline.
-        $defaults = $this->defaults();
+        $defaults = array_replace_recursive($this->defaults(), $this->extraDefaults);
+        $this->defaultsUsed = $defaults;
 
         $merged = array_replace_recursive($defaults, $data);
 
@@ -120,7 +151,7 @@ class ConfigManager
         if (function_exists('apply_filters')) {
             // The open filter may overlay non-sensitive keys. Sensitive keys are
             // snapshotted and restored afterwards so code that hooks this filter
-            // cannot nullify a license or elevate the edition.
+            // cannot elevate the edition.
             $sensitive = $this->snapshotSensitive($merged);
             $filtered  = apply_filters('jkd-toolkit/config', $merged);
             if (is_array($filtered)) {
@@ -129,10 +160,11 @@ class ConfigManager
             $this->restoreSensitive($merged, $sensitive);
         }
 
-        // Authoritative toolkit overlay. Studio-owned base values (socials,
-        // shared brand/support links) are applied after the consumer config and
+        // Authoritative toolkit overlay. Studio-owned base values (shared
+        // brand, support and legal links) are applied after the consumer config and
         // the open filter, so a theme cannot redeclare or strip them.
-        $merged = self::overlay($merged, ToolkitConfig::default());
+        $this->overlays = [ToolkitConfig::default(), $this->extraOverlay];
+        $merged = self::overlay(self::overlay($merged, ToolkitConfig::default()), $this->extraOverlay);
 
         $this->config = $merged;
 
@@ -152,7 +184,7 @@ class ConfigManager
     /**
      * Dedicated config-overlay channel. Unlike the open `jkd-toolkit/config`
      * filter (barred from sensitive keys), this method overlays config including
-     * sensitive keys (license.*, version_control.companion_plugin, edition).
+     * sensitive keys (edition and any path added with protectKeys()).
      *
      * The security boundary is deliberate-call, not caller-identity: a drive-by
      * `add_filter` cannot reach sensitive keys, but code that knowingly calls
@@ -161,7 +193,54 @@ class ConfigManager
      */
     public function registerProvider(array $overlay): void
     {
+        $this->overlays[] = $overlay;
         $this->config = self::overlay($this->config, $overlay);
+    }
+
+    /**
+     * Add dot-paths the open config filters cannot change. Call from the
+     * `jkd-toolkit/config/schema` action, before {@see load()} reads anything.
+     *
+     * @param list<string> $paths
+     */
+    public function protectKeys(array $paths): void
+    {
+        $this->sensitiveKeys = array_values(array_unique([...$this->sensitiveKeys, ...$paths]));
+    }
+
+    /**
+     * Add scalar type rules (dot-path => 'int' | 'string' | ...). A value of the
+     * wrong type falls back to its default. Call from the
+     * `jkd-toolkit/config/schema` action.
+     *
+     * @param array<string, string> $types
+     */
+    public function addTypes(array $types): void
+    {
+        $this->typeMap = [...$this->typeMap, ...$types];
+    }
+
+    /**
+     * Add defaults under the loaded config: the theme's own values win. Call
+     * from the `jkd-toolkit/config/schema` action.
+     *
+     * @param array<string, mixed> $defaults
+     */
+    public function addDefaults(array $defaults): void
+    {
+        $this->extraDefaults = array_replace_recursive($this->extraDefaults, $defaults);
+    }
+
+    /**
+     * Add studio-owned values applied after the theme config and the open
+     * filter, like config-default.php: a theme cannot redeclare them. Call from
+     * the `jkd-toolkit/config/schema` action.
+     *
+     * @param array<string, mixed> $overlay
+     */
+    public function addOverlay(array $overlay): void
+    {
+        $this->extraOverlay = self::overlay($this->extraOverlay, $overlay);
     }
 
     /**
@@ -172,6 +251,12 @@ class ConfigManager
     private static function overlay(array $base, array $overlay): array
     {
         foreach ($overlay as $key => $value) {
+            // A null default means "the studio has no value here", not "erase
+            // the theme's": `links.support_forum` set in jkd.config.php used to
+            // vanish under it.
+            if ($value === null && array_key_exists($key, $base)) {
+                continue;
+            }
             $base[$key] = is_array($value) && !array_is_list($value) && is_array($base[$key] ?? null)
                 ? self::overlay($base[$key], $value)
                 : $value;
@@ -197,6 +282,8 @@ class ConfigManager
      */
     public function get(string $key, mixed $default = null): mixed
     {
+        $this->resolveClosures();
+
         if (!str_contains($key, '.')) {
             $value = $this->config[$key] ?? $default;
         } else {
@@ -226,7 +313,69 @@ class ConfigManager
 
     public function all(): array
     {
+        $this->resolveClosures();
+
         return $this->config;
+    }
+
+    /**
+     * Pull every Closure out of the theme config into {@see $lazy}, so the
+     * merge, the open filter and the type checks see the default instead.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    private function takeClosures(array $data, string $prefix): array
+    {
+        foreach ($data as $key => $value) {
+            $path = $prefix . $key;
+            if ($value instanceof \Closure) {
+                $this->lazy[$path] = $value;
+                unset($data[$key]);
+            } elseif (is_array($value)) {
+                $data[$key] = $this->takeClosures($value, $path . '.');
+            }
+        }
+        return $data;
+    }
+
+    /**
+     * Call the config closures once, on the first read after `init` began.
+     * Each value is merged over its default and the overlays are applied on
+     * top again, the same order a plain value goes through in {@see load()}.
+     */
+    private function resolveClosures(): void
+    {
+        if ($this->lazy === [] || !function_exists('did_action') || !did_action('init')) {
+            return;
+        }
+        $lazy = $this->lazy;
+        $this->lazy = [];
+
+        foreach ($lazy as $path => $closure) {
+            $value = $closure();
+            if ($this->pathExists($this->defaultsUsed, $path)) {
+                $default = $this->pathGet($this->defaultsUsed, $path);
+                if (is_array($value) && is_array($default) && !array_is_list($value)) {
+                    $value = array_replace_recursive($default, $value);
+                }
+            }
+            foreach ($this->overlays as $overlay) {
+                if (!$this->pathExists($overlay, $path)) {
+                    continue;
+                }
+                $over = $this->pathGet($overlay, $path);
+                if ($over === null) {
+                    continue;
+                }
+                $value = is_array($over) && !array_is_list($over) && is_array($value)
+                    ? self::overlay($value, $over)
+                    : $over;
+            }
+            $this->pathSet($this->config, $path, $value);
+        }
+
+        $this->coerceTypes($this->defaultsUsed);
     }
 
     /**
@@ -241,6 +390,65 @@ class ConfigManager
     public function edition(): string
     {
         return (string) $this->get('edition', 'base');
+    }
+
+    /**
+     * The theme's preview image: `preview_image` (a URL, or a path in the theme,
+     * child theme first), else the theme screenshot. `./jkd switch` writes each
+     * build's own preview to that path.
+     */
+    public function previewImage(): string
+    {
+        $url = $this->assetUrl('preview_image');
+        if ($url !== '') {
+            return $url;
+        }
+        $theme = wp_get_theme();
+
+        return method_exists($theme, 'get_screenshot') ? (string) $theme->get_screenshot() : '';
+    }
+
+    /**
+     * An image key of the config (`thumbnail`, `menu_icon`, `preview_image`) as
+     * a URL: a URL or data URI as is, a path through the theme (child theme
+     * first). '' when unset.
+     */
+    public function assetUrl(string $key): string
+    {
+        $value = trim((string) $this->get($key, ''));
+        if ($value === '') {
+            return '';
+        }
+
+        return preg_match('#^((https?:)?//|data:)#i', $value) === 1 ? $value : get_theme_file_uri(ltrim($value, '/'));
+    }
+
+    /**
+     * The brand mark: `thumbnail`, else `menu_icon` when that is an image.
+     *
+     * `menu_icon` is the admin-menu icon of the app the companion and the Pro plugin
+     * add. It lives in the theme's config, not in those plugins, so one companion
+     * serves every theme; the free theme reads it only as this fallback.
+     */
+    public function logoUrl(): string
+    {
+        $url = $this->assetUrl('thumbnail');
+        if ($url !== '' || str_starts_with(trim((string) $this->get('menu_icon', '')), 'dashicons-')) {
+            return $url;
+        }
+
+        return $this->assetUrl('menu_icon');
+    }
+
+    /**
+     * logoUrl() escaped for an <img src>. `data:` stays allowed: a common
+     * menu_icon form, and an image source cannot run script.
+     */
+    public function logoSrc(): string
+    {
+        $url = $this->logoUrl();
+
+        return $url === '' ? '' : esc_url($url, [...wp_allowed_protocols(), 'data']);
     }
 
     /**
@@ -260,25 +468,12 @@ class ConfigManager
     }
 
     /**
-     * The Pro plugin's product name: `name` suffixed with " Pro" in every
-     * edition (unlike displayName(), which appends " Pro" only once the Pro
-     * edition is active). User-facing label for the per-theme Pro plugin in
-     * setup prompts. Falls back to a bare "Pro" when no theme name is set.
-     */
-    public function proName(): string
-    {
-        $name = (string) $this->get('name', '');
-
-        return $name !== '' ? $name . ' Pro' : 'Pro';
-    }
-
-    /**
      * Whether a requested key is sensitive (exact match or under a sensitive
-     * subtree such as `license.status`).
+     * subtree such as `edition.x`).
      */
     private function isSensitiveKey(string $key): bool
     {
-        foreach (self::SENSITIVE_KEYS as $sensitive) {
+        foreach ($this->sensitiveKeys as $sensitive) {
             if ($key === $sensitive || str_starts_with($key, $sensitive . '.')) {
                 return true;
             }
@@ -295,7 +490,7 @@ class ConfigManager
     private function snapshotSensitive(array $config): array
     {
         $snap = [];
-        foreach (self::SENSITIVE_KEYS as $path) {
+        foreach ($this->sensitiveKeys as $path) {
             $exists = $this->pathExists($config, $path);
             $snap[$path] = [
                 'exists' => $exists,
@@ -378,12 +573,12 @@ class ConfigManager
     }
 
     /**
-     * Walk TYPE_MAP and replace any wrong-type scalar values with their defaults.
+     * Walk the type map and replace any wrong-type scalar values with their defaults.
      * Array-type config keys are intentionally excluded - array_replace_recursive handles those.
      */
     private function coerceTypes(array $defaults): void
     {
-        foreach (self::TYPE_MAP as $dotPath => $expectedType) {
+        foreach ($this->typeMap as $dotPath => $expectedType) {
             // Resolve current value via dot-path
             $parts   = explode('.', $dotPath);
             $current = &$this->config;
@@ -434,9 +629,8 @@ class ConfigManager
             // Consumer-controllable resource links (per-product). Brand/studio
             // links are overlaid from ToolkitConfig::default().
             'links' => [
-                'docs'    => null,   // Hub item-info fallback
+                'docs'    => null,
                 'rate'    => null,   // theme's free listing; hidden when unset
-                'roadmap' => null,   // Hub item-info fallback
             ],
 
             // Global Upgrade-to-Pro CTA - the consumer marketing layer.
@@ -459,26 +653,6 @@ class ConfigManager
             // Unified marketing comparison rows (feature + base/lite/pro tier
             // values + optional brief). Real rows live in each theme's config.
             'features' => [],
-
-            // Marketing FAQ items. Real entries live in each theme's config.
-            'faq' => [],
-
-            'license' => [
-                'verify_interval' => 86400,   // 24h
-                'grace_period'    => 259200,  // 72h
-            ],
-
-            'version_control' => [
-                'companion_plugin' => '',
-                'check_interval'   => 43200,  // 12h
-            ],
-
-            'demo_import' => [
-                'settings'   => [
-                    'php_time_limit' => 0,
-                    'batch_size'     => 20,
-                ],
-            ],
         ];
     }
 

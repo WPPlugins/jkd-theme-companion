@@ -49,9 +49,8 @@ add_filter(
     },
 );
 
-// The translation status as a core Ability. Registered through the shared
-// AbilityRegistry like every other module's - this file otherwise only filters
-// the SPA bootstrap payload, so this is its first `register_modules` callback.
+// The translation status as a core Ability, registered through the shared
+// AbilityRegistry like every other module's, plus the Customizer admin-texts.
 add_action(
     'jkd-toolkit/register_modules',
     /**
@@ -67,6 +66,34 @@ add_action(
             static function () use ($container): void {
                 $container->make(\JkdToolkit\Abilities\I18nAbilities::class)->register();
             }
+        );
+
+        // Register translatable Customizer strings for WPML/Polylang. Customizer values
+        // live in the `customizer.*` container of `<slug>_settings`, so they register
+        // under that namespace - SEPARATE from Theme Options' `options.*`. Priority 11
+        // runs AFTER the Theme Options contributor (10, which array_merges and would
+        // otherwise replace `<slug>_settings`); the nested assignment here preserves the
+        // `options` namespace it set.
+        add_filter(
+            'jkd-toolkit/i18n/admin_texts',
+            static function ($texts) use ($container): array {
+                $texts = is_array($texts) ? $texts : [];
+                $slug  = (string) $container->make(\JkdToolkit\Config\ConfigManager::class)->get('slug', '');
+                if ($slug === '' || !$container->has(\JkdToolkit\Services\CustomizerService::class)) {
+                    return $texts;
+                }
+                $ids = $container->make(\JkdToolkit\Services\CustomizerService::class)->translatableIds();
+                if ($ids === []) {
+                    return $texts;
+                }
+                $key = $slug . '_settings';
+                if (!isset($texts[$key]) || !is_array($texts[$key])) {
+                    $texts[$key] = [];
+                }
+                $texts[$key]['customizer'] = $ids;
+                return $texts;
+            },
+            11,
         );
     },
     10,

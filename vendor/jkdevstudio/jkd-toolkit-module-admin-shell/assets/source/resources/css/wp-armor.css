@@ -1,0 +1,55 @@
+/* WP 7.0 admin link/button armor.
+   WordPress 7.0 introduces new defaults on a/button :hover/:focus/:active
+   (background paint, underline, box-shadow). We neutralize ONLY those
+   defaults - we never touch color or border-radius, which are owned by
+   Tailwind utilities on each element.
+
+   All state rules wrap their selector in `:where(...)` so specificity
+   collapses to (0,0,N) - Tailwind utility classes (0,1,0+) win naturally
+   without `!important`. Scoped to #jkd-toolkit-app. */
+/* NOT wrapped in `@layer base` - unlayered styles beat any layered ones,
+ * and WP admin's overrides are unlayered. ID specificity (1,0,1) on every
+ * selector beats WP's class-only rules. Tailwind utilities with
+ * `important: true` still win where an explicit hover/focus/bg utility is
+ * applied to the element. */
+#jkd-toolkit-app a {
+  text-decoration: none;
+}
+
+/* The `.jkd-slab` / `[data-slot]` exemption is load-bearing, not tidiness.
+   `<Button asChild>` renders an <a>, and the slab's bottom edge is a plain
+   `box-shadow` on a class (0,2,0) while this reset is an ID rule (1,0,1) - so
+   without the exemption every link-button LOST its decoration the moment the
+   pointer touched it, which is the one thing hover must never do. */
+#jkd-toolkit-app a:hover:not(.jkd-slab):not([data-slot]),
+#jkd-toolkit-app a:focus:not(.jkd-slab):not([data-slot]),
+#jkd-toolkit-app a:active:not(.jkd-slab):not([data-slot]) {
+  background-color: transparent;
+  box-shadow: none;
+  outline: none;
+  text-decoration: none;
+}
+
+/* The classic WP editor's own chrome (`.wp-editor-wrap`, built by wp.editor in
+   the `editor` control) is excluded here too - core skins those buttons, and our
+   accent outline / shadow reset reads as a foreign element inside it. */
+#jkd-toolkit-app a:focus-visible:not(.wp-editor-wrap *),
+#jkd-toolkit-app button:focus-visible:not(.wp-editor-wrap *) {
+  outline: 1px solid var(--jkd-toolkit-accent);
+  outline-offset: 1px;
+}
+
+/* WP 7.0 paints a box-shadow on bare buttons. Our own primitives carry a slab
+   edge (a box-shadow) on purpose, so the reset skips anything shadcn built and
+   only disarms unstyled buttons. Without the `[data-slot]` exception this rule
+   - specificity (1,0,1), unlayered - silently erased the edge on every button
+   in the SPA.
+
+   `.jkd-slab` is exempt for the same reason, and the exemption keys on the slab
+   rather than on the primitive: a hand-rolled button that opts into the slab
+   (a Quick Action tile, a segmented tab) is not a shadcn primitive and carries
+   no `data-slot`, so it kept losing its bottom edge while its border rendered
+   fine - which reads as "the decoration silently does not work here". */
+#jkd-toolkit-app button:not(.wp-editor-wrap *):not([data-slot]):not(.jkd-slab) {
+  box-shadow: none;
+}

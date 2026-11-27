@@ -26,7 +26,7 @@ class FontLibraryStorage
 
     /**
      * The `$slug` parameter accepts either a bare theme slug (production
-     * wiring through Plugin.php) or an arbitrary identifier (test fixtures).
+     * wiring through bootstrap.php) or an arbitrary identifier (test fixtures).
      * Either way it becomes the root key for OptionStorage.
      */
     public function __construct(string $slug)

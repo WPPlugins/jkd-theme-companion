@@ -106,10 +106,9 @@ class FontCatalogService
     {
         $slug = $provider->slug();
 
-        // The `wordpress` provider reads WordPress's OWN merged theme.json
-        // (`WP_Theme_JSON_Resolver::get_merged_data()`, Appearance > Fonts), which WP
-        // already caches and invalidates on every font install / DELETE. Wrapping it in
-        // our 24h transient only adds a STALE layer - a font deleted from Appearance >
+        // The `wordpress` provider reads the `wp_font_family` / `wp_font_face` posts
+        // (Appearance > Fonts) directly, so a font install / DELETE shows at once.
+        // Wrapping it in our 24h transient only adds a STALE layer - a font deleted from Appearance >
         // Fonts kept lingering in the picker for up to 24h. It is local + cheap, so we
         // read it live every time instead. (Remote providers - Google / Typekit - stay
         // cached; that is what the 24h TTL is for.)

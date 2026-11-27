@@ -49,6 +49,23 @@ class BackupService
         return array_keys($this->sections());
     }
 
+    /** Sections any site may export and import; the rest need an active license. */
+    public const FREE_SECTIONS = ['theme_options', 'customizer'];
+
+    /**
+     * Drop the premium sections unless the license is active.
+     *
+     * @param  array<int, string> $sections
+     * @return array<int, string>
+     */
+    public static function licensed(array $sections, bool $licenseActive): array
+    {
+        return array_values(array_filter(
+            $sections,
+            static fn(string $s): bool => $licenseActive || in_array($s, self::FREE_SECTIONS, true),
+        ));
+    }
+
     // -------------------------------------------------------------------------
     // Export
     // -------------------------------------------------------------------------
@@ -88,7 +105,7 @@ class BackupService
         if (!isset($payload['_meta']) || !is_array($payload['_meta'])) {
             return ValidationResult::reject(
                 'invalid_structure',
-                'Payload must contain a _meta object.',
+                __('This file is not a valid backup.', 'jkd-toolkit'),
             );
         }
 
@@ -98,8 +115,9 @@ class BackupService
             return ValidationResult::reject(
                 'theme_slug_mismatch',
                 sprintf(
-                    'This backup was created for "%s" but the active theme is "%s".',
-                    $meta['theme_slug'] ?? '(unknown)',
+                    /* translators: 1: theme the backup was made for, 2: active theme */
+                    __('This backup was made for "%1$s", but the active theme is "%2$s".', 'jkd-toolkit'),
+                    $meta['theme_slug'] ?? __('unknown', 'jkd-toolkit'),
                     get_template(),
                 ),
             );
@@ -113,7 +131,7 @@ class BackupService
         if (empty($presentSections)) {
             return ValidationResult::reject(
                 'no_sections',
-                'Payload does not contain any section supported by this install.',
+                __('This backup has nothing this site can import.', 'jkd-toolkit'),
             );
         }
 
@@ -127,7 +145,8 @@ class BackupService
             $warnings[] = [
                 'type'    => 'version_mismatch',
                 'message' => sprintf(
-                    'Backup was created with JKD Toolkit %s, current version is %s.',
+                    /* translators: 1: toolkit version in the backup, 2: toolkit version on this site */
+                    __('This backup was made with toolkit version %1$s. This site runs %2$s.', 'jkd-toolkit'),
                     $meta['JkdToolkit_version'],
                     $currentVersion,
                 ),
@@ -142,7 +161,8 @@ class BackupService
         if (!empty($unknownKeys)) {
             $warnings[] = [
                 'type'    => 'unknown_keys',
-                'message' => 'Unknown keys in payload: ' . implode(', ', $unknownKeys),
+                /* translators: %s: comma-separated list of skipped parts */
+                'message' => sprintf(__('These parts of the file were skipped: %s', 'jkd-toolkit'), implode(', ', $unknownKeys)),
                 'keys'    => array_values($unknownKeys),
             ];
         }

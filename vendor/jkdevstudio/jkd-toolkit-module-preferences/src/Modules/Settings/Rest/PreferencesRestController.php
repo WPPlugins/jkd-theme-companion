@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace JkdToolkit\Modules\Settings\Rest;
 
-use JkdToolkit\Api\AbstractRestController;
+use JkdToolkit\Api\AppRestController;
 use JkdToolkit\Config\ConfigManager;
-use JkdToolkit\Core\UninstallRegistry;
 use JkdToolkit\Modules\Settings\SettingsModule;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -18,11 +17,12 @@ use WP_REST_Response;
  *  POST /settings        - accepts { id => value } map; returns updated values
  *  POST /reset-framework - purge ALL framework data (Danger Zone)
  *
- * Permission: nonce + manage_options (checkNonce). The module is base-tier - no
- * license gate. Pro-only fields (e.g. cache_ttl from module-hub-client) self-gate
- * by not registering themselves in non-Pro builds.
+ * Permission: nonce + edit_theme_options (checkNonce) for /settings;
+ * manage_options (checkSiteAdmin) for /reset-framework. No license gate. Fields
+ * come from the `jkd-toolkit/preferences/register` filter, so a module's field
+ * shows only in builds that ship that module.
  */
-class PreferencesRestController extends AbstractRestController
+class PreferencesRestController extends AppRestController
 {
     public function __construct(
         private readonly SettingsModule $settings,
@@ -59,21 +59,15 @@ class PreferencesRestController extends AbstractRestController
      * That is strictly MORE complete than the real uninstall hook: at runtime
      * both the base theme AND the Companion plugin are loaded, so firing
      * `jkd-toolkit/register_uninstall` collects every module's cleanup callback
-     * (base + Pro) in one coordinated pass - options (`<slug>_settings`,
-     * legacy rows), Hub/cron transients, license state, demo locks, etc.
+     * (base + Pro) in one coordinated pass - options (`<slug>_settings`),
+     * Hub/cron transients, license state, demo locks, etc.
      *
      * Intended for users about to delete the theme/plugin who want a clean slate.
-     * Destructive + irreversible - the SPA gates it behind a typed confirmation.
+     * Destructive + irreversible - the SPA asks for a browser confirm first.
      */
     public function resetFramework(WP_REST_Request $request): WP_REST_Response
     {
-        $registry = new UninstallRegistry();
-
-        if (function_exists('do_action')) {
-            do_action('jkd-toolkit/register_uninstall', $registry, $this->config);
-        }
-
-        $registry->fire();
+        $cleaned = \JkdToolkit\Bootstrap::purge($this->config);
 
         if (function_exists('wp_cache_flush')) {
             wp_cache_flush();
@@ -81,7 +75,7 @@ class PreferencesRestController extends AbstractRestController
 
         return $this->successResponse([
             'reset'   => true,
-            'cleaned' => $registry->keys(), // which module callbacks ran
+            'cleaned' => $cleaned, // which module callbacks ran
         ]);
     }
 }

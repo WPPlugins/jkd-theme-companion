@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace JkdToolkit\Modules\Changelog;
 
 use JkdToolkit\Support\LitePlugin;
+use JkdToolkit\Support\PluginUpgrade;
+use JkdToolkit\Support\UpdateTransient;
 
 /**
  * Native (wordpress.org) update surface.
  *
  * Reads WordPress's own update transients (`update_themes` / `update_plugins`)
- * for the active theme + the companion plugin and runs the native upgraders:
- * update if wp.org has a newer version, otherwise you are up to date.
+ * for the active parent theme + the companion plugin and runs the native upgraders:
+ * update if wp.org has a newer version, otherwise you are up to date. The parent
+ * theme (`get_template()`) is the one checked and updated, as everywhere else in the
+ * toolkit, so a child theme does not shadow it.
  */
 final class NativeUpdatesService
 {
@@ -34,23 +38,19 @@ final class NativeUpdatesService
      */
     private function themeStatus(): array
     {
-        $slug    = function_exists('get_stylesheet') ? (string) get_stylesheet() : '';
+        $slug    = function_exists('get_template') ? (string) get_template() : '';
         $current = '';
         if (function_exists('wp_get_theme')) {
-            $current = (string) wp_get_theme()->get('Version');
+            $current = (string) wp_get_theme($slug)->get('Version');
         }
 
-        $latest = null;
-        $updates = function_exists('get_site_transient') ? get_site_transient('update_themes') : false;
-        if (is_object($updates) && isset($updates->response[$slug]['new_version'])) {
-            $latest = (string) $updates->response[$slug]['new_version'];
-        }
+        $latest = UpdateTransient::newVersion('update_themes', $slug);
 
         return [
             'slug'             => $slug,
             'current'          => $current,
-            'latest'           => $latest,
-            'update_available' => $latest !== null && $latest !== '' && $latest !== $current,
+            'latest'           => $latest !== '' ? $latest : null,
+            'update_available' => self::isNewer($current, $latest),
         ];
     }
 
@@ -68,17 +68,13 @@ final class NativeUpdatesService
             $current = isset($all[$file]['Version']) ? (string) $all[$file]['Version'] : '';
         }
 
-        $latest  = null;
-        $updates = function_exists('get_site_transient') ? get_site_transient('update_plugins') : false;
-        if (is_object($updates) && isset($updates->response[$file]->new_version)) {
-            $latest = (string) $updates->response[$file]->new_version;
-        }
+        $latest = UpdateTransient::newVersion('update_plugins', $file);
 
         return [
             'file'             => $file,
             'current'          => $current,
-            'latest'           => $latest,
-            'update_available' => $latest !== null && $latest !== '' && $latest !== $current,
+            'latest'           => $latest !== '' ? $latest : null,
+            'update_available' => self::isNewer($current, $latest),
             'active'           => function_exists('is_plugin_active') && is_plugin_active($file),
         ];
     }
@@ -91,22 +87,23 @@ final class NativeUpdatesService
      */
     public function run(string $target): array
     {
-        $this->loadUpgraderClasses();
-
         if ($target === 'theme') {
+            PluginUpgrade::loadUpgraderClasses();
             return $this->runUpgrade(
                 static fn() => (new \Theme_Upgrader(new \Automatic_Upgrader_Skin()))
-                    ->upgrade((string) get_stylesheet()),
+                    ->upgrade((string) get_template()),
                 __('Theme updated.', 'jkd-toolkit'),
             );
         }
 
         if ($target === 'plugin') {
-            $file = LitePlugin::file();
-            return $this->runUpgrade(
-                static fn() => (new \Plugin_Upgrader(new \Automatic_Upgrader_Skin()))->upgrade($file),
-                __('JKD Theme Companion updated.', 'jkd-toolkit'),
+            $result = PluginUpgrade::run(
+                LitePlugin::file(),
+                __('There was no update to install, or it could not run.', 'jkd-toolkit'),
             );
+            return $result['success']
+                ? ['success' => true, 'message' => __('JKD Theme Companion updated.', 'jkd-toolkit')]
+                : $result;
         }
 
         return ['success' => false, 'message' => __('Unknown update target.', 'jkd-toolkit')];
@@ -137,13 +134,9 @@ final class NativeUpdatesService
         }
     }
 
-    private function loadUpgraderClasses(): void
+    /** Whether $latest is a strictly newer version than $current. */
+    private static function isNewer(string $current, string $latest): bool
     {
-        if (!class_exists('Plugin_Upgrader') && defined('ABSPATH')) {
-            require_once ABSPATH . 'wp-admin/includes/file.php';
-            require_once ABSPATH . 'wp-admin/includes/misc.php';
-            require_once ABSPATH . 'wp-admin/includes/plugin.php';
-            require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-        }
+        return $latest !== '' && ($current === '' || version_compare($current, $latest, '<'));
     }
 }

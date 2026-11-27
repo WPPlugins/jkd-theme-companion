@@ -15,8 +15,7 @@ use JkdToolkit\Modules\I18n\TranslationSources;
  * become numeric lists of `['value' => ..., 'attr' => [...]]`. Existing entries
  * (from other plugins / a physical config) are preserved.
  *
- * Live behaviour is verified in the deferred WPML smoke test; the array SHAPE
- * is locked by unit tests on {@see buildConfig()}.
+ * The array SHAPE is locked by unit tests on {@see buildConfig()}.
  */
 class WpmlConfigProvider
 {

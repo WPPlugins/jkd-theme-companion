@@ -3,8 +3,8 @@
  * module-lite-bridge bootstrap.
  *
  * Backend-only extension host that contributes cross-cutting glue through
- * public extension points (filters/actions). It owns no feature of its own and
- * currently only binds its presence marker (slug `lite_bridge`).
+ * public extension points (filters/actions). It owns no feature of its own: it
+ * binds its presence marker (slug `lite_bridge`).
  */
 
 declare(strict_types=1);

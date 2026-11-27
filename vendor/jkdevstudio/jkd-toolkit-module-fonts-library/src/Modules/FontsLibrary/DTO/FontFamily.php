@@ -9,7 +9,7 @@ namespace JkdToolkit\Modules\FontsLibrary\DTO;
  */
 final class FontFamily
 {
-    public const VALID_SOURCES = ['google', 'typekit', 'custom', 'system', 'wordpress'];
+    public const VALID_SOURCES = \JkdToolkit\Controls\Sanitizers\FontPickerSanitizer::SOURCES;
 
     public readonly string $slug;
 
@@ -34,12 +34,20 @@ final class FontFamily
         $this->slug = self::slugify($family);
     }
 
-    /** The slug a family name resolves to - public so a provider can key side data by it. */
+    /**
+     * The slug a family name resolves to - public so a provider can key side data by it.
+     * A name with no ASCII letter or digit (a Cyrillic or CJK name) gets a stable hash slug, so it
+     * still has a library key and an upload folder of its own. The hash ignores case, like the
+     * ASCII rule does. StyleKitsService::slugifyFamily() repeats this rule: keep the two identical.
+     */
     public static function slugify(string $name): string
     {
-        $name = strtolower($name);
-        $name = preg_replace('/[^a-z0-9]+/', '-', $name) ?? '';
-        return trim($name, '-');
+        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($name)), '-');
+        if ($slug !== '') {
+            return $slug;
+        }
+        $name = trim($name);
+        return 'font-' . substr(md5(function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name)), 0, 8);
     }
 
     /** @return array<string, mixed> */

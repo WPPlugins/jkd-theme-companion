@@ -11,8 +11,8 @@ namespace JkdToolkit\Support;
  * slug {@see self::SLUG}. Every surface that detects, links to, or installs it
  * resolves the slug from here.
  *
- * Install is native-by-slug: {@see self::installUrl()} points WordPress's core
- * installer at wp.org's package for the slug.
+ * Install is by slug: {@see self::installActivateUrl()} hands wp.org's package
+ * for the slug to the install-and-activate round-trip.
  */
 final class LitePlugin
 {
@@ -47,25 +47,6 @@ final class LitePlugin
     }
 
     /**
-     * Native one-click install URL - WordPress downloads the Lite companion from
-     * the wp.org plugin repo by slug and installs it. Requires the
-     * `install_plugins` capability; returns '' otherwise. Installs only - the
-     * native screen then asks the user to activate. For install + activate in one
-     * click use {@see installActivateUrl()}.
-     */
-    public static function installUrl(): string
-    {
-        if (function_exists('current_user_can') && !current_user_can('install_plugins')) {
-            return '';
-        }
-        $url = admin_url('update.php?action=install-plugin&plugin=' . self::SLUG);
-
-        return function_exists('wp_nonce_url')
-            ? wp_nonce_url($url, 'install-plugin_' . self::SLUG)
-            : $url;
-    }
-
-    /**
      * One-click install + activate URL - an `admin-post.php` round-trip handled by
      * {@see \JkdToolkit\Services\LiteInstaller} that installs the Lite companion
      * from wp.org by slug and activates it, then returns to the dashboard.
@@ -78,24 +59,11 @@ final class LitePlugin
         }
         $url = admin_url('admin-post.php?action=jkd_toolkit_lite_install');
 
+        // wp_nonce_url() HTML-encodes `&` to `&amp;`; this URL reaches the SPA as
+        // JSON and a React href does not decode it, so WordPress never sees the
+        // nonce ("link expired"). Any admin link built this way and handed to JS hits it.
         return function_exists('wp_nonce_url')
-            ? wp_nonce_url($url, 'jkd_toolkit_lite_install')
+            ? html_entity_decode(wp_nonce_url($url, 'jkd_toolkit_lite_install'), ENT_QUOTES)
             : $url;
-    }
-
-    /**
-     * Manual fallback for when the one-click round-trip fails: the native
-     * plugin-install screen while the companion is missing, the Plugins screen
-     * (where it can be activated by hand) once it is on disk.
-     */
-    public static function fallbackUrl(): string
-    {
-        if (self::state() === self::STATE_MISSING) {
-            return self::installUrl();
-        }
-
-        return function_exists('current_user_can') && !current_user_can('activate_plugins')
-            ? ''
-            : admin_url('plugins.php');
     }
 }

@@ -9,7 +9,7 @@ namespace JkdToolkit\Services;
  *
  * A scheduled event outlives the code that scheduled it: the event is a row in
  * the `cron` option, while its custom recurrence and its handler live in a
- * module's PHP. Deactivate the Pro plugin and the catalogue refreshes it queued
+ * module's PHP. Deactivate the plugin that owns a module and the refreshes it queued
  * stay behind - WP-Cron then tries to reschedule them, cannot resolve the
  * recurrence name, and logs `invalid_schedule` on every pass.
  *

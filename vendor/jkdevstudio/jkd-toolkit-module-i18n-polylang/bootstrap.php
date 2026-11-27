@@ -65,8 +65,18 @@ add_filter(
             'thumbnail'      => $image,
             'detect'         => static fn(): bool => class_exists(\JkdToolkit\I18n::class) && \JkdToolkit\I18n::polylangActive(),
             'requires'       => ['plugin' => [['slug' => 'polylang', 'name' => 'Polylang']]],
-            'guidelines_url' => 'https://polylang.pro/doc/the-language-configuration-files/',
+            'guidelines_url' => 'https://polylang.pro/documentation/support/developers/the-wpml-config-xml-file/',
         ];
         return $entries;
     },
+);
+
+// Uninstall: the signature option and the generated wpml-config.xml.
+add_action(
+    'jkd-toolkit/register_uninstall',
+    static function (\JkdToolkit\Core\UninstallRegistry $registry): void {
+        $registry->add('i18n-polylang', [\JkdToolkit\Modules\I18n\Polylang\PolylangConfigProvider::class, 'uninstall']);
+    },
+    10,
+    2,
 );

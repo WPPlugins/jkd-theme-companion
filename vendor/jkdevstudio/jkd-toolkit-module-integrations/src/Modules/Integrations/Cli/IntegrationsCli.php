@@ -55,7 +55,9 @@ final class IntegrationsCli
         $enabled = !array_key_exists('off', $assoc);
         $result  = $this->module->toggle($slug, $enabled);
         if ($result === null) {
-            WP_CLI::error('Unknown integration: ' . $slug);
+            WP_CLI::error($this->module->isUnsupported($slug)
+                ? 'This integration does not work with your theme: ' . $slug
+                : 'Unknown integration: ' . $slug);
             return;
         }
         WP_CLI::success(sprintf('Integration "%s" %s.', $slug, $enabled ? 'enabled' : 'disabled'));
